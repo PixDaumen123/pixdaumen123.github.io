@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind-Offer – Du nennst den Preis</title>
+<meta name="description" content="Biete verdeckt, was dir ein Produkt wert ist. Der Hersteller entscheidet, welche Angebote er annimmt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#5B7F64; --green-d:#46644F; --green-l:#E3EBE2;
+    --red:#A4554F;   --red-d:#874440;   --red-l:#F1E1DE;
+    --bg:#F3F0E8; --card:#FBFAF6; --ink:#23251F; --muted:#6E7068; --line:#DDD8CC;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
+  a{color:var(--green-d)}
+  h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.15;margin:0 0 .4em}
+  h1{font-size:clamp(2rem,5vw,3.2rem)} h2{font-size:1.8rem} h3{font-size:1.3rem}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;max-width:1080px;margin:auto}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:"DM Serif Display",serif;font-size:1.5rem}
+  .logo i{display:inline-flex;width:34px;height:34px;border-radius:50%;overflow:hidden}
+  .logo i b{flex:1} .logo i b:first-child{background:var(--green)} .logo i b:last-child{background:var(--red)}
+  main{max-width:1080px;margin:auto;padding:8px 24px 64px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+  .grid{display:grid;gap:20px}
+  @media(min-width:820px){.g2{grid-template-columns:1.1fr .9fr}.g3{grid-template-columns:repeat(3,1fr)}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:500 1rem "DM Sans";cursor:pointer;text-decoration:none;transition:.15s}
+  .btn.g{background:var(--green);color:#fff} .btn.g:hover{background:var(--green-d)}
+  .btn.r{background:var(--red);color:#fff}   .btn.r:hover{background:var(--red-d)}
+  .btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)} .btn.o:hover{border-color:var(--ink)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  label{display:block;font-weight:500;font-size:.92rem;margin:14px 0 6px}
+  input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:inherit}
+  input:focus,textarea:focus{outline:2px solid var(--green-l);border-color:var(--green)}
+  .hint{color:var(--muted);font-size:.88rem}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:500}
+  .pill.g{background:var(--green-l);color:var(--green-d)} .pill.r{background:var(--red-l);color:var(--red-d)} .pill.n{background:#ECE8DD;color:var(--muted)}
+  .hero{padding:36px 0 28px}
+  .hero p{font-size:1.15rem;color:var(--muted);max-width:640px}
+  .split{display:flex;height:8px;border-radius:8px;overflow:hidden;margin:18px 0 4px;max-width:260px}
+  .split b{flex:1}.split b:first-child{background:var(--green)}.split b:last-child{background:var(--red)}
+  .steps{counter-reset:s} .steps div{counter-increment:s}
+  .steps div::before{content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
+  .product-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--green-l)}
+  .plist a{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;padding:12px;border-radius:10px}
+  .plist a:hover{background:var(--green-l)}
+  .plist img,.plist .ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--green-l);flex:none}
+  .price{font-family:"DM Serif Display",serif;font-size:2.2rem}
+  .amount-in{position:relative}.amount-in input{font-size:1.6rem;padding-right:40px;font-family:"DM Serif Display",serif}
+  .amount-in span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--muted)}
+  .msg{padding:12px 14px;border-radius:10px;margin-top:14px}
+  .msg.err{background:var(--red-l);color:var(--red-d)} .msg.ok{background:var(--green-l);color:var(--green-d)}
+  .linkbox{display:flex;gap:8px;margin-top:6px}.linkbox input{font-size:.85rem}
+  .stat{padding:16px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .stat small{color:var(--muted);display:block} .stat b{font-family:"DM Serif Display",serif;font-size:1.7rem;font-weight:400}
+  .chart{display:flex;align-items:flex-end;gap:2px;height:180px;padding:10px 0;position:relative;border-bottom:1px solid var(--line)}
+  .chart b{flex:1;min-width:2px;border-radius:3px 3px 0 0;background:var(--red);opacity:.85}
+  .chart b.a{background:var(--green)}
+  .chart .tline{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.45}
+  .chart .tline span{position:absolute;right:0;top:-22px;font-size:.78rem;background:var(--bg);padding:0 4px}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)} th{color:var(--muted);font-weight:500}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.acc td:first-child{box-shadow:inset 4px 0 var(--green)} tr.rej td:first-child{box-shadow:inset 4px 0 var(--red)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{border:0;background:transparent;padding:9px 16px;font:inherit;cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  input[type=range]{padding:0;accent-color:var(--green)}
+  .result{text-align:center;padding:40px 24px}
+  .result .big{font-size:4rem;line-height:1}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
+  .hidden{display:none!important}
+  .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#/"><i><b></b><b></b></i>Blind-Offer</a>
+  <a class="btn o" href="#/neu">Produkt anbieten</a>
+</header>
+<main id="app"><div class="spin"></div></main>
+<footer>Blind-Offer · Angebot <span style="color:var(--green)">●</span> trifft Nachfrage <span style="color:var(--red)">●</span></footer>
+
+<script>
+/* ===== Konfiguration ===== */
+const SUPABASE_URL = "https://ikjcmqlafpynogzirndz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy";
+
+/* ===== Helfer ===== */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const eur = n => Number(n).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = d => new Date(d).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+const baseUrl = () => location.href.split("#")[0];
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+async function rpc(fn,args){
+  let res;
+  try{
+    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",
+      headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify(args||{})});
+  }catch(e){throw new Error("network: "+e.message)}
+  const txt = await res.text(); let data=null; try{data=txt?JSON.parse(txt):null}catch{}
+  if(!res.ok) throw new Error((data&&(data.message||data.hint))||`Fehler ${res.status}`);
+  return data;
+}
+function copyBtn(id){return `<button class="btn o" onclick="navigator.clipboard.writeText(document.getElementById('${id}').value);this.textContent='Kopiert ✓'">Kopieren</button>`}
+const loading = () => app.innerHTML = '<div class="spin"></div>';
+const fail = e => app.innerHTML = `<div class="card"><h2>Hoppla</h2><p class="msg err">${/fetch|network/i.test(e.message||"")?"Keine Verbindung zur Datenbank. Läuft die Seite in einer Vorschau (z. B. in Claude), bitte direkt im Browser öffnen. Sonst Internetverbindung prüfen und neu laden.":esc(e.message||e)}</p><a class="btn o" href="#/">Zur Startseite</a></div>`;
+
+/* ===== Router ===== */
+const routes = {"":home,"neu":createPage,"p":productPage,"s":statusPage,"admin":adminPage};
+function route(){
+  const [name,...args] = location.hash.replace(/^#\/?/,"").split("/");
+  loading(); window.scrollTo(0,0);
+  (routes[name]||home)(...args).catch(fail);
+}
+addEventListener("hashchange",route); route();
+
+/* ===== Startseite ===== */
+async function home(){
+  const list = await rpc("bo_list_products");
+  const mine = store.get("bo_admin"), my = Object.entries(mine);
+  app.innerHTML = `
+  <section class="hero">
+    <h1>Du nennst den Preis.<br>Der Hersteller entscheidet.</h1>
+    <div class="split"><b></b><b></b></div>
+    <p>Biete verdeckt, was dir ein Produkt wert ist. Niemand sieht die anderen Gebote. Am Ende nimmt der Hersteller die besten Angebote an – vielleicht bekommst du es günstiger als gedacht.</p>
+  </section>
+  <section class="grid g3 steps" style="margin-bottom:28px">
+    <div class="card"><h3>Verdeckt bieten</h3><p class="hint">Du gibst einen Betrag ab. Kein Mitbieter sieht ihn.</p></div>
+    <div class="card"><h3>Hersteller wählt</h3><p class="hint">Er entscheidet, wie viele Angebote er annimmt – z. B. die 300 höchsten.</p></div>
+    <div class="card"><h3>Überraschung</h3><p class="hint">Angenommen? Dann zahlst du genau dein Gebot. Nicht mehr.</p></div>
+  </section>
+  ${my.length?`<section class="card" style="margin-bottom:20px"><h3>Deine Produkte (Hersteller)</h3><div class="plist">
+    ${my.map(([id,v])=>`<a href="#/admin/${id}/${v.key}"><div class="ph"></div><div><b>${esc(v.title)}</b><div class="hint">Zur Auswertung →</div></div></a>`).join("")}
+  </div></section>`:""}
+  <section class="card"><h3>Aktuelle Angebote</h3>
+    ${list.length?`<div class="plist">${list.map(p=>`
+      <a href="#/p/${p.id}">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'<div class="ph"></div>'}
+      <div style="flex:1"><b>${esc(p.title)}</b><div class="hint">${esc(p.maker)} · ${p.offer_count} Gebote${p.deadline?` · bis ${fmtDate(p.deadline)}`:""}</div></div>
+      <span class="pill g">Normalpreis ${eur(p.target_price)}</span></a>`).join("")}</div>`
+    :`<p class="hint">Gerade läuft nichts. <a href="#/neu">Stell dein Produkt ein.</a></p>`}
+  </section>`;
+}
+
+/* ===== Produkt anlegen ===== */
+async function createPage(){
+  app.innerHTML = `
+  <div class="grid g2">
+  <form class="card" id="f">
+    <h2>Produkt anbieten</h2>
+    <p class="hint">Du legst fest, was du eigentlich haben willst und wie viele Stück du abgeben kannst. Die Kunden sehen nur den Normalpreis.</p>
+    <label>Produktname *</label><input name="title" required maxlength="120" placeholder="z. B. Schul-Hoodie 2026">
+    <label>Hersteller / Anbieter *</label><input name="maker" required maxlength="120" placeholder="z. B. Förderverein Gesamtschule">
+    <label>Beschreibung</label><textarea name="description" rows="4" maxlength="4000" placeholder="Was ist das Besondere?"></textarea>
+    <label>Bild-URL</label><input name="image_url" type="url" placeholder="https://…">
+    <div class="row">
+      <div><label>Normal-/Wunschpreis *</label><input name="target_price" type="number" min="1" step="0.01" required placeholder="200"></div>
+      <div><label>Stückzahl (intern) *</label><input name="capacity" type="number" min="1" step="1" required placeholder="300"></div>
+    </div>
+    <div class="row">
+      <div><label>Mindestgebot (optional)</label><input name="min_offer" type="number" min="0" step="0.01" placeholder="z. B. 80"></div>
+      <div><label>Gebotsende (optional)</label><input name="deadline" type="datetime-local"></div>
+    </div>
+    <p class="hint">Die Stückzahl bleibt geheim und ist nur dein Startwert für die Auswertung.</p>
+    <button class="btn g" style="margin-top:12px">Produkt veröffentlichen</button>
+    <div id="m"></div>
+  </form>
+  <div class="card" style="background:var(--green-l);border-color:transparent">
+    <h3>So funktioniert's für dich</h3>
+    <p>Beispiel: Du willst <b>200 €</b> pro Stück und kannst <b>300 Stück</b> abgeben.</p>
+    <p>Nach Gebotsende siehst du alle Gebote sortiert und ziehst einen Regler: die 300 Höchstbietenden – oder alle ab 150 €. Du siehst sofort den Umsatz.</p>
+    <p>Wer 190 € geboten hat, ist eher dabei als jemand mit 140 €. Jeder zahlt sein eigenes Gebot.</p>
+  </div></div>`;
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("button");
+    b.disabled = true;
+    try{
+      const r = await rpc("bo_create_product",{
+        p_title:f.get("title"), p_maker:f.get("maker"), p_description:f.get("description"),
+        p_image_url:f.get("image_url"), p_target_price:+f.get("target_price"), p_capacity:+f.get("capacity"),
+        p_min_offer:f.get("min_offer")?+f.get("min_offer"):null,
+        p_deadline:f.get("deadline")?new Date(f.get("deadline")).toISOString():null});
+      const {id,admin_key} = r[0];
+      const mine = store.get("bo_admin"); mine[id] = {key:admin_key,title:f.get("title")}; store.set("bo_admin",mine);
+      app.innerHTML = `<div class="card"><h2>Veröffentlicht ✓</h2>
+        <label>Link für Kunden (teilen)</label><div class="linkbox"><input id="l1" readonly value="${baseUrl()}#/p/${id}">${copyBtn("l1")}</div>
+        <label style="color:var(--red-d)">Dein geheimer Hersteller-Link (nicht teilen, gut aufbewahren!)</label>
+        <div class="linkbox"><input id="l2" readonly value="${baseUrl()}#/admin/${id}/${admin_key}">${copyBtn("l2")}</div>
+        <div class="row" style="margin-top:20px;flex:none"><a class="btn g" style="flex:none" href="#/admin/${id}/${admin_key}">Zur Auswertung</a><a class="btn o" style="flex:none" href="#/p/${id}">Kundenansicht</a></div></div>`;
+    }catch(err){$("#m").innerHTML=`<p class="msg err">${esc(err.message)}</p>`;b.disabled=false}
+  };
+}
+
+/* ===== Produktseite (Kunde) ===== */
+async function productPage(id){
+  const r = await rpc("bo_get_product",{p_id:id}); if(!r.length) throw new Error("Produkt nicht gefunden.");
+  const p = r[0], open = p.status==="open", mine = store.get("bo_offers")[id];
+  app.innerHTML = `
+  <div class="grid g2">
+    <div class="card">
+      ${p.image_url?`<img class="product-img" src="${esc(p.image_url)}" alt="">`:""}
+      <p class="hint" style="margin-top:14px">${esc(p.maker)}</p>
+      <h1 style="font-size:2.4rem">${esc(p.title)}</h1>
+      <p style="white-space:pre-line">${esc(p.description)}</p>
+      <div class="row" style="flex:none">
+        <span class="pill n">Normalpreis ${eur(p.target_price)}</span>
+        <span class="pill n">${p.offer_count} verdeckte Gebote</span>
+        ${p.deadline?`<span class="pill n">Gebotsende ${fmtDate(p.deadline)}</span>`:""}
+      </div>
+    </div>
+    <form class="card" id="f">
+      ${open?`
+      <h2>Dein Angebot</h2>
+      <p class="hint">Was ist es dir wert? Dein Gebot bleibt verdeckt. Nimmt der Hersteller es an, zahlst du genau diesen Betrag.</p>
+      <label>Betrag *</label>
+      <div class="amount-in"><input name="amount" type="number" step="0.01" min="${p.min_offer||0.01}" required placeholder="${Math.round(p.target_price*0.8)}"><span>€</span></div>
+      ${p.min_offer?`<p class="hint">Mindestgebot: ${eur(p.min_offer)}</p>`:""}
+      <label>Name *</label><input name="name" required maxlength="80">
+      <label>E-Mail *</label><input name="email" type="email" required maxlength="200">
+      <p class="hint">Mit derselben E-Mail kannst du dein Gebot bis zum Ende ändern.</p>
+      <label>Nachricht an den Hersteller</label><textarea name="message" rows="2" maxlength="500"></textarea>
+      <button class="btn r" style="margin-top:16px;width:100%">Verdeckt bieten</button>
+      <div id="m"></div>`
+      :`<h2>Gebotsphase beendet</h2><p class="hint">Für dieses Produkt werden keine Gebote mehr angenommen.</p>`}
+      ${mine?`<p class="msg ok">Du hast hier schon geboten. <a href="#/s/${mine}">Status ansehen →</a></p>`:""}
+    </form>
+  </div>`;
+  if(!open) return;
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("button");
+    b.disabled = true;
+    try{
+      const oid = await rpc("bo_submit_offer",{p_product_id:id,p_name:f.get("name"),p_email:f.get("email"),p_amount:+f.get("amount"),p_message:f.get("message")});
+      const o = store.get("bo_offers"); o[id] = oid; store.set("bo_offers",o);
+      location.hash = `#/s/${oid}`;
+    }catch(err){$("#m").innerHTML=`<p class="msg err">${esc(err.message)}</p>`;b.disabled=false}
+  };
+}
+
+/* ===== Status (Kunde) ===== */
+async function statusPage(oid){
+  const r = await rpc("bo_offer_status",{p_offer_id:oid}); if(!r.length) throw new Error("Gebot nicht gefunden.");
+  const s = r[0];
+  const view = {
+    pending:  {c:"var(--ink)",  i:"⏳", h:"Dein Gebot liegt verdeckt bereit", t:"Der Hersteller entscheidet nach Gebotsende. Speichere diesen Link, um nachzusehen."},
+    accepted: {c:"var(--green)",i:"✓",  h:"Glückwunsch – angenommen!",          t:`${esc(s.maker)} nimmt dein Angebot über ${eur(s.amount)} an. Du wirst kontaktiert.`},
+    rejected: {c:"var(--red)",  i:"✕",  h:"Diesmal leider nicht",               t:"Dein Angebot wurde nicht angenommen. Danke fürs Mitbieten!"}
+  }[s.offer_status];
+  app.innerHTML = `<div class="card result">
+    <div class="big" style="color:${view.c}">${view.i}</div>
+    <p class="hint" style="margin-top:16px">${esc(s.title)} · ${esc(s.maker)}</p>
+    <h2>${view.h}</h2>
+    <p class="price" style="color:${view.c}">${eur(s.amount)}</p>
+    <p>${view.t}</p>
+    <div class="linkbox" style="max-width:520px;margin:18px auto"><input id="sl" readonly value="${location.href}">${copyBtn("sl")}</div>
+    ${s.offer_status==="pending"&&s.product_status==="open"?`<a class="btn o" href="#/p/${s.product_id}">Gebot ändern</a>`:""}
+  </div>`;
+}
+
+/* ===== Auswertung (Hersteller) ===== */
+async function adminPage(id,key){
+  const d = await rpc("bo_admin_get",{p_id:id,p_key:key});
+  const p = d.product, offers = d.offers; // absteigend sortiert
+  const mine = store.get("bo_admin"); mine[id] = {key,title:p.title}; store.set("bo_admin",mine);
+  let mode = "top", topN = Math.min(p.capacity, offers.length), minAmt = +p.target_price*0.75;
+  if(p.status==="decided"){ topN = offers.filter(o=>o.status==="accepted").length; }
+
+  app.innerHTML = `
+  <div class="row" style="margin-bottom:16px;flex:none">
+    <div><p class="hint" style="margin:0">Hersteller-Auswertung</p><h2 style="margin:0">${esc(p.title)}</h2></div>
+    <div style="flex:none" class="row">
+      <span class="pill ${p.status==="open"?"g":p.status==="decided"?"n":"r"}">${{open:"Gebote offen",closed:"Gebote geschlossen",decided:"Entschieden"}[p.status]}</span>
+      ${p.status==="open"?`<button class="btn r" id="close" style="flex:none">Gebotsphase beenden</button>`:`<button class="btn o" id="reopen" style="flex:none">Wieder öffnen</button>`}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <label style="margin-top:0">Kunden-Link</label><div class="linkbox"><input id="cl" readonly value="${baseUrl()}#/p/${id}">${copyBtn("cl")}</div>
+  </div>
+  ${offers.length?`
+  <div class="card" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="flex:none;margin:0">Welche Angebote nimmst du an?</h3>
+      <div class="seg" style="flex:none"><button data-m="top" class="on">Höchstbietende</button><button data-m="min">Ab Betrag</button></div>
+    </div>
+    <div style="margin:18px 0 6px"><b id="ctlLabel"></b></div>
+    <input type="range" id="ctl">
+    <div class="chart" id="chart"></div>
+    <div class="grid g3" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="stat"><small>Angenommen</small><b id="sN"></b></div>
+      <div class="stat"><small>Umsatz</small><b id="sSum" style="color:var(--green-d)"></b></div>
+      <div class="stat"><small>Ø-Preis</small><b id="sAvg"></b></div>
+      <div class="stat"><small>Niedrigstes angenommenes</small><b id="sMin"></b></div>
+      <div class="stat"><small>vs. Wunschpreis × Stück</small><b id="sDiff"></b></div>
+    </div>
+    <div class="row" style="margin-top:18px;flex:none">
+      <button class="btn g" id="save" style="flex:none">Entscheidung speichern</button>
+      <button class="btn o" id="csv" style="flex:none">CSV exportieren</button>
+      <span class="hint" id="sm"></span>
+    </div>
+  </div>
+  <div class="card"><h3>Alle Gebote (${offers.length})</h3><div style="overflow-x:auto"><table>
+    <thead><tr><th>#</th><th>Name</th><th>E-Mail</th><th class="num">Gebot</th><th>Nachricht</th><th>Status</th></tr></thead>
+    <tbody id="tb"></tbody></table></div></div>`
+  :`<div class="card"><p class="hint">Noch keine Gebote. Teile den Kunden-Link!</p></div>`}`;
+
+  $("#close")&&($("#close").onclick=()=>setStatus("closed"));
+  $("#reopen")&&($("#reopen").onclick=()=>{ if(confirm("Wieder öffnen? Bisherige Entscheidungen werden zurückgesetzt.")) setStatus("open") });
+  async function setStatus(s){ try{await rpc("bo_admin_set_status",{p_id:id,p_key:key,p_status:s});route()}catch(e){alert(e.message)} }
+  if(!offers.length) return;
+
+  const ctl = $("#ctl"), max = +offers[0].amount;
+  const accepted = () => mode==="top" ? offers.slice(0,topN) : offers.filter(o=>+o.amount>=minAmt);
+  function setupCtl(){
+    document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+    if(mode==="top"){ctl.min=0;ctl.max=offers.length;ctl.step=1;ctl.value=topN}
+    else{ctl.min=0;ctl.max=Math.ceil(max);ctl.step=1;ctl.value=minAmt}
+    render();
+  }
+  function render(){
+    const acc = accepted(), ids = new Set(acc.map(o=>o.id));
+    const sum = acc.reduce((a,o)=>a+ +o.amount,0), n = acc.length;
+    $("#ctlLabel").textContent = mode==="top" ? `Die ${topN} höchsten Gebote annehmen (geplant: ${p.capacity} Stück)` : `Alle Gebote ab ${eur(minAmt)} annehmen`;
+    $("#sN").textContent = `${n} / ${offers.length}`;
+    $("#sSum").textContent = eur(sum);
+    $("#sAvg").textContent = n?eur(sum/n):"–";
+    $("#sMin").textContent = n?eur(acc[acc.length-1].amount):"–";
+    const diff = sum - n*p.target_price;
+    $("#sDiff").textContent = (diff>=0?"+":"")+eur(diff); $("#sDiff").style.color = diff>=0?"var(--green-d)":"var(--red-d)";
+    const top = Math.max(max,+p.target_price)*1.08;
+    $("#chart").innerHTML = offers.map(o=>`<b class="${ids.has(o.id)?"a":""}" style="height:${o.amount/top*100}%" title="${esc(o.name)}: ${eur(o.amount)}"></b>`).join("")
+      + `<div class="tline" style="bottom:${p.target_price/top*160+10}px"><span>Wunschpreis ${eur(p.target_price)}</span></div>`;
+    $("#tb").innerHTML = offers.map((o,i)=>{const a=ids.has(o.id);return `<tr class="${a?"acc":"rej"}">
+      <td>${i+1}</td><td>${esc(o.name)}</td><td><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></td>
+      <td class="num"><b>${eur(o.amount)}</b></td><td class="hint">${esc(o.message)}</td>
+      <td><span class="pill ${a?"g":"r"}">${a?"annehmen":"ablehnen"}</span>${o.status!=="pending"?` <span class="hint">(gespeichert: ${o.status==="accepted"?"angenommen":"abgelehnt"})</span>`:""}</td></tr>`}).join("");
+  }
+  ctl.oninput = () => { if(mode==="top") topN=+ctl.value; else minAmt=+ctl.value; render(); };
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;setupCtl()});
+  $("#save").onclick = async () => {
+    const acc = accepted();
+    if(!confirm(`${acc.length} Angebote annehmen und ${offers.length-acc.length} ablehnen? Die Bieter sehen das Ergebnis sofort auf ihrer Statusseite.`)) return;
+    try{ const n = await rpc("bo_admin_decide",{p_id:id,p_key:key,p_accepted:acc.map(o=>o.id)}); $("#sm").textContent=`Gespeichert: ${n} angenommen.`; setTimeout(route,800) }
+    catch(e){ alert(e.message) }
+  };
+  $("#csv").onclick = () => {
+    const ids = new Set(accepted().map(o=>o.id));
+    const rows = [["Rang","Name","E-Mail","Gebot","Nachricht","Auswahl","Datum"],
+      ...offers.map((o,i)=>[i+1,o.name,o.email,String(o.amount).replace(".",","),o.message||"",ids.has(o.id)?"annehmen":"ablehnen",fmtDate(o.created_at)])];
+    const csv = "﻿"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.download = `blind-offer-${p.title.replace(/\W+/g,"-")}.csv`; a.click();
+  };
+  setupCtl();
+}
+</script>
+</body>
+</html>
