@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BigBuy – Gemeinsam günstiger kaufen</title>
+<meta name="description" content="Hersteller nennen eine Zielmenge und einen Gruppenpreis. Machen genug Käufer mit, gilt der Preis für alle.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d1b2e'/><rect x='12' y='38' width='10' height='14' rx='2' fill='%23e8553d'/><rect x='27' y='28' width='10' height='24' rx='2' fill='%23e8553d'/><rect x='42' y='14' width='10' height='38' rx='2' fill='%232f9e74'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d1b2e; --ink-2:#3a374f; --muted:#6f6c80;
+    --bg:#f7f4ee; --card:#fffdf9; --line:#e5e0d5;
+    --hot:#e8553d; --hot-d:#c63f29; --hot-l:#fde3dd;
+    --go:#2f9e74; --go-d:#237b5a; --go-l:#dcf1e8;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif}
+  a{color:var(--hot-d)}
+  h1,h2,h3{font-family:"Archivo",sans-serif;font-weight:800;line-height:1.08;margin:0 0 .45em;letter-spacing:-.4px}
+  h1{font-size:clamp(2.2rem,5.4vw,3.8rem);letter-spacing:-1.2px}
+  h2{font-size:1.7rem} h3{font-size:1.2rem}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;max-width:1100px;margin:auto}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.45rem;letter-spacing:-.5px}
+  .logo i{display:inline-flex;align-items:flex-end;gap:3px;height:28px}
+  .logo i b{width:7px;border-radius:2px;background:var(--hot)}
+  .logo i b:nth-child(1){height:40%}.logo i b:nth-child(2){height:68%}.logo i b:nth-child(3){height:100%;background:var(--go)}
+  main{max-width:1100px;margin:auto;padding:8px 24px 64px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+  .grid{display:grid;gap:20px}
+  @media(min-width:860px){.g2{grid-template-columns:1.15fr .85fr}.g3{grid-template-columns:repeat(3,1fr)}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font:600 1rem "Archivo",system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:.15s;white-space:nowrap}
+  .btn.h{background:var(--hot);color:#fff}.btn.h:hover{background:var(--hot-d)}
+  .btn.g{background:var(--go);color:#fff}.btn.g:hover{background:var(--go-d)}
+  .btn.k{background:var(--ink);color:#fff}.btn.k:hover{background:var(--ink-2)}
+  .btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn.o:hover{border-color:var(--ink)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  label{display:block;font-weight:600;font-size:.92rem;margin:14px 0 6px}
+  input,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:inherit}
+  input:focus,textarea:focus{outline:2px solid var(--hot-l);border-color:var(--hot)}
+  .hint{color:var(--muted);font-size:.9rem}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
+  .pill.h{background:var(--hot-l);color:var(--hot-d)}.pill.g{background:var(--go-l);color:var(--go-d)}.pill.n{background:#ece8de;color:var(--muted)}
+
+  .hero{display:grid;gap:28px;align-items:center;padding:30px 0 34px}
+  @media(min-width:860px){.hero{grid-template-columns:1.2fr .8fr}}
+  .hero p{font-size:1.15rem;color:var(--muted);max-width:600px}
+  .hero em{font-style:normal;color:var(--hot)}
+  .demo{background:var(--ink);color:#fff;border-radius:20px;padding:24px}
+  .demo small{color:#b9b6c9}
+  .demo .old{text-decoration:line-through;color:#8f8ca3;font-size:1.2rem;margin-right:8px}
+  .demo .new{font-family:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;font-size:3rem;font-weight:700;color:#7ee2b8}
+  .demo .bar{background:#38354d}
+
+  .steps{counter-reset:s}.steps>div{counter-increment:s}
+  .steps>div::before{content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:9px;background:var(--hot);color:#fff;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
+
+  .bar{height:14px;border-radius:999px;background:#ece8de;overflow:hidden;position:relative}
+  .bar b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--hot),#f08a4b);transition:width .6s}
+  .bar.ok b{background:linear-gradient(90deg,var(--go),#45c08f)}
+  .bar-meta{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-top:6px}
+
+  .deals{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  .deal{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .deal:hover{transform:translateY(-2px);box-shadow:0 12px 30px -16px rgba(29,27,46,.4)}
+  .deal .img{aspect-ratio:16/9;background:var(--hot-l) center/cover no-repeat;display:grid;place-items:center;font-size:2.4rem}
+  .deal .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .deal h3{margin:0}
+  .prices{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .prices .old{text-decoration:line-through;color:var(--muted)}
+  .prices .new{font-family:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:1.7rem;color:var(--go-d)}
+  .prices .save{font-size:.8rem;font-weight:700;color:#fff;background:var(--hot);padding:2px 8px;border-radius:6px}
+
+  .product-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--hot-l)}
+  .bigprice{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+  .bigprice .old{text-decoration:line-through;color:var(--muted);font-size:1.3rem}
+  .bigprice .new{font-family:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:3.2rem;line-height:1;color:var(--go-d)}
+  .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;width:max-content}
+  .qty button{border:0;background:transparent;width:46px;height:46px;font-size:1.4rem;cursor:pointer}
+  .qty button:hover{background:#f2eee5}
+  .qty input{width:70px;border:0;border-radius:0;text-align:center;font-size:1.2rem;font-weight:700;padding:0;height:46px}
+  .total{font-size:1.05rem;margin-top:10px}
+  .total b{font-family:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;font-size:1.4rem}
+  .msg{padding:12px 14px;border-radius:10px;margin-top:14px}
+  .msg.err{background:var(--hot-l);color:var(--hot-d)}.msg.ok{background:var(--go-l);color:var(--go-d)}
+  .linkbox{display:flex;gap:8px;margin-top:6px}.linkbox input{font-size:.85rem}
+  .stat{padding:16px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .stat small{color:var(--muted);display:block}.stat b{font-family:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;font-size:1.7rem}
+  .count{font-family:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)} th{color:var(--muted);font-weight:500}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .result{text-align:center;padding:40px 24px}
+  .result .big{font-size:4rem;line-height:1}
+  .preview{background:var(--hot-l);border-color:transparent}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
+  .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--hot);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#/"><i><b></b><b></b><b></b></i>BigBuy</a>
+  <a class="btn o" href="#/neu">Aktion starten</a>
+</header>
+<main id="app"><div class="spin"></div></main>
+<footer>BigBuy · Viele kleine Käufer = ein großer Kunde</footer>
+
+<script>
+/* ===== Konfiguration ===== */
+const SUPABASE_URL = "https://ikjcmqlafpynogzirndz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy";
+
+/* ===== Helfer ===== */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const eur = n => Number(n).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const num = n => Number(n).toLocaleString("de-DE");
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = d => new Date(d).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+const pct = (a,b) => Math.min(100, b ? a/b*100 : 0);
+const saving = (o,n) => Math.round((1 - n/o)*100);
+const baseUrl = () => location.href.split("#")[0];
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+function left(d){
+  const ms = new Date(d) - Date.now(); if(ms<=0) return "beendet";
+  const h = Math.floor(ms/36e5), days = Math.floor(h/24);
+  return days>=2 ? `noch ${days} Tage` : h>=1 ? `noch ${h} Std.` : `noch ${Math.max(1,Math.floor(ms/6e4))} Min.`;
+}
+const STATUS = {
+  open:      {p:"h", t:"läuft"},
+  reached:   {p:"g", t:"Ziel erreicht ✓"},
+  success:   {p:"g", t:"erfolgreich"},
+  failed:    {p:"n", t:"Ziel verfehlt"},
+  cancelled: {p:"n", t:"abgesagt"}
+};
+async function rpc(fn,args){
+  let res;
+  try{
+    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",
+      headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify(args||{})});
+  }catch(e){throw new Error("network: "+e.message)}
+  const txt = await res.text(); let data=null; try{data=txt?JSON.parse(txt):null}catch{}
+  if(!res.ok) throw new Error((data&&(data.message||data.hint))||`Fehler ${res.status}`);
+  return data;
+}
+function copyBtn(id){return `<button class="btn o" type="button" onclick="navigator.clipboard.writeText(document.getElementById('${id}').value);this.textContent='Kopiert ✓'">Kopieren</button>`}
+const bar = (a,b) => `<div class="bar ${a>=b?"ok":""}"><b style="width:${pct(a,b)}%"></b></div>`;
+const loading = () => app.innerHTML = '<div class="spin"></div>';
+const fail = e => app.innerHTML = `<div class="card"><h2>Hoppla</h2><p class="msg err">${/fetch|network/i.test(e.message||"")?"Keine Verbindung zur Datenbank. Läuft die Seite in einer Vorschau, bitte direkt im Browser öffnen. Sonst Internetverbindung prüfen und neu laden.":esc(e.message||e)}</p><a class="btn o" href="#/">Zur Startseite</a></div>`;
+
+/* ===== Router ===== */
+const routes = {"":home,"neu":createPage,"a":dealPage,"z":pledgePage,"admin":adminPage};
+function route(){
+  const [name,...args] = location.hash.replace(/^#\/?/,"").split("/");
+  loading(); window.scrollTo(0,0);
+  (routes[name]||home)(...args).catch(fail);
+}
+addEventListener("hashchange",route); route();
+
+/* ===== Startseite ===== */
+async function home(){
+  const list = await rpc("bb_list_deals");
+  const mine = Object.entries(store.get("bb_admin"));
+  const myPledges = Object.values(store.get("bb_pledges"));
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>Allein zahlst du 100&nbsp;€.<br><em>Zusammen 60&nbsp;€.</em></h1>
+      <p>Hersteller nennen eine Zielmenge und einen Gruppenpreis. Sagen bis zum Stichtag genug Leute zu, bekommen <b>alle</b> den günstigen Preis. Wird das Ziel verfehlt, zahlt niemand etwas.</p>
+      <div class="row" style="flex:none;margin-top:18px"><a class="btn h" style="flex:none" href="#aktionen">Aktionen ansehen</a><a class="btn o" style="flex:none" href="#/neu">Ich bin Hersteller</a></div>
+    </div>
+    <div class="demo">
+      <small>Beispiel</small>
+      <div style="font-weight:700;font-size:1.15rem;margin:4px 0 10px">Akku-Bohrschrauber Pro</div>
+      <div><span class="old">100,00 €</span><span class="new">60,00 €</span></div>
+      <div class="bar" style="margin-top:14px"><b style="width:73%"></b></div>
+      <div class="bar-meta" style="color:#b9b6c9"><span><b style="color:#fff">7.312</b> von 10.000 Stück</span><span>noch 9 Tage</span></div>
+    </div>
+  </section>
+  <section class="grid g3 steps" style="margin-bottom:34px">
+    <div class="card"><h3>Hersteller setzt das Ziel</h3><p class="hint">z. B. „Ab 10.000 Bestellungen kostet es 60 € statt 100 €.“</p></div>
+    <div class="card"><h3>Käufer sagen zu</h3><p class="hint">Du reservierst deine Stückzahl. Jetzt zahlst du nichts und kannst bis zum Ende ändern.</p></div>
+    <div class="card"><h3>Ziel erreicht?</h3><p class="hint">Dann gilt der Gruppenpreis für alle, der Hersteller meldet sich. Sonst verfällt alles.</p></div>
+  </section>
+  ${mine.length?`<section class="card" style="margin-bottom:20px"><h3>Deine Aktionen (Hersteller)</h3>
+    ${mine.map(([id,v])=>`<p style="margin:6px 0"><a href="#/admin/${id}/${v.key}">${esc(v.title)} – zur Übersicht →</a></p>`).join("")}</section>`:""}
+  ${myPledges.length?`<section class="card" style="margin-bottom:20px"><h3>Deine Zusagen</h3>
+    ${myPledges.map(v=>`<p style="margin:6px 0"><a href="#/z/${v.id}">${esc(v.title)} – Status ansehen →</a></p>`).join("")}</section>`:""}
+  <h2 id="aktionen" style="margin-top:8px">Aktuelle Aktionen</h2>
+  ${list.length?`<div class="deals">${list.map(d=>{const s=STATUS[d.status];return `
+    <a class="deal" href="#/a/${d.id}">
+      <div class="img" ${d.image_url?`style="background-image:url('${esc(d.image_url)}')"`:""}>${d.image_url?"":"📦"}</div>
+      <div class="body">
+        <div class="row" style="flex:none;justify-content:space-between"><span class="hint" style="flex:none">${esc(d.maker)}</span><span class="pill ${s.p}" style="flex:none">${s.t}</span></div>
+        <h3>${esc(d.title)}</h3>
+        <div class="prices"><span class="old">${eur(d.normal_price)}</span><span class="new">${eur(d.group_price)}</span><span class="save">−${saving(d.normal_price,d.group_price)} %</span></div>
+        <div style="margin-top:auto">${bar(d.pledged,d.target_qty)}
+        <div class="bar-meta"><span><b class="count">${num(d.pledged)}</b> von ${num(d.target_qty)} Stück</span><span>${left(d.deadline)}</span></div></div>
+      </div>
+    </a>`}).join("")}</div>`
+  :`<div class="card"><p class="hint" style="margin:0">Gerade läuft keine Aktion. <a href="#/neu">Starte die erste.</a></p></div>`}`;
+  const a = document.querySelector('a[href="#aktionen"]');
+  if(a) a.onclick = e => { e.preventDefault(); $("#aktionen").scrollIntoView({behavior:"smooth"}) };
+}
+
+/* ===== Aktion anlegen (Hersteller) ===== */
+async function createPage(){
+  const def = new Date(Date.now()+14*864e5); def.setMinutes(0,0,0);
+  const local = new Date(def - def.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  app.innerHTML = `
+  <div class="grid g2">
+  <form class="card" id="f">
+    <h2>Aktion starten</h2>
+    <p class="hint">Du nennst Normalpreis, Gruppenpreis und wie viele Stück zusammenkommen müssen.</p>
+    <label>Produktname *</label><input name="title" required maxlength="120" placeholder="z. B. Akku-Bohrschrauber Pro">
+    <label>Hersteller / Anbieter *</label><input name="maker" required maxlength="120" placeholder="z. B. Werkzeug Müller GmbH">
+    <label>Beschreibung</label><textarea name="description" rows="4" maxlength="4000" placeholder="Was bekommen die Käufer? Lieferzeit, Versand, Garantie …"></textarea>
+    <label>Bild-URL</label><input name="image_url" type="url" placeholder="https://…">
+    <div class="row">
+      <div><label>Normalpreis *</label><input name="normal_price" type="number" min="0.01" step="0.01" required placeholder="100"></div>
+      <div><label>Gruppenpreis *</label><input name="group_price" type="number" min="0.01" step="0.01" required placeholder="60"></div>
+    </div>
+    <div class="row">
+      <div><label>Zielmenge (Stück) *</label><input name="target_qty" type="number" min="1" step="1" required placeholder="10000"></div>
+      <div><label>Max. pro Person</label><input name="max_per_person" type="number" min="1" step="1" value="10"></div>
+    </div>
+    <label>Ende der Aktion *</label><input name="deadline" type="datetime-local" required value="${local}">
+    <button class="btn h" style="margin-top:16px;width:100%">Aktion veröffentlichen</button>
+    <div id="m"></div>
+  </form>
+  <div class="card preview" id="pv"></div>
+  </div>`;
+  const f = $("#f");
+  const pv = () => {
+    const g = new FormData(f), o=+g.get("normal_price")||100, n=+g.get("group_price")||60, q=+g.get("target_qty")||10000;
+    $("#pv").innerHTML = `<h3>So sehen es die Käufer</h3>
+      <p class="hint" style="margin:0">${esc(g.get("maker")||"Dein Unternehmen")}</p>
+      <h2 style="margin:2px 0 6px">${esc(g.get("title")||"Dein Produkt")}</h2>
+      <div class="prices"><span class="old">${eur(o)}</span><span class="new">${eur(n)}</span>${n<o?`<span class="save">−${saving(o,n)} %</span>`:""}</div>
+      <div style="margin-top:14px">${bar(0,q)}<div class="bar-meta"><span>0 von ${num(q)} Stück</span><span>${g.get("deadline")?left(g.get("deadline")):""}</span></div></div>
+      ${n>=o?`<p class="msg err">Der Gruppenpreis muss unter dem Normalpreis liegen.</p>`:
+      `<p style="margin-top:18px">Wird das Ziel erreicht, verkaufst du mindestens <b>${num(q)} Stück</b> für zusammen <b>${eur(q*n)}</b>.</p>`}
+      <p class="hint">Du bekommst einen geheimen Link. Dort siehst du alle Zusagen mit Name, E-Mail und Stückzahl und kannst sie als Liste herunterladen.</p>`;
+  };
+  f.oninput = pv; pv();
+  f.onsubmit = async e => {
+    e.preventDefault(); const g = new FormData(f), b = f.querySelector("button");
+    b.disabled = true;
+    try{
+      const r = await rpc("bb_create_deal",{
+        p_title:g.get("title"), p_maker:g.get("maker"), p_description:g.get("description"), p_image_url:g.get("image_url"),
+        p_normal_price:+g.get("normal_price"), p_group_price:+g.get("group_price"), p_target_qty:+g.get("target_qty"),
+        p_max_per_person:+g.get("max_per_person")||10, p_deadline:new Date(g.get("deadline")).toISOString()});
+      const {id,admin_key} = r[0];
+      const mine = store.get("bb_admin"); mine[id] = {key:admin_key,title:g.get("title")}; store.set("bb_admin",mine);
+      app.innerHTML = `<div class="card"><h2>Aktion ist online ✓</h2>
+        <label>Link für Käufer (teilen)</label><div class="linkbox"><input id="l1" readonly value="${baseUrl()}#/a/${id}">${copyBtn("l1")}</div>
+        <label style="color:var(--hot-d)">Dein geheimer Hersteller-Link (nicht teilen, gut aufbewahren!)</label>
+        <div class="linkbox"><input id="l2" readonly value="${baseUrl()}#/admin/${id}/${admin_key}">${copyBtn("l2")}</div>
+        <div class="row" style="margin-top:20px;flex:none"><a class="btn k" style="flex:none" href="#/admin/${id}/${admin_key}">Zur Übersicht</a><a class="btn o" style="flex:none" href="#/a/${id}">Käuferansicht</a></div></div>`;
+    }catch(err){$("#m").innerHTML=`<p class="msg err">${esc(err.message)}</p>`;b.disabled=false}
+  };
+}
+
+/* ===== Aktionsseite (Käufer) ===== */
+async function dealPage(id){
+  const r = await rpc("bb_get_deal",{p_id:id}); if(!r.length) throw new Error("Aktion nicht gefunden.");
+  const d = r[0], s = STATUS[d.status], open = d.status==="open"||d.status==="reached";
+  const mine = store.get("bb_pledges")[id];
+  const missing = Math.max(0, d.target_qty - d.pledged);
+  app.innerHTML = `
+  <div class="grid g2">
+    <div class="card">
+      ${d.image_url?`<img class="product-img" src="${esc(d.image_url)}" alt="">`:""}
+      <div class="row" style="flex:none;justify-content:space-between;margin-top:14px"><span class="hint" style="flex:none">${esc(d.maker)}</span><span class="pill ${s.p}" style="flex:none">${s.t}</span></div>
+      <h1 style="font-size:2.4rem;margin-top:6px">${esc(d.title)}</h1>
+      <div class="bigprice"><span class="old">${eur(d.normal_price)}</span><span class="new">${eur(d.group_price)}</span><span class="pill h">−${saving(d.normal_price,d.group_price)} % in der Gruppe</span></div>
+      ${bar(d.pledged,d.target_qty)}
+      <div class="bar-meta"><span><b class="count" style="color:var(--ink)">${num(d.pledged)}</b> von ${num(d.target_qty)} Stück · ${num(d.buyers)} Käufer</span><span>${left(d.deadline)}</span></div>
+      <p class="hint" style="margin-top:6px">${d.status==="open"?`Es fehlen noch <b>${num(missing)} Stück</b>. Ende: ${fmtDate(d.deadline)}`
+        : d.status==="reached"?`Ziel erreicht! Du kannst bis ${fmtDate(d.deadline)} noch mitmachen.`
+        : d.status==="success"?"Die Aktion war erfolgreich. Der Hersteller meldet sich bei allen Teilnehmern."
+        : d.status==="failed"?"Das Ziel wurde nicht erreicht. Niemand muss etwas bezahlen."
+        : "Der Hersteller hat die Aktion abgesagt. Niemand muss etwas bezahlen."}</p>
+      ${d.description?`<p style="white-space:pre-line;margin-top:18px">${esc(d.description)}</p>`:""}
+    </div>
+    <form class="card" id="f">
+      ${open?`
+      <h2>Ich bin dabei</h2>
+      <p class="hint">Du reservierst deine Stückzahl zum Gruppenpreis. <b>Jetzt zahlst du nichts.</b> Erst wenn das Ziel erreicht ist, meldet sich der Hersteller mit den Zahlungs- und Lieferdaten.</p>
+      <label>Stückzahl</label>
+      <div class="qty"><button type="button" data-d="-1">−</button><input name="qty" type="number" min="1" max="${d.max_per_person}" value="1"><button type="button" data-d="1">+</button></div>
+      <p class="hint" style="margin:6px 0 0">Höchstens ${d.max_per_person} Stück pro Person</p>
+      <div class="total" id="tot"></div>
+      <label>Name *</label><input name="name" required maxlength="80">
+      <label>E-Mail *</label><input name="email" type="email" required maxlength="200">
+      <p class="hint">Mit derselben E-Mail kannst du deine Zusage später ändern.</p>
+      <button class="btn h" style="margin-top:14px;width:100%">Mitmachen</button>
+      <div id="m"></div>`
+      :`<h2>Aktion beendet</h2><p class="hint">Hier sind keine Zusagen mehr möglich.</p><a class="btn o" href="#/">Andere Aktionen ansehen</a>`}
+      ${mine?`<p class="msg ok">Du bist schon dabei. <a href="#/z/${mine.id}">Deine Zusage ansehen →</a></p>`:""}
+    </form>
+  </div>`;
+  if(!open) return;
+  const q = document.querySelector('input[name=qty]');
+  const tot = () => { const n = Math.max(1,Math.min(d.max_per_person,+q.value||1));
+    $("#tot").innerHTML = `Zusammen <b>${eur(n*d.group_price)}</b> <span class="hint">statt ${eur(n*d.normal_price)} – du sparst ${eur(n*(d.normal_price-d.group_price))}</span>`; };
+  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>{q.value=Math.max(1,Math.min(d.max_per_person,(+q.value||1)+ +b.dataset.d));tot()});
+  q.oninput = tot; tot();
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); const g = new FormData(e.target), b = e.target.querySelector("button[type=submit],button:not([type])");
+    b.disabled = true;
+    try{
+      const pid = await rpc("bb_pledge",{p_deal_id:id,p_name:g.get("name"),p_email:g.get("email"),p_qty:+g.get("qty")});
+      const p = store.get("bb_pledges"); p[id] = {id:pid,title:d.title}; store.set("bb_pledges",p);
+      location.hash = `#/z/${pid}`;
+    }catch(err){$("#m").innerHTML=`<p class="msg err">${esc(err.message)}</p>`;b.disabled=false}
+  };
+}
+
+/* ===== Zusage (Käufer) ===== */
+async function pledgePage(pid){
+  const r = await rpc("bb_pledge_status",{p_pledge_id:pid});
+  if(!r.length){ const p=store.get("bb_pledges"); for(const k in p) if(p[k].id===pid) delete p[k]; store.set("bb_pledges",p); throw new Error("Zusage nicht gefunden – vielleicht wurde sie zurückgezogen."); }
+  const z = r[0], open = z.status==="open"||z.status==="reached";
+  const view = {
+    open:      {c:"var(--hot)", i:"⏳", h:"Du bist dabei!", t:`Es fehlen noch ${num(Math.max(0,z.target_qty-z.pledged))} Stück bis zum Gruppenpreis. Teile die Aktion, damit es klappt.`},
+    reached:   {c:"var(--go)",  i:"🎉", h:"Ziel erreicht!", t:`Der Gruppenpreis gilt. Nach dem Ende (${fmtDate(z.deadline)}) meldet sich ${esc(z.maker)} bei dir.`},
+    success:   {c:"var(--go)",  i:"✓",  h:"Geschafft – Gruppenpreis!", t:`${esc(z.maker)} meldet sich per E-Mail mit Zahlungs- und Lieferdaten.`},
+    failed:    {c:"var(--muted)",i:"✕", h:"Ziel leider verfehlt", t:"Es sind nicht genug Zusagen zusammengekommen. Du musst nichts bezahlen."},
+    cancelled: {c:"var(--muted)",i:"✕", h:"Aktion abgesagt", t:"Der Hersteller hat die Aktion abgesagt. Du musst nichts bezahlen."}
+  }[z.status];
+  app.innerHTML = `<div class="card result">
+    <div class="big" style="color:${view.c}">${view.i}</div>
+    <p class="hint" style="margin-top:16px">${esc(z.title)} · ${esc(z.maker)}</p>
+    <h2>${view.h}</h2>
+    <p style="font-size:1.15rem"><b>${z.qty} Stück</b> × ${eur(z.group_price)} = <b class="count" style="font-size:1.6rem;color:var(--go-d)">${eur(z.qty*z.group_price)}</b></p>
+    <div style="max-width:460px;margin:0 auto">${bar(z.pledged,z.target_qty)}<div class="bar-meta"><span>${num(z.pledged)} von ${num(z.target_qty)} Stück</span><span>${left(z.deadline)}</span></div></div>
+    <p>${view.t}</p>
+    <label style="max-width:520px;margin:18px auto 0;text-align:left">Link zur Aktion (zum Teilen)</label>
+    <div class="linkbox" style="max-width:520px;margin:6px auto 18px"><input id="sl" readonly value="${baseUrl()}#/a/${z.deal_id}">${copyBtn("sl")}</div>
+    ${open?`<div class="row" style="justify-content:center;flex:none"><a class="btn o" style="flex:none" href="#/a/${z.deal_id}">Stückzahl ändern</a><button class="btn o" style="flex:none" id="cx">Zusage zurückziehen</button></div>`:""}
+  </div>`;
+  if($("#cx")) $("#cx").onclick = async () => {
+    if(!confirm("Zusage wirklich zurückziehen?")) return;
+    try{ await rpc("bb_cancel_pledge",{p_pledge_id:pid}); const p=store.get("bb_pledges"); delete p[z.deal_id]; store.set("bb_pledges",p); location.hash=`#/a/${z.deal_id}` }
+    catch(e){ alert(e.message) }
+  };
+}
+
+/* ===== Übersicht (Hersteller) ===== */
+async function adminPage(id,key){
+  const r = await rpc("bb_admin_get",{p_id:id,p_key:key});
+  const d = r.deal, list = r.pledges, s = STATUS[d.eff_status];
+  const mine = store.get("bb_admin"); mine[id] = {key,title:d.title}; store.set("bb_admin",mine);
+  const live = d.eff_status==="open"||d.eff_status==="reached";
+  app.innerHTML = `
+  <div class="row" style="margin-bottom:16px;flex:none;justify-content:space-between">
+    <div style="flex:none"><p class="hint" style="margin:0">Hersteller-Übersicht</p><h2 style="margin:0">${esc(d.title)}</h2></div>
+    <span class="pill ${s.p}" style="flex:none">${s.t}</span>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    ${bar(d.pledged,d.target_qty)}
+    <div class="bar-meta"><span><b class="count" style="color:var(--ink)">${num(d.pledged)}</b> von ${num(d.target_qty)} Stück (${Math.floor(pct(d.pledged,d.target_qty))} %)</span><span>${left(d.deadline)} · Ende ${fmtDate(d.deadline)}</span></div>
+    <div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="stat"><small>Käufer</small><b>${num(list.length)}</b></div>
+      <div class="stat"><small>Stück zugesagt</small><b>${num(d.pledged)}</b></div>
+      <div class="stat"><small>Umsatz zum Gruppenpreis</small><b style="color:var(--go-d)">${eur(d.pledged*d.group_price)}</b></div>
+      <div class="stat"><small>Fehlt noch</small><b>${num(Math.max(0,d.target_qty-d.pledged))}</b></div>
+    </div>
+    <label>Link für Käufer</label><div class="linkbox"><input id="cl" readonly value="${baseUrl()}#/a/${id}">${copyBtn("cl")}</div>
+    <div class="row" style="margin-top:18px;flex:none">
+      ${live&&d.pledged>=d.target_qty?`<button class="btn g" style="flex:none" id="win">Jetzt abschließen (erfolgreich)</button>`:""}
+      ${live?`<button class="btn o" style="flex:none" id="cancel">Aktion absagen</button>`:""}
+      ${d.status!=="open"&&new Date(d.deadline)>Date.now()?`<button class="btn o" style="flex:none" id="reopen">Wieder öffnen</button>`:""}
+      ${list.length?`<button class="btn o" style="flex:none" id="csv">Liste herunterladen (CSV)</button>`:""}
+    </div>
+  </div>
+  <div class="card"><h3>Zusagen (${list.length})</h3>
+    ${list.length?`<div style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>Name</th><th>E-Mail</th><th class="num">Stück</th><th class="num">Betrag</th><th>Datum</th></tr></thead>
+      <tbody>${list.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></td>
+        <td class="num"><b>${p.qty}</b></td><td class="num">${eur(p.qty*d.group_price)}</td><td class="hint">${fmtDate(p.updated_at)}</td></tr>`).join("")}</tbody>
+    </table></div>`:`<p class="hint">Noch keine Zusagen. Teile den Käufer-Link!</p>`}
+  </div>`;
+  const set = async (st,msg) => { if(msg&&!confirm(msg)) return; try{ await rpc("bb_admin_set_status",{p_id:id,p_key:key,p_status:st}); route() }catch(e){ alert(e.message) } };
+  $("#win")&&($("#win").onclick=()=>set("success","Aktion jetzt erfolgreich abschließen? Danach sind keine Zusagen mehr möglich."));
+  $("#cancel")&&($("#cancel").onclick=()=>set("cancelled","Aktion wirklich absagen? Alle Käufer sehen dann „abgesagt“."));
+  $("#reopen")&&($("#reopen").onclick=()=>set("open"));
+  $("#csv")&&($("#csv").onclick=()=>{
+    const rows=[["Nr","Name","E-Mail","Stück","Betrag","Datum"],...list.map((p,i)=>[i+1,p.name,p.email,p.qty,(p.qty*d.group_price).toFixed(2).replace(".",","),fmtDate(p.updated_at)])];
+    const csv="﻿"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+    a.download=`bigbuy-${d.title.replace(/\W+/g,"-")}.csv`; a.click();
+  });
+}
+</script>
+</body>
+</html>
