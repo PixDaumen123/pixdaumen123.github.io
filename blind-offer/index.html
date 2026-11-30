@@ -6,28 +6,29 @@
 <title>Blind-Offer – Du nennst den Preis</title>
 <meta name="description" content="Biete verdeckt, was dir ein Produkt wert ist. Der Hersteller entscheidet, welche Angebote er annimmt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --green:#5B7F64; --green-d:#46644F; --green-l:#E3EBE2;
-    --red:#A4554F;   --red-d:#874440;   --red-l:#F1E1DE;
-    --bg:#F3F0E8; --card:#FBFAF6; --ink:#23251F; --muted:#6E7068; --line:#DDD8CC;
+    --green:#0E6F73; --green-d:#0A5357; --green-l:#DDEFEF;
+    --red:#7A3E6E;   --red-d:#5E2E55;   --red-l:#F0E3EE;
+    --gold:#D9A441;
+    --bg:#EDF0F4; --card:#FFFFFF; --ink:#141B2D; --muted:#5D6578; --line:#D5DAE3;
     --r:14px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif}
   a{color:var(--green-d)}
-  h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.15;margin:0 0 .4em}
+  h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:700;line-height:1.15;margin:0 0 .4em}
   h1{font-size:clamp(2rem,5vw,3.2rem)} h2{font-size:1.8rem} h3{font-size:1.3rem}
-  header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;max-width:1080px;margin:auto}
-  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:"DM Serif Display",serif;font-size:1.5rem}
+  header{border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;padding:18px 24px;max-width:1080px;margin:auto}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:"Fraunces",serif;font-size:1.5rem}
   .logo i{display:inline-flex;width:34px;height:34px;border-radius:50%;overflow:hidden}
   .logo i b{flex:1} .logo i b:first-child{background:var(--green)} .logo i b:last-child{background:var(--red)}
   main{max-width:1080px;margin:auto;padding:8px 24px 64px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
   .grid{display:grid;gap:20px}
   @media(min-width:820px){.g2{grid-template-columns:1.1fr .9fr}.g3{grid-template-columns:repeat(3,1fr)}}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:500 1rem "DM Sans";cursor:pointer;text-decoration:none;transition:.15s}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:500 1rem "Space Grotesk";cursor:pointer;text-decoration:none;transition:.15s}
   .btn.g{background:var(--green);color:#fff} .btn.g:hover{background:var(--green-d)}
   .btn.r{background:var(--red);color:#fff}   .btn.r:hover{background:var(--red-d)}
   .btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)} .btn.o:hover{border-color:var(--ink)}
@@ -39,25 +40,25 @@
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   .row>*{flex:1}
   .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:500}
-  .pill.g{background:var(--green-l);color:var(--green-d)} .pill.r{background:var(--red-l);color:var(--red-d)} .pill.n{background:#ECE8DD;color:var(--muted)}
+  .pill.g{background:var(--green-l);color:var(--green-d)} .pill.r{background:var(--red-l);color:var(--red-d)} .pill.n{background:#E3E7EE;color:var(--muted)}
   .hero{padding:36px 0 28px}
   .hero p{font-size:1.15rem;color:var(--muted);max-width:640px}
   .split{display:flex;height:8px;border-radius:8px;overflow:hidden;margin:18px 0 4px;max-width:260px}
   .split b{flex:1}.split b:first-child{background:var(--green)}.split b:last-child{background:var(--red)}
   .steps{counter-reset:s} .steps div{counter-increment:s}
-  .steps div::before{content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
+  .steps div::before{content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
   .product-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--green-l)}
   .plist a{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;padding:12px;border-radius:10px}
   .plist a:hover{background:var(--green-l)}
   .plist img,.plist .ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--green-l);flex:none}
-  .price{font-family:"DM Serif Display",serif;font-size:2.2rem}
-  .amount-in{position:relative}.amount-in input{font-size:1.6rem;padding-right:40px;font-family:"DM Serif Display",serif}
+  .price{font-family:"Fraunces",serif;font-size:2.2rem}
+  .amount-in{position:relative}.amount-in input{font-size:1.6rem;padding-right:40px;font-family:"Fraunces",serif}
   .amount-in span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--muted)}
   .msg{padding:12px 14px;border-radius:10px;margin-top:14px}
   .msg.err{background:var(--red-l);color:var(--red-d)} .msg.ok{background:var(--green-l);color:var(--green-d)}
   .linkbox{display:flex;gap:8px;margin-top:6px}.linkbox input{font-size:.85rem}
   .stat{padding:16px;border-radius:12px;background:#fff;border:1px solid var(--line)}
-  .stat small{color:var(--muted);display:block} .stat b{font-family:"DM Serif Display",serif;font-size:1.7rem;font-weight:400}
+  .stat small{color:var(--muted);display:block} .stat b{font-family:"Fraunces",serif;font-size:1.7rem;font-weight:400}
   .chart{display:flex;align-items:flex-end;gap:2px;height:180px;padding:10px 0;position:relative;border-bottom:1px solid var(--line)}
   .chart b{flex:1;min-width:2px;border-radius:3px 3px 0 0;background:var(--red);opacity:.85}
   .chart b.a{background:var(--green)}
