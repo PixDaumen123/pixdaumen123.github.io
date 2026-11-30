@@ -1,0 +1,140 @@
+(() => {
+  const API = window.MYLOFT.api;
+  const $ = (s) => document.querySelector(s);
+  const TZ = "Europe/Berlin";
+  const state = { cfg: null, date: null, dur: 120, start: null, avail: null };
+  const fmt = (d, o) => new Intl.DateTimeFormat("de-DE", { timeZone: TZ, ...o }).format(d);
+  const eur = (c) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const durLabel = (m) => (m % 60 ? (m / 60).toLocaleString("de-DE") : m / 60) + " Std.";
+  const msg = (t, type = "err") => { const el = $("#bkMsg"); el.textContent = t; el.className = `msg show ${type}`; };
+  const clearMsg = () => ($("#bkMsg").className = "msg");
+
+  async function api(action, opts = {}) {
+    const r = opts.body
+      ? await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...opts.body }) })
+      : await fetch(`${API}?action=${action}${opts.q ? "&" + opts.q : ""}`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Verbindungsfehler");
+    return d;
+  }
+
+  function renderDays() {
+    const box = $("#days"); box.innerHTML = "";
+    const now = new Date();
+    for (let i = 0; i < Math.min(state.cfg.horizon_days, 60); i++) {
+      const d = new Date(now.getTime() + i * 86400e3);
+      const iso = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "day"; b.dataset.date = iso;
+      b.innerHTML = `<small>${fmt(d, { weekday: "short" })}</small><b>${fmt(d, { day: "2-digit" })}</b><small>${fmt(d, { month: "short" })}</small>`;
+      b.onclick = () => selectDate(iso);
+      box.appendChild(b);
+    }
+  }
+  function renderDurs() {
+    const box = $("#durs"); box.innerHTML = "";
+    const opts = [60, 90, 120, 180, 240, 360, 480].filter((m) => m >= state.cfg.min_minutes && m <= state.cfg.max_minutes);
+    if (!opts.includes(state.dur)) state.dur = opts[0];
+    opts.forEach((m) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (m === state.dur ? " on" : ""); b.textContent = durLabel(m);
+      b.onclick = () => { state.dur = m; state.start = null; renderDurs(); renderTimes(); summary(); };
+      box.appendChild(b);
+    });
+  }
+  async function selectDate(iso) {
+    state.date = iso; state.start = null; clearMsg();
+    document.querySelectorAll(".day").forEach((d) => d.classList.toggle("on", d.dataset.date === iso));
+    $("#times").innerHTML = '<p class="empty">Lade freie Zeiten …</p>';
+    try { state.avail = await api("availability", { q: "date=" + iso }); renderTimes(); }
+    catch (e) { $("#times").innerHTML = `<p class="empty">${e.message}</p>`; }
+    summary();
+  }
+  function renderTimes() {
+    const box = $("#times");
+    if (!state.avail) return;
+    box.innerHTML = "";
+    const { open_hour, close_hour } = state.cfg;
+    const openFrom = new Date(state.avail.open_from).getTime();
+    const earliest = new Date(state.avail.earliest).getTime();
+    const busy = state.avail.busy.map((b) => [new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()]);
+    let count = 0;
+    for (let m = open_hour * 60; m + state.dur <= close_hour * 60; m += 30) {
+      const s = openFrom + (m - open_hour * 60) * 60e3, e = s + state.dur * 60e3;
+      const free = s >= earliest && !busy.some(([bs, be]) => s < be && e > bs);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "time" + (state.start === m ? " on" : ""); b.textContent = hm(m);
+      if (!free) b.disabled = true; else count++;
+      b.onclick = () => { state.start = m; renderTimes(); summary(); };
+      box.appendChild(b);
+    }
+    if (!count) box.innerHTML = '<p class="empty">An diesem Tag ist für diese Dauer leider nichts mehr frei.</p>';
+  }
+  function summary() {
+    const c = state.cfg;
+    $("#s-date").textContent = state.date ? fmt(new Date(state.date + "T12:00:00Z"), { weekday: "short", day: "2-digit", month: "long" }) : "–";
+    $("#s-time").textContent = state.start != null ? `${hm(state.start)} – ${hm(state.start + state.dur)} Uhr` : "–";
+    $("#s-dur").textContent = durLabel(state.dur);
+    $("#s-total").textContent = eur(Math.round((c.price_per_hour_cents * state.dur) / 60));
+  }
+  function validate() {
+    const f = $("#bkForm");
+    if (!state.date || state.start == null) return "Bitte wähle Datum und Startzeit.";
+    if (!f.name.value.trim()) return "Bitte gib deinen Namen an.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())) return "Bitte gib eine gültige E-Mail an.";
+    if (!$("#c-terms").checked || !$("#c-nowd").checked) return "Bitte bestätige AGB und den Hinweis zum Widerrufsrecht.";
+    return null;
+  }
+  function payload() {
+    const f = $("#bkForm");
+    return {
+      date: state.date, start_min: state.start, minutes: state.dur,
+      name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
+      persons: f.persons.value, purpose: f.purpose.value, note: f.note.value.trim(),
+      accepted_terms: $("#c-terms").checked, accepted_no_withdrawal: $("#c-nowd").checked,
+    };
+  }
+  function loadPayPal(clientId) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=EUR&intent=capture&locale=de_DE&components=buttons&disable-funding=paylater`;
+      s.onload = res; s.onerror = () => rej(new Error("PayPal konnte nicht geladen werden."));
+      document.head.appendChild(s);
+    });
+  }
+  async function setupPayPal() {
+    if (!state.cfg.paypal_client_id) {
+      $("#paypal").innerHTML = '<button class="btn btn--dark" disabled style="width:100%;justify-content:center">Online-Zahlung folgt in Kürze</button>';
+      $("#payHint").textContent = "Die PayPal-Zahlung wird gerade eingerichtet. Bis dahin erreichst du uns per WhatsApp oder Instagram.";
+      return;
+    }
+    await loadPayPal(state.cfg.paypal_client_id);
+    paypal.Buttons({
+      style: { layout: "vertical", color: "black", shape: "pill", label: "pay", height: 48 },
+      onClick: (_d, actions) => { const v = validate(); if (v) { msg(v); return actions.reject(); } clearMsg(); return actions.resolve(); },
+      createOrder: async () => { try { return (await api("create", { body: payload() })).orderID; } catch (e) { msg(e.message); if (state.date) selectDate(state.date); throw e; } },
+      onApprove: async (data) => {
+        msg("Zahlung wird bestätigt …", "ok");
+        try { const r = await api("capture", { body: { orderID: data.orderID } }); location.href = `buchung/?t=${r.token}&neu=1`; }
+        catch (e) { msg(e.message); }
+      },
+      onCancel: () => msg("Zahlung abgebrochen. Dein Slot wird noch 15 Minuten für dich reserviert."),
+      onError: () => msg("Bei der Zahlung ist ein Fehler aufgetreten. Bitte versuche es erneut."),
+    }).render("#paypal");
+  }
+
+  async function init() {
+    try {
+      state.cfg = await api("config");
+    } catch {
+      $("#times").innerHTML = '<p class="empty">Buchung gerade nicht erreichbar. Bitte später erneut versuchen.</p>';
+      return;
+    }
+    document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = eur(state.cfg.price_per_hour_cents * +el.dataset.price).replace(",00", "")));
+    document.querySelectorAll("[data-dur]").forEach((a) => a.addEventListener("click", () => { state.dur = +a.dataset.dur; state.start = null; renderDurs(); renderTimes(); summary(); }));
+    renderDays(); renderDurs(); summary();
+    setupPayPal().catch((e) => msg(e.message));
+  }
+  init();
+})();

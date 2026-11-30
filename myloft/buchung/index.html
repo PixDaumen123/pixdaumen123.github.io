@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deine Buchung – MY Loft</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="header is-scrolled"><div class="wrap header__in"><a href="../" class="logo">MY <em>Loft</em></a><a href="../#buchen" class="btn btn--dark btn--sm">Neu buchen</a></div></header>
+<main class="wrap legal">
+  <p class="eyebrow" id="eb">Deine Buchung</p>
+  <h1 id="title">Lade …</h1>
+  <div class="card" id="box" style="display:none">
+    <div class="sum-row"><span>Datum</span><span id="b-date"></span></div>
+    <div class="sum-row"><span>Zeit</span><span id="b-time"></span></div>
+    <div class="sum-row"><span>Betrag</span><span id="b-amt"></span></div>
+    <div class="sum-row"><span>Status</span><span id="b-status"></span></div>
+    <p class="note" id="b-info"></p>
+    <div id="cancelArea" style="margin-top:24px;display:none">
+      <p class="legal-box" id="c-text"></p>
+      <button class="btn btn--line btn--sm" id="cancelBtn">Buchung stornieren</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+<script src="../assets/config.js"></script>
+<script>
+(async () => {
+  const API = MYLOFT.api, TZ = "Europe/Berlin";
+  const q = new URLSearchParams(location.search), t = q.get("t");
+  const $ = (s) => document.querySelector(s);
+  const eur = (c) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  const f = (d, o) => new Intl.DateTimeFormat("de-DE", { timeZone: TZ, ...o }).format(new Date(d));
+  const show = (m, type) => { const e = $("#msg"); e.textContent = m; e.className = "msg show " + type; };
+  async function load() {
+    const r = await fetch(`${API}?action=booking&t=${encodeURIComponent(t || "")}`);
+    const b = await r.json();
+    if (!r.ok) { $("#title").textContent = "Buchung nicht gefunden"; return; }
+    $("#box").style.display = "block";
+    $("#title").innerHTML = b.status === "cancelled" ? "Storniert" : (q.get("neu") ? "Danke, <em style='color:var(--green)'>gebucht!</em>" : "Bestätigt");
+    $("#b-date").textContent = f(b.starts_at, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+    $("#b-time").textContent = `${f(b.starts_at, { hour: "2-digit", minute: "2-digit" })} – ${f(b.ends_at, { hour: "2-digit", minute: "2-digit" })} Uhr`;
+    $("#b-amt").textContent = eur(b.amount_cents) + (b.refunded_cents ? ` (erstattet: ${eur(b.refunded_cents)})` : "");
+    $("#b-status").textContent = b.status === "cancelled" ? "Storniert" : "Bezahlt ✓";
+    $("#b-info").textContent = b.status === "paid" ? "Eine Bestätigung mit allen Infos ist per E-Mail unterwegs. Zu Beginn deines Slots wird das Studio für dich freigeschaltet." : "";
+    if (b.can_cancel) {
+      $("#cancelArea").style.display = "block";
+      $("#c-text").textContent = b.refund_if_cancel_now === b.amount_cents
+        ? `Wenn du jetzt stornierst, bekommst du den vollen Betrag (${eur(b.refund_if_cancel_now)}) über PayPal zurück.`
+        : b.refund_if_cancel_now > 0 ? `Weniger als 72 Std. vor Beginn: Bei Stornierung jetzt werden 50 % erstattet (${eur(b.refund_if_cancel_now)}).`
+        : "Weniger als 24 Std. vor Beginn: Eine Stornierung ist möglich, eine Erstattung aber nicht mehr. Dir bleibt der Nachweis eines geringeren Schadens gestattet, schreib uns dazu gerne.";
+    }
+  }
+  $("#cancelBtn").onclick = async () => {
+    if ($("#cancelBtn").dataset.confirm !== "1") { $("#cancelBtn").dataset.confirm = "1"; $("#cancelBtn").textContent = "Wirklich stornieren? Nochmal tippen"; return; }
+    $("#cancelBtn").disabled = true;
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "cancel", t }) });
+    const d = await r.json();
+    if (!r.ok) { show(d.error || "Fehler", "err"); $("#cancelBtn").disabled = false; return; }
+    show(`Storniert. Erstattung: ${eur(d.refunded_cents)}`, "ok"); $("#cancelArea").style.display = "none"; load();
+  };
+  load();
+})();
+</script>
+</body>
+</html>
