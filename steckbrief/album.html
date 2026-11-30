@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mein Schüleralbum</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#fffdf7;--ink:#2b2a33;--muted:#6b6875;--accent:#e4572e;--line:#e8e2d4;--tape:#f3d36b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);
+    background:#efe9dc radial-gradient(circle at 1px 1px,#d9d1bf 1px,transparent 0) 0 0/22px 22px;min-height:100vh;padding:28px 16px}
+  h1{font-family:Caveat,cursive;font-size:3rem;text-align:center;margin:0 0 6px}
+  .bar{max-width:1100px;margin:0 auto 24px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  input,select,button{font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:#fff}
+  button{background:var(--accent);color:#fff;border:0;font-weight:700;cursor:pointer}
+  #login{max-width:360px;margin:60px auto;background:var(--paper);padding:28px;border-radius:6px;box-shadow:0 14px 40px rgba(60,40,10,.15);text-align:center}
+  #login input{width:100%;margin:12px 0;text-align:center;letter-spacing:2px}
+  .grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px}
+  .p{background:#fff;padding:12px 12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;transition:transform .15s}
+  .p:nth-child(3n){transform:rotate(1.5deg)} .p:nth-child(3n+1){transform:rotate(-1.5deg)}
+  .p:hover{transform:rotate(0) scale(1.03)}
+  .img{aspect-ratio:1;background:#eee center/cover;display:grid;place-items:center;font-family:Caveat,cursive;font-size:3.5rem;color:#bbb}
+  .p h3{font-family:Caveat,cursive;font-size:1.7rem;margin:10px 0 0;line-height:1.1}
+  .p small{color:var(--muted)}
+  .count{text-align:center;color:var(--muted);margin-bottom:18px}
+  dialog{border:0;border-radius:6px;max-width:620px;width:92vw;padding:0;background:var(--paper)}
+  dialog::backdrop{background:rgba(30,25,15,.55)}
+  .d{padding:26px 28px}
+  .d img{width:100%;max-height:380px;object-fit:cover;border-radius:4px}
+  .d h2{font-family:Caveat,cursive;font-size:2.4rem;margin:12px 0 0}
+  .d dt{font-weight:700;margin-top:12px;font-size:.88rem;color:var(--muted)}
+  .d dd{margin:2px 0 0;white-space:pre-wrap}
+  .acts{display:flex;justify-content:space-between;margin-top:22px}
+  .del{background:#fff;color:#a33;border:1.5px solid #e2c3c3}
+  .err{color:#a33;font-weight:700}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>Mein Album</h1>
+  <p>Zugangscode eingeben</p>
+  <input id="code" type="password" autocomplete="current-password">
+  <button id="go">Öffnen</button>
+  <p class="err" id="err"></p>
+</div>
+
+<div id="app" hidden>
+  <h1>Wen ich unterrichtet habe</h1>
+  <div class="bar">
+    <input id="q" placeholder="Name suchen …">
+    <select id="sj"><option value="">Alle Schuljahre</option></select>
+    <select id="kl"><option value="">Alle Klassen</option></select>
+    <button id="export">Sicherung herunterladen</button>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<dialog id="dlg"><div class="d" id="det"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient("https://ikjcmqlafpynogzirndz.supabase.co", "sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy");
+let code = "", all = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function load() {
+  const { data, error } = await sb.rpc("se_lesen", { zugangscode: code });
+  if (error) { $("err").textContent = "Code falsch oder keine Verbindung."; return false; }
+  all = data; return true;
+}
+async function login() {
+  code = $("code").value.trim();
+  if (!(await load())) return;
+  try { sessionStorage.setItem("albumcode", code); } catch {}
+  $("login").hidden = true; $("app").hidden = false;
+  fill("sj", "schuljahr"); fill("kl", "klasse"); render();
+}
+function fill(id, key) {
+  const sel = $(id); sel.length = 1;
+  [...new Set(all.map(r => r[key]).filter(Boolean))].sort().reverse()
+    .forEach(v => sel.add(new Option(v, v)));
+}
+function render() {
+  const q = $("q").value.toLowerCase(), sj = $("sj").value, kl = $("kl").value;
+  const rows = all.filter(r => (!q || (r.name + " " + (r.spitzname||"")).toLowerCase().includes(q))
+    && (!sj || r.schuljahr === sj) && (!kl || r.klasse === kl));
+  $("count").textContent = `${rows.length} Steckbrief${rows.length === 1 ? "" : "e"}`;
+  $("grid").innerHTML = rows.map(r => `
+    <div class="p" data-id="${r.id}">
+      <div class="img" style="${r.foto ? `background-image:url(${r.foto})` : ""}">${r.foto ? "" : esc(r.name[0])}</div>
+      <h3>${esc(r.name)}</h3>
+      <small>${esc([r.klasse, r.schuljahr, r.fach].filter(Boolean).join(" · "))}</small>
+    </div>`).join("");
+}
+const F = [["spitzname","Spitzname"],["klasse","Klasse"],["schuljahr","Schuljahr"],["fach","Fach"],["das_bin_ich","Das bin ich"],
+  ["hobbys","Hobbys"],["lieblingsfach","Lieblingsfach"],["berufswunsch","Berufswunsch"],["erinnerung","Schönste Erinnerung"],["nachricht","Nachricht an mich"]];
+function show(id) {
+  const r = all.find(x => x.id === id);
+  $("det").innerHTML = `${r.foto ? `<img src="${r.foto}" alt="">` : ""}<h2>${esc(r.name)}</h2>
+    <dl>${F.filter(([k]) => r[k]).map(([k, l]) => `<dt>${l}</dt><dd>${esc(r[k])}</dd>`).join("")}
+    <dt>Eingesendet</dt><dd>${new Date(r.created_at).toLocaleDateString("de-DE")}</dd></dl>
+    <div class="acts"><button class="del" id="del">Löschen</button><button id="close">Schließen</button></div>`;
+  $("close").onclick = () => $("dlg").close();
+  $("del").onclick = async () => {
+    if (!confirm(`Steckbrief von ${r.name} endgültig löschen?`)) return;
+    const { error } = await sb.rpc("se_loeschen", { zugangscode: code, eintrag: id });
+    if (error) return alert("Löschen fehlgeschlagen.");
+    all = all.filter(x => x.id !== id); $("dlg").close(); render();
+  };
+  $("dlg").showModal();
+}
+$("go").onclick = login;
+$("code").addEventListener("keydown", e => e.key === "Enter" && login());
+["q","sj","kl"].forEach(id => $(id).addEventListener("input", render));
+$("grid").addEventListener("click", e => { const p = e.target.closest(".p"); if (p) show(p.dataset.id); });
+$("export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], { type: "application/json" }));
+  a.download = `steckbriefe-${new Date().toISOString().slice(0,10)}.json`; a.click();
+};
+try { const c = sessionStorage.getItem("albumcode"); if (c) { $("code").value = c; login(); } } catch {}
+</script>
+</body>
+</html>
