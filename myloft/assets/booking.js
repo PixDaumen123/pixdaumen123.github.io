@@ -6,7 +6,7 @@
   const P = () => state.cfg.packages.find((p) => p.key === state.pkg) || state.cfg.packages[0];
   const fmt = (d, o) => new Intl.DateTimeFormat("de-DE", { timeZone: TZ, ...o }).format(d);
   const eur = (c) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-  const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const hm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const msg = (t, type = "err") => { const el = $("#bkMsg"); el.textContent = t; el.className = `msg show ${type}`; };
   const clearMsg = () => ($("#bkMsg").className = "msg");
 
