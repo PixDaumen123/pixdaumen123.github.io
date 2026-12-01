@@ -272,3 +272,4 @@ section { position: relative; }
 .gallery__item:hover .ph { transform: none; }
 .hero__media .ph img { object-position: 50% 45%; }
 .chip small { opacity: .7; margin-left: 6px; }
+.gallery__item--wide { width: clamp(320px, 60vw, 820px); aspect-ratio: 4/3; }
