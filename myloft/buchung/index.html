@@ -2,19 +2,20 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deine Buchung – MY Loft</title>
+<title>Deine Buchung – MYLOFT Studio</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="header is-scrolled"><div class="wrap header__in"><a href="../" class="logo">MY <em>Loft</em></a><a href="../#buchen" class="btn btn--dark btn--sm">Neu buchen</a></div></header>
+<header class="header is-scrolled"><div class="wrap header__in"><a href="../" class="logo">MYLOFT<small>Studio</small></a><a href="../#buchen" class="btn btn--dark btn--sm">Neu buchen</a></div></header>
 <main class="wrap legal">
   <p class="eyebrow" id="eb">Deine Buchung</p>
   <h1 id="title">Lade …</h1>
   <div class="card" id="box" style="display:none">
     <div class="sum-row"><span>Datum</span><span id="b-date"></span></div>
     <div class="sum-row"><span>Zeit</span><span id="b-time"></span></div>
+    <div class="sum-row"><span>Paket</span><span id="b-pkg"></span></div>
     <div class="sum-row"><span>Betrag</span><span id="b-amt"></span></div>
     <div class="sum-row"><span>Status</span><span id="b-status"></span></div>
     <p class="note" id="b-info"></p>
@@ -42,9 +43,10 @@
     $("#title").innerHTML = b.status === "cancelled" ? "Storniert" : (q.get("neu") ? "Danke, <em style='color:var(--green)'>gebucht!</em>" : "Bestätigt");
     $("#b-date").textContent = f(b.starts_at, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
     $("#b-time").textContent = `${f(b.starts_at, { hour: "2-digit", minute: "2-digit" })} – ${f(b.ends_at, { hour: "2-digit", minute: "2-digit" })} Uhr`;
+    $("#b-pkg").textContent = b.package || "–";
     $("#b-amt").textContent = eur(b.amount_cents) + (b.refunded_cents ? ` (erstattet: ${eur(b.refunded_cents)})` : "");
     $("#b-status").textContent = b.status === "cancelled" ? "Storniert" : "Bezahlt ✓";
-    $("#b-info").textContent = b.status === "paid" ? "Eine Bestätigung mit allen Infos ist per E-Mail unterwegs. Zu Beginn deines Slots wird das Studio für dich freigeschaltet." : "";
+    $("#b-info").textContent = b.status === "paid" ? (b.access_sent ? "Dein Türcode wurde dir per E-Mail geschickt." : "Eine Bestätigung ist per E-Mail unterwegs. Deinen Türcode bekommst du einen Tag vor deinem Termin per E-Mail.") : "";
     if (b.can_cancel) {
       $("#cancelArea").style.display = "block";
       $("#c-text").textContent = b.refund_if_cancel_now === b.amount_cents

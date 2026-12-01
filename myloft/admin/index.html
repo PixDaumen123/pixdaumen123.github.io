@@ -2,13 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MY Loft Admin</title>
+<title>MYLOFT Admin</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#131413">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MY Loft">
+<meta name="apple-mobile-web-app-title" content="MYLOFT">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
@@ -24,7 +24,8 @@
   .badge { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--paper); margin-right: 6px; }
   .badge.g { background: #dfe8e1; color: var(--green); }
   .badge.r { background: #f1e1de; color: #7a2b20; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .row .field input { padding: 9px 12px; }
   .day-h { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
   .panel { display: none; } .panel.on { display: block; }
   .stat-line { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -32,7 +33,7 @@
 </style>
 </head>
 <body>
-<div class="top"><span class="logo" style="font-size:22px">MY <em>Loft</em> <small style="font-family:var(--sans);font-size:12px;color:var(--silver)">Admin</small></span><button id="refresh" class="btn btn--line btn--sm" style="color:#fff">↻</button></div>
+<div class="top"><span class="logo">MYLOFT<small>Admin</small></span><button id="refresh" class="btn btn--line btn--sm" style="color:#fff">↻</button></div>
 <div class="app">
   <div id="login" class="card" style="display:none">
     <h3 style="font-family:var(--serif);font-size:30px;font-weight:400">Anmelden</h3>
@@ -51,15 +52,18 @@
     <div class="panel" id="p-settings">
       <div class="card">
         <form class="form" id="setForm" onsubmit="return false">
-          <div class="field"><label>Preis pro Stunde (€)</label><input name="price" type="number" step="0.5" min="1"></div>
-          <div class="field"><label>Vorlauf (Std.)</label><input name="lead_hours" type="number" min="0"></div>
+          <div class="field"><label>2 Stunden (€)</label><input name="p_2h" type="number" min="1"></div>
+          <div class="field"><label>4 Stunden (€)</label><input name="p_4h" type="number" min="1"></div>
+          <div class="field"><label>6 Stunden (€)</label><input name="p_6h" type="number" min="1"></div>
+          <div class="field"><label>Ganztägig (€)</label><input name="p_day" type="number" min="1"></div>
           <div class="field"><label>Öffnet (Uhr)</label><input name="open_hour" type="number" min="0" max="23"></div>
           <div class="field"><label>Schließt (Uhr)</label><input name="close_hour" type="number" min="1" max="24"></div>
-          <div class="field"><label>Min. Dauer (Min.)</label><input name="min_minutes" type="number" step="30" min="30"></div>
-          <div class="field"><label>Max. Dauer (Min.)</label><input name="max_minutes" type="number" step="30" min="60"></div>
+          <div class="field"><label>Vorlauf Buchung (Std.)</label><input name="lead_hours" type="number" min="0"></div>
           <div class="field"><label>Buchbar im Voraus (Tage)</label><input name="horizon_days" type="number" min="1"></div>
-          <div class="field"><label>Code (optional)</label><input name="door_code" placeholder="leer = nur Freigabe-Info"></div>
-          <div class="field full"><label>Text in der Freigabe-Mail</label><textarea name="access_note" rows="3" placeholder="z. B. Adresse, Klingel, Hausregeln"></textarea></div>
+          <div class="field"><label>Code senden (Std. vorher)</label><input name="code_lead_hours" type="number" min="1" max="168"></div>
+          <div class="field"><label>Standard-Türcode (optional)</label><input name="door_code" placeholder="leer = Code pro Buchung"></div>
+          <div class="field full"><label>Text in der Code-Mail</label><textarea name="access_note" rows="3" placeholder="z. B. Adresse, Eingang, Hausregeln"></textarea></div>
+          <p class="note full" style="margin:0">Ganztägig = von „Öffnet“ bis „Schließt“. Ist ein Standard-Code eingetragen, geht er automatisch raus. Sonst bekommst du eine Erinnerung und trägst den Code pro Buchung ein.</p>
         </form>
         <button class="btn btn--dark btn--sm" id="saveSet" style="margin-top:14px">Speichern</button>
         <div class="msg" id="setMsg"></div>
@@ -111,12 +115,14 @@
       if (day !== lastDay) { html += `<div class="day-h">${day}</div>`; lastDay = day; }
       const tel = b.customer_phone ? b.customer_phone.replace(/[^\d+]/g, "") : "";
       html += `<div class="bk-item ${location.hash === "#" + b.id ? "hl" : ""}" id="${b.id}">
-        <div>${b.status === "cancelled" ? '<span class="badge r">Storniert</span>' : '<span class="badge g">Bezahlt</span>'}${b.access_sent_at ? '<span class="badge">Freigabe gesendet</span>' : ""}</div>
+        <div>${b.status === "cancelled" ? '<span class="badge r">Storniert</span>' : '<span class="badge g">Bezahlt</span>'}${b.access_sent_at ? '<span class="badge g">Code gesendet</span>' : b.status === "paid" ? `<span class="badge">Code geht ${f(new Date(new Date(b.starts_at) - data.settings.code_lead_hours * 3600e3), { weekday: "short", hour: "2-digit", minute: "2-digit" })} raus</span>` : ""}</div>
         <h3 style="margin-top:8px">${f(b.starts_at, { hour: "2-digit", minute: "2-digit" })}–${f(b.ends_at, { hour: "2-digit", minute: "2-digit" })} · ${esc(b.customer_name)}</h3>
-        <div class="meta">${esc(b.purpose || "")} · ${b.persons || 1} Pers. · ${eur(b.amount_cents)}${b.refunded_cents ? " (erstattet " + eur(b.refunded_cents) + ")" : ""}</div>
+        <div class="meta">${esc((data.settings.packages.find((p) => p.key === b.package_key) || {}).label || "")} · ${esc(b.purpose || "")} · ${b.persons || 1} Pers. · ${eur(b.amount_cents)}${b.refunded_cents ? " (erstattet " + eur(b.refunded_cents) + ")" : ""}</div>
         ${b.note ? `<div class="meta" style="margin-top:6px">„${esc(b.note)}“</div>` : ""}
         <div class="row">
-          ${b.status === "paid" ? `<button class="btn btn--green btn--sm" data-access="${b.id}">${b.access_sent_at ? "Freigabe erneut senden" : "Freigabe an Kunden senden"}</button>` : ""}
+          ${b.status === "paid" ? `<div class="field" style="flex:1 1 140px"><input data-code="${b.id}" value="${esc(b.access_code || "")}" placeholder="Türcode" inputmode="numeric"></div>
+          <button class="btn btn--line btn--sm" data-save="${b.id}">Speichern</button>
+          <button class="btn btn--green btn--sm" data-access="${b.id}">${b.access_sent_at ? "Erneut senden" : "Jetzt senden"}</button>` : ""}
           ${tel ? `<a class="btn btn--line btn--sm" href="https://wa.me/${tel.replace(/^\+/, "").replace(/^0/, "49")}" target="_blank">WhatsApp</a><a class="btn btn--line btn--sm" href="tel:${tel}">Anrufen</a>` : ""}
           <a class="btn btn--line btn--sm" href="mailto:${esc(b.customer_email)}">Mail</a>
         </div></div>`;
@@ -124,21 +130,28 @@
     box.innerHTML = html;
     $$("[data-access]").forEach((btn) => btn.onclick = async () => {
       btn.disabled = true;
-      try { await post("send_access", { id: btn.dataset.access }); btn.textContent = "✓ Gesendet"; } catch (e) { alertBox(e.message); btn.disabled = false; }
+      const code = document.querySelector(`[data-code="${btn.dataset.access}"]`)?.value;
+      try { await post("send_access", { id: btn.dataset.access, code }); btn.textContent = "✓ Gesendet"; setTimeout(load, 800); } catch (e) { alertBox(e.message); btn.disabled = false; }
+    });
+    $$("[data-save]").forEach((btn) => btn.onclick = async () => {
+      btn.disabled = true;
+      const code = document.querySelector(`[data-code="${btn.dataset.save}"]`)?.value;
+      try { await post("save_code", { id: btn.dataset.save, code }); btn.textContent = "✓ Gespeichert"; setTimeout(load, 800); } catch (e) { alertBox(e.message); btn.disabled = false; }
     });
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
   }
   const alertBox = (m) => { const d = document.createElement("div"); d.className = "msg show err"; d.textContent = m; $("#list").prepend(d); setTimeout(() => d.remove(), 5000); };
   function renderSettings() {
     const s = data.settings, fm = $("#setForm");
-    fm.price.value = s.price_per_hour_cents / 100;
-    ["lead_hours", "open_hour", "close_hour", "min_minutes", "max_minutes", "horizon_days"].forEach((k) => fm[k].value = s[k]);
+    for (const p of s.packages) if (fm["p_" + p.key]) fm["p_" + p.key].value = p.price_cents / 100;
+    ["open_hour", "close_hour", "lead_hours", "horizon_days", "code_lead_hours"].forEach((k) => fm[k].value = s[k]);
     fm.door_code.value = s.door_code || ""; fm.access_note.value = s.access_note || "";
   }
   $("#saveSet").onclick = async () => {
     const fm = $("#setForm");
-    const settings = { price_per_hour_cents: Math.round(parseFloat(fm.price.value) * 100), door_code: fm.door_code.value.trim() || null, access_note: fm.access_note.value.trim() || null };
-    ["lead_hours", "open_hour", "close_hour", "min_minutes", "max_minutes", "horizon_days"].forEach((k) => settings[k] = parseInt(fm[k].value, 10));
+    const packages = data.settings.packages.map((p) => ({ ...p, price_cents: Math.round(parseFloat(fm["p_" + p.key]?.value || p.price_cents / 100) * 100) }));
+    const settings = { packages, door_code: fm.door_code.value.trim() || null, access_note: fm.access_note.value.trim() || null };
+    ["open_hour", "close_hour", "lead_hours", "horizon_days", "code_lead_hours"].forEach((k) => settings[k] = parseInt(fm[k].value, 10));
     try { await post("admin_settings", { settings }); show("#setMsg", "Gespeichert ✓"); load(); } catch (e) { show("#setMsg", e.message, "err"); }
   };
   function renderSetup() {

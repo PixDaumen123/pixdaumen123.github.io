@@ -2,11 +2,11 @@
   const API = window.MYLOFT.api;
   const $ = (s) => document.querySelector(s);
   const TZ = "Europe/Berlin";
-  const state = { cfg: null, date: null, dur: 120, start: null, avail: null };
+  const state = { cfg: null, date: null, pkg: "4h", start: null, avail: null };
+  const P = () => state.cfg.packages.find((p) => p.key === state.pkg) || state.cfg.packages[0];
   const fmt = (d, o) => new Intl.DateTimeFormat("de-DE", { timeZone: TZ, ...o }).format(d);
   const eur = (c) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
   const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  const durLabel = (m) => (m % 60 ? (m / 60).toLocaleString("de-DE") : m / 60) + " Std.";
   const msg = (t, type = "err") => { const el = $("#bkMsg"); el.textContent = t; el.className = `msg show ${type}`; };
   const clearMsg = () => ($("#bkMsg").className = "msg");
 
@@ -34,15 +34,16 @@
   }
   function renderDurs() {
     const box = $("#durs"); box.innerHTML = "";
-    const opts = [60, 90, 120, 180, 240, 360, 480].filter((m) => m >= state.cfg.min_minutes && m <= state.cfg.max_minutes);
-    if (!opts.includes(state.dur)) state.dur = opts[0];
-    opts.forEach((m) => {
+    if (!state.cfg.packages.some((p) => p.key === state.pkg)) state.pkg = state.cfg.packages[0].key;
+    state.cfg.packages.forEach((p) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "chip" + (m === state.dur ? " on" : ""); b.textContent = durLabel(m);
-      b.onclick = () => { state.dur = m; state.start = null; renderDurs(); renderTimes(); summary(); };
+      b.type = "button"; b.className = "chip" + (p.key === state.pkg ? " on" : "");
+      b.innerHTML = `${p.label}<small>${eur(p.price_cents).replace(",00", "")}</small>`;
+      b.onclick = () => selectPkg(p.key);
       box.appendChild(b);
     });
   }
+  function selectPkg(key) { state.pkg = key; state.start = null; renderDurs(); renderTimes(); summary(); }
   async function selectDate(iso) {
     state.date = iso; state.start = null; clearMsg();
     document.querySelectorAll(".day").forEach((d) => d.classList.toggle("on", d.dataset.date === iso));
@@ -56,27 +57,29 @@
     if (!state.avail) return;
     box.innerHTML = "";
     const { open_hour, close_hour } = state.cfg;
+    const dur = P().minutes, full = P().full_day;
     const openFrom = new Date(state.avail.open_from).getTime();
     const earliest = new Date(state.avail.earliest).getTime();
     const busy = state.avail.busy.map((b) => [new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()]);
     let count = 0;
-    for (let m = open_hour * 60; m + state.dur <= close_hour * 60; m += 30) {
-      const s = openFrom + (m - open_hour * 60) * 60e3, e = s + state.dur * 60e3;
+    for (let m = open_hour * 60; m + dur <= close_hour * 60; m += full ? 9999 : 30) {
+      const s = openFrom + (m - open_hour * 60) * 60e3, e = s + dur * 60e3;
       const free = s >= earliest && !busy.some(([bs, be]) => s < be && e > bs);
       const b = document.createElement("button");
-      b.type = "button"; b.className = "time" + (state.start === m ? " on" : ""); b.textContent = hm(m);
+      b.type = "button"; b.className = "time" + (state.start === m ? " on" : ""); b.textContent = full ? `${hm(m)} – ${hm(m + dur)} Uhr` : hm(m);
+      if (full) b.style.gridColumn = "1 / -1";
       if (!free) b.disabled = true; else count++;
       b.onclick = () => { state.start = m; renderTimes(); summary(); };
       box.appendChild(b);
     }
-    if (!count) box.innerHTML = '<p class="empty">An diesem Tag ist für diese Dauer leider nichts mehr frei.</p>';
+    if (!count) box.innerHTML = full ? '<p class="empty">Ganztägig ist an diesem Tag leider nicht mehr frei.</p>' : '<p class="empty">An diesem Tag ist für dieses Paket leider nichts mehr frei.</p>';
+    else if (full && state.start == null) { state.start = open_hour * 60; renderTimes(); summary(); }
   }
   function summary() {
-    const c = state.cfg;
-    $("#s-date").textContent = state.date ? fmt(new Date(state.date + "T12:00:00Z"), { weekday: "short", day: "2-digit", month: "long" }) : "–";
-    $("#s-time").textContent = state.start != null ? `${hm(state.start)} – ${hm(state.start + state.dur)} Uhr` : "–";
-    $("#s-dur").textContent = durLabel(state.dur);
-    $("#s-total").textContent = eur(Math.round((c.price_per_hour_cents * state.dur) / 60));
+        $("#s-date").textContent = state.date ? fmt(new Date(state.date + "T12:00:00Z"), { weekday: "short", day: "2-digit", month: "long" }) : "–";
+    $("#s-time").textContent = state.start != null ? `${hm(state.start)} – ${hm(state.start + P().minutes)} Uhr` : "–";
+    $("#s-dur").textContent = P().label;
+    $("#s-total").textContent = eur(P().price_cents);
   }
   function validate() {
     const f = $("#bkForm");
@@ -89,7 +92,7 @@
   function payload() {
     const f = $("#bkForm");
     return {
-      date: state.date, start_min: state.start, minutes: state.dur,
+      date: state.date, start_min: state.start, package_key: state.pkg,
       name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
       persons: f.persons.value, purpose: f.purpose.value, note: f.note.value.trim(),
       accepted_terms: $("#c-terms").checked, accepted_no_withdrawal: $("#c-nowd").checked,
@@ -131,8 +134,8 @@
       $("#times").innerHTML = '<p class="empty">Buchung gerade nicht erreichbar. Bitte später erneut versuchen.</p>';
       return;
     }
-    document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = eur(state.cfg.price_per_hour_cents * +el.dataset.price).replace(",00", "")));
-    document.querySelectorAll("[data-dur]").forEach((a) => a.addEventListener("click", () => { state.dur = +a.dataset.dur; state.start = null; renderDurs(); renderTimes(); summary(); }));
+    document.querySelectorAll("[data-pkg-price]").forEach((el) => { const p = state.cfg.packages.find((x) => x.key === el.dataset.pkgPrice); if (p) el.textContent = eur(p.price_cents).replace(",00", ""); });
+    document.querySelectorAll("[data-pkg]").forEach((a) => a.addEventListener("click", () => selectPkg(a.dataset.pkg)));
     renderDays(); renderDurs(); summary();
     setupPayPal().catch((e) => msg(e.message));
   }

@@ -1,6 +1,6 @@
 {
-  "name": "MY Loft Admin",
-  "short_name": "MY Loft",
+  "name": "MYLOFT Admin",
+  "short_name": "MYLOFT",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

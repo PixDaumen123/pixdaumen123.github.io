@@ -261,3 +261,14 @@ section { position: relative; }
 }
 .times .empty { grid-column: 1 / -1; }
 .bk > *, .split > *, .step { min-width: 0; }
+
+/* Logo im Stil des Wandlogos */
+.logo { font-family: var(--sans); font-weight: 600; font-size: 20px; letter-spacing: .12em; display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.logo small { text-transform: uppercase; font-size: 8.5px; font-weight: 500; letter-spacing: .5em; margin-top: 5px; padding-top: 4px; border-top: 1px solid currentColor; padding-left: .5em; }
+@media (min-width: 1100px) { .prices { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 700px) and (max-width: 1099px) { .prices { grid-template-columns: repeat(2, 1fr); } }
+.ph img { transition: transform 1.2s var(--ease); }
+.gallery__item:hover .ph img { transform: scale(1.05); }
+.gallery__item:hover .ph { transform: none; }
+.hero__media .ph img { object-position: 50% 45%; }
+.chip small { opacity: .7; margin-left: 6px; }
