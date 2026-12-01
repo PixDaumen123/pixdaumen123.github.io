@@ -101,7 +101,7 @@
     <div><div class="brand-name">Utaz</div><div class="brand-sub">Projekte &amp; Ideen</div></div>
   </a>
   <nav>
-    <ul><li><a class="nav-item" data-route="" href="#/"><span class="ico">⌂</span>Übersicht</a></li></ul>
+    <ul><li><a class="nav-item" data-route="" href="#/">Übersicht</a></li></ul>
     <div class="side-label">Projekte</div>
     <ul id="nav-projects"></ul>
     <div class="side-label">Demnächst</div>
@@ -154,52 +154,52 @@
 <script>
 // ===== Projektliste: hier neue Projekte eintragen =====
 const PROJECTS = [
-  { id:"duerust-istanbul", name:"Dürüst Istanbul", cat:"Reisen", ico:"🕌",
+  { id:"duerust-istanbul", name:"Dürüst Istanbul", cat:"Reisen",
     url:"/duerust-istanbul/", text:"Faire Preise in Istanbul, von Touristen geprüft: Orte, Sterne, Richtpreise und ein Touristen-Chat." },
-  { id:"schulzeugnis", name:"Schulzeugnis", cat:"Schule", ico:"🎓",
+  { id:"schulzeugnis", name:"Schulzeugnis", cat:"Schule",
     url:"/schulzeugnis/", text:"Ehemalige und Eltern bewerten Schulen in Deutschland – geprüft, anonym und transparent." },
-  { id:"bal", name:"BAL", cat:"Ehrenamt", ico:"🤝",
+  { id:"bal", name:"BAL", cat:"Ehrenamt",
     url:"/bal-website/", text:"Bund der Angestellten Lehrkräfte – die Stimme der angestellten Lehrkräfte im öffentlichen Dienst." },
-  { id:"doupload", name:"DoUpload", cat:"Werkzeug", ico:"📄",
+  { id:"doupload", name:"DoUpload", cat:"Werkzeug",
     url:"/doupload/", text:"Dokumente sicher übermitteln: Kunden laden angeforderte Unterlagen Schritt für Schritt hoch, in 8 Sprachen." },
-  { id:"einladung", name:"Einladung", cat:"Werkzeug", ico:"💌",
+  { id:"einladung", name:"Einladung", cat:"Werkzeug",
     url:"/einladung/demo.html", text:"Digitale Hochzeitseinladung mit eigenem Editor – hier als Beispiel-Einladung." },
-  { id:"blind-offer", name:"Blind-Offer", cat:"Verkauf", ico:"🤫",
+  { id:"blind-offer", name:"Blind-Offer", cat:"Verkauf",
     url:"/blind-offer/", text:"Kunden bieten verdeckt, was ihnen ein Produkt wert ist – der Hersteller entscheidet, welche Angebote er annimmt." },
-  { id:"bigbuy", name:"BigBuy", cat:"Verkauf", ico:"🛒",
+  { id:"bigbuy", name:"BigBuy", cat:"Verkauf",
     url:"/bigbuy/", text:"Gemeinsam günstiger kaufen: Hersteller nennen Zielmenge und Gruppenpreis – sobald genug mitmachen, gilt der Preis für alle." },
-  { id:"myloft", name:"MYLOFT Studio", cat:"Business", ico:"📷",
+  { id:"myloft", name:"MYLOFT Studio", cat:"Business",
     url:"/myloft/", text:"Creative Studio in Frankfurt: Studio-Slots online buchen, per PayPal bezahlen, Türcode kommt automatisch." },
-  { id:"point", name:"Point", cat:"App", ico:"◉",
+  { id:"point", name:"Point", cat:"App",
     url:"/point/", text:"Was passiert wo? Ortsbasiertes Live-Nachrichtenportal – Neuigkeiten aus deiner Umgebung, live auf der Karte." },
-  { id:"steckbrief", name:"Steckbrief", cat:"Schule", ico:"📸",
+  { id:"steckbrief", name:"Steckbrief", cat:"Schule",
     url:"/steckbrief/", text:"Für meine Schülerinnen und Schüler: Schickt mir euren Steckbrief, damit ich mich noch in vielen Jahren an euch erinnere." },
-  { id:"tipp-app", name:"Tipp-Test", cat:"Spiel", ico:"⌨️",
+  { id:"tipp-app", name:"Tipp-Test", cat:"Spiel",
     url:"/tipp-app/", text:"Wie schnell tippst du? Kleiner Schreibtest mit Rangliste." },
 ];
 const SOON = [
-  { name:"Fragen an mich", cat:"Blog", ico:"?", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
-  { name:"Dezentrale Vereine", cat:"App", ico:"🗳️", text:"Mitglieder wählen und entscheiden direkt, dezentral und digital." },
+  { name:"Fragen an mich", cat:"Blog", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
+  { name:"Dezentrale Vereine", cat:"App", text:"Mitglieder wählen und entscheiden direkt, dezentral und digital." },
 ];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 $("#nav-projects").innerHTML = PROJECTS.map(p =>
-  `<li><a class="nav-item" data-route="${p.id}" href="#/${p.id}"><span class="ico">${p.ico}</span>${esc(p.name)}</a></li>`).join("");
+  `<li><a class="nav-item" data-route="${p.id}" href="#/${p.id}">${esc(p.name)}</a></li>`).join("");
 $("#nav-soon").innerHTML = SOON.map(p =>
-  `<li><span class="nav-item soon"><span class="ico">${p.ico}</span>${esc(p.name)}<span class="tag">bald</span></span></li>`).join("");
+  `<li><span class="nav-item soon">${esc(p.name)}<span class="tag">bald</span></span></li>`).join("");
 
 $("#grid-live").innerHTML = PROJECTS.map(p => `
   <a class="card" href="#/${p.id}">
-    <div class="card-top"><div class="ico">${p.ico}</div>
+    <div class="card-top">
       <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
     <p>${esc(p.text)}</p>
     <span class="go">Öffnen →</span>
   </a>`).join("");
 $("#grid-soon").innerHTML = SOON.map(p => `
   <div class="card soon">
-    <div class="card-top"><div class="ico">${p.ico}</div>
+    <div class="card-top">
       <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
     <p>${esc(p.text)}</p>
     <span class="go">in Arbeit</span>
