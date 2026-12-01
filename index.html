@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PiCre – Pi-Creative</title>
-<meta name="description" content="PiCre (Pi-Creative): Übersicht über alle meine Projekte und Webseiten.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23162033'/><text x='32' y='46' font-size='40' text-anchor='middle' fill='%23f2b33d' font-family='Georgia,serif'>π</text></svg>">
+<title>Utaz</title>
+<meta name="description" content="Utaz: Übersicht über alle meine Projekte und Webseiten.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2346465B'/><text x='32' y='45' font-size='38' text-anchor='middle' fill='%23EAE9E3' font-family='Georgia,serif' font-weight='700'>U</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#162033; --ink-2:#1e2a42; --ink-3:#2a3856;
-    --paper:#f6f2ea; --card:#fffdf8; --line:#e4ddcf;
-    --text:#1b2333; --muted:#6b7285; --side-text:#c9d1e3; --side-muted:#8792ad;
-    --gold:#f2b33d; --gold-soft:#fbe7bd;
+    /* Markenfarben: #46465B · #A6A6A0 · #EAE9E3 */
+    --ink:#46465B; --ink-2:#51516a; --ink-3:#5c5c76;
+    --stone:#A6A6A0; --paper:#EAE9E3; --card:#F6F5F1; --line:#D6D5CD;
+    --text:#2f2f3d; --muted:#66666a; --side-text:#EAE9E3; --side-muted:#A6A6A0;
     --radius:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -25,20 +25,19 @@
   /* ---------- Seitenleiste ---------- */
   .side{width:272px;flex-shrink:0;background:var(--ink);color:var(--side-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
   .brand{display:flex;align-items:center;gap:12px;padding:24px 22px 20px;text-decoration:none;color:#fff}
-  .brand-mark{width:42px;height:42px;border-radius:11px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-family:"Fraunces",serif;font-size:28px;font-weight:700;line-height:1}
+  .brand-mark{width:42px;height:42px;border-radius:11px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-family:"Fraunces",serif;font-size:28px;font-weight:700;line-height:1}
   .brand-name{font-family:"Fraunces",serif;font-size:22px;font-weight:700;letter-spacing:.2px}
   .brand-sub{font-size:12px;color:var(--side-muted);margin-top:2px}
   .side-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--side-muted);padding:18px 22px 8px}
   nav ul{list-style:none;padding:0 10px}
   .nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:14.5px;color:var(--side-text);cursor:pointer;border:0;background:none;width:100%;text-align:left;font-family:inherit}
   .nav-item:hover{background:var(--ink-2);color:#fff}
-  .nav-item.active{background:var(--ink-3);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+  .nav-item.active{background:var(--ink-3);color:#fff;box-shadow:inset 3px 0 0 var(--stone)}
   .nav-item .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;background:rgba(255,255,255,.06);flex-shrink:0}
-  .nav-item .tag{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(242,179,61,.15);color:var(--gold)}
+  .nav-item .tag{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(166,166,160,.22);color:var(--paper)}
   .nav-item.soon{opacity:.6;cursor:default}
   .nav-item.soon:hover{background:none;color:var(--side-text)}
   .side-foot{margin-top:auto;padding:20px 22px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--side-muted);line-height:1.6}
-  .pi-digits{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#56617d}
 
   /* ---------- Hauptbereich ---------- */
   main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -47,9 +46,9 @@
   .hero{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;padding-bottom:36px;border-bottom:1px solid var(--line)}
   .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
   h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(38px,5vw,58px);line-height:1.04;letter-spacing:-.5px;color:var(--ink)}
-  h1 em{font-style:normal;color:#b9821a}
-  .lead{margin-top:16px;font-size:17px;line-height:1.6;color:#41495b;max-width:560px}
-  .big-pi{font-family:"Fraunces",serif;font-size:170px;line-height:.8;color:var(--gold);user-select:none}
+  h1 em{font-style:normal;color:var(--ink);background:linear-gradient(transparent 70%,rgba(166,166,160,.55) 70%)}
+  .lead{margin-top:16px;font-size:17px;line-height:1.6;color:#4a4a58;max-width:560px}
+  .monogram{font-family:"Fraunces",serif;font-size:170px;font-weight:700;line-height:.8;color:var(--stone);user-select:none}
   .stats{display:flex;gap:32px;margin-top:26px;font-size:13px;color:var(--muted)}
   .stats b{display:block;font-family:"Fraunces",serif;font-size:26px;color:var(--ink)}
 
@@ -58,13 +57,13 @@
   .section-head span{font-size:13px;color:var(--muted)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
-  .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px -14px rgba(22,32,51,.35);border-color:#d6cbb5}
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px -14px rgba(70,70,91,.4);border-color:var(--stone)}
   .card-top{display:flex;align-items:center;gap:12px}
-  .card .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+  .card .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;flex-shrink:0;background:var(--paper)}
   .card h3{font-size:16.5px;font-weight:600;color:var(--ink)}
   .card .cat{font-size:12px;color:var(--muted)}
-  .card p{font-size:14px;line-height:1.55;color:#4a5263}
-  .card .go{margin-top:auto;font-size:13px;font-weight:600;color:#9a6c12}
+  .card p{font-size:14px;line-height:1.55;color:#4a4a58}
+  .card .go{margin-top:auto;font-size:13px;font-weight:600;color:var(--ink)}
   .card.soon{cursor:default;background:transparent;border-style:dashed}
   .card.soon:hover{transform:none;box-shadow:none}
   .card.soon .go{color:var(--muted);font-weight:500}
@@ -87,9 +86,9 @@
     .topbar .brand-name{font-size:19px}
     .home{padding:32px 20px 48px}
     .hero{grid-template-columns:1fr}
-    .big-pi{display:none}
+    .monogram{display:none}
     .viewer{min-height:calc(100vh - 54px)}
-    .scrim{display:none;position:fixed;inset:0;background:rgba(10,15,25,.45);z-index:15}
+    .scrim{display:none;position:fixed;inset:0;background:rgba(30,30,42,.45);z-index:15}
     body.menu-open .scrim{display:block}
   }
 </style>
@@ -98,8 +97,8 @@
 
 <aside class="side" id="side">
   <a class="brand" href="#/">
-    <div class="brand-mark">π</div>
-    <div><div class="brand-name">PiCre</div><div class="brand-sub">Pi-Creative</div></div>
+    <div class="brand-mark">U</div>
+    <div><div class="brand-name">Utaz</div><div class="brand-sub">Projekte &amp; Ideen</div></div>
   </a>
   <nav>
     <ul><li><a class="nav-item" data-route="" href="#/"><span class="ico">⌂</span>Übersicht</a></li></ul>
@@ -109,8 +108,7 @@
     <ul id="nav-soon"></ul>
   </nav>
   <div class="side-foot">
-    <div class="pi-digits">3,14159 26535 89793 23846 26433 83279</div>
-    <div>© <span id="year"></span> PiCre</div>
+    <div>© <span id="year"></span> Utaz</div>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -118,22 +116,22 @@
 <main>
   <div class="topbar">
     <button id="menu-btn" aria-label="Menü öffnen">☰</button>
-    <span class="brand-name">PiCre</span>
+    <span class="brand-name">Utaz</span>
   </div>
 
   <section class="home" id="home">
     <div class="hero">
       <div>
-        <div class="kicker">Pi-Creative · Projekte & Ideen</div>
+        <div class="kicker">Projekte &amp; Ideen</div>
         <h1>Alles, woran ich baue&nbsp;–<br><em>an einem Ort.</em></h1>
-        <p class="lead">PiCre ist meine Hauptseite. Hier sammle ich meine Webseiten und Ideen aus Schule, Ehrenamt und Freizeit. Links findest du alle Projekte, ein Klick öffnet sie direkt hier.</p>
+        <p class="lead">Utaz ist meine Hauptseite. Hier sammle ich meine Webseiten und Ideen aus Schule, Ehrenamt und Freizeit. Links findest du alle Projekte, ein Klick öffnet sie direkt hier.</p>
         <div class="stats">
           <div><b id="count-live">0</b>online</div>
           <div><b id="count-soon">0</b>in Arbeit</div>
-          <div><b>π</b>Lieblingszahl</div>
+          <div><b id="count-cat">0</b>Bereiche</div>
         </div>
       </div>
-      <div class="big-pi" aria-hidden="true">π</div>
+      <div class="monogram" aria-hidden="true">U</div>
     </div>
 
     <div class="section-head"><h2>Projekte</h2><span>Klicken zum Öffnen</span></div>
@@ -156,32 +154,32 @@
 <script>
 // ===== Projektliste: hier neue Projekte eintragen =====
 const PROJECTS = [
-  { id:"duerust-istanbul", name:"Dürüst Istanbul", cat:"Reisen", ico:"🕌", color:"#fde3d3",
+  { id:"duerust-istanbul", name:"Dürüst Istanbul", cat:"Reisen", ico:"🕌",
     url:"/duerust-istanbul/", text:"Faire Preise in Istanbul, von Touristen geprüft: Orte, Sterne, Richtpreise und ein Touristen-Chat." },
-  { id:"schulzeugnis", name:"Schulzeugnis", cat:"Schule", ico:"🎓", color:"#dbe7fb",
+  { id:"schulzeugnis", name:"Schulzeugnis", cat:"Schule", ico:"🎓",
     url:"/schulzeugnis/", text:"Ehemalige und Eltern bewerten Schulen in Deutschland – geprüft, anonym und transparent." },
-  { id:"bal", name:"BAL", cat:"Ehrenamt", ico:"🤝", color:"#dff1e3",
+  { id:"bal", name:"BAL", cat:"Ehrenamt", ico:"🤝",
     url:"/bal-website/", text:"Bund der Angestellten Lehrkräfte – die Stimme der angestellten Lehrkräfte im öffentlichen Dienst." },
-  { id:"doupload", name:"DoUpload", cat:"Werkzeug", ico:"📄", color:"#ece3fb",
+  { id:"doupload", name:"DoUpload", cat:"Werkzeug", ico:"📄",
     url:"/doupload/", text:"Dokumente sicher übermitteln: Kunden laden angeforderte Unterlagen Schritt für Schritt hoch, in 8 Sprachen." },
-  { id:"einladung", name:"Einladung", cat:"Werkzeug", ico:"💌", color:"#fbe0ea",
+  { id:"einladung", name:"Einladung", cat:"Werkzeug", ico:"💌",
     url:"/einladung/demo.html", text:"Digitale Hochzeitseinladung mit eigenem Editor – hier als Beispiel-Einladung." },
-  { id:"blind-offer", name:"Blind-Offer", cat:"Verkauf", ico:"🤫", color:"#e3ebe2",
+  { id:"blind-offer", name:"Blind-Offer", cat:"Verkauf", ico:"🤫",
     url:"/blind-offer/", text:"Kunden bieten verdeckt, was ihnen ein Produkt wert ist – der Hersteller entscheidet, welche Angebote er annimmt." },
-  { id:"bigbuy", name:"BigBuy", cat:"Verkauf", ico:"🛒", color:"#fde3dd",
+  { id:"bigbuy", name:"BigBuy", cat:"Verkauf", ico:"🛒",
     url:"/bigbuy/", text:"Gemeinsam günstiger kaufen: Hersteller nennen Zielmenge und Gruppenpreis – sobald genug mitmachen, gilt der Preis für alle." },
-  { id:"myloft", name:"MYLOFT Studio", cat:"Business", ico:"📷", color:"#e2e8e3",
+  { id:"myloft", name:"MYLOFT Studio", cat:"Business", ico:"📷",
     url:"/myloft/", text:"Creative Studio in Frankfurt: Studio-Slots online buchen, per PayPal bezahlen, Türcode kommt automatisch." },
-  { id:"point", name:"Point", cat:"App", ico:"◉", color:"#dcefee",
+  { id:"point", name:"Point", cat:"App", ico:"◉",
     url:"/point/", text:"Was passiert wo? Ortsbasiertes Live-Nachrichtenportal – Neuigkeiten aus deiner Umgebung, live auf der Karte." },
-  { id:"steckbrief", name:"Steckbrief", cat:"Schule", ico:"📸", color:"#fdf0c9",
+  { id:"steckbrief", name:"Steckbrief", cat:"Schule", ico:"📸",
     url:"/steckbrief/", text:"Für meine Schülerinnen und Schüler: Schickt mir euren Steckbrief, damit ich mich noch in vielen Jahren an euch erinnere." },
-  { id:"tipp-app", name:"Tipp-Test", cat:"Spiel", ico:"⌨️", color:"#fbefcf",
+  { id:"tipp-app", name:"Tipp-Test", cat:"Spiel", ico:"⌨️",
     url:"/tipp-app/", text:"Wie schnell tippst du? Kleiner Schreibtest mit Rangliste." },
 ];
 const SOON = [
-  { name:"Fragen an mich", cat:"Blog", ico:"?", color:"#e6e9ef", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
-  { name:"Dezentrale Vereine", cat:"App", ico:"🗳️", color:"#e3e8fb", text:"Mitglieder wählen und entscheiden direkt, dezentral und digital." },
+  { name:"Fragen an mich", cat:"Blog", ico:"?", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
+  { name:"Dezentrale Vereine", cat:"App", ico:"🗳️", text:"Mitglieder wählen und entscheiden direkt, dezentral und digital." },
 ];
 
 const $ = s => document.querySelector(s);
@@ -194,14 +192,14 @@ $("#nav-soon").innerHTML = SOON.map(p =>
 
 $("#grid-live").innerHTML = PROJECTS.map(p => `
   <a class="card" href="#/${p.id}">
-    <div class="card-top"><div class="ico" style="background:${p.color}">${p.ico}</div>
+    <div class="card-top"><div class="ico">${p.ico}</div>
       <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
     <p>${esc(p.text)}</p>
     <span class="go">Öffnen →</span>
   </a>`).join("");
 $("#grid-soon").innerHTML = SOON.map(p => `
   <div class="card soon">
-    <div class="card-top"><div class="ico" style="background:${p.color}">${p.ico}</div>
+    <div class="card-top"><div class="ico">${p.ico}</div>
       <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
     <p>${esc(p.text)}</p>
     <span class="go">in Arbeit</span>
@@ -209,6 +207,7 @@ $("#grid-soon").innerHTML = SOON.map(p => `
 
 $("#count-live").textContent = PROJECTS.length;
 $("#count-soon").textContent = SOON.length;
+$("#count-cat").textContent = new Set(PROJECTS.map(p => p.cat)).size;
 $("#year").textContent = new Date().getFullYear();
 
 function route(){
@@ -223,12 +222,12 @@ function route(){
     $("#v-url").textContent = location.origin + p.url;
     $("#v-open").href = p.url;
     if ($("#v-frame").getAttribute("src") !== p.url) $("#v-frame").setAttribute("src", p.url);
-    document.title = p.name + " · PiCre";
+    document.title = p.name + " · Utaz";
   } else {
     $("#viewer").classList.remove("open");
     $("#home").style.display = "";
     $("#v-frame").removeAttribute("src");
-    document.title = "PiCre – Pi-Creative";
+    document.title = "Utaz";
   }
   document.body.classList.remove("menu-open");
   window.scrollTo(0,0);
