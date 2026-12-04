@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brüche, Dezimalzahlen, Prozente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, wie ein gutes Mathe-Heft
+   IDEA: Karopapier-Heft mit blauem Füller, gelbem Textmarker, rotem Korrekturstift
+   PICTURE: großer Bruchstreifen, der sich beim Zählerhochschieben füllt
+   COLOUR and TYPE: Füllerblau, Marker-Gelb, Rotstift; Fredoka + Nunito
+   LAYOUT: Reiter oben, darunter ein großes Arbeitsblatt */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1726);--paper:light-dark(#ffffff,#16213a);--grid:light-dark(#dfe7f5,#22304f);--ink:light-dark(#14213d,#e8eefc);--blue:light-dark(#1d4ed8,#7aa7ff);--mark:light-dark(#ffe45c,#e6c21f);--red:light-dark(#d62839,#ff6b7a);--green:light-dark(#1f9d55,#4ade80);--muted:light-dark(#5b6b88,#9fb0cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 60px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800}
+.fr b{padding:0 .15em}.fr b:first-child{border-bottom:.09em solid currentColor}
+.ov{text-decoration:overline;text-decoration-thickness:.08em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;font-weight:800;color:var(--blue);text-decoration:none}.back:hover{text-decoration:underline}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+header h1{font-size:clamp(28px,5vw,44px);color:var(--blue)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--blue);background:var(--paper);font-family:Fredoka,sans-serif;font-size:18px;font-weight:500;color:var(--blue)}
+nav button[aria-selected=true]{background:var(--blue);color:var(--paper)}
+.sheet{background:var(--paper);border-radius:22px;box-shadow:0 2px 0 var(--grid),0 14px 40px -18px rgba(20,33,61,.35);padding:clamp(18px,3vw,34px)}
+.view[hidden]{display:none}
+</style>
+<a class="back" href="../index.html">← Alle Aufgaben</a>
+<header>
+  <h1>Brüche, Dezimalzahlen &amp; Prozente</h1>
+  <nav role="tablist">
+    <button role="tab" data-v="entdecken">Entdecken</button>
+    <button role="tab" data-v="tabelle">Tabelle</button>
+    <button role="tab" data-v="quiz">Quiz</button>
+  </nav>
+</header>
+
+<!-- ENTDECKEN -->
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.pick button{min-width:56px;min-height:52px;border-radius:12px;border:2px solid var(--grid);background:var(--bg);font-size:20px;font-weight:800}
+.pick button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--paper)}
+.lbl{font-weight:800;color:var(--muted);font-size:15px}
+.big{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);font-size:clamp(34px,8vw,64px);font-family:Fredoka,sans-serif;margin:8px 0 18px}
+.big .eq{color:var(--muted);font-weight:400}
+.big .pct{color:var(--red);font-weight:600}
+.big .dec{color:var(--blue);font-weight:600}
+.bar{position:relative;height:clamp(70px,12vw,110px);border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--bg)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--mark);transition:width .35s ease}
+.ticks{position:absolute;inset:0;display:flex}
+.ticks i{flex:1;border-right:2px solid color-mix(in srgb,var(--ink) 45%,transparent)}.ticks i:last-child{border:0}
+.ticks.fine i{border-right-width:1px}
+.grid{display:grid;gap:2px;border:3px solid var(--ink);border-radius:12px;padding:4px;background:var(--bg)}
+.grid i{aspect-ratio:1;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px;background:var(--paper);transition:background .2s}
+.grid i.on{background:var(--mark);border-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.grid[hidden],.bar[hidden],.scale[hidden]{display:none}
+.scale{display:flex;justify-content:space-between;font-weight:800;color:var(--muted);font-size:14px;margin-top:4px}
+.ctrl{display:flex;align-items:center;gap:14px;margin:22px 0 10px}
+.ctrl button{flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--blue);color:var(--paper);font-size:34px;font-weight:800;line-height:1}
+.ctrl input{flex:1;height:44px;accent-color:var(--blue)}
+.calc{text-align:center;font-size:clamp(18px,3.4vw,24px);font-weight:600;min-height:2.2em}
+.calc .x{display:inline-block;background:var(--mark);color:#14213d;border-radius:8px;padding:2px 10px}
+.win{color:var(--green);font-family:Fredoka,sans-serif;font-size:clamp(22px,4vw,30px)}
+</style>
+<section class="view sheet" id="v-entdecken">
+  <h2>Schieb den Zähler hoch!</h2>
+  <div class="lbl">1. Wähle den Nenner (in wie viele Teile wird das Ganze geteilt?)</div>
+  <div class="pick" id="pick"></div>
+  <div class="big" id="big"></div>
+  <div class="bar" id="bar"><div class="fill" id="fill"></div><div class="ticks" id="ticks"></div></div>
+  <div class="grid" id="grid" hidden></div>
+  <div class="scale" id="scale"><span>0 %</span><span>50 %</span><span>100 %</span></div>
+  <div class="lbl" style="margin-top:18px">2. Verändere den Zähler (wie viele Teile nimmst du?)</div>
+  <div class="ctrl">
+    <button id="minus" aria-label="Zähler kleiner">−</button>
+    <input type="range" id="slider" min="0" aria-label="Zähler">
+    <button id="plus" aria-label="Zähler größer">+</button>
+  </div>
+  <div class="calc" id="calc"></div>
+</section>
+
+<!-- TABELLE -->
+<style>
+table{width:100%;border-collapse:collapse;font-size:clamp(17px,2.6vw,22px)}
+th{font-family:Fredoka,sans-serif;font-weight:500;text-align:center;color:var(--paper);background:var(--blue);padding:10px}
+th:first-child{border-radius:12px 0 0 0}th:last-child{border-radius:0 12px 0 0}
+td{text-align:center;padding:8px;border-bottom:2px solid var(--grid)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--grid) 40%,transparent)}
+td:nth-child(2){color:var(--blue);font-weight:800}td:nth-child(3){color:var(--red);font-weight:800}
+.note{margin-top:16px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--mark) 45%,transparent);font-weight:600}
+.hint{color:var(--muted);font-size:15px;margin-top:10px}
+</style>
+<section class="view sheet" id="v-tabelle" hidden>
+  <h2>Tabelle für Stammbrüche, Dezimalschreibweise und Prozente</h2>
+  <table><thead><tr><th>Stammbruch</th><th>Dezimalzahl</th><th>Prozent</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="note">Merke: 1 Ganzes = 1 = 100 %. Prozent heißt „von Hundert“.</div>
+  <div class="hint">Der Strich über einer Ziffer bedeutet: Sie wiederholt sich immer weiter (0,<span class="ov">3</span> = 0,333…).</div>
+</section>
+
+<!-- QUIZ -->
+<style>
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+.score{font-weight:800;font-size:18px}.score b{color:var(--green)}
+.q{text-align:center;font-family:Fredoka,sans-serif;font-size:clamp(24px,4.5vw,34px);margin:20px 0 6px}
+.q .what{display:block;font-size:clamp(40px,9vw,72px);color:var(--blue);margin:6px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opts button{min-height:84px;border-radius:16px;border:3px solid var(--grid);background:var(--bg);font-size:clamp(24px,4.5vw,34px);font-weight:800}
+.opts button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 22%,var(--paper))}
+.opts button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 18%,var(--paper))}
+.fb{min-height:2.4em;text-align:center;font-weight:800;font-size:20px;margin-top:14px}
+.next{display:block;margin:6px auto 0;min-height:54px;padding:0 28px;border-radius:14px;border:0;background:var(--blue);color:var(--paper);font-family:Fredoka,sans-serif;font-size:20px}
+.next[hidden]{display:none}
+</style>
+<section class="view sheet" id="v-quiz" hidden>
+  <div class="qtop"><h2 style="margin:0">Quiz</h2><div class="score">Richtig: <b id="sc">0</b> von <span id="tot">0</span></div></div>
+  <div class="q" id="q"></div>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb"></div>
+  <button class="next" id="next" hidden>Nächste Aufgabe →</button>
+</section>
+
+</div>
+<script>
+{
+const D=[2,3,4,5,8,9,10,20,50,100,1000];
+const $=id=>document.getElementById(id);
+const fr=(n,d)=>`<span class="fr"><b>${n}</b><b>${d}</b></span>`;
+const comma=x=>String(+x.toFixed(4)).replace('.',',');
+// Dezimal- und Prozentschreibweise, Periode mit Strich (Nenner 3 oder 9)
+function dec(n,d){
+  if((d===3||d===9)&&n%d){const w=Math.floor(n/d),r=n%d,dig=d===9?r:r*3;return `${w},<span class="ov">${dig}</span>`}
+  return comma(n/d)}
+function pct(n,d){
+  if((d===3||d===9)&&n%d){const r=n%d,dig=d===9?r:r*3,w=Math.floor(n/d)*100+dig*11;return `${w},<span class="ov">${dig}</span> %`}
+  return comma(n/d*100)+' %'}
+
+/* Reiter */
+const views=['entdecken','tabelle','quiz'];
+function show(v){if(!views.includes(v))v='entdecken';
+  views.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;show(b.dataset.v)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* Entdecken */
+let d=8,n=1;
+$('pick').innerHTML=D.map(x=>`<button data-d="${x}">${x}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;d=+b.dataset.d;n=1;draw()};
+const sl=$('slider');
+sl.oninput=()=>{n=+sl.value;draw()};
+$('minus').onclick=()=>{n=Math.max(0,n-1);draw()};
+$('plus').onclick=()=>{n=Math.min(d,n+1);draw()};
+function draw(){
+  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));
+  sl.max=d;sl.value=n;
+  $('big').innerHTML=`${fr(n,d)}<span class="eq">=</span><span class="dec">${dec(n,d)}</span><span class="eq">=</span><span class="pct">${pct(n,d)}</span>`;
+  const useGrid=d>=50;
+  $('bar').hidden=$('scale').hidden=useGrid;$('grid').hidden=!useGrid;
+  if(useGrid){const g=$('grid'),cols=d===50?10:d===100?10:40;
+    if(g.dataset.d!=d){g.dataset.d=d;g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+      g.style.maxWidth=d===1000?'none':'460px';g.style.margin=d===1000?'0':'0 auto';g.innerHTML='<i></i>'.repeat(d)}
+    [...g.children].forEach((c,i)=>c.classList.toggle('on',i<n))}
+  else{$('fill').style.width=(n/d*100)+'%';
+    const t=$('ticks');t.className='ticks'+(d>10?' fine':'');t.innerHTML='<i></i>'.repeat(d)}
+  let c;
+  if(n===0)c='Noch kein Teil genommen: 0 %';
+  else if(n===1)c=`Das ist der <b>Stammbruch</b>: 1 von ${d} Teilen = ${pct(1,d)}`;
+  else c=`<span class="x">${n} · ${pct(1,d)} = ${pct(n,d)}</span>`;
+  if(n===d)c=`<div class="win">Zähler = Nenner → ein Ganzes = 100 %!</div><span class="x">${n} · ${pct(1,d)} = 100 %</span>`;
+  $('calc').innerHTML=c}
+draw();
+
+/* Tabelle */
+$('tb').innerHTML=D.map(x=>`<tr><td>${fr(1,x)}</td><td>${dec(1,x)}</td><td>${pct(1,x)}</td></tr>`).join('');
+
+/* Quiz */
+const pool=[];D.forEach(x=>{const ns=x<=10?[...Array(x).keys()].map(i=>i+1):x===20?[1,2,3,4,5,10,15]:x===50?[1,2,5,10,25]:x===100?[1,5,10,25,50,75]:[1,10,100,500];ns.forEach(k=>{const g=gcd(k,x);if(g===1||k===x)pool.push([k,x])})});
+function gcd(a,b){return b?gcd(b,a%b):a}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const fmt={f:([a,b])=>fr(a,b),d:([a,b])=>dec(a,b),p:([a,b])=>pct(a,b)};
+const ask={f:'Welcher Bruch passt?',d:'Welche Dezimalzahl passt?',p:'Wie viel Prozent sind das?'};
+let score=0,total=0;
+function quiz(){
+  const types=['f','d','p'],from=rnd(types),to=rnd(types.filter(t=>t!==from));
+  const right=rnd(pool),val=right[0]/right[1];
+  const opts=[right];
+  while(opts.length<4){const c=rnd(pool);if(!opts.some(o=>Math.abs(o[0]/o[1]-c[0]/c[1])<1e-9))opts.push(c)}
+  opts.sort(()=>Math.random()-.5);
+  $('q').innerHTML=`<span class="what">${fmt[from](right)}</span>${ask[to]}`;
+  $('fb').innerHTML='';$('next').hidden=true;
+  $('opts').innerHTML=opts.map(o=>`<button data-v="${o[0]/o[1]}">${fmt[to](o)}</button>`).join('');
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||$('next').hidden===false)return;
+    total++;const ok=Math.abs(+b.dataset.v-val)<1e-9;
+    $('opts').querySelectorAll('button').forEach(x=>{if(Math.abs(+x.dataset.v-val)<1e-9)x.classList.add('ok')});
+    if(ok){score++;$('fb').innerHTML='<span style="color:var(--green)">Super, richtig!</span>'}
+    else{b.classList.add('no');$('fb').innerHTML=`<span style="color:var(--red)">Nicht ganz.</span> ${fr(right[0],right[1])} = ${dec(...right)} = ${pct(...right)}`}
+    $('sc').textContent=score;$('tot').textContent=total;$('next').hidden=false}}
+$('next').onclick=quiz;
+quiz();
+}
+</script>
+</body>
+</html>
