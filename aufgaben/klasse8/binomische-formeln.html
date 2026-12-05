@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binomische Formeln</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.pas{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0;overflow-x:auto}
+.pas div{display:flex;gap:6px}
+.pas button{min-width:44px;height:44px;border-radius:50%;border:2px solid var(--grid);background:var(--bg);font-weight:800;font-size:16px;padding:0 6px}
+.pas .cur button{border-color:var(--blue)}
+.pas button.sel{background:var(--orange);border-color:var(--orange);color:#14213d}
+.pas button.par{background:color-mix(in srgb,var(--orange) 30%,var(--paper));border-color:var(--orange)}
+sup{font-size:.65em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 8 · Zahlen und Terme</div><h1>Binomische Formeln</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Drei Formeln, die viel Rechnen sparen</h2>
+  <div class="cards3">
+    <div class="card"><h3 class="c-b">1. Formel</h3><span class="f">(a + b)² = a² + 2ab + b²</span></div>
+    <div class="card"><h3 class="c-r">2. Formel</h3><span class="f">(a − b)² = a² − 2ab + b²</span></div>
+    <div class="card"><h3 class="c-g">3. Formel</h3><span class="f">(a + b)(a − b) = a² − b²</span></div>
+  </div>
+  <p>Warum? Multipliziere aus: (a + b)² = (a + b)(a + b) = a² + ab + ba + b² = a² + 2ab + b². Das mittlere Glied <b>2ab</b> wird oft vergessen. In der Simulation siehst du, woher es kommt: aus den zwei Rechtecken a · b.</p>
+  <div class="bsp"><strong>Beispiele</strong>
+    (x + 3)² = x² + 6x + 9 &nbsp;·&nbsp; (2y − 5)² = 4y² − 20y + 25 &nbsp;·&nbsp; (x + 7)(x − 7) = x² − 49<br>
+    Kopfrechnen: 21² = (20 + 1)² = 400 + 40 + 1 = 441 &nbsp;·&nbsp; 19 · 21 = (20 − 1)(20 + 1) = 400 − 1 = 399
+  </div>
+  <div class="merke"><strong>Rückwärts: Faktorisieren</strong>
+    x² + 10x + 25 = (x + 5)² &nbsp;·&nbsp; x² − 16 = (x + 4)(x − 4)
+  </div>
+  <h3>Das Pascalsche Dreieck</h3>
+  <p>Für höhere Potenzen (a + b)³, (a + b)⁴, … liefert das Pascalsche Dreieck die Zahlen vor den Gliedern: Jede Zahl ist die Summe der beiden Zahlen darüber. Zeile 2 lautet 1 2 1, das sind genau die Zahlen in a² + 2ab + b².</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Das Flächenmodell</h2>
+  <div class="row"><button class="btn on" data-f="1">(a + b)²</button><button class="btn" data-f="2">(a − b)²</button><button class="btn" data-f="3">(a + b)(a − b)</button></div>
+  <div class="ctl">
+    <label>a: <output for="a"></output><input type="range" id="a" min="2" max="9" value="6"></label>
+    <label>b: <output for="b"></output><input type="range" id="b" min="1" max="5" value="2"></label>
+  </div>
+  <div class="row" id="r3" hidden><button class="btn pri" id="mv">Stück umlegen</button></div>
+  <svg class="geo" id="s" viewBox="0 0 500 420" style="max-width:560px"></svg>
+  <div class="out" id="o"></div>
+
+  <h2 style="margin-top:30px">Das Pascalsche Dreieck</h2>
+  <div class="ctl"><label>Potenz n: <output for="n"></output><input type="range" id="n" min="1" max="9" value="4"></label></div>
+  <div class="pas" id="pas"></div>
+  <div class="out" id="po"></div>
+  <p class="info">Tippe auf eine Zahl: Die beiden Zahlen darüber werden markiert. Zusammen ergeben sie die angetippte Zahl.</p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let F=1,t3=0,anim=0;
+const svg=L.$('#s');
+const R=(x,y,w,h,c,lab,u,o)=>`<rect x="${o[0]+x*u}" y="${o[1]+y*u}" width="${w*u}" height="${h*u}" class="${c} s-i" fill-opacity=".55" stroke-width="2"/>${lab&&w*u>34&&h*u>24?`<text x="${o[0]+(x+w/2)*u}" y="${o[1]+(y+h/2)*u+7}" text-anchor="middle" font-weight="800" font-size="${Math.min(22,w*u/3.2)}">${lab}</text>`:''}`;
+function draw(){let a=L.val('a'),b=L.val('b');if(F>1&&b>=a){b=a-1;L.$('#b').value=b;L.$('output[for=b]').textContent=b}
+  let s='',o,u;
+  if(F===1){u=380/(a+b);o=[60,20];
+    s+=R(0,0,a,a,'f-b','a²',u,o)+R(a,0,b,a,'f-g','ab',u,o)+R(0,a,a,b,'f-g','ab',u,o)+R(a,a,b,b,'f-r','b²',u,o);
+    s+=`<text x="${o[0]+a*u/2}" y="14" text-anchor="middle" font-weight="800">a = ${a}</text><text x="${o[0]+(a+b/2)*u}" y="14" text-anchor="middle" font-weight="800">b = ${b}</text>`;
+    L.$('#o').innerHTML=`(${a} + ${b})² = <span class="c-b">${a}²</span> + <span class="c-g">2 · ${a} · ${b}</span> + <span class="c-r">${b}²</span><br>${(a+b)**2} = <span class="c-b">${a*a}</span> + <span class="c-g">${2*a*b}</span> + <span class="c-r">${b*b}</span>`}
+  if(F===2){u=380/a;o=[60,20];
+    s+=R(0,0,a,a,'f-p','',u,o)+R(0,0,a-b,a-b,'f-b','(a−b)²',u,o);
+    s+=`<rect x="${o[0]+(a-b)*u}" y="${o[1]}" width="${b*u}" height="${a*u}" class="f-g" fill-opacity=".35"/><rect x="${o[0]}" y="${o[1]+(a-b)*u}" width="${a*u}" height="${b*u}" class="f-g" fill-opacity=".35"/>`;
+    s+=R(a-b,a-b,b,b,'f-r','b²',u,o)+`<rect x="${o[0]}" y="${o[1]}" width="${a*u}" height="${a*u}" class="f-n s-i" stroke-width="3"/>`;
+    s+=`<text x="${o[0]+a*u/2}" y="14" text-anchor="middle" font-weight="800">a = ${a}</text><text x="${o[0]+(a-b/2)*u}" y="${o[1]+(a-b)/2*u}" text-anchor="middle" font-weight="800" class="f-g">ab</text><text x="${o[0]+(a-b)/2*u}" y="${o[1]+(a-b/2)*u+6}" text-anchor="middle" font-weight="800" class="f-g">ab</text>`;
+    L.$('#o').innerHTML=`Vom Quadrat a² nimmst du zweimal den grünen Streifen a · b weg. Dabei ist das rote Eck b² doppelt weggenommen, also kommt es einmal zurück.<br>(${a} − ${b})² = ${a*a} − ${2*a*b} + ${b*b} = <b class="c-b">${(a-b)**2}</b>`}
+  if(F===3){const k=a-b;u=370/(a+b);o=[40,40];
+    s+=R(0,0,a,k,'f-b','a · (a−b)',u,o);
+    const t=t3,ph=t*Math.PI/2,px=0+(a+b)*t,py=k*(1-t),rel=[[0,0],[k,0],[k,b],[0,b]];
+    const pts=rel.map(([x,y])=>[px+x*Math.cos(ph)-y*Math.sin(ph),py+x*Math.sin(ph)+y*Math.cos(ph)]);
+    s+=`<polygon points="${pts.map(([x,y])=>(o[0]+x*u)+','+(o[1]+y*u)).join(' ')}" class="f-g s-i" fill-opacity=".55" stroke-width="2"/>`;
+    if(t<.05)s+=`<rect x="${o[0]+k*u}" y="${o[1]+k*u}" width="${b*u}" height="${b*u}" class="f-r s-r dash" fill-opacity=".12" stroke-width="2"/><text x="${o[0]+(k+b/2)*u}" y="${o[1]+(k+b/2)*u+6}" text-anchor="middle" class="f-r" font-weight="800">b² weg</text>`;
+    s+=`<text x="${o[0]+(t>.5?(a+b)/2:a/2)*u}" y="${o[1]-12}" text-anchor="middle" font-weight="800">${t>.5?'a + b':'a'}</text>`;
+    L.$('#o').innerHTML=t>.5?`Neues Rechteck: (a + b) · (a − b) = ${a+b} · ${k} = <b>${(a+b)*k}</b><br>Das ist dieselbe Fläche wie a² − b² = ${a*a} − ${b*b} = ${a*a-b*b}`:`Vom Quadrat a² = ${a*a} fehlt das Eck b² = ${b*b}. Rest: ${a*a-b*b}.<br><span class="info">Lege das grüne Stück um!</span>`}
+  svg.innerHTML=s}
+L.$('#mv').onclick=()=>{const goal=t3<.5?1:0,st=t3,t0=performance.now();cancelAnimationFrame(anim);const go=n=>{const p=Math.min(1,(n-t0)/900);t3=st+(goal-st)*(p<.5?2*p*p:1-(-2*p+2)**2/2);draw();if(p<1)anim=requestAnimationFrame(go)};anim=requestAnimationFrame(go);L.$('#mv').textContent=goal?'Zurücklegen':'Stück umlegen'};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=+b.dataset.f;t3=0;L.$('#mv').textContent='Stück umlegen';document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));L.$('#r3').hidden=F!==3;draw()});
+L.bind(['a','b'],draw);
+
+/* Pascal */
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r)};
+let sel=null;
+const pw=(v,e)=>e===0?'':e===1?v:`${v}<sup>${e}</sup>`;
+function pas(){const n=L.val('n');let h='';for(let r=0;r<=n;r++){h+=`<div class="${r===n?'cur':''}">`;for(let k=0;k<=r;k++){const isS=sel&&sel[0]===r&&sel[1]===k,isP=sel&&sel[0]-1===r&&(k===sel[1]||k===sel[1]-1);h+=`<button data-r="${r}" data-k="${k}" class="${isS?'sel':isP?'par':''}">${C(r,k)}</button>`}h+='</div>'}
+  L.$('#pas').innerHTML=h;
+  L.$('#po').innerHTML=`(a + b)<sup>${n}</sup> = `+Array.from({length:n+1},(_,k)=>{const c=C(n,k);return `${c>1?c:''}${pw('a',n-k)}${pw('b',k)}`}).join(' + ')+(sel&&sel[0]>0&&sel[1]>0&&sel[1]<sel[0]?`<br><span class="info">${C(sel[0]-1,sel[1]-1)} + ${C(sel[0]-1,sel[1])} = ${C(sel[0],sel[1])}</span>`:'')}
+L.$('#pas').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=[+b.dataset.r,+b.dataset.k];pas()};
+L.bind(['n'],()=>{sel=null;pas()});
+
+L.practice('#pr',[
+  ()=>{const c=L.rnd(2,12);return {q:`Ergänze: <span class="f">(x + ${c})² = x² + ▢x + ${c*c}</span>`,a:2*c,sol:`2 · x · ${c} = ${2*c}x`}},
+  ()=>{const a=L.rnd(2,5),c=L.rnd(1,9);return {q:`Ergänze: <span class="f">(${a}y − ${c})² = ${a*a}y² − ▢y + ${c*c}</span>`,a:2*a*c,sol:`2 · ${a}y · ${c} = ${2*a*c}y`}},
+  ()=>{const c=L.rnd(2,12);return {q:`Ergänze: <span class="f">x² − ${c*c} = (x + ▢)(x − ▢)</span>`,a:c,sol:`3. binomische Formel: ${c*c} = ${c}², also (x + ${c})(x − ${c})`}},
+  ()=>{const z=L.pick([20,30,40,50,60,70,80,90]),d=L.pick([1,2,-1,-2]),n=z+d;return {q:`Rechne geschickt im Kopf: <span class="f">${n}²</span>`,a:n*n,sol:`(${z} ${d>0?'+':'−'} ${Math.abs(d)})² = ${z*z} ${d>0?'+':'−'} ${2*z*Math.abs(d)} + ${d*d} = ${n*n}`}},
+  ()=>{const z=L.pick([20,30,40,50,60,100]),d=L.rnd(1,3);return {q:`Rechne geschickt im Kopf: <span class="f">${z-d} · ${z+d}</span>`,a:z*z-d*d,sol:`(${z} − ${d})(${z} + ${d}) = ${z*z} − ${d*d} = ${z*z-d*d}`}},
+  ()=>{const n=L.rnd(3,6),k=L.rnd(1,n-1);return {q:`Welche Zahl steht in (a + b)<sup>${n}</sup> vor ${pw('a',n-k)}${pw('b',k)}?`,a:C(n,k),tip:'Tipp: Pascalsches Dreieck, Zeile '+n,sol:`Zeile ${n}: ${Array.from({length:n+1},(_,i)=>C(n,i)).join(' ')} → ${C(n,k)}`}},
+  ()=>{const c=L.rnd(2,9),ok=Math.random()<.5;return {q:`Stimmt das? <span class="f">(x + ${c})² = x² + ${ok?2*c+'x + ':''}${c*c}</span>`,choices:['Ja','Nein'],a:ok?0:1,sol:ok?'Ja, mit dem Mittelglied 2 · '+c+' · x.':`Nein, das Mittelglied ${2*c}x fehlt.`}}
+]);
+}
+</script>
+</body>
+</html>

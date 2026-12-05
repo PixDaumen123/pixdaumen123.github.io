@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gleichungen lösen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.log{font-family:Fredoka,sans-serif;font-size:clamp(18px,3vw,24px);line-height:1.6;margin:10px 0}
+.log div{display:flex;gap:14px;flex-wrap:wrap}.log i{font-style:normal;color:var(--violet)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 8 · Funktionaler Zusammenhang</div><h1>Gleichungen lösen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Eine Gleichung ist wie eine Waage</h2>
+  <p>Links und rechts vom Gleichheitszeichen steht gleich viel. Die Waage bleibt im Gleichgewicht, wenn du auf <b>beiden Seiten dasselbe</b> tust. Solche Schritte heißen <b>Äquivalenzumformungen</b>. Ziel: Am Ende steht x allein auf einer Seite.</p>
+  <div class="merke"><strong>Beispiel</strong>
+    <span class="f">3x + 4 = x + 10 &nbsp;&nbsp;<i class="c-v">| − x</i></span><br>
+    <span class="f">2x + 4 = 10 &nbsp;&nbsp;<i class="c-v">| − 4</i></span><br>
+    <span class="f">2x = 6 &nbsp;&nbsp;<i class="c-v">| : 2</i></span><br>
+    <span class="f">x = 3</span>
+  </div>
+  <p><b>Probe:</b> Setze x = 3 in die Ausgangsgleichung ein: 3 · 3 + 4 = 13 und 3 + 10 = 13. Stimmt!</p>
+  <div class="bsp"><strong>Mit Klammern</strong>
+    Zuerst Klammern auflösen, dann sortieren: <span class="f">2(x + 3) = 14 → 2x + 6 = 14 → 2x = 8 → x = 4</span>
+  </div>
+  <p class="info">Erlaubt: auf beiden Seiten dieselbe Zahl (oder dasselbe Vielfache von x) addieren oder subtrahieren, mit derselben Zahl (nicht 0) multiplizieren oder durch sie teilen.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Löse die Gleichung an der Waage</h2>
+  <p class="info">Blaue Kisten sind x (alle gleich schwer), orange Kugeln wiegen je 1. Nimm auf beiden Seiten das Gleiche weg, bis eine x-Kiste allein übrig ist.</p>
+  <svg class="geo" id="s" viewBox="0 0 640 330" style="max-width:720px"></svg>
+  <div class="row" style="justify-content:center">
+    <button class="btn pri" id="b1">− 1 Kugel (beide Seiten)</button>
+    <button class="btn pri" id="bx">− 1 x-Kiste (beide Seiten)</button>
+    <button class="btn pri" id="bd">: teilen</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="row"><button class="btn" id="neu">Neue Gleichung</button></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let E,E0,steps,x0;
+const term=(a,b)=>{const t=a?(a===1?'x':a+'x'):'';return t&&b?t+' + '+b:t||String(b)};
+const eq=()=>`${term(E[0],E[1])} = ${term(E[2],E[3])}`;
+function neu(){x0=L.rnd(1,6);const a=L.rnd(2,5),c=L.rnd(0,Math.min(2,a-1)),b=L.rnd(0,6);let d=(a-c)*x0+b;if(d>16){neu();return}E=[a,b,c,d];E0=[...E];steps=[[eq(),'']];draw()}
+function pan(cx,y,a,b){let s='';const items=[...Array(a).fill('x'),...Array(b).fill('k')],per=6;
+  items.forEach((t,i)=>{const r=Math.floor(i/per),c=i%per,n=Math.min(per,items.length-r*per),x=cx-(n*34)/2+c*34+17,yy=y-20-r*36;
+    s+=t==='x'?`<rect x="${x-15}" y="${yy-15}" width="30" height="30" rx="5" class="f-b"/><text x="${x}" y="${yy+6}" text-anchor="middle" class="f-p" font-weight="800">x</text>`:`<circle cx="${x}" cy="${yy}" r="13" class="f-o"/><text x="${x}" y="${yy+5}" text-anchor="middle" font-size="13" font-weight="800">1</text>`});return s}
+function draw(){const [a,b,c,d]=E;let s=`<path d="M320 300L290 326H350Z" class="f-m"/><line x1="320" y1="300" x2="320" y2="110" class="s-m" stroke-width="8"/><line x1="70" y1="110" x2="570" y2="110" class="s-i" stroke-width="6" stroke-linecap="round"/>`;
+  [160,480].forEach(cx=>{s+=`<line x1="${cx-110}" y1="250" x2="${cx}" y2="110" class="s-m" stroke-width="2"/><line x1="${cx+110}" y1="250" x2="${cx}" y2="110" class="s-m" stroke-width="2"/><path d="M${cx-130} 250H${cx+130}L${cx+110} 266H${cx-110}Z" class="f-m"/>`});
+  s+=pan(160,250,a,b)+pan(480,250,c,d);
+  s+=`<text x="320" y="40" text-anchor="middle" font-family="Fredoka" font-size="30" font-weight="600">${eq()}</text>`;
+  L.$('#s').innerHTML=s;
+  const done=a===1&&b===0&&c===0;
+  L.$('#b1').disabled=done||!(b>0&&d>0);L.$('#bx').disabled=done||!(a>0&&c>0);
+  const canD=b===0&&c===0&&a>1&&d%a===0;L.$('#bd').disabled=!canD;L.$('#bd').textContent=canD?`: ${a} (beide Seiten)`:': teilen';
+  L.$('#log').innerHTML=steps.map(([e,o])=>`<div><span>${e}</span><i>${o}</i></div>`).join('')+(done?`<div class="ok">Gelöst! x = ${d}. Probe: ${pv(E0[0],E0[1],d)} und ${pv(E0[2],E0[3],d)} ✓</div>`:'')}
+const pv=(a,b,x)=>{const t=a?`${a} · ${x}`:'';return (t&&b?`${t} + ${b}`:t||String(b))+(a?` = ${a*x+b}`:'')};
+const op=(o,f)=>{steps[steps.length-1][1]=o;f();steps.push([eq(),'']);draw()};
+L.$('#b1').onclick=()=>op('| − 1',()=>{E[1]--;E[3]--});
+L.$('#bx').onclick=()=>op('| − x',()=>{E[0]--;E[2]--});
+L.$('#bd').onclick=()=>{const a=E[0];op('| : '+a,()=>{E[0]=1;E[3]/=a})};
+L.$('#neu').onclick=neu;neu();
+
+const sg=v=>v<0?'− '+(-v):'+ '+v;
+L.practice('#pr',[
+  ()=>{const x=L.rnd(-6,9),a=L.rndNZ(2,9),b=L.rndNZ(-12,12);return {q:`Löse: <span class="f">${a}x ${sg(b)} = ${a*x+b}</span>`,labels:['x ='],a:x,sol:`${a}x = ${a*x} → x = ${x}`}},
+  ()=>{const x=L.rnd(-5,8),a=L.rnd(3,8),c=L.rnd(1,a-1),b=L.rnd(-9,9),d=(a-c)*x+b;return {q:`Löse: <span class="f">${a}x ${sg(b)} = ${c===1?'':c}x ${sg(d)}</span>`,labels:['x ='],a:x,sol:`| − ${c}x: ${a-c}x ${sg(b)} = ${d} → ${a-c}x = ${d-b} → x = ${x}`}},
+  ()=>{const x=L.rnd(-4,8),a=L.rnd(2,6),b=L.rndNZ(-6,6);return {q:`Löse: <span class="f">${a}(x ${sg(b)}) = ${a*(x+b)}</span>`,labels:['x ='],a:x,sol:`Klammer auflösen: ${a}x ${sg(a*b)} = ${a*(x+b)} → ${a}x = ${a*x} → x = ${x}`}},
+  ()=>{const x=L.rnd(1,12),a=L.rnd(2,5);return {q:`Ich denke mir eine Zahl, nehme sie mal ${a} und addiere 7. Ich erhalte ${a*x+7}. Wie heißt die Zahl?`,a:x,sol:`${a}x + 7 = ${a*x+7} → ${a}x = ${a*x} → x = ${x}`}},
+  ()=>{const x=L.rnd(2,9),a=L.rnd(2,5),b=L.rnd(1,9),wrong=x+L.pick([-1,1,2]);const t=Math.random()<.5?x:wrong;
+    return {q:`Ist x = ${t} die Lösung von <span class="f">${a}x + ${b} = ${a*x+b}</span>?`,choices:['Ja','Nein'],a:t===x?0:1,sol:`Probe: ${a} · ${t} + ${b} = ${a*t+b}${t===x?' ✓':' ≠ '+(a*x+b)}`}}
+]);
+}
+</script>
+</body>
+</html>

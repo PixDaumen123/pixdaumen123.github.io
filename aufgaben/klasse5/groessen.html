@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Größen umrechnen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.stairs{display:flex;gap:6px;align-items:flex-start;margin:10px 0}
+.step{flex:1;min-height:90px;border-radius:12px;border:2px solid var(--blue);background:var(--soft);padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;position:relative}
+.step b{font-size:20px}.step span{font-family:Fredoka,sans-serif;font-size:17px;color:var(--blue);overflow-wrap:anywhere}
+.step.on{background:var(--blue);color:var(--paper)}.step.on span{color:var(--paper)}
+.step i{position:absolute;right:-16px;top:6px;font-style:normal;font-size:12px;font-weight:800;color:var(--green);z-index:1;background:var(--paper);border-radius:6px;padding:0 2px}
+@media(max-width:640px){.stairs{flex-direction:column;gap:4px}.step{width:calc(100% - var(--i)*14px);margin-left:calc(var(--i)*14px);min-height:0;flex-direction:row;justify-content:space-between;padding:8px 14px}.step i{right:10px;top:auto;bottom:-11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-5">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 5 · Messen</div><h1>Größen umrechnen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Die Einheiten-Treppe</h2>
+  <p>Eine Größe besteht aus <b>Maßzahl</b> und <b>Einheit</b>, z. B. 3 m. Beim Umrechnen hilft eine Treppe: Wenn du zu einer <b>kleineren</b> Einheit hinuntergehst, wird die Zahl <b>größer</b> (mal). Gehst du zu einer <b>größeren</b> Einheit hinauf, wird die Zahl <b>kleiner</b> (geteilt).</p>
+  <div class="scroll"><table class="t">
+    <tr><th>Länge</th><td>1 km = 1000 m</td><td>1 m = 10 dm</td><td>1 dm = 10 cm</td><td>1 cm = 10 mm</td></tr>
+    <tr><th>Masse</th><td>1 t = 1000 kg</td><td>1 kg = 1000 g</td><td>1 g = 1000 mg</td><td></td></tr>
+    <tr><th>Zeit</th><td>1 d = 24 h</td><td>1 h = 60 min</td><td>1 min = 60 s</td><td></td></tr>
+    <tr><th>Fläche</th><td>1 m² = 100 dm²</td><td>1 dm² = 100 cm²</td><td>1 cm² = 100 mm²</td><td>1 ha = 100 a = 10 000 m²</td></tr>
+  </table></div>
+  <div class="bsp"><strong>Beispiele</strong>
+    3 m in cm: zwei Stufen hinunter, also · 10 · 10 = · 100 → 300 cm.<br>
+    4500 g in kg: eine Stufe hinauf, also : 1000 → 4,5 kg.<br>
+    2 h in min: · 60 → 120 min.
+  </div>
+  <p class="info">Bei Flächen ist jede Stufe 100 (statt 10), weil ein Quadrat in beide Richtungen zehnmal so lang ist: 10 · 10 = 100.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Steig die Treppe hinauf und hinunter</h2>
+  <div class="ctl">
+    <label>Größe<select id="art"><option value="L">Länge</option><option value="M">Masse</option><option value="Z">Zeit</option><option value="F">Fläche</option></select></label>
+    <label>Zahl<input type="number" id="w" value="3" min="0" step="any"></label>
+    <label>Einheit<select id="eh"></select></label>
+  </div>
+  <p class="info">Groß ← Einheit → klein. Hinunter: mal. Hinauf: geteilt. Tippe auf eine Stufe, um von dort aus zu rechnen.</p>
+  <div class="stairs" id="s"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+/* Einheiten von groß nach klein, f = Faktor zur nächsten kleineren */
+const U={L:{u:['km','m','dm','cm','mm'],f:[1000,10,10,10]},M:{u:['t','kg','g','mg'],f:[1000,1000,1000]},Z:{u:['d','h','min','s'],f:[24,60,60]},F:{u:['km²','ha','a','m²','dm²','cm²','mm²'],f:[100,100,100,100,100,100]}};
+function units(){const g=U[L.$('#art').value];L.$('#eh').innerHTML=g.u.map((x,i)=>`<option ${i===1?'selected':''}>${x}</option>`).join('');draw()}
+function draw(){const g=U[L.$('#art').value],n=g.u.length,sel=g.u.indexOf(L.$('#eh').value),w=L.num(L.$('#w').value)||0;
+  const vals=g.u.map((_,i)=>{let v=w;if(i>sel)for(let k=sel;k<i;k++)v*=g.f[k];else for(let k=i;k<sel;k++)v/=g.f[k];return v});
+  L.$('#s').innerHTML=g.u.map((u,i)=>`<button class="step ${i===sel?'on':''}" data-i="${i}" style="--i:${i};margin-top:${innerWidth>640?i*22:0}px"><b>${u}</b><span>${L.fmt(vals[i],6)}</span>${i<n-1?`<i>· ${g.f[i]}</i>`:''}</button>`).join('')}
+L.$('#s').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;const g=U[L.$('#art').value],i=+r.dataset.i,sel=g.u.indexOf(L.$('#eh').value),w=L.num(L.$('#w').value)||0;
+  let v=w;if(i>sel)for(let k=sel;k<i;k++)v*=g.f[k];else for(let k=i;k<sel;k++)v/=g.f[k];L.$('#w').value=L.round(v,6);L.$('#eh').value=g.u[i];draw()});
+addEventListener('resize',draw);
+L.$('#art').onchange=units;L.$('#eh').onchange=draw;L.$('#w').oninput=draw;units();
+
+const conv=(g,i,j,v)=>{if(j>i)for(let k=i;k<j;k++)v*=U[g].f[k];else for(let k=j;k<i;k++)v/=U[g].f[k];return v};
+const task=(g,maxStep)=>()=>{const n=U[g].u.length;let i,j;do{i=L.rnd(0,n-1);j=L.rnd(0,n-1)}while(i===j||Math.abs(i-j)>maxStep);
+  let v=j>i?L.rnd(1,9)*(Math.random()<.5?1:L.pick([2,5])/10*10):L.rnd(1,20)*conv(g,j,i,1)/L.pick([1,2,4]);v=L.round(v,3);
+  const r=conv(g,i,j,v);return {q:`Rechne um: <b>${L.fmt(v,3)} ${U[g].u[i]}</b> = ? ${U[g].u[j]}`,a:r,unit:U[g].u[j],tol:1e-6,sol:`${L.fmt(v,3)} ${U[g].u[i]} = ${L.fmt(r,6)} ${U[g].u[j]}`}};
+L.practice('#pr',[task('L',2),task('L',1),task('M',1),task('Z',1),task('F',1)]);
+}
+</script>
+</body>
+</html>

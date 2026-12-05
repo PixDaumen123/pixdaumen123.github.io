@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadratische Funktionen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 9 · Funktionaler Zusammenhang</div><h1>Quadratische Funktionen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Parabeln</h2>
+  <p>Der Graph von f(x) = x² heißt <b>Normalparabel</b>. Sie ist symmetrisch zur y-Achse, ihr tiefster Punkt ist der <b>Scheitelpunkt</b> S(0|0).</p>
+  <div class="merke"><strong>Scheitelpunktform</strong>
+    <span class="f" style="font-size:1.3em">f(x) = a · (x − d)² + e</span> &nbsp; Scheitelpunkt <b>S(d|e)</b><br>
+    <b>d</b> verschiebt nach rechts (d &gt; 0) oder links (d &lt; 0). Achtung: Bei (x − 2)² geht es nach <b>rechts</b>!<br>
+    <b>e</b> verschiebt nach oben oder unten.<br>
+    <b>a</b>: a &gt; 0 nach oben geöffnet, a &lt; 0 nach unten geöffnet. |a| &gt; 1 schmaler (gestreckt), |a| &lt; 1 breiter (gestaucht).
+  </div>
+  <div class="merke"><strong>Nullstellen mit der p-q-Formel</strong>
+    Für <span class="f">x² + px + q = 0</span> gilt: <span class="f">x = −<span class="fr"><b>p</b><b>2</b></span> ± √( (<span class="fr"><b>p</b><b>2</b></span>)² − q )</span><br>
+    Der Term unter der Wurzel (Diskriminante) entscheidet: positiv → 2 Lösungen, null → 1 Lösung, negativ → keine Lösung.
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    x² − 6x + 8 = 0: p = −6, q = 8. x = 3 ± √(9 − 8) = 3 ± 1 → x₁ = 2, x₂ = 4.
+  </div>
+  <p class="info">Wohin geht die Entwicklung? Bei a &gt; 0 steigen beide Äste für große |x| immer steiler nach oben, bei a &lt; 0 fallen sie nach unten. Anders als bei Geraden wächst der Zuwachs selbst mit jedem Schritt.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Verschiebe und strecke die Parabel</h2>
+  <div class="ctl">
+    <label>a (Öffnung): <output for="a"></output><input type="range" id="a" min="-3" max="3" step="0.25" value="1"></label>
+    <label>d (links/rechts): <output for="d"></output><input type="range" id="d" min="-5" max="5" step="0.5" value="2"></label>
+    <label>e (oben/unten): <output for="e"></output><input type="range" id="e" min="-6" max="6" step="0.5" value="-3"></label>
+  </div>
+  <div class="row"><button class="btn" id="game">Spiel: Triff die orange Parabel</button></div>
+  <div class="out" id="o"></div>
+  <div class="fig t" id="f"></div>
+  <p class="info">Gestrichelt: die Normalparabel f(x) = x² zum Vergleich.</p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let tg=null,hits=0;
+const A=()=>L.val('a')||0.25;
+const f=x=>A()*(x-L.val('d'))**2+L.val('e');
+const sp=(a,d,e)=>{const aa=a===1?'':a===-1?'−':L.fmt(a)+' · ';const inner=d===0?'x²':`(x ${d>0?'−':'+'} ${L.fmt(Math.abs(d))})²`;return `f(x) = ${aa}${inner}${e?' '+L.sg(e):''}`};
+const pl=L.plot(L.$('#f'),()=>{const a=A(),d=L.val('d'),e=L.val('e');
+  return {x:[-8,8],y:[-7,7],fns:[{f:x=>x*x,c:'s-m',w:2,dash:1},...(tg?[{f:x=>tg[0]*(x-tg[1])**2+tg[2],c:'s-o',w:4,dash:1}]:[]),{f,w:4}],
+    extra:P=>{const X=P.X,Y=P.Y;let s=`<line x1="${X(d)}" y1="0" x2="${X(d)}" y2="${P.H}" class="s-v dash" stroke-width="1.5"/>`;
+      s+=`<circle cx="${X(d)}" cy="${Y(e)}" r="8" class="f-r"/><text x="${X(d)+12}" y="${Y(e)+(a>0?24:-12)}" class="f-r" font-weight="800">S(${L.fmt(d)}|${L.fmt(e)})</text>`;
+      const D=-e/a;if(D>=0){[d-Math.sqrt(D),d+Math.sqrt(D)].forEach(z=>{if(z>P.x0&&z<P.x1)s+=`<circle cx="${X(z)}" cy="${Y(0)}" r="6" class="f-v"/>`})}
+      /* Richtungspfeile an den Ästen */
+      [-1,1].forEach(sd=>{let x=sd>0?P.x1-.4:P.x0+.4,y=f(x);if(y>P.y1||y<P.y0){const lim=a>0?P.y1-.4:P.y0+.4;x=d+sd*Math.sqrt(Math.max(0,(lim-e)/a));y=f(x)}
+        const sl=2*a*(x-d),ang=Math.atan2(-sl,1)*180/Math.PI+(sd<0?180:0);s+=`<g transform="translate(${X(x)} ${Y(y)}) rotate(${ang})"><path d="M0 0l-15 -8v16z" class="f-b"/></g>`});
+      return s}}});
+function txt(){const a=A(),d=L.val('d'),e=L.val('e'),b=-2*a*d,c=a*d*d+e,D=-e/a;
+  const gen=`${L.fmt(a)}x² ${L.sg(b)}x ${L.sg(c)}`.replace(/ \+ 0x| \+ 0$/g,'');
+  let ns=D>0?`zwei Nullstellen: x₁ ≈ ${L.fmt(d-Math.sqrt(D),2)}, x₂ ≈ ${L.fmt(d+Math.sqrt(D),2)}`:D===0?`eine Nullstelle: x = ${L.fmt(d)}`:'keine Nullstelle';
+  L.$('#o').innerHTML=`<span class="c-b">${sp(a,d,e)}</span><br><span class="info">ausmultipliziert: f(x) = ${gen} · ${ns} · nach ${a>0?'oben':'unten'} geöffnet${Math.abs(a)>1?', schmaler als die Normalparabel':Math.abs(a)<1?', breiter als die Normalparabel':''}</span>`+(tg?`<br>Treffer: ${hits}`:'');
+  if(tg&&a===tg[0]&&d===tg[1]&&e===tg[2]){hits++;L.$('#o').innerHTML+=` <span class="ok">Getroffen!</span>`;setTimeout(newT,1400)}}
+function newT(){tg=[L.pick([-2,-1,-.5,.5,1,2,1.5,-1.5]),L.rnd(-8,8)/2,L.rnd(-10,10)/2];pl.draw();txt()}
+L.bind(['a','d','e'],()=>{if(L.val('a')===0){L.$('#a').value=.25;L.$('output[for=a]').textContent='0,25'}pl.draw();txt()});
+L.$('#game').onclick=()=>{if(tg){tg=null;L.$('#game').classList.remove('on');pl.draw();txt()}else{L.$('#game').classList.add('on');newT()}};
+
+L.practice('#pr',[
+  ()=>{const a=L.pick([1,-1,2,-2,.5,3]),d=L.rnd(-6,6),e=L.rnd(-8,8);return {q:`Gib den Scheitelpunkt an: <span class="f">${sp(a,d,e)}</span>`,labels:['x','y'],a:[d,e],sol:`S(${L.fmt(d)}|${L.fmt(e)}) – Vorzeichen in der Klammer umdrehen!`}},
+  ()=>{let x1=L.rnd(-6,6),x2=L.rnd(-6,6);const p=-(x1+x2),q=x1*x2;return {q:`Löse mit der p-q-Formel: <span class="f">x² ${L.sg(p)}x ${L.sg(q)} = 0</span>`.replace(' + 0x',''),labels:['x₁','x₂'],a:[x1,x2],unordered:true,tip:x1===x2?'Gibt es nur eine Lösung, trage sie zweimal ein.':'Reihenfolge egal.',sol:`x = ${L.fmt(-p/2)} ± √(${L.fmt(p*p/4)} − ${q<0?'('+L.fmt(q)+')':L.fmt(q)}) = ${L.fmt(-p/2)} ± ${L.fmt(Math.abs(x1-x2)/2)} → ${L.fmt(Math.min(x1,x2))} und ${L.fmt(Math.max(x1,x2))}`}},
+  ()=>{const p=L.rnd(-8,8),q=L.rnd(-10,16),D=p*p/4-q;return {q:`Wie viele Lösungen hat <span class="f">x² ${L.sg(p)}x ${L.sg(q)} = 0</span>?`,choices:['keine','eine','zwei'],a:D<0?0:D===0?1:2,sol:`(p/2)² − q = ${L.fmt(p*p/4)} − ${q<0?'('+q+')':q} = ${L.fmt(D)} → ${D<0?'negativ: keine':D===0?'null: eine':'positiv: zwei'}`}},
+  ()=>{const a=L.pick([1,2,-1,.5]),d=L.rnd(-3,3),e=L.rnd(-5,5),x=L.rnd(-3,4);return {q:`Berechne f(${L.fmt(x)}) für <span class="f">${sp(a,d,e)}</span>.`,a:a*(x-d)**2+e,sol:`${L.fmt(a)} · (${L.fmt(x)} − ${d<0?'('+L.fmt(d)+')':L.fmt(d)})² ${L.sg(e)} = ${L.fmt(a*(x-d)**2+e)}`}},
+  ()=>{const a=L.pick([3,2,1.5,.5,.25,-3,-.5,-2]);const t=a>0?(a>1?0:1):(a<-1?2:3);return {q:`Wie sieht der Graph von <span class="f">f(x) = ${L.fmt(a)}x²</span> aus?`,choices:['nach oben, schmaler','nach oben, breiter','nach unten, schmaler','nach unten, breiter'],a:t,sol:`a = ${L.fmt(a)}: ${a>0?'positiv → nach oben':'negativ → nach unten'}, |a| ${Math.abs(a)>1?'> 1 → schmaler':'< 1 → breiter'}.`}}
+]);
+}
+</script>
+</body>
+</html>

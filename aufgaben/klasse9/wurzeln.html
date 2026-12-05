@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadratwurzeln und reelle Zahlen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 9 · Zahlen</div><h1>Quadratwurzeln und reelle Zahlen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Was ist eine Wurzel?</h2>
+  <div class="merke"><strong>Definition</strong>
+    <span class="f">√a</span> ist die nicht negative Zahl, die mit sich selbst multipliziert a ergibt.<br>
+    √49 = 7, weil 7 · 7 = 49. &nbsp; √0,25 = 0,5, weil 0,5 · 0,5 = 0,25.<br>
+    Geometrisch: Ein Quadrat mit dem Flächeninhalt a hat die Seitenlänge √a.
+  </div>
+  <p>Viele Wurzeln gehen nicht auf: √2 = 1,41421356… hat unendlich viele Nachkommastellen ohne Periode. Solche Zahlen heißen <b>irrational</b>. Rationale und irrationale Zahlen bilden zusammen die <b>reellen Zahlen</b>.</p>
+  <div class="merke"><strong>Rechenregeln (a, b ≥ 0)</strong>
+    √a · √b = √(a · b) &nbsp;·&nbsp; √a : √b = √(a : b) &nbsp;·&nbsp; √(a²) = a<br>
+    Teilweise Wurzelziehen: √50 = √(25 · 2) = 5 · √2<br>
+    Achtung: √(a + b) ist <b>nicht</b> √a + √b! √(9 + 16) = 5, aber √9 + √16 = 7.
+  </div>
+  <div class="bsp"><strong>Wurzeln schätzen (Intervallschachtelung)</strong>
+    √20: 4² = 16 und 5² = 25, also liegt √20 zwischen 4 und 5. 4,4² = 19,36 und 4,5² = 20,25, also zwischen 4,4 und 4,5. Und so weiter.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>1. Vom Quadrat zur Seitenlänge</h2>
+  <div class="ctl"><label>Flächeninhalt A: <output for="A"></output><input type="range" id="A" min="1" max="100" value="20"></label></div>
+  <div class="fig" id="f1"></div>
+  <div class="out" id="o1"></div>
+
+  <h2 style="margin-top:30px">2. Das Heron-Verfahren</h2>
+  <p>Starte mit einem Rechteck, das die Fläche a hat. Mach es Schritt für Schritt quadratischer: Die neue Seite ist der Mittelwert der beiden alten Seiten. So kommt man sehr schnell an √a heran.</p>
+  <div class="ctl"><label>Zahl a: <output for="h"></output><input type="range" id="h" min="2" max="60" value="10"></label></div>
+  <div class="row"><button class="btn pri" id="hs">Nächster Schritt</button><button class="btn" id="hr">Neu starten</button></div>
+  <div class="fig s" id="f2"></div>
+  <div class="scroll"><table class="t" id="ht"></table></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const f1=L.fig(L.$('#f1'),(W,H)=>{const A=L.val('A'),s=Math.sqrt(A),k=Math.min((H-90)/10,(W*.5)/10),x0=24,y0=H-70-s*k;
+  let g=`<rect x="${x0}" y="${y0}" width="${s*k}" height="${s*k}" class="f-b s-b" fill-opacity=".3" stroke-width="3"/>`;
+  const fl=Math.floor(s);for(let i=1;i<=fl;i++)g+=`<line x1="${x0+i*k}" y1="${y0}" x2="${x0+i*k}" y2="${y0+s*k}" class="s-b" opacity=".3"/><line x1="${x0}" y1="${y0+s*k-i*k}" x2="${x0+s*k}" y2="${y0+s*k-i*k}" class="s-b" opacity=".3"/>`;
+  g+=`<text x="${x0+s*k/2}" y="${y0+s*k/2+7}" text-anchor="middle" font-weight="800" font-size="20">A = ${A}</text>`;
+  /* Zahlengerade */
+  const nx0=24,nx1=W-24,ny=H-28,X=t=>nx0+t/10*(nx1-nx0);g+=`<line x1="${nx0}" y1="${ny}" x2="${nx1}" y2="${ny}" class="s-i" stroke-width="2"/>`;
+  for(let i=0;i<=10;i++)g+=`<line x1="${X(i)}" y1="${ny-6}" x2="${X(i)}" y2="${ny+6}" class="s-i"/><text x="${X(i)}" y="${ny+22}" text-anchor="middle" class="tk">${i}</text>`;
+  g+=`<line x1="${x0+s*k}" y1="${y0+s*k}" x2="${X(s)}" y2="${ny}" class="s-r dash" stroke-width="2"/><circle cx="${X(s)}" cy="${ny}" r="7" class="f-r"/>`;
+  g+=`<path d="M${x0} ${y0+s*k+14}H${x0+s*k}" class="s-r" stroke-width="3"/><text x="${x0+s*k/2}" y="${y0+s*k+32}" text-anchor="middle" class="f-r" font-weight="800">√${A}</text>`;
+  return g});
+const t1=()=>{const A=L.val('A'),s=Math.sqrt(A),ex=Number.isInteger(s);L.$('#o1').innerHTML=`Seitenlänge: <b class="c-r">√${A} ${ex?'=':'≈'} ${L.fmt(s,4)}</b><br><span class="info">${ex?`${s} · ${s} = ${A}: die Wurzel geht auf.`:`Sie liegt zwischen ${Math.floor(s)} und ${Math.floor(s)+1}, denn ${Math.floor(s)}² = ${Math.floor(s)**2} und ${Math.floor(s)+1}² = ${(Math.floor(s)+1)**2}.`}</span>`};
+L.bind(['A'],()=>{f1.draw();t1()});
+
+let hx=[];
+const f2=L.fig(L.$('#f2'),(W,H)=>{const a=L.val('h'),x=hx[hx.length-1],y=a/x,k=Math.min((W-40)/Math.max(x,y,1),(H-40)/Math.max(x,y,1));
+  return `<rect x="20" y="20" width="${x*k}" height="${y*k}" class="f-o s-o" fill-opacity=".3" stroke-width="3"/><rect x="20" y="20" width="${Math.sqrt(a)*k}" height="${Math.sqrt(a)*k}" class="f-n s-g dash" stroke-width="2"/>
+   <text x="${20+x*k/2}" y="${16}" text-anchor="middle" font-weight="800" class="f-o">${L.fmt(x,4)}</text><text x="${24+x*k}" y="${20+y*k/2}" font-weight="800" class="f-o">${L.fmt(y,4)}</text>`});
+function th(){const a=L.val('h');L.$('#ht').innerHTML=`<tr><th>Schritt</th><th>Seite x</th><th>Seite a : x</th><th>x²</th></tr>`+hx.map((x,i)=>`<tr><td>${i}</td><td>${L.fmt(x,6)}</td><td>${L.fmt(a/x,6)}</td><td>${L.fmt(x*x,6)}</td></tr>`).join('')+`<tr><td colspan="4" class="info">Ziel: √${a} ≈ ${L.fmt(Math.sqrt(a),6)} (grün gestrichelt)</td></tr>`;f2.draw()}
+const hreset=()=>{hx=[L.val('h')];th()};
+L.$('#hs').onclick=()=>{const a=L.val('h'),x=hx[hx.length-1];if(hx.length<8)hx.push((x+a/x)/2);th()};
+L.$('#hr').onclick=hreset;L.bind(['h'],hreset);
+
+L.practice('#pr',[
+  ()=>{const n=L.rnd(2,20);return {q:`<span class="f">√${n*n} = ?</span>`,a:n,sol:`${n} · ${n} = ${n*n}`}},
+  ()=>{const n=L.rnd(2,99);if(Number.isInteger(Math.sqrt(n)))return {q:`<span class="f">√${n} = ?</span>`,a:Math.sqrt(n),sol:`${Math.sqrt(n)}`};const f=Math.floor(Math.sqrt(n));
+    return {q:`Zwischen welchen zwei aufeinanderfolgenden ganzen Zahlen liegt <span class="f">√${n}</span>?`,labels:['von','bis'],a:[f,f+1],sol:`${f}² = ${f*f} < ${n} < ${(f+1)**2} = ${f+1}²`}},
+  ()=>{const a=L.pick([2,3,5,6,7]),k=L.rnd(2,6);return {q:`Ziehe teilweise die Wurzel: <span class="f">√${k*k*a} = ▢ · √${a}</span>`,a:k,sol:`√${k*k*a} = √(${k*k} · ${a}) = ${k} · √${a}`}},
+  ()=>{const a=L.pick([2,3,5,8,12,18,27,50]),b=L.pick([2,3,8,12,18,32,50,72].filter(b=>Number.isInteger(Math.sqrt(a*b))));return b?{q:`<span class="f">√${a} · √${b} = ?</span>`,a:Math.sqrt(a*b),sol:`√(${a} · ${b}) = √${a*b} = ${Math.sqrt(a*b)}`}:{q:`<span class="f">√${a} · √${a} = ?</span>`,a,sol:`${a}`}},
+  ()=>{const n=L.rnd(2,80);return {q:`Runde <span class="f">√${n}</span> auf zwei Nachkommastellen.`,a:L.round(Math.sqrt(n),2),tol:.0051,sol:`√${n} ≈ ${L.fmt(Math.sqrt(n),4)} ≈ ${L.fmt(Math.sqrt(n),2)}`}},
+  ()=>{const o=[['√2','irrational'],['√16','rational'],['0,75','rational'],['π','irrational'],['√0,09','rational'],['√7','irrational'],['1/3','rational']];const p=L.pick(o);return {q:`Ist <span class="f">${p[0]}</span> rational oder irrational?`,choices:['rational','irrational'],a:p[1]==='rational'?0:1,sol:p[1]==='rational'?'Als Bruch darstellbar (oder Wurzel geht auf).':'Unendlich viele Nachkommastellen ohne Periode.'}}
+]);
+}
+</script>
+</body>
+</html>

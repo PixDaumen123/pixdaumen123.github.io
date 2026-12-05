@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brüche – Einführung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.anat{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.anat .bigfr{grid-row:1/4;font-size:clamp(64px,12vw,96px);font-family:Fredoka,sans-serif}
+.anat .bigfr .fr b:first-child{color:var(--blue)}.anat .bigfr .fr b:last-child{color:var(--red)}
+.anat div{font-weight:600}
+.kids{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.kid{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;border:2px solid var(--grid);font-weight:800}
+.kid i{width:18px;height:18px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 6 · Zahlen</div><h1>Brüche – Einführung</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Was ist ein Bruch?</h2>
+  <div class="two">
+    <svg class="geo" viewBox="0 0 300 220" aria-label="Kreis in 4 Teile geteilt, 3 Teile sind gefärbt" id="pz"></svg>
+    <div class="anat">
+      <div class="bigfr"><span class="fr"><b>3</b><b>4</b></span></div>
+      <div><span class="c-b">Zähler (oben):</span> So viele Teile nimmst du. Hier: 3 Teile.</div>
+      <div><span class="c-m">Bruchstrich (Mitte):</span> Er bedeutet <b>„geteilt durch“</b>.</div>
+      <div><span class="c-r">Nenner (unten):</span> In so viele <b>gleich große</b> Teile wird das Ganze geteilt. Hier: 4 Teile.</div>
+    </div>
+  </div>
+  <div class="merke"><strong>Merke: Der Bruchstrich ist ein Geteilt-Zeichen</strong>
+    Jeder Bruch ist eigentlich eine Divisionsaufgabe: <span class="f"><span class="fr"><b>3</b><b>4</b></span> = 3 : 4 = 0,75</span>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    3 Pizzen werden gerecht auf 4 Kinder verteilt. Man rechnet 3 : 4. Jedes Kind bekommt also <span class="f"><span class="fr"><b>3</b><b>4</b></span></span> Pizza.
+    Probiere es im Reiter <b>Simulation</b> aus!
+  </div>
+
+  <h2 style="margin-top:28px">Echte, unechte und gemischte Brüche</h2>
+  <div class="cards3">
+    <div class="card"><h3 class="c-b">Echter Bruch</h3>Der Zähler ist <b>kleiner</b> als der Nenner.<br>Beispiele: <span class="f"><span class="fr"><b>3</b><b>4</b></span>, <span class="fr"><b>2</b><b>5</b></span></span><br>Der Wert ist <b>kleiner als 1</b> Ganzes.</div>
+    <div class="card"><h3 class="c-r">Unechter Bruch</h3>Der Zähler ist <b>größer</b> als der Nenner.<br>Beispiele: <span class="f"><span class="fr"><b>7</b><b>4</b></span>, <span class="fr"><b>5</b><b>3</b></span></span><br>Der Wert ist <b>größer als 1</b> Ganzes.</div>
+    <div class="card"><h3 class="c-g">Gemischte Zahl</h3>Eine ganze Zahl und ein echter Bruch, auch „gemischter Bruch“.<br>Beispiel: <span class="f">1 <span class="fr"><b>3</b><b>4</b></span> = 1 + <span class="fr"><b>3</b><b>4</b></span></span></div>
+  </div>
+  <p class="info">Sonderfall: Ist der Zähler gleich dem Nenner (<span class="f"><span class="fr"><b>4</b><b>4</b></span></span>) oder ein Vielfaches davon (<span class="f"><span class="fr"><b>8</b><b>4</b></span></span>), ergibt sich eine ganze Zahl (1 bzw. 2). Solche Brüche heißen auch Scheinbrüche.</p>
+  <div class="two">
+    <div class="merke"><strong>Unechter Bruch → gemischte Zahl</strong>
+      <span class="f"><span class="fr"><b>7</b><b>4</b></span></span>: Rechne 7 : 4 = 1 Rest 3.<br>Das Ergebnis 1 ist die ganze Zahl, der Rest 3 kommt in den Zähler: <span class="f"><span class="fr"><b>7</b><b>4</b></span> = 1 <span class="fr"><b>3</b><b>4</b></span></span>
+    </div>
+    <div class="merke"><strong>Gemischte Zahl → unechter Bruch</strong>
+      <span class="f">2 <span class="fr"><b>1</b><b>3</b></span></span>: Rechne 2 · 3 + 1 = 7.<br>Der Nenner bleibt: <span class="f">2 <span class="fr"><b>1</b><b>3</b></span> = <span class="fr"><b>7</b><b>3</b></span></span>
+    </div>
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>1. Baue einen Bruch</h2>
+  <div class="ctl">
+    <label>Zähler (so viele Teile nimmst du): <output for="z"></output><input type="range" id="z" min="0" max="24" value="3"></label>
+    <label>Nenner (in so viele Teile wird jedes Ganze geteilt): <output for="n"></output><input type="range" id="n" min="1" max="12" value="4"></label>
+  </div>
+  <div class="out" id="o1"></div>
+  <svg class="geo" id="s1" viewBox="0 0 840 160"></svg>
+  <p class="info" id="o1b"></p>
+
+  <h2 style="margin-top:30px">2. Der Bruchstrich bedeutet „geteilt durch“</h2>
+  <p>Verteile Pizzen gerecht an Kinder. Jede Pizza wird in so viele Stücke geschnitten, wie es Kinder gibt. Jedes Kind bekommt von jeder Pizza ein Stück in seiner Farbe.</p>
+  <div class="ctl">
+    <label>Pizzen: <output for="p"></output><input type="range" id="p" min="1" max="5" value="3"></label>
+    <label>Kinder: <output for="k"></output><input type="range" id="k" min="2" max="6" value="4"></label>
+  </div>
+  <svg class="geo" id="s2" viewBox="0 0 840 180"></svg>
+  <div class="kids" id="kids"></div>
+  <div class="out" id="o2"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+
+const KC=['f-b','f-r','f-g','f-o','f-v','f-m'];
+function pizza(cx,cy,r,n,fill){ /* fill(i) -> Klasse oder '' */
+  if(n===1){const c=fill(0);return `<circle cx="${cx}" cy="${cy}" r="${r}" class="${c||'f-p'} s-i" stroke-width="3"/>`}
+  let s='';for(let i=0;i<n;i++){const c=fill(i);s+=`<path d="${L.arc(cx,cy,r,90-(i+1)*360/n,90-i*360/n)}" class="${c||'f-p'} s-i" stroke-width="2.5" stroke-linejoin="round"/>`}
+  return s+`<circle cx="${cx}" cy="${cy}" r="${r}" class="f-n s-i" stroke-width="3"/>`}
+
+/* Erklärbild */
+L.$('#pz').innerHTML=pizza(150,110,90,4,i=>i<3?'f-b':'');
+
+/* Simulation 1 */
+function draw1(){
+  const z=L.val('z'),n=L.val('n'),wh=Math.max(1,Math.ceil(z/n));
+  const s=L.$('#s1'),cols=Math.min(wh,innerWidth<600?3:6),rows=Math.ceil(wh/cols);
+  s.setAttribute('viewBox',`0 0 ${Math.max(cols,2)*140} ${rows*140+20}`);s.style.maxWidth=Math.max(cols,2)*170+'px';
+  let g='';for(let w=0;w<wh;w++){const cx=70+(w%cols)*140,cy=80+Math.floor(w/cols)*140;
+    g+=pizza(cx,cy,58,n,i=>w*n+i<z?'f-b':'')}
+  s.innerHTML=g;
+  const dec=z/n,exact=Math.abs(L.round(dec,3)-dec)<1e-9;
+  let art;if(z===0)art='Null Teile: der Wert ist 0.';else if(z<n)art='<b class="c-b">Echter Bruch</b>: Zähler kleiner als Nenner, also weniger als 1 Ganzes.';
+  else if(z%n===0)art=`<b class="c-o">Scheinbruch</b>: Zähler ist ${z===n?'gleich dem':'ein Vielfaches vom'} Nenner, das ergibt genau ${z/n} ${z/n===1?'Ganzes':'Ganze'}.`;
+  else art=`<b class="c-r">Unechter Bruch</b>: Zähler größer als Nenner, also mehr als 1 Ganzes. Als gemischte Zahl: <span class="f">${L.mixed(z,n)}</span>`;
+  L.$('#o1').innerHTML=`<span class="f">${L.fr(z,n)} = ${z} : ${n} ${exact?'=':'≈'} ${L.fmt(dec,3)}</span>`;
+  L.$('#o1b').innerHTML=art+` Jedes Ganze hat ${n} ${n===1?'Teil':'Teile'}, gefärbt sind ${z} ${z===1?'Teil':'Teile'}.`}
+L.bind(['z','n'],draw1);addEventListener('resize',draw1);
+
+/* Simulation 2 */
+function draw2(){
+  const p=L.val('p'),k=L.val('k');let g='';
+  for(let i=0;i<p;i++)g+=pizza(84+i*168,92,74,k,j=>KC[j]);
+  const s2=L.$('#s2');s2.setAttribute('viewBox',`0 0 ${Math.max(p,2)*168} 184`);s2.style.maxWidth=Math.max(p,2)*200+'px';s2.innerHTML=g;
+  L.$('#kids').innerHTML=Array.from({length:k},(_,j)=>`<span class="kid"><i class="${KC[j].replace('f-','bg-')}" style="background:var(--${['blue','red','green','orange','violet','muted'][j]})"></i>Kind ${j+1}: ${p} ${p===1?'Stück':'Stücke'}</span>`).join('');
+  L.$('#o2').innerHTML=`${p} ${p>1?'Pizzen':'Pizza'} : ${k} Kinder = <span class="f">${L.fr(p,k)}</span> Pizza pro Kind<br><span class="info">Jedes Stück ist ${L.fr(1,k)} Pizza groß. ${p} solche Stücke sind ${L.fr(p,k)}.</span>`}
+L.bind(['p','k'],draw2);
+
+/* Üben */
+const art=(z,n)=>z<n?0:1;
+L.practice('#pr',[
+  ()=>{const n=L.rnd(3,12),z=L.rnd(1,n-1),ask=L.pick(['Zähler','Nenner']);
+    return {q:`Bei dem Bruch <span class="f">${L.fr(z,n)}</span>: Welche Zahl ist der <b>${ask}</b>?`,a:ask==='Zähler'?z:n,
+      sol:`Der Zähler steht oben (${z}), der Nenner unten (${n}).`}},
+  ()=>{const t=L.rnd(0,2);let n=L.rnd(2,9),z,h;
+    if(t===0){z=L.rnd(1,n-1);h=L.fr(z,n)}else if(t===1){z=n+L.rnd(1,n-1)+(Math.random()<.4?n:0);h=L.fr(z,n)}else{z=L.rnd(1,n-1);h=L.rnd(1,4)+' '+L.fr(z,n)}
+    return {q:`Was ist <span class="f">${h}</span>?`,choices:['echter Bruch','unechter Bruch','gemischte Zahl'],a:t,
+      sol:['Zähler kleiner als Nenner → echter Bruch.','Zähler größer als Nenner → unechter Bruch.','Ganze Zahl plus echter Bruch → gemischte Zahl.'][t]}},
+  ()=>{const n=L.rnd(2,9),w=L.rnd(1,4),r=L.rnd(1,n-1),z=w*n+r;
+    return {q:`Schreibe <span class="f">${L.fr(z,n)}</span> als gemischte Zahl.`,tip:'Schreibe so: 2 3/4 (ganze Zahl, Leerzeichen, Bruch).',
+      check:(v,raw)=>/^\s*\d+\s+\d+\s*\/\s*\d+\s*$/.test(raw[0])&&Math.abs(v[0]-z/n)<1e-9&&+raw[0].trim().split(/\s+/)[1].split('/')[0]<n,
+      sol:`${z} : ${n} = ${w} Rest ${r}, also <span class="f">${L.fr(z,n)} = ${w} ${L.fr(r,n)}</span>`}},
+  ()=>{const n=L.rnd(2,9),w=L.rnd(1,5),r=L.rnd(1,n-1),z=w*n+r;
+    return {q:`Schreibe <span class="f">${w} ${L.fr(r,n)}</span> als unechten Bruch.`,tip:'Schreibe so: 7/3',
+      check:(v,raw)=>/^\s*\d+\s*\/\s*\d+\s*$/.test(raw[0])&&Math.abs(v[0]-z/n)<1e-9,
+      sol:`${w} · ${n} + ${r} = ${z}, also <span class="f">${w} ${L.fr(r,n)} = ${L.fr(z,n)}</span>`}},
+  ()=>{const n=L.pick([2,4,5,10,8]),z=L.rnd(1,2*n);
+    return {q:`Der Bruchstrich bedeutet „geteilt durch“. Rechne als Dezimalzahl: <span class="f">${L.fr(z,n)} = ${z} : ${n} = ?</span>`,a:z/n,tip:'Dezimalzahl mit Komma, z. B. 0,75',
+      sol:`<span class="f">${z} : ${n} = ${L.fmt(z/n,3)}</span>`}},
+  ()=>{const k=L.rnd(2,8),p=L.rnd(1,k+3);
+    return {q:`${p} ${p===1?'Pizza wird':'Pizzen werden'} gerecht an ${k} Kinder verteilt. Wie viel Pizza bekommt jedes Kind? (als Bruch)`,a:p/k,tip:'Schreibe den Bruch so: 3/4',
+      sol:`${p} : ${k} = <span class="f">${L.fr(p,k)}</span> Pizza pro Kind.`}}
+]);
+}
+</script>
+</body>
+</html>

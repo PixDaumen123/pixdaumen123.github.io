@@ -9,17 +9,17 @@
 <style>
 /* VOICE: freundlich, klar, einladend – wie ein gut sortiertes Schulheft
    IDEA: Karopapier-Heft mit Registerreitern für jede Klassenstufe
-   PICTURE: farbige Klassen-Reiter; jede Aufgabe ist eine Karteikarte zum Anklicken
-   COLOUR and TYPE: Füllerblau, Marker-Gelb, Rotstift; Fredoka + Nunito
-   LAYOUT: Titel oben, Reiter-Leiste, darunter die Aufgaben der gewählten Klasse */
-:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1726);--paper:light-dark(#ffffff,#16213a);--grid:light-dark(#dfe7f5,#22304f);--ink:light-dark(#14213d,#e8eefc);--blue:light-dark(#1d4ed8,#7aa7ff);--mark:light-dark(#ffe45c,#e6c21f);--red:light-dark(#d62839,#ff6b7a);--muted:light-dark(#5b6b88,#9fb0cf)}
+   PICTURE: farbige Klassen-Reiter; jedes Thema ist eine Karteikarte zum Anklicken
+   COLOUR and TYPE: Füllerblau, Rotstift, je Inhaltsfeld eine Farbe; Fredoka + Nunito
+   LAYOUT: Titel oben, Reiter-Leiste, Filter nach Inhaltsfeld, darunter die Themen */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1726);--paper:light-dark(#ffffff,#16213a);--grid:light-dark(#dfe7f5,#22304f);--ink:light-dark(#14213d,#e8eefc);--blue:light-dark(#1d4ed8,#7aa7ff);--red:light-dark(#d62839,#ff6b7a);--green:light-dark(#1f9d55,#4ade80);--orange:light-dark(#d97706,#fbbf24);--violet:light-dark(#7c3aed,#b794ff);--muted:light-dark(#5b6b88,#9fb0cf);--soft:light-dark(#eef3ff,#1c2a48)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 60px}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 60px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -29,56 +29,101 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 <style>
 header{margin-bottom:clamp(18px,3vw,30px)}
 header h1{font-size:clamp(32px,6vw,52px);color:var(--blue)}
-header p{margin:10px 0 0;color:var(--muted);font-weight:600;max-width:60ch}
+header p{margin:10px 0 0;color:var(--muted);font-weight:600;max-width:62ch}
 </style>
 <header>
   <h1>Aufgaben von Herrn Yilmaz</h1>
-  <p>Wähle deine Klassenstufe und klicke auf ein Thema – dann kannst du sofort loslegen.</p>
+  <p>Wähle deine Klassenstufe und klicke auf ein Thema. Jedes Thema hat eine Erklärung, eine Simulation zum Ausprobieren und Übungsaufgaben.</p>
 </header>
 
 <style>
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:-3px;position:relative;z-index:1}
-.tabs button{min-height:52px;min-width:64px;padding:0 18px;border:3px solid var(--grid);border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);font-family:Fredoka,sans-serif;font-size:19px;font-weight:500;color:var(--muted)}
+.tabs button{min-height:52px;min-width:64px;padding:0 16px;border:3px solid var(--grid);border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);font-family:Fredoka,sans-serif;font-size:19px;font-weight:500;color:var(--muted)}
 .tabs button .n{display:inline-block;min-width:1.6em;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--grid);font-size:14px;color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--paper);border-color:var(--blue);color:var(--blue)}
-.tabs button[aria-selected=true] .n{background:var(--mark);color:#14213d}
+.tabs button[aria-selected=true] .n{background:var(--blue);color:var(--paper)}
+@media(max-width:600px){.tabs{gap:5px}.tabs button{min-width:48px;padding:0 12px;font-size:21px}.tabs .w,.tabs .n{display:none}}
 .sheet{background:var(--paper);border:3px solid var(--blue);border-radius:0 22px 22px 22px;box-shadow:0 14px 40px -18px rgba(20,33,61,.35);padding:clamp(18px,3vw,34px);min-height:260px}
-.sheet h2{font-size:clamp(24px,4vw,32px);margin-bottom:16px}
+.sheet h2{font-size:clamp(24px,4vw,32px);margin-bottom:12px}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.filt button{min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--grid);background:var(--bg);font-weight:800;font-size:15px;color:var(--muted)}
+.filt button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:var(--soft)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:18px;border:3px solid var(--grid);background:var(--bg);text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-3px);border-color:var(--blue)}
-.card .fach{font-weight:800;font-size:14px;color:var(--red)}
+.card .feld{font-weight:800;font-size:14px}
 .card h3{font-size:22px;color:var(--blue)}
 .card p{margin:0;color:var(--muted);font-size:16px}
-.card .go{margin-top:auto;padding-top:8px;font-family:Fredoka,sans-serif;font-weight:500;font-size:18px}
-.card .go b{display:inline-block;background:var(--mark);color:#14213d;border-radius:10px;padding:4px 14px}
+.card .go{margin-top:auto;padding-top:8px;font-family:Fredoka,sans-serif;font-weight:500;font-size:18px;color:var(--blue)}
+.f-zahl{color:var(--blue)}.f-messen{color:var(--orange)}.f-raum{color:var(--green)}.f-funk{color:var(--red)}.f-daten{color:var(--violet)}
 .empty{padding:28px;border:3px dashed var(--grid);border-radius:18px;text-align:center;color:var(--muted);font-weight:600}
+.note{margin-top:22px;color:var(--muted);font-size:14px;max-width:72ch}
 </style>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <section class="sheet" id="sheet" role="tabpanel"></section>
+<p class="note">Die Themen folgen dem hessischen Lehrplan und Kerncurriculum Mathematik (Gymnasium, Sekundarstufe I). Die genaue Reihenfolge im Unterricht kann an deiner Schule abweichen.</p>
 
 </div>
 <script>
 {
 const KLASSEN=[5,6,7,8,9,10];
+const FELD={zahl:'Zahl',messen:'Messen',raum:'Raum und Form',funk:'Funktionaler Zusammenhang',daten:'Daten und Zufall'};
 const AUFGABEN=[
-  {klasse:6,fach:'Mathematik',titel:'Brüche, Dezimalzahlen & Prozente',text:'Entdecke mit dem Bruchstreifen, lerne die Tabelle und teste dich im Quiz.',href:'klasse6/brueche-dezimalzahlen-prozente.html'}
+  {k:5,f:'zahl',t:'Große Zahlen und Stellenwerte',x:'Stellenwerttafel mit Plättchen, Bündeln und Runden am Zahlenstrahl.',h:'klasse5/stellenwerte.html'},
+  {k:5,f:'raum',t:'Das Koordinatensystem',x:'Punkte ablesen und eintragen, mit Spiel „Finde den Punkt“.',h:'klasse5/koordinatensystem.html'},
+  {k:5,f:'messen',t:'Umfang und Flächeninhalt',x:'Rechtecke verändern, Kästchen zählen und eine Ameise den Umfang ablaufen lassen.',h:'klasse5/umfang-flaeche.html'},
+  {k:5,f:'messen',t:'Größen umrechnen',x:'Längen, Gewichte, Zeit und Flächen mit der Einheiten-Treppe umrechnen.',h:'klasse5/groessen.html'},
+
+  {k:6,f:'zahl',t:'Brüche – Einführung',x:'Zähler, Nenner und Bruchstrich als Division. Echte, unechte und gemischte Brüche.',h:'klasse6/brueche-einfuehrung.html'},
+  {k:6,f:'zahl',t:'kgV und ggT',x:'Teiler und Vielfache, Primfaktoren, springende Frösche und das Sieb des Eratosthenes.',h:'klasse6/kgv-ggt.html'},
+  {k:6,f:'zahl',t:'Brüche kürzen und erweitern',x:'Gleicher Wert, feinere oder gröbere Teile: am Bruchstreifen sehen.',h:'klasse6/kuerzen-erweitern.html'},
+  {k:6,f:'zahl',t:'Brüche addieren und subtrahieren',x:'Gleichnamig machen mit dem Hauptnenner und Streifen zusammenlegen.',h:'klasse6/brueche-addieren.html'},
+  {k:6,f:'zahl',t:'Brüche, Dezimalzahlen & Prozente',x:'Bruchstreifen, Tabelle der Stammbrüche und ein Quiz.',h:'klasse6/brueche-dezimalzahlen-prozente.html'},
+  {k:6,f:'raum',t:'Winkel',x:'Winkelarten am drehbaren Schenkel mit Winkelmesser erkunden.',h:'klasse6/winkel.html'},
+  {k:6,f:'raum',t:'Spiegeln, Verschieben, Drehen',x:'Ein Dreieck abbilden und die Bildpunkte beobachten.',h:'klasse6/symmetrie.html'},
+
+  {k:7,f:'funk',t:'Zuordnungen',x:'Proportional und antiproportional: Graph, Tabelle und Dreisatz.',h:'klasse7/zuordnungen.html'},
+  {k:7,f:'zahl',t:'Prozent- und Zinsrechnung',x:'Grundwert, Prozentwert, Prozentsatz am Prozentstreifen, dazu Zinsen.',h:'klasse7/prozentrechnung.html'},
+  {k:7,f:'zahl',t:'Negative Zahlen',x:'Rechnen mit rationalen Zahlen, Schritt für Schritt auf der Zahlengeraden.',h:'klasse7/rationale-zahlen.html'},
+  {k:7,f:'raum',t:'Winkel an Dreiecken',x:'Ecken ziehen und sehen: Die Winkelsumme bleibt immer 180°.',h:'klasse7/winkelsumme.html'},
+  {k:7,f:'daten',t:'Zufall und Wahrscheinlichkeit',x:'Tausendmal würfeln: relative Häufigkeit und Laplace-Wahrscheinlichkeit.',h:'klasse7/wahrscheinlichkeit.html'},
+
+  {k:8,f:'funk',t:'Gleichungen lösen',x:'Äquivalenzumformungen an der Waage: auf beiden Seiten dasselbe tun.',h:'klasse8/gleichungen.html'},
+  {k:8,f:'zahl',t:'Binomische Formeln',x:'Flächenmodell zum Umlegen und das Pascalsche Dreieck.',h:'klasse8/binomische-formeln.html'},
+  {k:8,f:'funk',t:'Lineare Funktionen',x:'Steigung und Achsenabschnitt verändern, Steigungsdreieck, Ziel-Spiel.',h:'klasse8/lineare-funktionen.html'},
+  {k:8,f:'messen',t:'Prismen: Volumen und Oberfläche',x:'Drehbare 3D-Prismen und Schichten: V = G · h.',h:'klasse8/prismen.html'},
+  {k:8,f:'zahl',t:'Prozentuale Änderung und Zinseszins',x:'Wachstumsfaktor und Kapital über viele Jahre im Diagramm.',h:'klasse8/zinseszins.html'},
+
+  {k:9,f:'funk',t:'Lineare Gleichungssysteme',x:'Zwei Geraden, ein Schnittpunkt? Lösungsfälle und Verfahren.',h:'klasse9/lgs.html'},
+  {k:9,f:'zahl',t:'Quadratwurzeln und reelle Zahlen',x:'Vom Quadrat zur Seitenlänge, Heron-Verfahren und Rechenregeln.',h:'klasse9/wurzeln.html'},
+  {k:9,f:'funk',t:'Quadratische Funktionen',x:'Parabeln verschieben und strecken, Scheitelpunkt und p-q-Formel.',h:'klasse9/quadratische-funktionen.html'},
+  {k:9,f:'raum',t:'Strahlensätze und Ähnlichkeit',x:'Parallelen verschieben und gleiche Verhältnisse entdecken.',h:'klasse9/strahlensaetze.html'},
+  {k:9,f:'raum',t:'Der Satz des Pythagoras',x:'Quadrate über den Seiten und ein Beweis zum Zuschauen.',h:'klasse9/pythagoras.html'},
+  {k:9,f:'messen',t:'Kreis und Zylinder',x:'Kreis abrollen, Kreis in ein Rechteck verwandeln, Zylinder und Netz.',h:'klasse9/kreis-zylinder.html'},
+
+  {k:10,f:'funk',t:'Exponentielles Wachstum',x:'Wachstum und Zerfall, Verdopplungszeit, Vergleich mit linearem Wachstum, Logarithmus.',h:'klasse10/exponentialfunktionen.html'},
+  {k:10,f:'funk',t:'Potenzen und Potenzfunktionen',x:'Potenzgesetze und Graphen von xⁿ für verschiedene Exponenten.',h:'klasse10/potenzfunktionen.html'},
+  {k:10,f:'messen',t:'Pyramide, Kegel und Kugel',x:'Umfüllen zeigt das Drittel, dazu Volumen und Oberfläche.',h:'klasse10/pyramide-kegel-kugel.html'},
+  {k:10,f:'raum',t:'Trigonometrie',x:'Sinus, Kosinus, Tangens im Dreieck und am Einheitskreis mit Sinuskurve.',h:'klasse10/trigonometrie.html'},
+  {k:10,f:'daten',t:'Baumdiagramme und Pfadregeln',x:'Zweimal aus der Urne ziehen, mit und ohne Zurücklegen.',h:'klasse10/baumdiagramme.html'}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const count=k=>AUFGABEN.filter(a=>a.klasse===k).length;
-$('tabs').innerHTML=KLASSEN.map(k=>`<button role="tab" data-k="${k}">Klasse ${k}<span class="n">${count(k)}</span></button>`).join('');
+const count=k=>AUFGABEN.filter(a=>a.k===k).length;
+let feld='';
+$('tabs').innerHTML=KLASSEN.map(k=>`<button role="tab" data-k="${k}" aria-label="Klasse ${k}"><span class="w">Klasse </span>${k}<span class="n">${count(k)}</span></button>`).join('');
 function show(k){
-  if(!KLASSEN.includes(k))k=KLASSEN.find(x=>count(x))||KLASSEN[0];
+  if(!KLASSEN.includes(k))k=6;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.k===k));
-  const list=AUFGABEN.filter(a=>a.klasse===k);
-  $('sheet').innerHTML=`<h2>Klasse ${k}</h2>`+(list.length
-    ?`<div class="cards">${list.map(a=>`<a class="card" href="${esc(a.href)}"><span class="fach">${esc(a.fach)}</span><h3>${esc(a.titel)}</h3><p>${esc(a.text)}</p><span class="go"><b>Jetzt üben →</b></span></a>`).join('')}</div>`
-    :`<div class="empty">Für Klasse ${k} gibt es noch keine Aufgaben. Schau bald wieder vorbei!</div>`);
+  const all=AUFGABEN.filter(a=>a.k===k),felder=[...new Set(all.map(a=>a.f))],list=all.filter(a=>!feld||a.f===feld);
+  $('sheet').innerHTML=`<h2>Klasse ${k}</h2>`+(felder.length>1?`<div class="filt" id="filt"><button data-f="" aria-pressed="${!feld}">Alle Themen</button>${felder.map(f=>`<button data-f="${f}" aria-pressed="${feld===f}" class="f-${f}">${FELD[f]}</button>`).join('')}</div>`:'')+
+    (list.length?`<div class="cards">${list.map(a=>`<a class="card" href="${esc(a.h)}"><span class="feld f-${a.f}">${esc(FELD[a.f])}</span><h3>${esc(a.t)}</h3><p>${esc(a.x)}</p><span class="go">Jetzt lernen →</span></a>`).join('')}</div>`
+      :`<div class="empty">Hier gibt es noch keine Themen.</div>`);
+  const fl=$('filt');if(fl)fl.onclick=e=>{const b=e.target.closest('button');if(!b)return;feld=b.dataset.f;show(k)};
 }
 const fromHash=()=>+(location.hash.match(/^#klasse-(\d+)$/)||[])[1];
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;location.hash='klasse-'+b.dataset.k;show(+b.dataset.k)};
-addEventListener('hashchange',()=>show(fromHash()));
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;feld='';history.replaceState(null,'','#klasse-'+b.dataset.k);show(+b.dataset.k)};
+addEventListener('hashchange',()=>{feld='';show(fromHash())});
 show(fromHash());
 }
 </script>

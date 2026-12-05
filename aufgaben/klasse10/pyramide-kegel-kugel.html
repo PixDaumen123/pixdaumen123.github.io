@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyramide, Kegel und Kugel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 10 · Messen</div><h1>Pyramide, Kegel und Kugel</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Spitze Körper und die Kugel</h2>
+  <div class="cards3">
+    <div class="card"><h3 class="c-b">Pyramide</h3><span class="f">V = <span class="fr"><b>1</b><b>3</b></span> · G · h</span><br>O = G + Fläche aller Seitendreiecke</div>
+    <div class="card"><h3 class="c-r">Kegel</h3><span class="f">V = <span class="fr"><b>1</b><b>3</b></span> · π · r² · h</span><br>M = π · r · s &nbsp;(s = Mantellinie)<br>O = π · r² + π · r · s</div>
+    <div class="card"><h3 class="c-g">Kugel</h3><span class="f">V = <span class="fr"><b>4</b><b>3</b></span> · π · r³</span><br>O = 4 · π · r²</div>
+  </div>
+  <div class="merke"><strong>Warum ein Drittel?</strong>
+    Eine Pyramide passt genau dreimal in ein Prisma mit gleicher Grundfläche und gleicher Höhe. Ebenso passt ein Kegel dreimal in den passenden Zylinder. Probiere das Umfüllen in der Simulation aus!
+  </div>
+  <p>Die Mantellinie s des Kegels berechnest du mit Pythagoras: <span class="f">s² = r² + h²</span>. Bei der Pyramide mit quadratischer Grundfläche a²: Höhe eines Seitendreiecks h<sub>s</sub>² = h² + (a/2)².</p>
+  <div class="bsp"><strong>Beispiel</strong>
+    Kegel mit r = 3 cm, h = 4 cm: V = ⅓ · π · 9 · 4 ≈ 37,70 cm³; s = √(9 + 16) = 5 cm; O = π · 9 + π · 3 · 5 ≈ 75,40 cm².<br>
+    Kugel mit r = 3 cm: V = ⁴⁄₃ · π · 27 ≈ 113,10 cm³, O = 4 · π · 9 ≈ 113,10 cm².
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>1. Umfüllen: Kegel in Zylinder</h2>
+  <div class="row"><button class="btn pri" id="fill">Kegel voll Wasser umfüllen</button><button class="btn" id="emp">Ausleeren</button></div>
+  <div class="fig" id="f1"></div>
+  <div class="out" id="o1"></div>
+
+  <h2 style="margin-top:30px">2. Körper berechnen</h2>
+  <div class="row"><button class="btn on" data-k="p">Pyramide</button><button class="btn" data-k="k">Kegel</button><button class="btn" data-k="u">Kugel</button></div>
+  <div class="ctl">
+    <label id="lr">Grundseite a: <output for="r"></output><input type="range" id="r" min="1" max="8" step="0.5" value="4"></label>
+    <label id="lh">Höhe h: <output for="h"></output><input type="range" id="h" min="1" max="10" step="0.5" value="6"></label>
+  </div>
+  <div class="fig" id="f2"></div>
+  <div class="out" id="o2"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const PI=Math.PI;
+/* 1 Umfüllen */
+let lvl=0,cone=1,busy=false;
+const f1=L.fig(L.$('#f1'),(W,H)=>{const R=Math.min(W*.14,70),Hh=Math.min(H-90,R*3),ey=R*.3,base=H-30;
+  const cyl=(cx,fillH)=>{let s='';if(fillH>0){const y=base-fillH;s+=`<path d="M${cx-R} ${y}V${base}A${R} ${ey} 0 0 0 ${cx+R} ${base}V${y}" class="f-b" fill-opacity=".55"/><ellipse cx="${cx}" cy="${y}" rx="${R}" ry="${ey}" class="f-b" fill-opacity=".75"/>`}
+    return s+`<path d="M${cx-R} ${base-Hh}V${base}A${R} ${ey} 0 0 0 ${cx+R} ${base}V${base-Hh}" class="f-n s-i" stroke-width="2.5"/><ellipse cx="${cx}" cy="${base-Hh}" rx="${R}" ry="${ey}" class="f-n s-i" stroke-width="2.5"/>`};
+  const cx1=W*.3,cx2=W*.7,tip=base-Hh;
+  /* Kegel (Spitze unten, Öffnung oben) */
+  let s=cyl(cx2,lvl*Hh);
+  const cb=tip+Hh,ct=base-Hh;const cyc=Math.max(0,cone);
+  /* Kegel aufrecht: Spitze oben */
+  if(cyc>0){const hFill=Hh*Math.cbrt(cyc);}
+  s+=`<path d="M${cx1-R} ${base}L${cx1} ${base-Hh}L${cx1+R} ${base}" class="f-r" fill-opacity="${.15+.5*cone}"/><path d="M${cx1-R} ${base}L${cx1} ${base-Hh}L${cx1+R} ${base}" class="f-n s-i" stroke-width="2.5"/><ellipse cx="${cx1}" cy="${base}" rx="${R}" ry="${ey}" class="f-r s-i" fill-opacity="${.15+.5*cone}" stroke-width="2.5"/>`;
+  s+=`<text x="${cx1}" y="22" text-anchor="middle" font-weight="800" class="f-r">Kegel</text><text x="${cx2}" y="22" text-anchor="middle" font-weight="800" class="f-b">Zylinder</text>`;
+  for(let i=1;i<3;i++)s+=`<line x1="${cx2+R+4}" y1="${base-Hh*i/3}" x2="${cx2+R+16}" y2="${base-Hh*i/3}" class="s-m" stroke-width="2"/><text x="${cx2+R+20}" y="${base-Hh*i/3+5}" class="tk">${i}/3</text>`;
+  return s});
+const o1=()=>{const n=Math.round(lvl*3);L.$('#o1').innerHTML=n===0?'Gleiche Grundfläche, gleiche Höhe. Wie oft passt der Kegel in den Zylinder?':n<3?`${n}× umgefüllt: Der Zylinder ist zu ${n}/3 voll.`:'<b>3× umgefüllt: voll!</b> V<sub>Kegel</sub> = ⅓ · V<sub>Zylinder</sub>'};
+L.$('#fill').onclick=()=>{if(busy||lvl>=.999)return;busy=true;const st=lvl,t0=performance.now();const go=n=>{const p=Math.min(1,(n-t0)/1200);lvl=st+p/3;cone=1-p;f1.draw();if(p<1)requestAnimationFrame(go);else{cone=1;busy=false;f1.draw();o1()}};requestAnimationFrame(go)};
+L.$('#emp').onclick=()=>{lvl=0;cone=1;f1.draw();o1()};o1();
+
+/* 2 Körper */
+let K='p';
+const f2=L.fig(L.$('#f2'),(W,H)=>{const r=L.val('r'),h=K==='u'?0:L.val('h'),k=Math.min((W-60)/(K==='p'?r*1.5:2*r),(H-60)/(K==='u'?2*r:h+r*.4)),cx=W/2,base=H-34;let s='';
+  if(K==='p'){const a=r*k,dx=a*.5,dy=a*.28,top=[cx,base-h*k],P=[[cx-a/2-dx/2,base],[cx+a/2-dx/2,base],[cx+a/2+dx/2,base-dy],[cx-a/2+dx/2,base-dy]];
+    s+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" class="f-b s-i" fill-opacity=".25" stroke-width="2"/>`;
+    s+=`<polygon points="${[P[0],P[1],top].map(p=>p.join(',')).join(' ')}" class="f-b s-i" fill-opacity=".35" stroke-width="2"/><polygon points="${[P[1],P[2],top].map(p=>p.join(',')).join(' ')}" class="f-b s-i" fill-opacity=".5" stroke-width="2"/>`;
+    s+=`<line x1="${P[3][0]}" y1="${P[3][1]}" x2="${top[0]}" y2="${top[1]}" class="s-i dash" stroke-width="1.5"/><line x1="${cx}" y1="${base-dy/2}" x2="${top[0]}" y2="${top[1]}" class="s-r" stroke-width="3"/><text x="${cx+8}" y="${(base+top[1])/2}" class="f-r" font-weight="800">h</text><text x="${(P[0][0]+P[1][0])/2}" y="${base+22}" text-anchor="middle" font-weight="800">a</text>`}
+  if(K==='k'){const R=r*k,ey=R*.3;s+=`<path d="M${cx-R} ${base}L${cx} ${base-h*k}L${cx+R} ${base}A${R} ${ey} 0 0 1 ${cx-R} ${base}" class="f-r s-i" fill-opacity=".35" stroke-width="2"/><path d="M${cx-R} ${base}A${R} ${ey} 0 0 1 ${cx+R} ${base}" class="f-n s-i dash" stroke-width="1.5"/>`;
+    s+=`<line x1="${cx}" y1="${base}" x2="${cx}" y2="${base-h*k}" class="s-i dash" stroke-width="2"/><line x1="${cx}" y1="${base}" x2="${cx+R}" y2="${base}" class="s-b" stroke-width="3"/><text x="${cx+R/2}" y="${base-6}" text-anchor="middle" class="f-b" font-weight="800">r</text><text x="${cx+6}" y="${base-h*k/2}" font-weight="800">h</text><text x="${cx+R/2+12}" y="${base-h*k/2-6}" class="f-g" font-weight="800">s</text>`}
+  if(K==='u'){const R=r*k,cy=H/2;s+=`<circle cx="${cx}" cy="${cy}" r="${R}" class="f-g s-i" fill-opacity=".3" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R*.28}" class="f-n s-i dash" stroke-width="1.5"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" class="s-b" stroke-width="3"/><text x="${cx+R/2}" y="${cy-8}" text-anchor="middle" class="f-b" font-weight="800">r</text>`}
+  return s});
+function o2(){const r=L.val('r'),h=L.val('h'),f=v=>L.fmt(v,2);let t;
+  if(K==='p'){const hs=Math.hypot(h,r/2);t=`G = ${L.fmt(r)}² = ${f(r*r)} · <b>V = ⅓ · ${f(r*r)} · ${L.fmt(h)} = ${f(r*r*h/3)}</b><br><span class="info">Seitendreieck-Höhe h<sub>s</sub> = √(${L.fmt(h)}² + ${L.fmt(r/2)}²) ≈ ${f(hs)} · O = ${f(r*r)} + 4 · ½ · ${L.fmt(r)} · ${f(hs)} ≈ ${f(r*r+2*r*hs)}</span>`}
+  if(K==='k'){const s=Math.hypot(r,h);t=`<b>V = ⅓ · π · ${L.fmt(r)}² · ${L.fmt(h)} ≈ ${f(PI*r*r*h/3)}</b><br><span class="info">s = √(${L.fmt(r)}² + ${L.fmt(h)}²) ≈ ${f(s)} · M = π · ${L.fmt(r)} · ${f(s)} ≈ ${f(PI*r*s)} · O ≈ ${f(PI*r*r+PI*r*s)}</span>`}
+  if(K==='u')t=`<b>V = ⁴⁄₃ · π · ${L.fmt(r)}³ ≈ ${f(4/3*PI*r**3)}</b> · O = 4 · π · ${L.fmt(r)}² ≈ ${f(4*PI*r*r)}<br><span class="info">Doppelter Radius → 8-faches Volumen (2³) und 4-fache Oberfläche (2²).</span>`;
+  L.$('#o2').innerHTML=t+' <span class="info">(Einheiten: cm, cm², cm³)</span>'}
+L.bind(['r','h'],()=>{f2.draw();o2()});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{K=b.dataset.k;document.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));
+  L.$('#lr').firstChild.textContent=K==='p'?'Grundseite a: ':'Radius r: ';L.$('#lh').hidden=K==='u';f2.draw();o2()});
+
+const R2=v=>L.round(v,2);
+L.practice('#pr',[
+  ()=>{const a=L.rnd(2,10),h=L.rnd(3,12)*1;return {q:`Eine Pyramide hat eine quadratische Grundfläche mit a = ${a} cm und die Höhe h = ${h} cm. Berechne das Volumen. (zwei Nachkommastellen)`,a:R2(a*a*h/3),tol:.011,unit:'cm³',sol:`V = ⅓ · ${a*a} · ${h} = ${L.fmt(a*a*h/3,2)} cm³`}},
+  ()=>{const r=L.rnd(2,8),h=L.rnd(3,12);return {q:`Ein Kegel hat r = ${r} cm und h = ${h} cm. Berechne das Volumen. (zwei Nachkommastellen)`,a:R2(PI*r*r*h/3),tol:.011,unit:'cm³',sol:`V = ⅓ · π · ${r*r} · ${h} ≈ ${L.fmt(PI*r*r*h/3,2)} cm³`}},
+  ()=>{const [r,h,s]=L.pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]);return {q:`Ein Kegel hat r = ${r} cm und h = ${h} cm. Wie lang ist die Mantellinie s?`,a:s,unit:'cm',sol:`s = √(${r*r} + ${h*h}) = √${s*s} = ${s} cm`}},
+  ()=>{const r=L.rnd(1,10);return {q:`Berechne das Volumen einer Kugel mit r = ${r} cm. (zwei Nachkommastellen)`,a:R2(4/3*PI*r**3),tol:.011,unit:'cm³',sol:`V = ⁴⁄₃ · π · ${r}³ ≈ ${L.fmt(4/3*PI*r**3,2)} cm³`}},
+  ()=>{const r=L.rnd(1,12);return {q:`Berechne die Oberfläche einer Kugel mit r = ${r} cm. (zwei Nachkommastellen)`,a:R2(4*PI*r*r),tol:.011,unit:'cm²',sol:`O = 4 · π · ${r*r} ≈ ${L.fmt(4*PI*r*r,2)} cm²`}},
+  ()=>{const k=L.pick([2,3]);return {q:`Der Radius einer Kugel wird ${k===2?'verdoppelt':'verdreifacht'}. Wie oft so groß wird das Volumen?`,a:k**3,sol:`V hängt von r³ ab: ${k}³ = ${k**3}`}},
+  ()=>{const V=L.pick([30,45,60,90,120]);return {q:`Ein Zylinder hat das Volumen ${V} cm³. Wie groß ist das Volumen eines Kegels mit gleicher Grundfläche und Höhe?`,a:V/3,unit:'cm³',sol:`Ein Drittel: ${V} : 3 = ${V/3} cm³`}}
+]);
+}
+</script>
+</body>
+</html>

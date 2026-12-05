@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zufall und Wahrscheinlichkeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 7 · Daten und Zufall</div><h1>Zufall und Wahrscheinlichkeit</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Was ist wahrscheinlich?</h2>
+  <p>Beim <b>Zufallsversuch</b> (z. B. Würfeln) kennt man vorher nicht das Ergebnis, aber alle möglichen <b>Ergebnisse</b>: 1, 2, 3, 4, 5, 6. Ein <b>Ereignis</b> fasst Ergebnisse zusammen, z. B. „gerade Zahl“ = {2, 4, 6}.</p>
+  <div class="merke"><strong>Laplace-Wahrscheinlichkeit</strong>
+    Wenn alle Ergebnisse gleich wahrscheinlich sind:
+    <span class="f">P(E) = <span class="fr"><b>Anzahl der günstigen Ergebnisse</b><b>Anzahl aller Ergebnisse</b></span></span><br>
+    Beispiel: P(gerade Zahl) = <span class="fr"><b>3</b><b>6</b></span> = <span class="fr"><b>1</b><b>2</b></span> = 50 %
+  </div>
+  <div class="merke"><strong>Relative Häufigkeit</strong>
+    Wie oft ist ein Ereignis wirklich eingetreten, geteilt durch die Anzahl der Versuche?
+    <span class="f">h = <span class="fr"><b>Anzahl der Treffer</b><b>Anzahl der Versuche</b></span></span><br>
+    Bei <b>vielen</b> Versuchen kommt die relative Häufigkeit der Wahrscheinlichkeit immer näher (Gesetz der großen Zahlen).
+  </div>
+  <p class="info">Wahrscheinlichkeiten liegen immer zwischen 0 (unmöglich) und 1 (sicher), also zwischen 0 % und 100 %.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Würfeln, so oft du willst</h2>
+  <div class="ctl"><label>Ereignis beobachten
+    <select id="ev"><option value="6">Augenzahl 6</option><option value="g">gerade Zahl</option><option value="4">größer als 4</option><option value="1">Augenzahl 1 oder 2</option></select></label></div>
+  <div class="row"><button class="btn pri" data-n="1">1× würfeln</button><button class="btn pri" data-n="10">10×</button><button class="btn pri" data-n="100">100×</button><button class="btn pri" data-n="1000">1000×</button><button class="btn" id="rs">Neu starten</button></div>
+  <div class="out" id="o"></div>
+  <div class="two">
+    <div><h3>Wie oft kam welche Zahl?</h3><div class="fig s" id="f1"></div></div>
+    <div><h3>Relative Häufigkeit des Ereignisses</h3><div class="fig s" id="f2"></div></div>
+  </div>
+  <p class="info">Die gestrichelte Linie zeigt die Wahrscheinlichkeit. Am Anfang springt die Kurve stark, nach vielen Würfen pendelt sie sich ein.</p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const EV={'6':{t:v=>v===6,p:1/6,n:'Augenzahl 6',fr:[1,6]},g:{t:v=>v%2===0,p:1/2,n:'gerade Zahl',fr:[3,6]},'4':{t:v=>v>4,p:1/3,n:'größer als 4',fr:[2,6]},'1':{t:v=>v<=2,p:1/3,n:'1 oder 2',fr:[2,6]}};
+let rolls=[],last=0;
+const ev=()=>EV[L.$('#ev').value];
+const f1=L.fig(L.$('#f1'),(W,H)=>{const c=[0,0,0,0,0,0];rolls.forEach(r=>c[r-1]++);const n=rolls.length||1,mx=Math.max(.3,...c.map(x=>x/n)),bw=(W-40)/6,Y=v=>H-30-v/mx*(H-60);
+  let s='';c.forEach((x,i)=>{const h=x/n,hit=ev().t(i+1);s+=`<rect x="${24+i*bw+6}" y="${Y(h)}" width="${bw-12}" height="${H-30-Y(h)}" class="${hit?'f-o':'f-b'}" rx="4"/><text x="${24+i*bw+bw/2}" y="${H-10}" text-anchor="middle" font-weight="800">${i+1}</text><text x="${24+i*bw+bw/2}" y="${Y(h)-6}" text-anchor="middle" class="tk">${x}</text>`});
+  s+=`<line x1="20" y1="${Y(1/6)}" x2="${W-10}" y2="${Y(1/6)}" class="s-r dash" stroke-width="2"/><text x="${W-12}" y="${Y(1/6)-6}" text-anchor="end" class="f-r" font-size="13">1/6</text>`;return s});
+const f2=L.fig(L.$('#f2'),(W,H)=>{const e=ev(),n=rolls.length,N=Math.max(10,n),Y=v=>H-24-v*(H-44),X=i=>50+i/N*(W-62);let s='',hits=0,d='';
+  for(let v=0;v<=1;v+=.25)s+=`<line x1="50" y1="${Y(v)}" x2="${W-10}" y2="${Y(v)}" class="gl"/><text x="44" y="${Y(v)+4}" text-anchor="end" class="tk">${v*100} %</text>`;
+  const stepN=Math.max(1,Math.floor(n/600));rolls.forEach((r,i)=>{if(e.t(r))hits++;if(i%stepN===0||i===n-1)d+=(d?'L':'M')+X(i+1).toFixed(1)+' '+Y(hits/(i+1)).toFixed(1)});
+  s+=`<line x1="50" y1="${Y(e.p)}" x2="${W-10}" y2="${Y(e.p)}" class="s-r dash" stroke-width="2"/>`;
+  if(d)s+=`<path d="${d}" class="f-n s-b" stroke-width="2.5"/>`;s+=`<text x="${W-12}" y="${H-6}" text-anchor="end" class="tk">Würfe: ${n}</text>`;return s});
+function upd(){const e=ev(),n=rolls.length,h=rolls.filter(e.t).length;
+  L.$('#o').innerHTML=n?`Letzter Wurf: <b class="c-b">${last}</b> · Würfe: ${n} · Treffer „${e.n}“: ${h}<br>relative Häufigkeit ${h}/${n} ≈ <b>${L.fmt(h/n*100,1)} %</b> &nbsp; Wahrscheinlichkeit ${L.fr(e.fr[0],e.fr[1])} ≈ <b class="c-r">${L.fmt(e.p*100,1)} %</b>`:'Noch nicht gewürfelt.';
+  f1.draw();f2.draw()}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{for(let i=0;i<+b.dataset.n;i++){last=L.rnd(1,6);rolls.push(last)}if(rolls.length>20000)rolls=rolls.slice(-20000);upd()});
+L.$('#rs').onclick=()=>{rolls=[];upd()};L.$('#ev').onchange=upd;upd();
+
+L.practice('#pr',[
+  ()=>{const k=L.pick([[1,'eine 3'],[3,'eine ungerade Zahl'],[2,'eine Zahl größer als 4'],[4,'eine Zahl kleiner als 5'],[2,'eine 1 oder eine 6'],[3,'eine Primzahl (2, 3, 5)']]);
+    return {q:`Ein Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für ${k[1]}?`,a:k[0]/6,tip:'Als Bruch, z. B. 1/6',sol:`${k[0]} günstige von 6 möglichen: ${L.fr(k[0],6)}${L.gcd(k[0],6)>1?' = '+L.frs(k[0],6):''}`}},
+  ()=>{const r=L.rnd(1,8),b=L.rnd(1,8),g=L.rnd(0,5),n=r+b+g;return {q:`In einer Urne liegen ${r} rote, ${b} blaue${g?` und ${g} grüne`:''} Kugeln. Wie groß ist die Wahrscheinlichkeit, eine <b>rote</b> zu ziehen?`,a:r/n,tip:'Als Bruch, z. B. 3/8',sol:`${r} von ${n}: ${L.frs(r,n)}`}},
+  ()=>{const s=L.pick([4,5,8,10]),k=L.rnd(1,s-1);return {q:`Ein Glücksrad hat ${s} gleich große Felder, ${k} davon sind Gewinnfelder. Wie groß ist die Gewinnwahrscheinlichkeit in Prozent?`,a:k/s*100,unit:'%',sol:`${k} : ${s} = ${L.fmt(k/s*100)} %`}},
+  ()=>{const n=L.pick([20,50,100,200]),h=L.rnd(1,n/2);return {q:`Eine Münze wird ${n}-mal geworfen, ${h}-mal kommt Zahl. Wie groß ist die relative Häufigkeit für Zahl in Prozent?`,a:h/n*100,unit:'%',sol:`${h} : ${n} = ${L.fmt(h/n*100)} %`}},
+  ()=>{const o=['unmöglich','sicher','möglich, aber nicht sicher'],t=L.rnd(0,2),q=[['eine 7 zu würfeln','eine 0 zu würfeln'],['eine Zahl kleiner als 7 zu würfeln','eine Zahl von 1 bis 6 zu würfeln'],['eine 6 zu würfeln','eine gerade Zahl zu würfeln']][t];
+    return {q:`Beim Würfeln ist es …, ${L.pick(q)}.`,choices:o,a:t,sol:o[t]+'.'}}
+]);
+}
+</script>
+</body>
+</html>

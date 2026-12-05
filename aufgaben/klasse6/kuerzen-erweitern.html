@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brüche kürzen und erweitern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 6 · Zahlen</div><h1>Brüche kürzen und erweitern</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Gleicher Wert, andere Schreibweise</h2>
+  <div class="two">
+    <div class="merke"><strong>Erweitern</strong>
+      Zähler <b>und</b> Nenner mit derselben Zahl <b>malnehmen</b>. Die Teile werden feiner, der Wert bleibt gleich.<br>
+      <span class="f"><span class="fr"><b>2</b><b>3</b></span> = <span class="fr"><b>2 · 4</b><b>3 · 4</b></span> = <span class="fr"><b>8</b><b>12</b></span></span>
+    </div>
+    <div class="merke"><strong>Kürzen</strong>
+      Zähler <b>und</b> Nenner durch dieselbe Zahl <b>teilen</b>. Die Teile werden gröber, der Wert bleibt gleich.<br>
+      <span class="f"><span class="fr"><b>6</b><b>8</b></span> = <span class="fr"><b>6 : 2</b><b>8 : 2</b></span> = <span class="fr"><b>3</b><b>4</b></span></span>
+    </div>
+  </div>
+  <p>Ein Bruch ist <b>vollständig gekürzt</b>, wenn Zähler und Nenner keinen gemeinsamen Teiler außer 1 mehr haben. Am schnellsten kürzt du mit dem <b>ggT</b>: <span class="f"><span class="fr"><b>18</b><b>24</b></span></span> → ggT(18, 24) = 6 → <span class="f"><span class="fr"><b>3</b><b>4</b></span></span>.</p>
+  <div class="bsp"><strong>Wozu?</strong>
+    Brüche vergleichen: Welcher ist größer, <span class="f"><span class="fr"><b>3</b><b>4</b></span></span> oder <span class="f"><span class="fr"><b>5</b><b>6</b></span></span>? Erweitere beide auf den Nenner 12:
+    <span class="f"><span class="fr"><b>9</b><b>12</b></span></span> und <span class="f"><span class="fr"><b>10</b><b>12</b></span></span>. Also ist <span class="f"><span class="fr"><b>5</b><b>6</b></span></span> größer.
+  </div>
+  <p class="info">Achtung: Nur malnehmen oder teilen! Wer zu Zähler und Nenner dieselbe Zahl addiert, verändert den Wert.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>1. Erweitern: Die Teile werden feiner</h2>
+  <div class="ctl">
+    <label>Zähler: <output for="z"></output><input type="range" id="z" min="1" max="7" value="2"></label>
+    <label>Nenner: <output for="n"></output><input type="range" id="n" min="2" max="8" value="3"></label>
+    <label>Erweitern mit: <output for="k"></output><input type="range" id="k" min="1" max="6" value="2"></label>
+  </div>
+  <svg class="geo" id="s1" viewBox="0 0 800 240"></svg>
+  <div class="out" id="o1"></div>
+
+  <h2 style="margin-top:30px">2. Kürzen: Die Teile werden gröber</h2>
+  <p>Klicke auf eine Zahl, durch die du Zähler und Nenner teilen kannst.</p>
+  <div class="row" id="kb"></div>
+  <svg class="geo" id="s2" viewBox="0 0 800 130"></svg>
+  <div class="out" id="o2"></div>
+  <div class="row"><button class="btn" id="neu">Neuer Bruch</button></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+/* Rechteck mit d Spalten und k Zeilen, die ersten z*k Zellen spaltenweise gefärbt */
+function bar(x,y,w,h,d,k,z,cls){let s='';const cw=w/d,ch=h/k;
+  for(let c=0;c<d;c++)for(let r=0;r<k;r++)s+=`<rect x="${x+c*cw}" y="${y+r*ch}" width="${cw}" height="${ch}" class="${c<z?cls:'f-p'} s-i" stroke-width="${r?1:2}" ${r?'stroke-opacity=".5"':''}/>`;
+  for(let c=1;c<d;c++)s+=`<line x1="${x+c*cw}" y1="${y}" x2="${x+c*cw}" y2="${y+h}" class="s-i" stroke-width="3"/>`;
+  return s+`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="f-n s-i" stroke-width="3"/>`}
+function d1(){let z=L.val('z'),n=L.val('n');const k=L.val('k');
+  if(z>n){z=n;L.$('#z').value=n;L.$('output[for=z]').textContent=n}
+  L.$('#s1').innerHTML=`<text x="20" y="26" font-size="26" font-weight="800">vorher: ${z}/${n}</text>${bar(20,36,760,70,n,1,z,'f-b')}
+   <text x="20" y="146" font-size="26" font-weight="800">nachher: ${z*k}/${n*k}</text>${bar(20,156,760,70,n,k,z,'f-g')}`;
+  L.$('#o1').innerHTML=`<span class="f">${L.fr(z,n)} = ${L.fr(z+' · '+k,n+' · '+k)} = ${L.fr(z*k,n*k)}</span><br><span class="info">Jedes Teil wird in ${k} kleinere Teile zerschnitten. Die gefärbte Fläche bleibt gleich groß.</span>`}
+L.bind(['z','n','k'],d1);
+
+let cur;
+const divs=(a,b)=>{const r=[];for(let i=2;i<=Math.min(a,b);i++)if(a%i===0&&b%i===0)r.push(i);return r};
+function d2(prev){const [z,n]=cur,ds=divs(z,n);
+  L.$('#kb').innerHTML=ds.length?ds.map(d=>`<button class="btn pri" data-d="${d}">durch ${d} kürzen</button>`).join(''):'<span class="ok">Vollständig gekürzt!</span>';
+  L.$('#s2').innerHTML=bar(20,25,760,80,n,1,z,'f-o');
+  L.$('#o2').innerHTML=(prev?`<span class="f">${L.fr(prev[0],prev[1])} = ${L.fr(prev[0]+' : '+prev[2],prev[1]+' : '+prev[2])} = ${L.fr(z,n)}</span>`:`<span class="f">${L.fr(z,n)}</span>`)+`<br><span class="info">ggT(${z}, ${n}) = ${L.gcd(z,n)}</span>`}
+L.$('#kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,[z,n]=cur;cur=[z/d,n/d];d2([z,n,d])};
+L.$('#neu').onclick=()=>{const g=L.pick([2,3,4,6]);let a,b;do{a=L.rnd(1,5);b=L.rnd(2,6)}while(a>=b);cur=[a*g,b*g];if(cur[1]>24)cur=[a*2,b*2];d2()};
+cur=[12,18];d2();
+
+/* Üben */
+const prop=()=>{let a,b;do{a=L.rnd(1,9);b=L.rnd(2,10)}while(a>=b||L.gcd(a,b)!==1);return [a,b]};
+L.practice('#pr',[
+  ()=>{const [a,b]=prop(),k=L.rnd(2,6);return {q:`Erweitere <span class="f">${L.fr(a,b)}</span> auf den Nenner ${b*k}. Wie heißt der neue Zähler?`,a:a*k,sol:`Erweitern mit ${k}: <span class="f">${L.fr(a,b)} = ${L.fr(a*k,b*k)}</span>`}},
+  ()=>{const [a,b]=prop(),k=L.rnd(2,8);return {q:`Kürze <span class="f">${L.fr(a*k,b*k)}</span> vollständig.`,a:a/b,reduced:true,tip:'Schreibe den Bruch so: 3/4',sol:`ggT = ${k}: <span class="f">${L.fr(a*k,b*k)} = ${L.fr(a,b)}</span>`}},
+  ()=>{const [a,b]=prop(),k=L.rnd(2,5);return {q:`Ergänze: <span class="f">${L.fr(a,b)} = ${L.fr('?',b*k)}</span>`,a:a*k,sol:`Der Nenner wurde mit ${k} malgenommen, also auch der Zähler: ${a} · ${k} = ${a*k}.`}},
+  ()=>{const [a,b]=prop(),k=L.rnd(2,4),same=Math.random()<.5,z=same?a*k:a*k+1;
+    return {q:`Haben <span class="f">${L.fr(a,b)}</span> und <span class="f">${L.fr(z,b*k)}</span> den gleichen Wert?`,choices:['Ja','Nein'],a:same?0:1,
+      sol:same?`Ja: erweitert mit ${k}.`:`Nein: erweitert mit ${k} wäre es ${L.fr(a*k,b*k)}.`}},
+  ()=>{let A,B;do{A=prop();B=prop()}while(A[0]*B[1]===B[0]*A[1]);const h=L.lcm(A[1],B[1]),x=A[0]*h/A[1],y=B[0]*h/B[1];
+    return {q:`Welcher Bruch ist größer?`,choices:[L.fr(A[0],A[1]),L.fr(B[0],B[1])],a:x>y?0:1,sol:`Auf den Nenner ${h}: ${L.fr(x,h)} und ${L.fr(y,h)}.`}}
+]);
+}
+</script>
+</body>
+</html>

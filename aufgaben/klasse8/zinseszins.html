@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prozentuale Änderung und Zinseszins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 8 · Zahlen</div><h1>Prozentuale Änderung und Zinseszins</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Der Wachstumsfaktor</h2>
+  <p>Eine Erhöhung um p % rechnest du am schnellsten mit einem Faktor:</p>
+  <div class="two">
+    <div class="merke"><strong>Erhöhung um p %</strong>
+      <span class="f">q = 1 + <span class="fr"><b>p</b><b>100</b></span></span><br>+ 20 % → mal 1,2 &nbsp;·&nbsp; + 3 % → mal 1,03
+    </div>
+    <div class="merke"><strong>Verminderung um p %</strong>
+      <span class="f">q = 1 − <span class="fr"><b>p</b><b>100</b></span></span><br>− 20 % → mal 0,8 &nbsp;·&nbsp; − 5 % → mal 0,95
+    </div>
+  </div>
+  <p class="info">Achtung: + 10 % und danach − 10 % ergibt nicht den alten Wert! 100 € · 1,1 · 0,9 = 99 €.</p>
+  <h3>Zinseszins</h3>
+  <p>Bleiben die Zinsen auf dem Konto, werden sie im nächsten Jahr mitverzinst. Das Kapital wächst jedes Jahr mit demselben Faktor q:</p>
+  <div class="merke"><strong>Zinseszinsformel</strong>
+    <span class="f">K<sub>n</sub> = K<sub>0</sub> · q<sup>n</sup></span> &nbsp; mit &nbsp; q = 1 + <span class="fr"><b>p</b><b>100</b></span>, n = Anzahl der Jahre
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    1000 € zu 5 % für 3 Jahre: 1000 · 1,05³ = 1000 · 1,157625 ≈ <b>1157,63 €</b>.<br>
+    Ohne Zinseszins (Zinsen jedes Jahr abgehoben) wären es 1000 + 3 · 50 = 1150 €.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Sparen über viele Jahre</h2>
+  <div class="ctl">
+    <label>Startkapital K₀ (€): <output for="k"></output><input type="range" id="k" min="100" max="5000" step="100" value="1000"></label>
+    <label>Zinssatz: <output for="p"></output><input type="range" id="p" min="0.5" max="12" step="0.5" value="5"></label>
+    <label>Jahre: <output for="n"></output><input type="range" id="n" min="1" max="40" value="20"></label>
+  </div>
+  <div class="fig t" id="f"></div>
+  <div class="out" id="o"></div>
+  <p class="info"><span class="c-b">Blau</span> = Kapital mit Zinseszins (Zinsen bleiben auf dem Konto). <span class="c-o">Orange Linie</span> = ohne Zinseszins (Zinsen werden jedes Jahr abgehoben, Wachstum immer um denselben Betrag).</p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const fg=L.fig(L.$('#f'),(W,H)=>{const K=L.val('k'),p=L.val('p'),n=L.val('n'),q=1+p/100,mx=K*q**n*1.08,x0=56,X=i=>x0+i*(W-x0-14)/(n+1),Y=v=>H-26-v/mx*(H-46),bw=Math.max(2,(W-x0-14)/(n+1)*.7);
+  let s='';const st=10**Math.floor(Math.log10(mx/4)),stp=[1,2,5,10].map(m=>m*st).find(v=>mx/v<=6);
+  for(let v=0;v<=mx;v+=stp)s+=`<line class="gl" x1="${x0}" y1="${Y(v)}" x2="${W-6}" y2="${Y(v)}"/><text class="tk" x="${x0-6}" y="${Y(v)+4}" text-anchor="end">${L.fmt(v,0)}</text>`;
+  for(let i=0;i<=n;i++){const v=K*q**i;s+=`<rect x="${X(i+.5)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(K)-Y(v)}" class="f-o" opacity=".75"/><rect x="${X(i+.5)-bw/2}" y="${Y(K)}" width="${bw}" height="${Y(0)-Y(K)}" class="f-b"/>`;
+    if(n<=12||i%5===0)s+=`<text class="tk" x="${X(i+.5)}" y="${H-8}" text-anchor="middle">${i}</text>`}
+  s+=`<path d="M${X(.5)} ${Y(K)}L${X(n+.5)} ${Y(K*(1+n*p/100))}" class="s-o" stroke-width="3" stroke-dasharray="8 5"/>`;
+  s+=`<text x="${x0+4}" y="16" class="tk">€</text><text x="${W-8}" y="${H-8}" text-anchor="end" class="tk">Jahre</text>`;return s});
+function txt(){const K=L.val('k'),p=L.val('p'),n=L.val('n'),q=1+p/100,Kn=K*q**n,ein=K*(1+n*p/100);
+  let d=0;while(K*q**d<2*K&&d<200)d++;
+  L.$('#o').innerHTML=`K<sub>${n}</sub> = ${L.fmt(K)} · ${L.fmt(q,3)}<sup>${n}</sup> ≈ <b class="c-b">${L.fmt(Kn)} €</b><br><span class="info">Ohne Zinseszins: ${L.fmt(ein)} €. Unterschied: ${L.fmt(Kn-ein)} €. Das Geld verdoppelt sich nach etwa ${d} Jahren.</span>`}
+L.bind(['k','p','n'],()=>{fg.draw();txt()},{p:v=>L.fmt(v)+' %'});
+
+L.practice('#pr',[
+  ()=>{const p=L.pick([2,3,4,5,8,12,15,20,25]),up=Math.random()<.6;return {q:`Mit welchem Faktor rechnest du bei einer ${up?'Erhöhung':'Senkung'} um ${p} %?`,a:up?1+p/100:1-p/100,sol:`q = 1 ${up?'+':'−'} ${p}/100 = ${L.fmt(up?1+p/100:1-p/100,3)}`}},
+  ()=>{const K=L.pick([500,1000,2000,5000]),p=L.pick([2,3,4,5]),n=L.rnd(2,5),r=L.round(K*(1+p/100)**n,2);return {q:`${K} € werden ${n} Jahre zu ${p} % mit Zinseszins angelegt. Wie viel Geld ist dann auf dem Konto? (auf Cent runden)`,a:r,unit:'€',tol:.011,sol:`${K} · ${L.fmt(1+p/100,2)}<sup>${n}</sup> ≈ ${L.fmt(r)} €`}},
+  ()=>{const G=L.pick([50,80,100,200,400]),p=L.pick([10,20,25,50]);return {q:`Ein Preis von ${G} € steigt um ${p} % und sinkt danach um ${p} %. Wie hoch ist er dann?`,a:G*(1+p/100)*(1-p/100),unit:'€',tol:.005,sol:`${G} · ${L.fmt(1+p/100)} · ${L.fmt(1-p/100)} = ${L.fmt(G*(1+p/100)*(1-p/100))} € (weniger als vorher!)`}},
+  ()=>{const A=L.pick([40,50,80,120,200]),p=L.pick([10,20,25,30,50]),N=A*(1+p/100);return {q:`Ein Preis steigt von ${A} € auf ${L.fmt(N)} €. Um wie viel Prozent ist er gestiegen?`,a:p,unit:'%',sol:`${L.fmt(N)} : ${A} = ${L.fmt(1+p/100)} → + ${p} %`}},
+  ()=>{const N=L.pick([60,72,90,120,150]),p=L.pick([20,25,50]);return {q:`Nach einer Erhöhung um ${p} % kostet ein Artikel ${N} €. Wie viel hat er vorher gekostet?`,a:N/(1+p/100),unit:'€',tol:.005,sol:`${N} : ${L.fmt(1+p/100)} = ${L.fmt(N/(1+p/100))} €`}}
+]);
+}
+</script>
+</body>
+</html>

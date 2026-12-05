@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineare Funktionen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 8 · Funktionaler Zusammenhang</div><h1>Lineare Funktionen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>f(x) = m · x + b</h2>
+  <p>Der Graph einer linearen Funktion ist immer eine <b>Gerade</b>. Zwei Zahlen bestimmen sie vollständig:</p>
+  <div class="two">
+    <div class="merke"><strong>m: die Steigung</strong>
+      Gehe 1 Schritt nach rechts, dann m Schritte nach oben (bei negativem m nach unten). Das zeigt das <b>Steigungsdreieck</b>.<br>
+      m &gt; 0: Die Gerade <b>steigt</b>. m &lt; 0: Sie <b>fällt</b>. m = 0: waagerecht.<br>
+      Je größer |m|, desto steiler.
+    </div>
+    <div class="merke"><strong>b: der y-Achsenabschnitt</strong>
+      Hier schneidet die Gerade die y-Achse, im Punkt (0|b).<br>
+      Ist b = 0, geht die Gerade durch den Ursprung. Dann ist die Funktion proportional.
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel: f(x) = 2x − 1</strong>
+    Start bei (0|−1) auf der y-Achse. Dann 1 nach rechts, 2 nach oben: (1|1). Weiter: (2|3), (3|5), …<br>
+    <b>Nullstelle</b> (wo die Gerade die x-Achse schneidet): 2x − 1 = 0 → x = 0,5.
+  </div>
+  <div class="merke"><strong>Steigung aus zwei Punkten</strong>
+    <span class="f">m = <span class="fr"><b>y₂ − y₁</b><b>x₂ − x₁</b></span></span> &nbsp; Beispiel: P(1|2) und Q(3|8): m = <span class="fr"><b>8 − 2</b><b>3 − 1</b></span> = 3
+  </div>
+  <p class="info">Wohin geht die Entwicklung? Bei m &gt; 0 wächst f(x) mit jedem Schritt nach rechts um genau m, immer weiter. Bei m &lt; 0 nimmt f(x) mit jedem Schritt um |m| ab. Lineare Entwicklungen ändern sich also immer um <b>denselben Betrag</b>.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Steigung und Achsenabschnitt verändern</h2>
+  <div class="ctl">
+    <label>Steigung m: <output for="m"></output><input type="range" id="m" min="-3" max="3" step="0.25" value="0.5"></label>
+    <label>y-Achsenabschnitt b: <output for="b"></output><input type="range" id="b" min="-5" max="5" step="0.5" value="1"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="run">▶ Punkt laufen lassen</button><button class="btn" id="game">Spiel: Triff die orange Gerade</button></div>
+  <div class="out" id="o"></div>
+  <div class="fig t" id="f"></div>
+  <p class="info" id="t"></p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let run=null,target=null,hits=0;
+const f=x=>L.val('m')*x+L.val('b');
+const term=(m,b)=>{const mm=m===0?'':m===1?'x':m===-1?'−x':L.fmt(m)+'x';return 'f(x) = '+(mm?mm+(b?' '+L.sg(b):''):L.fmt(b))};
+const pl=L.plot(L.$('#f'),()=>{const m=L.val('m'),b=L.val('b');
+  return {x:[-8,8],y:[-6,6],fns:[...(target?[{f:x=>target[0]*x+target[1],c:'s-o',w:4,dash:1}]:[]),{f,w:4}],
+    extra:P=>{let s='';const X=P.X,Y=P.Y;
+      /* Steigungsdreieck ab (0|b) */
+      if(m){s+=`<path d="M${X(0)} ${Y(b)}H${X(1)}V${Y(b+m)}" class="f-n s-g" stroke-width="3.5"/><text x="${X(.5)}" y="${Y(b)+(m>0?20:-8)}" text-anchor="middle" class="f-g" font-weight="800">1</text><text x="${X(1)+8}" y="${Y(b+m/2)+5}" class="f-g" font-weight="800">m = ${L.fmt(m)}</text>`}
+      s+=`<circle cx="${X(0)}" cy="${Y(b)}" r="7" class="f-r"/><text x="${X(0)-10}" y="${Y(b)-10}" text-anchor="end" class="f-r" font-weight="800">b = ${L.fmt(b)}</text>`;
+      if(m){const n=-b/m;if(n>P.x0&&n<P.x1)s+=`<circle cx="${X(n)}" cy="${Y(0)}" r="7" class="f-v"/><text x="${X(n)}" y="${Y(0)+(m>0?22:-12)}" text-anchor="middle" class="f-v" font-weight="800">${L.fmt(n)}</text>`}
+      /* Richtungspfeil am Rand */
+      let xe=P.x1-.3;if(f(xe)>P.y1)xe=(P.y1-.3-b)/m;if(f(xe)<P.y0)xe=(P.y0+.3-b)/m;
+      const ang=Math.atan2(-(m*(P.H/(P.y1-P.y0))),P.W/(P.x1-P.x0));
+      s+=`<g transform="translate(${X(xe)} ${Y(f(xe))}) rotate(${ang*180/Math.PI})"><path d="M0 0l-16 -8v16z" class="f-b"/></g>`;
+      if(run){const xs=run.x;s+=`<path d="${L.path(f,X,Y,P.x0,xs,P.W,P.H)}" class="f-n s-o" stroke-width="7" opacity=".55"/><circle cx="${X(xs)}" cy="${Y(f(xs))}" r="10" class="f-o s-i" stroke-width="2"/><text x="${X(xs)+12}" y="${Y(f(xs))-14}" font-weight="800">(${L.fmt(xs,1)}|${L.fmt(f(xs),1)})</text>`}
+      return s}}});
+function txt(){const m=L.val('m'),b=L.val('b');
+  L.$('#o').innerHTML=`<span class="c-b">${term(m,b)}</span>`+(target?` &nbsp; <span class="c-o">Ziel: orange Gerade</span> · Treffer: ${hits}`:'');
+  L.$('#t').innerHTML=m>0?`Die Gerade <b>steigt</b>: Mit jedem Schritt nach rechts wird f(x) um ${L.fmt(m)} größer. Sie geht immer weiter nach oben.`:m<0?`Die Gerade <b>fällt</b>: Mit jedem Schritt nach rechts wird f(x) um ${L.fmt(-m)} kleiner. Sie geht immer weiter nach unten.`:'m = 0: Die Gerade ist waagerecht, f(x) bleibt immer gleich.';
+  if(target&&Math.abs(m-target[0])<1e-9&&Math.abs(b-target[1])<1e-9){hits++;L.$('#o').innerHTML+=` <span class="ok">Getroffen: ${term(...target)}!</span>`;setTimeout(newT,1400)}}
+function newT(){target=[L.pick([-2,-1.5,-1,-.5,.5,1,1.5,2,3,-3,.25,-.25]),L.rnd(-8,8)/2];pl.draw();txt()}
+L.bind(['m','b'],()=>{pl.draw();txt()});
+L.$('#game').onclick=()=>{if(target){target=null;L.$('#game').classList.remove('on');pl.draw();txt()}else{L.$('#game').classList.add('on');newT()}};
+L.$('#run').onclick=()=>{const P=L.$('#f')._P;if(!P)return;run={x:P.x0};const t0=performance.now(),x0=P.x0,x1=P.x1;
+  const go=n=>{run.x=x0+(x1-x0)*Math.min(1,(n-t0)/4000);pl.draw();if(run.x<x1)requestAnimationFrame(go);else setTimeout(()=>{run=null;pl.draw()},1500)};requestAnimationFrame(go)};
+
+const mini=(m,b)=>{const W=240,H=200,X=x=>W/2+x*20,Y=y=>H/2-y*20;let s='';for(let i=-6;i<=6;i++)s+=`<line class="gl" x1="${X(i)}" y1="0" x2="${X(i)}" y2="${H}"/>`;for(let j=-5;j<=5;j++)s+=`<line class="gl" x1="0" y1="${Y(j)}" x2="${W}" y2="${Y(j)}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${s}<line class="ax" x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}"/><text class="tk" x="${X(1)}" y="${Y(0)+14}" text-anchor="middle">1</text><text class="tk" x="${X(0)-6}" y="${Y(1)+4}" text-anchor="end">1</text><path d="M${X(-6)} ${Y(m*-6+b)}L${X(6)} ${Y(m*6+b)}" class="s-b" stroke-width="3"/></svg>`};
+L.practice('#pr',[
+  ()=>{const m=L.rndNZ(-5,5),b=L.rnd(-6,6);return {q:`Lies Steigung und y-Achsenabschnitt ab: <span class="f">${term(m,b)}</span>`,labels:['m =','b ='],a:[m,b],sol:`m = ${L.fmt(m)}, b = ${L.fmt(b)}`}},
+  ()=>{const m=L.rndNZ(-4,4),b=L.rnd(-5,5),x=L.rnd(-4,5);return {q:`Berechne f(${L.fmt(x)}) für <span class="f">${term(m,b)}</span>.`,a:m*x+b,sol:`${L.fmt(m)} · ${x<0?'('+L.fmt(x)+')':x} ${L.sg(b)} = ${L.fmt(m*x+b)}`}},
+  ()=>{const m=L.pick([1,2,-2,4,-4,0.5,-0.5,3]),n=L.rnd(-5,5),b=-m*n;return {q:`Berechne die Nullstelle von <span class="f">${term(m,b)}</span>.`,labels:['x ='],a:n,sol:`${L.fmt(m)}x ${L.sg(b)} = 0 → x = ${L.fmt(n)}`}},
+  ()=>{const m=L.rndNZ(-4,4),x1=L.rnd(-3,2),x2=x1+L.rnd(1,4),y1=L.rnd(-5,5),y2=y1+m*(x2-x1);return {q:`Eine Gerade geht durch P(${L.fmt(x1)}|${L.fmt(y1)}) und Q(${L.fmt(x2)}|${L.fmt(y2)}). Wie groß ist die Steigung m?`,labels:['m ='],a:m,sol:`m = (${L.fmt(y2)} − ${y1<0?'('+L.fmt(y1)+')':y1}) : (${L.fmt(x2)} − ${x1<0?'('+L.fmt(x1)+')':x1}) = ${L.fmt(m)}`}},
+  ()=>{const opts=[];while(opts.length<4){const o=[L.pick([-2,-1,-.5,.5,1,2]),L.rnd(-3,3)];if(!opts.some(p=>p[0]===o[0]&&p[1]===o[1]))opts.push(o)}const k=L.rnd(0,3);
+    return {q:`Welche Funktion gehört zu diesem Graphen?${mini(...opts[k])}`,choices:opts.map(o=>term(...o)),a:k,sol:`Der Graph schneidet die y-Achse bei ${L.fmt(opts[k][1])} und hat die Steigung ${L.fmt(opts[k][0])}.`}},
+  ()=>{const s=L.rnd(5,20),k=L.rnd(2,6);return {q:`Ein Handyvertrag kostet ${s} € Grundgebühr plus ${k} € pro GB. Wie viel kostet es bei 7 GB?`,a:s+7*k,unit:'€',sol:`f(x) = ${k}x + ${s}; f(7) = ${7*k} + ${s} = ${s+7*k} €`}}
+]);
+}
+</script>
+</body>
+</html>

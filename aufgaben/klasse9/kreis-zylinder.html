@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kreis und Zylinder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 9 · Messen</div><h1>Kreis und Zylinder</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Die Kreiszahl π</h2>
+  <p>Bei jedem Kreis ist der Umfang etwas mehr als dreimal so lang wie der Durchmesser. Dieses Verhältnis heißt <b>π</b> (Pi): <span class="f">π = 3,14159…</span> Die Zahl hat unendlich viele Nachkommastellen ohne Muster.</p>
+  <div class="two">
+    <div class="merke"><strong>Kreis</strong>
+      Umfang: <span class="f">u = 2 · π · r = π · d</span><br>
+      Flächeninhalt: <span class="f">A = π · r²</span><br>
+      (r = Radius, d = 2r = Durchmesser)
+    </div>
+    <div class="merke"><strong>Zylinder</strong>
+      Volumen: <span class="f">V = π · r² · h</span> &nbsp;(Grundfläche · Höhe)<br>
+      Mantel: <span class="f">M = 2 · π · r · h</span><br>
+      Oberfläche: <span class="f">O = 2 · π · r² + 2 · π · r · h</span>
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Kreis mit r = 5 cm: u = 2 · π · 5 ≈ 31,42 cm, A = π · 25 ≈ 78,54 cm².<br>
+    Dose mit r = 4 cm und h = 10 cm: V = π · 16 · 10 ≈ 502,65 cm³ ≈ 0,5 Liter.
+  </div>
+  <p class="info">Warum A = π · r²? Schneide den Kreis in viele Tortenstücke und lege sie abwechselnd nebeneinander. Es entsteht fast ein Rechteck: so breit wie der halbe Umfang (π · r) und so hoch wie der Radius (r). Das zeigt die Simulation.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>1. Umfang: Der Kreis rollt ab</h2>
+  <div class="ctl"><label>Radius r: <output for="r1"></output><input type="range" id="r1" min="0.5" max="2" step="0.25" value="1"></label></div>
+  <div class="row"><button class="btn pri" id="roll">▶ Abrollen</button></div>
+  <div class="fig s" id="f1"></div>
+  <div class="out" id="o1"></div>
+
+  <h2 style="margin-top:30px">2. Fläche: Aus dem Kreis wird ein Rechteck</h2>
+  <div class="ctl"><label>Anzahl der Stücke: <output for="n"></output><input type="range" id="n" min="4" max="48" step="2" value="12"></label></div>
+  <div class="row"><button class="btn pri" id="cut">Stücke umlegen</button></div>
+  <div class="fig" id="f2"></div>
+  <div class="out" id="o2"></div>
+
+  <h2 style="margin-top:30px">3. Der Zylinder und sein Netz</h2>
+  <div class="ctl">
+    <label>Radius r (cm): <output for="r"></output><input type="range" id="r" min="1" max="6" step="0.5" value="3"></label>
+    <label>Höhe h (cm): <output for="h"></output><input type="range" id="h" min="1" max="12" step="0.5" value="8"></label>
+  </div>
+  <div class="fig t" id="f3"></div>
+  <div class="out" id="o3"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const PI=Math.PI;
+/* 1 Abrollen */
+let rt=0,ra=0;
+const f1=L.fig(L.$('#f1'),(W,H)=>{const r=L.val('r1'),k=Math.min((W-50)/(2*PI*r+2*r),(H-80)/(2*r)),x0=30+r*k,y=H-50,cx=x0+rt*2*PI*r*k,cy=y-r*k,ph=-rt*2*PI;
+  let s=`<line x1="10" y1="${y}" x2="${W-10}" y2="${y}" class="s-i" stroke-width="2"/>`;
+  for(let i=1;i<=3;i++)s+=`<line x1="${x0+i*2*r*k}" y1="${y}" x2="${x0+i*2*r*k}" y2="${y+12}" class="s-b" stroke-width="2"/><text x="${x0+i*2*r*k}" y="${y+30}" text-anchor="middle" class="f-b" font-size="13" font-weight="800">${i}d</text>`;
+  s+=`<line x1="${x0}" y1="${y}" x2="${cx}" y2="${y}" class="s-r" stroke-width="6" stroke-linecap="round"/>`;
+  if(rt>=1)s+=`<text x="${x0+2*PI*r*k}" y="${y+30}" text-anchor="middle" class="f-r" font-weight="800">u</text>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r*k}" class="f-s s-i" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${cx+r*k*Math.cos(ph+PI/2)}" y2="${cy+r*k*Math.sin(ph+PI/2)}" class="s-i" stroke-width="2"/><circle cx="${cx+r*k*Math.cos(ph+PI/2)}" cy="${cy+r*k*Math.sin(ph+PI/2)}" r="7" class="f-r"/>`;
+  return s});
+L.$('#roll').onclick=()=>{const t0=performance.now();cancelAnimationFrame(ra);const go=n=>{rt=Math.min(1,(n-t0)/3000);f1.draw();t1();if(rt<1)ra=requestAnimationFrame(go)};ra=requestAnimationFrame(go)};
+const t1=()=>{const r=L.val('r1');L.$('#o1').innerHTML=`Nach einer Umdrehung: u = 2 · π · ${L.fmt(r)} ≈ <b class="c-r">${L.fmt(2*PI*r,2)}</b>. Das ist etwas mehr als 3 Durchmesser (3 · ${L.fmt(2*r)} = ${L.fmt(6*r)}).`};
+L.bind(['r1'],()=>{rt=0;f1.draw();t1()});
+
+/* 2 Kreis zu Rechteck */
+let ct=0,ca=0;
+const f2=L.fig(L.$('#f2'),(W,H)=>{const n=L.val('n'),th=2*PI/n,r=Math.min(H*.36,W/(PI+1)/1.05*.95,140),Ls=r*th;
+  const C=[W/2,H/2],rowW=(n/2)*Ls+Ls/2,x0=(W-rowW)/2,yb=H/2+r/2;let s='';
+  for(let i=0;i<n;i++){const mid=th*(i+.5);let ap,phi;
+    const up=i<n/2,k=up?(n/2-1-i):i-n/2;
+    const apE=up?[x0+k*Ls+Ls/2,yb]:[x0+k*Ls+Ls,yb-r],phE=up?PI/2:-PI/2;
+    let d=phE-mid;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;
+    ap=[C[0]+(apE[0]-C[0])*ct,C[1]+(apE[1]-C[1])*ct];phi=mid+d*ct;
+    const p1=[ap[0]+r*Math.cos(phi-th/2),ap[1]-r*Math.sin(phi-th/2)],p2=[ap[0]+r*Math.cos(phi+th/2),ap[1]-r*Math.sin(phi+th/2)];
+    s+=`<path d="M${ap[0]} ${ap[1]}L${p1[0]} ${p1[1]}A${r} ${r} 0 0 0 ${p2[0]} ${p2[1]}Z" class="${up?'f-b':'f-o'} s-p" fill-opacity=".8" stroke-width="1.5"/>`}
+  if(ct>.98){s+=`<path d="M${x0} ${yb+18}H${x0+rowW}" class="s-i" stroke-width="2"/><text x="${x0+rowW/2}" y="${yb+38}" text-anchor="middle" font-weight="800">≈ π · r (halber Umfang)</text>`;
+    s+=`<path d="M${x0-14} ${yb}V${yb-r}" class="s-i" stroke-width="2"/><text x="${x0-20}" y="${yb-r/2+5}" text-anchor="end" font-weight="800">r</text>`}
+  return s});
+L.$('#cut').onclick=()=>{const goal=ct<.5?1:0,st=ct,t0=performance.now();cancelAnimationFrame(ca);const go=n=>{const p=Math.min(1,(n-t0)/1600),e=p<.5?2*p*p:1-(-2*p+2)**2/2;ct=st+(goal-st)*e;f2.draw();t2();if(p<1)ca=requestAnimationFrame(go)};ca=requestAnimationFrame(go);L.$('#cut').textContent=goal?'Zurück zum Kreis':'Stücke umlegen'};
+const t2=()=>{L.$('#o2').innerHTML=ct>.98?`Fast ein Rechteck: A ≈ (π · r) · r = <b>π · r²</b><br><span class="info">Je mehr Stücke, desto genauer das Rechteck. Stelle 48 Stücke ein!</span>`:'Ein Kreis, aufgeteilt in gleich große Stücke.'};
+L.bind(['n'],()=>{f2.draw();t2()});
+
+/* 3 Zylinder */
+const f3=L.fig(L.$('#f3'),(W,H)=>{const r=L.val('r'),h=L.val('h'),wide=W>640,
+  k=wide?Math.min((W*.36)/(2*r),(H-80)/(h+r*.8),26,(W*.55)/(2*PI*r),(H-30)/(h+4*r+8)):Math.min((W-80)/(2*r),(H-60)/(h+r*.7),30);
+  let s='';const ey=r*k*.32;
+  /* Körper */
+  const cx=wide?W*.2:W/2,top=wide?(H-(h*k+2*ey))/2+ey:20+ey,bot=top+h*k;
+  if(wide||true){s+=`<path d="M${cx-r*k} ${top}V${bot}A${r*k} ${ey} 0 0 0 ${cx+r*k} ${bot}V${top}" class="f-g s-i" fill-opacity=".35" stroke-width="2.5"/>`;
+    s+=`<ellipse cx="${cx}" cy="${top}" rx="${r*k}" ry="${ey}" class="f-b s-i" fill-opacity=".45" stroke-width="2.5"/><path d="M${cx-r*k} ${bot}A${r*k} ${ey} 0 0 1 ${cx+r*k} ${bot}" class="f-n s-i dash" stroke-width="1.5"/>`;
+    s+=`<line x1="${cx}" y1="${top}" x2="${cx+r*k}" y2="${top}" class="s-r" stroke-width="3"/><text x="${cx+r*k/2}" y="${top-6}" text-anchor="middle" class="f-r" font-weight="800">r</text>`;
+    s+=`<text x="${cx+r*k+8}" y="${(top+bot)/2}" font-weight="800">h</text>`}
+  if(wide){/* Netz rechts */const nx=W*.42,mw=2*PI*r*k,ny=(H-h*k)/2;
+    s+=`<rect x="${nx}" y="${ny}" width="${mw}" height="${h*k}" class="f-g s-i" fill-opacity=".35" stroke-width="2.5"/><circle cx="${nx+mw/2}" cy="${ny-r*k-4}" r="${r*k}" class="f-b s-i" fill-opacity=".45" stroke-width="2.5"/><circle cx="${nx+mw/2}" cy="${ny+h*k+r*k+4}" r="${r*k}" class="f-b s-i" fill-opacity=".45" stroke-width="2.5"/>`;
+    s+=`<text x="${nx+mw/2}" y="${ny+h*k/2+6}" text-anchor="middle" font-weight="800">Mantel: 2πr · h</text><text x="${nx+mw/2}" y="${ny+h*k-8}" text-anchor="middle" class="tk">Breite 2πr ≈ ${L.fmt(2*PI*r,1)} cm</text>`}
+  return s});
+function t3(){const r=L.val('r'),h=L.val('h'),G=PI*r*r,M=2*PI*r*h;
+  L.$('#o3').innerHTML=`<span class="c-b">G = π · ${L.fmt(r)}² ≈ ${L.fmt(G,2)} cm²</span><br><b>V = G · h ≈ ${L.fmt(G*h,2)} cm³</b> <span class="info">(≈ ${L.fmt(G*h/1000,3)} Liter)</span><br><span class="c-g">M = 2 · π · ${L.fmt(r)} · ${L.fmt(h)} ≈ ${L.fmt(M,2)} cm²</span> · O = 2G + M ≈ ${L.fmt(2*G+M,2)} cm²`}
+L.bind(['r','h'],()=>{f3.draw();t3()});
+
+const R2=v=>L.round(v,2);
+L.practice('#pr',[
+  ()=>{const r=L.rnd(2,15);return {q:`Ein Kreis hat den Radius ${r} cm. Berechne den Umfang (auf zwei Nachkommastellen).`,a:R2(2*PI*r),tol:.011,unit:'cm',sol:`u = 2 · π · ${r} ≈ ${L.fmt(2*PI*r,2)} cm`}},
+  ()=>{const r=L.rnd(2,15);return {q:`Ein Kreis hat den Radius ${r} cm. Berechne den Flächeninhalt (auf zwei Nachkommastellen).`,a:R2(PI*r*r),tol:.011,unit:'cm²',sol:`A = π · ${r}² = π · ${r*r} ≈ ${L.fmt(PI*r*r,2)} cm²`}},
+  ()=>{const d=L.rnd(2,20)*2;return {q:`Ein Kreis hat den <b>Durchmesser</b> ${d} cm. Berechne den Flächeninhalt (zwei Nachkommastellen).`,a:R2(PI*(d/2)**2),tol:.011,unit:'cm²',sol:`r = ${d/2} cm, A = π · ${(d/2)**2} ≈ ${L.fmt(PI*(d/2)**2,2)} cm²`}},
+  ()=>{const r=L.rnd(2,12),u=2*PI*r;return {q:`Ein Kreis hat den Umfang ${L.fmt(u,2)} cm. Wie groß ist der Radius? (ganze Zahl)`,a:r,tol:.05,unit:'cm',sol:`r = u : (2π) = ${L.fmt(u,2)} : ${L.fmt(2*PI,4)} ≈ ${r} cm`}},
+  ()=>{const r=L.rnd(2,8),h=L.rnd(3,15);return {q:`Ein Zylinder hat r = ${r} cm und h = ${h} cm. Berechne das Volumen (zwei Nachkommastellen).`,a:R2(PI*r*r*h),tol:.011,unit:'cm³',sol:`V = π · ${r*r} · ${h} ≈ ${L.fmt(PI*r*r*h,2)} cm³`}},
+  ()=>{const r=L.rnd(2,8),h=L.rnd(3,15);return {q:`Ein Zylinder hat r = ${r} cm und h = ${h} cm. Berechne die Oberfläche (zwei Nachkommastellen).`,a:R2(2*PI*r*r+2*PI*r*h),tol:.011,unit:'cm²',sol:`O = 2 · π · ${r*r} + 2 · π · ${r} · ${h} ≈ ${L.fmt(2*PI*r*r+2*PI*r*h,2)} cm²`}},
+  ()=>{const r=L.pick([3,4,5]),h=L.pick([10,12,15,20]);return {q:`Eine zylinderförmige Dose ist innen ${h} cm hoch und hat den Radius ${r} cm. Wie viele Liter passen hinein? (zwei Nachkommastellen)`,a:R2(PI*r*r*h/1000),tol:.011,unit:'l',sol:`V ≈ ${L.fmt(PI*r*r*h,1)} cm³ ≈ ${L.fmt(PI*r*r*h/1000,2)} Liter`}}
+]);
+}
+</script>
+</body>
+</html>

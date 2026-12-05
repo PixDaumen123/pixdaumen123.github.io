@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonometrie: Sinus, Kosinus, Tangens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 10 · Raum und Form / Funktionen</div><h1>Trigonometrie</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Sinus, Kosinus und Tangens im rechtwinkligen Dreieck</h2>
+  <p>Von einem Winkel α aus gesehen heißt die Kathete, die ihm <b>gegenüber</b> liegt, <b class="c-r">Gegenkathete</b>. Die Kathete, die am Winkel <b>anliegt</b>, heißt <b class="c-b">Ankathete</b>. Die längste Seite ist die <b class="c-g">Hypotenuse</b>.</p>
+  <div class="merke"><strong>Die drei Verhältnisse</strong>
+    <span class="f">sin α = <span class="fr"><b>Gegenkathete</b><b>Hypotenuse</b></span></span> &nbsp;&nbsp;
+    <span class="f">cos α = <span class="fr"><b>Ankathete</b><b>Hypotenuse</b></span></span> &nbsp;&nbsp;
+    <span class="f">tan α = <span class="fr"><b>Gegenkathete</b><b>Ankathete</b></span></span><br>
+    Eselsbrücke: <b>GAGA HühnerHof AG</b> (Gegenkathete/Hypotenuse, Ankathete/Hypotenuse, Gegenkathete/Ankathete)
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Eine Rampe ist 5 m lang und steigt mit α = 12° an. Wie hoch kommt sie?<br>
+    sin 12° = h : 5 → h = 5 · sin 12° ≈ 5 · 0,208 = <b>1,04 m</b>.<br>
+    Winkel gesucht: tan α = 3 : 4 → α = tan⁻¹(0,75) ≈ <b>36,9°</b> (Taschenrechner: SHIFT tan).
+  </div>
+  <h3>Am Einheitskreis</h3>
+  <p>Ein Punkt P läuft auf einem Kreis mit Radius 1. Gehört zu P der Winkel α, dann ist <b>cos α die x-Koordinate</b> und <b>sin α die y-Koordinate</b> von P. So kann man sin und cos für alle Winkel von 0° bis 360° (und mehr) erklären. Trägt man sin α über α ab, entsteht die <b>Sinuskurve</b>: Sie wiederholt sich alle 360° (sie ist periodisch).</p>
+  <div class="scroll"><table class="t"><tr><th>α</th><td>0°</td><td>30°</td><td>45°</td><td>60°</td><td>90°</td></tr><tr><th>sin α</th><td>0</td><td>0,5</td><td>≈ 0,707</td><td>≈ 0,866</td><td>1</td></tr><tr><th>cos α</th><td>1</td><td>≈ 0,866</td><td>≈ 0,707</td><td>0,5</td><td>0</td></tr></table></div>
+  <p class="info">In beliebigen Dreiecken helfen der Sinussatz (a : sin α = b : sin β) und der Kosinussatz (c² = a² + b² − 2ab · cos γ).</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>1. Einheitskreis und Sinuskurve</h2>
+  <div class="ctl"><label>Winkel α: <output for="al"></output><input type="range" id="al" min="0" max="720" value="50"></label></div>
+  <div class="row"><button class="btn pri" id="run">▶ Einmal herum</button></div>
+  <div class="fig" id="f"></div>
+  <div class="out" id="o"></div>
+
+  <h2 style="margin-top:30px">2. Im rechtwinkligen Dreieck</h2>
+  <div class="ctl">
+    <label>Winkel α: <output for="a2"></output><input type="range" id="a2" min="5" max="85" value="35"></label>
+    <label>Hypotenuse c: <output for="c"></output><input type="range" id="c" min="2" max="10" step="0.5" value="6"></label>
+  </div>
+  <svg class="geo" id="s2" viewBox="0 0 600 360" style="max-width:640px"></svg>
+  <div class="out" id="o2"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const D=Math.PI/180;
+const fg=L.fig(L.$('#f'),(W,H)=>{const al=L.val('al'),R=Math.min(H*.38,W*.2),cx=R+20,cy=H/2,gx0=cx+R+30,gw=W-gx0-14,GX=a=>gx0+a/720*gw,GY=v=>cy-v*R;
+  let s=`<circle cx="${cx}" cy="${cy}" r="${R}" class="f-n s-m" stroke-width="2"/><line x1="${cx-R-8}" y1="${cy}" x2="${cx+R+8}" y2="${cy}" class="ax"/><line x1="${cx}" y1="${cy-R-8}" x2="${cx}" y2="${cy+R+8}" class="ax"/>`;
+  s+=`<line x1="${gx0}" y1="${cy}" x2="${W-6}" y2="${cy}" class="ax"/><line x1="${gx0}" y1="${cy-R-8}" x2="${gx0}" y2="${cy+R+8}" class="ax"/>`;
+  [90,180,270,360,450,540,630,720].forEach(a=>{if(gw>360||a%180===0)s+=`<line x1="${GX(a)}" y1="${cy-4}" x2="${GX(a)}" y2="${cy+4}" class="s-i"/><text x="${GX(a)}" y="${cy+18}" text-anchor="middle" class="tk">${a}°</text>`});
+  s+=`<text x="${gx0-6}" y="${GY(1)+4}" text-anchor="end" class="tk">1</text><text x="${gx0-6}" y="${GY(-1)+4}" text-anchor="end" class="tk">−1</text>`;
+  s+=`<path d="${L.path(a=>Math.sin(a*D),a=>GX(a),GY,0,720,gw,H)}" class="f-n s-m dash" stroke-width="1.5"/>`;
+  s+=`<path d="${L.path(a=>Math.sin(a*D),a=>GX(a),GY,0,al,gw,H)}" class="f-n s-r" stroke-width="3.5"/>`;
+  const px=cx+R*Math.cos(al*D),py=cy-R*Math.sin(al*D);
+  s+=`<path d="${L.arc(cx,cy,R*.25,0,al%360===0&&al?359.9:al%360)}" class="f-o" fill-opacity=".35"/>`;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" class="s-i" stroke-width="2.5"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" class="s-b" stroke-width="5"/><line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" class="s-r" stroke-width="5"/>`;
+  s+=`<line x1="${px}" y1="${py}" x2="${GX(al)}" y2="${py}" class="s-r dash" stroke-width="1.5"/><circle cx="${GX(al)}" cy="${py}" r="7" class="f-r"/><circle cx="${px}" cy="${py}" r="8" class="f-i"/><text x="${px+10}" y="${py-10}" font-weight="800">P</text>`;
+  return s});
+const t1=()=>{const al=L.val('al');L.$('#o').innerHTML=`α = ${al}° &nbsp; <span class="c-b">cos α ≈ ${L.fmt(Math.cos(al*D),3)}</span> (x von P) &nbsp; <span class="c-r">sin α ≈ ${L.fmt(Math.sin(al*D),3)}</span> (y von P)${al>360?'<br><span class="info">Nach 360° wiederholt sich alles: Die Sinuskurve ist periodisch.</span>':''}`};
+L.bind(['al'],()=>{fg.draw();t1()},{al:v=>v+'°'});
+L.$('#run').onclick=()=>{const st=performance.now();const go=n=>{const p=Math.min(1,(n-st)/5000);const v=Math.round(p*720);L.$('#al').value=v;L.$('output[for=al]').textContent=v+'°';fg.draw();t1();if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go)};
+
+function d2(){const a=L.val('a2'),c=L.val('c'),gk=c*Math.sin(a*D),ak=c*Math.cos(a*D),k=Math.min(480/Math.max(ak,1),280/Math.max(gk,1),48);
+  const A=[60,320],C=[60+ak*k,320],B=[60+ak*k,320-gk*k];
+  let s=`<polygon points="${[A,C,B].map(p=>p.join(',')).join(' ')}" class="f-s s-i" stroke-width="2"/>`;
+  s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${C[0]}" y2="${C[1]}" class="s-b" stroke-width="6"/><line x1="${C[0]}" y1="${C[1]}" x2="${B[0]}" y2="${B[1]}" class="s-r" stroke-width="6"/><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" class="s-g" stroke-width="6"/>`;
+  s+=`<rect x="${C[0]-18}" y="${C[1]-18}" width="18" height="18" class="f-n s-i" stroke-width="2"/><path d="${L.arc(A[0],A[1],50,0,a)}" class="f-o" fill-opacity=".45"/><text x="${A[0]+60}" y="${A[1]-10}" font-weight="800" class="f-o">α</text>`;
+  s+=`<text x="${(A[0]+C[0])/2}" y="${A[1]+28}" text-anchor="middle" class="f-b" font-weight="800">Ankathete ${L.fmt(ak,2)}</text><text x="${C[0]+10}" y="${(C[1]+B[1])/2}" class="f-r" font-weight="800">Gegenkathete ${L.fmt(gk,2)}</text>`;
+  s+=`<text x="${(A[0]+B[0])/2-12}" y="${(A[1]+B[1])/2-12}" text-anchor="end" class="f-g" font-weight="800">Hypotenuse ${L.fmt(c)}</text>`;
+  L.$('#s2').innerHTML=s;
+  L.$('#o2').innerHTML=`sin ${a}° = <span class="c-r">${L.fmt(gk,2)}</span> : <span class="c-g">${L.fmt(c)}</span> ≈ ${L.fmt(Math.sin(a*D),3)} &nbsp; cos ${a}° = <span class="c-b">${L.fmt(ak,2)}</span> : <span class="c-g">${L.fmt(c)}</span> ≈ ${L.fmt(Math.cos(a*D),3)} &nbsp; tan ${a}° = <span class="c-r">${L.fmt(gk,2)}</span> : <span class="c-b">${L.fmt(ak,2)}</span> ≈ ${L.fmt(Math.tan(a*D),3)}<br><span class="info">Ändere c: Die Seiten werden länger, die Verhältnisse bleiben gleich. Sie hängen nur vom Winkel ab.</span>`}
+L.bind(['a2','c'],d2,{a2:v=>v+'°'});
+
+const r1=v=>L.round(v,1);
+L.practice('#pr',[
+  ()=>{const a=L.rnd(15,75),c=L.rnd(3,15);return {q:`Rechtwinkliges Dreieck: Hypotenuse ${c} cm, Winkel α = ${a}°. Wie lang ist die <b>Gegenkathete</b> von α? (eine Nachkommastelle)`,a:r1(c*Math.sin(a*D)),tol:.051,unit:'cm',sol:`GK = ${c} · sin ${a}° ≈ ${L.fmt(c*Math.sin(a*D),2)} cm`}},
+  ()=>{const a=L.rnd(15,75),c=L.rnd(3,15);return {q:`Rechtwinkliges Dreieck: Hypotenuse ${c} cm, Winkel α = ${a}°. Wie lang ist die <b>Ankathete</b> von α? (eine Nachkommastelle)`,a:r1(c*Math.cos(a*D)),tol:.051,unit:'cm',sol:`AK = ${c} · cos ${a}° ≈ ${L.fmt(c*Math.cos(a*D),2)} cm`}},
+  ()=>{const a=L.rnd(15,70),ak=L.rnd(3,12);return {q:`Ankathete ${ak} m, Winkel α = ${a}°. Wie lang ist die Gegenkathete? (eine Nachkommastelle)`,a:r1(ak*Math.tan(a*D)),tol:.051,unit:'m',sol:`GK = ${ak} · tan ${a}° ≈ ${L.fmt(ak*Math.tan(a*D),2)} m`}},
+  ()=>{const g=L.rnd(2,9),h=g+L.rnd(1,8);return {q:`Gegenkathete ${g} cm, Hypotenuse ${h} cm. Wie groß ist α? (auf ganze Grad)`,a:Math.round(Math.asin(g/h)/D),tol:.51,unit:'°',sol:`sin α = ${g} : ${h} → α = sin⁻¹(${L.fmt(g/h,3)}) ≈ ${L.fmt(Math.asin(g/h)/D,1)}°`}},
+  ()=>{const p=L.pick([['sin 30°','0,5',0],['cos 60°','0,5',0],['sin 90°','1',1],['cos 0°','1',1],['sin 0°','0',2],['cos 90°','0',2],['sin 270°','−1',3],['cos 180°','−1',3]]);return {q:`Welchen Wert hat <span class="f">${p[0]}</span>?`,choices:['0,5','1','0','−1'],a:p[2],sol:`${p[0]} = ${p[1]} (siehe Einheitskreis)`}},
+  ()=>{const l=L.pick([3,4,5,6,8]),a=L.pick([10,15,20,25,30]);return {q:`Eine ${l} m lange Rampe steigt unter ${a}° an. Welche Höhe überwindet sie? (zwei Nachkommastellen)`,a:L.round(l*Math.sin(a*D),2),tol:.011,unit:'m',sol:`h = ${l} · sin ${a}° ≈ ${L.fmt(l*Math.sin(a*D),2)} m`}}
+]);
+}
+</script>
+</body>
+</html>

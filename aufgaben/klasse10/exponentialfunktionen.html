@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exponentielles Wachstum und Logarithmus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 10 · Funktionaler Zusammenhang</div><h1>Exponentielles Wachstum</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>f(x) = a · bˣ</h2>
+  <p>Bei <b>exponentiellem</b> Wachstum wird ein Bestand in gleichen Zeitschritten immer mit <b>demselben Faktor</b> multipliziert. Bei <b>linearem</b> Wachstum kommt immer derselbe <b>Betrag</b> dazu.</p>
+  <div class="two">
+    <div class="merke"><strong>Die Bausteine</strong>
+      <b>a</b>: Anfangswert (bei x = 0)<br>
+      <b>b</b>: Wachstumsfaktor pro Schritt<br>
+      b &gt; 1: Wachstum &nbsp;·&nbsp; 0 &lt; b &lt; 1: Abnahme (Zerfall)<br>
+      Wachstum um p %: b = 1 + p/100 &nbsp;·&nbsp; Abnahme um p %: b = 1 − p/100
+    </div>
+    <div class="merke"><strong>Verdopplungs- und Halbwertszeit</strong>
+      Die Zeit, nach der sich der Bestand verdoppelt (bzw. halbiert), ist bei exponentiellem Wachstum <b>immer gleich lang</b>, egal wann man startet.
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Eine Bakterienkultur startet mit 500 Bakterien und wächst pro Stunde um 20 %: f(x) = 500 · 1,2ˣ.<br>
+    Nach 5 Stunden: 500 · 1,2⁵ ≈ 1244 Bakterien.
+  </div>
+  <div class="merke"><strong>Der Logarithmus: Wann ist es so weit?</strong>
+    Der Logarithmus beantwortet: „b hoch wie viel ergibt c?“ &nbsp; <span class="f">bˣ = c ⇔ x = log<sub>b</sub>(c)</span><br>
+    2ˣ = 32 → x = log₂(32) = 5. &nbsp; Mit dem Taschenrechner: x = log(c) : log(b).<br>
+    Beispiel: 1,2ˣ = 2 → x = log(2) : log(1,2) ≈ 3,8. Die Kultur verdoppelt sich also etwa alle 3,8 Stunden.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Exponentiell gegen linear</h2>
+  <div class="ctl">
+    <label>Anfangswert a: <output for="a"></output><input type="range" id="a" min="1" max="10" value="2"></label>
+    <label>Änderung pro Schritt (%): <output for="p"></output><input type="range" id="p" min="-50" max="100" step="5" value="50"></label>
+  </div>
+  <div class="row"><button class="btn on" id="lin">Lineares Wachstum zum Vergleich</button></div>
+  <div class="fig t" id="f"></div>
+  <div class="out" id="o"></div>
+  <div class="scroll"><table class="t" id="tb"></table></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let lin=true;
+const b=()=>1+L.val('p')/100,a=()=>L.val('a'),f=x=>a()*b()**x,g=x=>a()+a()*(b()-1)*x;
+const pl=L.plot(L.$('#f'),()=>{const B=b(),A=a(),top=Math.max(A*1.3,Math.min(A*B**8,200)*1.1,lin?g(8)*1.1:0,4);
+  return {x:[-1,8.6],y:[-top*.08,top],equal:false,xn:'Schritte',yn:'Bestand',fns:[...(lin?[{f:g,c:'s-o',w:3,dash:1,from:0}]:[]),{f,w:4}],
+    extra:P=>{let s='';for(let i=0;i<=8;i++){const v=f(i);if(v<=P.y1)s+=`<circle cx="${P.X(i)}" cy="${P.Y(v)}" r="5" class="f-b"/>`}
+      if(B!==1){const T=Math.log(2)/Math.log(B>1?B:1/B);if(T<=8){const t=B>1?T:T;s+=`<path d="M${P.X(0)} ${P.Y(A)}H${P.X(t)}V${P.Y(B>1?2*A:A/2)}" class="f-n s-v dash" stroke-width="2"/><text x="${P.X(t)+6}" y="${P.Y(B>1?2*A:A/2)-8}" class="f-v" font-weight="800">${B>1?'verdoppelt':'halbiert'}</text>`}}
+      return s}}});
+function txt(){const A=a(),B=b(),p=L.val('p');
+  const T=B===1?null:Math.log(2)/Math.abs(Math.log(B));
+  L.$('#o').innerHTML=`<span class="c-b">f(x) = ${L.fmt(A)} · ${L.fmt(B,2)}<sup>x</sup></span>${lin?` &nbsp; <span class="c-o">linear: g(x) = ${L.fmt(A)} ${L.sg(A*(B-1))}x</span>`:''}<br><span class="info">${p>0?`Wachstum um ${p} % pro Schritt. Verdopplungszeit: ${L.fmt(T,2)} Schritte.`:p<0?`Abnahme um ${-p} % pro Schritt. Halbwertszeit: ${L.fmt(T,2)} Schritte. Der Bestand wird nie ganz 0.`:'Keine Änderung.'} Wohin geht es? ${p>0?'Exponentielles Wachstum überholt jedes lineare Wachstum irgendwann und wird immer schneller.':p<0?'Der Bestand nähert sich immer mehr der 0.':''}</span>`;
+  const xs=[0,1,2,3,4,5,6,7,8];L.$('#tb').innerHTML=`<tr><th>x</th>${xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th class="c-b">exponentiell</th>${xs.map(x=>`<td>${L.fmt(f(x),2)}</td>`).join('')}</tr>${lin?`<tr><th class="c-o">linear</th>${xs.map(x=>`<td>${L.fmt(g(x),2)}</td>`).join('')}</tr>`:''}`}
+L.bind(['a','p'],()=>{pl.draw();txt()},{p:v=>(v>0?'+':'')+v+' %'});
+L.$('#lin').onclick=()=>{lin=!lin;L.$('#lin').classList.toggle('on',lin);pl.draw();txt()};
+
+L.practice('#pr',[
+  ()=>{const p=L.pick([3,5,10,15,20,25,50]),up=Math.random()<.6;return {q:`Ein Bestand ${up?'wächst':'nimmt'} pro Jahr um ${p} % ${up?'':'ab'}. Wie groß ist der Wachstumsfaktor b?`,a:up?1+p/100:1-p/100,sol:`b = 1 ${up?'+':'−'} ${p}/100 = ${L.fmt(up?1+p/100:1-p/100,2)}`}},
+  ()=>{const A=L.pick([100,200,500,1000]),B=L.pick([1.1,1.2,1.5,2,.5,.8]),n=L.rnd(2,5),v=L.round(A*B**n,2);return {q:`f(x) = ${A} · ${L.fmt(B)}<sup>x</sup>. Berechne f(${n}). (zwei Nachkommastellen)`,a:v,tol:.011,sol:`${A} · ${L.fmt(B)}<sup>${n}</sup> = ${L.fmt(v)}`}},
+  ()=>{const B=L.pick([2,3,5,10]),x=L.rnd(2,5);return {q:`Löse: <span class="f">${B}<sup>x</sup> = ${B**x}</span>`,labels:['x ='],a:x,sol:`x = log<sub>${B}</sub>(${B**x}) = ${x}, denn ${B}<sup>${x}</sup> = ${B**x}`}},
+  ()=>{const p=L.pick([5,10,20,25,50]),T=Math.log(2)/Math.log(1+p/100);return {q:`Ein Bestand wächst um ${p} % pro Jahr. Nach wie vielen Jahren hat er sich verdoppelt? (eine Nachkommastelle)`,a:L.round(T,1),tol:.051,unit:'Jahre',sol:`${L.fmt(1+p/100,2)}<sup>x</sup> = 2 → x = log(2) : log(${L.fmt(1+p/100,2)}) ≈ ${L.fmt(T,2)}`}},
+  ()=>{const A=L.pick([2,3,4,5]),B=L.pick([2,3]);const t=L.rnd(0,1),tab=[0,1,2,3].map(x=>t?A*B**x:A+A*x*(B-1));
+    return {q:`Ist das Wachstum linear oder exponentiell?<table class="t"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th>${tab.map(v=>`<td>${v}</td>`).join('')}</tr></table>`,choices:['linear','exponentiell'],a:t,sol:t?`Immer mal ${B}: exponentiell.`:`Immer plus ${A*(B-1)}: linear.`}},
+  ()=>{const A=L.pick([800,1000,1600]),h=L.pick([1,2,3]);return {q:`Ein radioaktiver Stoff hat eine Halbwertszeit von ${h} ${h===1?'Tag':'Tagen'}. Anfangs sind ${A} g vorhanden. Wie viel ist nach ${3*h} Tagen übrig?`,a:A/8,unit:'g',sol:`${3*h} Tage = 3 Halbwertszeiten: ${A} · (1/2)³ = ${A/8} g`}}
+]);
+}
+</script>
+</body>
+</html>

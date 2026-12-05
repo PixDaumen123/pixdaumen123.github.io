@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negative Zahlen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 7 · Zahlen</div><h1>Negative Zahlen (rationale Zahlen)</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Zahlen links von der Null</h2>
+  <p>Negative Zahlen kennst du vom Thermometer (−5 °C) oder vom Konto (−20 € Schulden). Auf der Zahlengeraden liegen sie <b>links von 0</b>. Je weiter links, desto kleiner: −8 &lt; −3.</p>
+  <ul>
+    <li>Die <b>Gegenzahl</b> von 4 ist −4. Beide sind gleich weit von 0 entfernt.</li>
+    <li>Der <b>Betrag</b> ist der Abstand zur 0: |−4| = 4.</li>
+  </ul>
+  <div class="merke"><strong>Addieren und Subtrahieren auf der Zahlengeraden</strong>
+    <b>+ positive Zahl</b>: nach rechts gehen. &nbsp; <b>+ negative Zahl</b>: nach links gehen.<br>
+    <b>− positive Zahl</b>: nach links gehen. &nbsp; <b>− negative Zahl</b>: Richtung umdrehen, also nach rechts!<br>
+    Kurz: <span class="f">a − (−b) = a + b</span> &nbsp; und &nbsp; <span class="f">a + (−b) = a − b</span>
+  </div>
+  <div class="merke"><strong>Multiplizieren und Dividieren: Vorzeichenregeln</strong>
+    gleiche Vorzeichen → Ergebnis <b>positiv</b>: (−3) · (−4) = 12<br>
+    verschiedene Vorzeichen → Ergebnis <b>negativ</b>: (−3) · 4 = −12 &nbsp; und &nbsp; 12 : (−3) = −4
+  </div>
+  <div class="bsp"><strong>Beispiele</strong>
+    −2 + 5 = 3 &nbsp;·&nbsp; 3 − 7 = −4 &nbsp;·&nbsp; −4 − (−6) = 2 &nbsp;·&nbsp; (−5) · (−2) = 10
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Laufen auf der Zahlengeraden</h2>
+  <div class="ctl">
+    <label>Startzahl a: <output for="a"></output><input type="range" id="a" min="-10" max="10" value="3"></label>
+    <label>Zahl b: <output for="b"></output><input type="range" id="b" min="-10" max="10" value="-5"></label>
+  </div>
+  <div class="row"><button class="btn on" data-o="+">a + b</button><button class="btn" data-o="-">a − b</button><button class="btn" data-o="*">a · b</button></div>
+  <div class="fig s" id="f"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let op='+';
+const br=v=>v<0?`(${L.fmt(v)})`:L.fmt(v);
+const fg=L.fig(L.$('#f'),(W,H)=>{const a=L.val('a'),b=L.val('b'),r=op==='+'?a+b:op==='-'?a-b:a*b;
+  const lo=Math.min(-12,r-1,a-1),hi=Math.max(12,r+1,a+1),X=t=>24+(t-lo)/(hi-lo)*(W-48),y=H*.62;
+  const step=(hi-lo)>40?(W<420?10:5):W<420?4:W<700?2:1;let s=`<line x1="10" y1="${y}" x2="${W-10}" y2="${y}" class="s-i" stroke-width="3"/>`;
+  for(let t=Math.ceil(lo);t<=hi;t++){const big=t%step===0;s+=`<line x1="${X(t)}" y1="${y-(big?9:5)}" x2="${X(t)}" y2="${y+(big?9:5)}" class="s-${t?'i':'r'}" stroke-width="${t?1.5:3}"/>`;
+    if(big)s+=`<text x="${X(t)}" y="${y+30}" text-anchor="middle" class="tk" style="font-size:14px">${L.fmt(t)}</text>`}
+  s+=`<rect x="${X(lo)}" y="${y-3}" width="${X(0)-X(lo)}" height="6" class="f-b" opacity=".25"/>`;
+  if(op==='*'){if(a)for(let k=0;k<Math.abs(a);k++){const s0=k*b*Math.sign(a),s1=(k+1)*b*Math.sign(a);s+=`<path d="M${X(s0)} ${y}Q${(X(s0)+X(s1))/2} ${y-40-k*4} ${X(s1)} ${y}" class="f-n s-v" stroke-width="3"/>`}}
+  else{const dir=op==='+'?Math.sign(b):-Math.sign(b);
+    s+=`<path d="M${X(a)} ${y-18}L${X(r)} ${y-18}" class="${dir>0?'s-g':'s-r'}" stroke-width="6" stroke-linecap="round"/>`;
+    if(b)s+=`<path d="M${X(r)} ${y-18}l${-dir*14} -9v18z" class="${dir>0?'f-g':'f-r'}"/>`;
+    s+=`<text x="${(X(a)+X(r))/2}" y="${y-34}" text-anchor="middle" font-weight="800" class="${dir>0?'f-g':'f-r'}">${b?(dir>0?'→ ':'← ')+Math.abs(b)+' Schritte':''}</text>`}
+  s+=`<circle cx="${X(a)}" cy="${y}" r="9" class="f-b"/><circle cx="${X(r)}" cy="${y}" r="9" class="f-o s-i" stroke-width="2"/><text x="${X(r)}" y="${y+58}" text-anchor="middle" font-weight="800" class="f-o" font-size="18">${L.fmt(r)}</text>`;
+  return s});
+function txt(){const a=L.val('a'),b=L.val('b');let t;
+  if(op==='+')t=`${L.fmt(a)} + ${br(b)} = <b class="c-o">${L.fmt(a+b)}</b><br><span class="info">${b>=0?'Plus eine positive Zahl: nach rechts.':'Plus eine negative Zahl: nach links.'}</span>`;
+  else if(op==='-')t=`${L.fmt(a)} − ${br(b)} = <b class="c-o">${L.fmt(a-b)}</b><br><span class="info">${b>=0?'Minus eine positive Zahl: nach links.':`Minus eine negative Zahl: Richtung umdrehen, also nach rechts. ${L.fmt(a)} − ${br(b)} = ${L.fmt(a)} + ${L.fmt(-b)}`}</span>`;
+  else t=`${br(a)} · ${br(b)} = <b class="c-o">${L.fmt(a*b)}</b><br><span class="info">${a*b===0?'Mal 0 ist immer 0.':(a<0)===(b<0)?'Gleiche Vorzeichen: Ergebnis positiv.':'Verschiedene Vorzeichen: Ergebnis negativ.'}</span>`;
+  L.$('#o').innerHTML=t}
+L.bind(['a','b'],()=>{fg.draw();txt()});
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{op=b.dataset.o;document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x===b));fg.draw();txt()});
+
+L.practice('#pr',[
+  ()=>{const a=L.rnd(-12,12),b=L.rndNZ(-12,12);return {q:`<span class="f">${L.fmt(a)} + ${br(b)} = ?</span>`,a:a+b,tip:'Minuszeichen mit der Taste - eingeben.',sol:`${L.fmt(a+b)}`}},
+  ()=>{const a=L.rnd(-12,12),b=L.rndNZ(-12,12);return {q:`<span class="f">${L.fmt(a)} − ${br(b)} = ?</span>`,a:a-b,tip:'Minuszeichen mit der Taste - eingeben.',sol:b<0?`${L.fmt(a)} − ${br(b)} = ${L.fmt(a)} + ${-b} = ${L.fmt(a-b)}`:`${L.fmt(a-b)}`}},
+  ()=>{const a=L.rndNZ(-9,9),b=L.rndNZ(-9,9);return {q:`<span class="f">${br(a)} · ${br(b)} = ?</span>`,a:a*b,sol:`${(a<0)===(b<0)?'gleiche':'verschiedene'} Vorzeichen → ${L.fmt(a*b)}`}},
+  ()=>{const b=L.rndNZ(-9,9),r=L.rndNZ(-9,9),a=b*r;return {q:`<span class="f">${br(a)} : ${br(b)} = ?</span>`,a:r,sol:`${L.fmt(r)}`}},
+  ()=>{let a=L.rnd(-15,15),b;do b=L.rnd(-15,15);while(b===a);return {q:`Welches Zeichen gehört dazwischen? <span class="f">${L.fmt(a)} ▢ ${L.fmt(b)}</span>`,choices:['&lt;','&gt;'],a:a<b?0:1,sol:`${L.fmt(a)} liegt ${a<b?'links':'rechts'} von ${L.fmt(b)}, also ${L.fmt(a)} ${a<b?'&lt;':'&gt;'} ${L.fmt(b)}.`}},
+  ()=>{const t=L.rnd(-8,6),d=L.rnd(3,12);return {q:`Morgens sind es ${L.fmt(t)} °C. Bis zum Abend sinkt die Temperatur um ${d} Grad. Wie kalt ist es dann?`,a:t-d,unit:'°C',sol:`${L.fmt(t)} − ${d} = ${L.fmt(t-d)} °C`}}
+]);
+}
+</script>
+</body>
+</html>

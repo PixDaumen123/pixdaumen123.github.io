@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehrstufige Zufallsversuche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 10 · Daten und Zufall</div><h1>Baumdiagramme und Pfadregeln</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Mehrstufige Zufallsversuche</h2>
+  <p>Werden mehrere Zufallsversuche nacheinander ausgeführt (z. B. zweimal aus einer Urne ziehen), zeichnet man ein <b>Baumdiagramm</b>. An jeden Ast schreibt man die Wahrscheinlichkeit.</p>
+  <div class="two">
+    <div class="merke"><strong>1. Pfadregel (Produktregel)</strong>
+      Die Wahrscheinlichkeit eines Pfades ist das <b>Produkt</b> der Wahrscheinlichkeiten entlang des Pfades.
+    </div>
+    <div class="merke"><strong>2. Pfadregel (Summenregel)</strong>
+      Gehören mehrere Pfade zu einem Ereignis, werden ihre Wahrscheinlichkeiten <b>addiert</b>.
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel: Urne mit 3 roten und 2 blauen Kugeln, zweimal ziehen ohne Zurücklegen</strong>
+    P(rot, rot) = <span class="fr"><b>3</b><b>5</b></span> · <span class="fr"><b>2</b><b>4</b></span> = <span class="fr"><b>6</b><b>20</b></span> = 0,3<br>
+    P(zwei gleiche Farben) = P(rr) + P(bb) = <span class="fr"><b>6</b><b>20</b></span> + <span class="fr"><b>2</b><b>20</b></span> = <span class="fr"><b>8</b><b>20</b></span> = 0,4
+  </div>
+  <p><b>Mit Zurücklegen</b> bleiben die Wahrscheinlichkeiten auf jeder Stufe gleich. <b>Ohne Zurücklegen</b> ändern sie sich, weil eine Kugel weniger in der Urne ist.</p>
+  <p class="info">Tipp: Bei „mindestens einmal“ hilft das Gegenereignis: P(mindestens ein Rot) = 1 − P(kein Rot).</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Zweimal aus der Urne ziehen</h2>
+  <div class="ctl">
+    <label>rote Kugeln: <output for="r"></output><input type="range" id="r" min="1" max="8" value="3"></label>
+    <label>blaue Kugeln: <output for="b"></output><input type="range" id="b" min="1" max="8" value="2"></label>
+    <label>Ereignis
+      <select id="ev"><option value="gl">zwei gleiche Farben</option><option value="rr">zweimal rot</option><option value="m1">mindestens einmal rot</option><option value="vs">zwei verschiedene Farben</option></select></label>
+  </div>
+  <div class="row"><button class="btn on" id="oz">ohne Zurücklegen</button><button class="btn" id="mz">mit Zurücklegen</button></div>
+  <div class="fig t" id="f"></div>
+  <div class="out" id="o"></div>
+  <div class="row"><button class="btn pri" id="sim">1000-mal ziehen (Simulation)</button></div>
+  <div class="out" id="so"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let back=false;
+const EV={gl:p=>p[0]===p[1],rr:p=>p==='rr',m1:p=>p.includes('r'),vs:p=>p[0]!==p[1]};
+const probs=()=>{const r=L.val('r'),b=L.val('b'),n=r+b;const first={r:[r,n],b:[b,n]};const sec=(c1,c2)=>{if(back)return [c2==='r'?r:b,n];const rr=r-(c1==='r'?1:0),bb=b-(c1==='b'?1:0);return [c2==='r'?rr:bb,n-1]};return {first,sec}};
+const F=(z,n)=>`${z}/${n}`;
+const fg=L.fig(L.$('#f'),(W,H)=>{const {first,sec}=probs(),ev=EV[L.$('#ev').value],x0=30,x1=W*.36,x2=W*.66,y0=H/2;let s='';
+  const node=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="15" class="${c==='r'?'f-r':'f-b'}"/>`;
+  const lab=(xa,ya,xb,yb,t)=>`<text x="${(xa+xb)/2}" y="${(ya+yb)/2-6}" text-anchor="middle" font-weight="800" font-size="15" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">${t}</text>`;
+  s+=`<circle cx="${x0}" cy="${y0}" r="7" class="f-i"/>`;
+  ['r','b'].forEach((c1,i)=>{const y1=H*(i?.75:.25);const [z1,n1]=first[c1];
+    s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="s-m" stroke-width="2.5"/>`+lab(x0,y0,x1,y1,F(z1,n1));
+    ['r','b'].forEach((c2,j)=>{const y2=H*(i*.5+(j?.375:.125))+0;const [z2,n2]=sec(c1,c2);const p=c1+c2,hit=ev(p),pp=z1*z2/(n1*n2);
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${hit?'s-g':'s-m'}" stroke-width="${hit?4:2.5}"/>`+lab(x1,y1,x2,y2,F(z2,n2));
+      s+=node(x2,y2,c2)+`<text x="${x2+24}" y="${y2+5}" font-weight="800" class="${hit?'f-g':''}">${z1*z2}/${n1*n2}${W>520?` ≈ ${L.fmt(pp,3)}`:''}</text>`});
+    s+=node(x1,y1,c1)});
+  return s});
+function txt(){const {first,sec}=probs(),ev=EV[L.$('#ev').value];let num=0,parts=[],den;
+  ['r','b'].forEach(c1=>['r','b'].forEach(c2=>{const [z1,n1]=first[c1],[z2,n2]=sec(c1,c2);den=n1*n2;if(ev(c1+c2)){num+=z1*z2;parts.push(`${z1*z2}/${den}`)}}));
+  L.$('#o').innerHTML=`P = ${parts.join(' + ')} = <b class="c-g">${num}/${den}${L.gcd(num,den)>1?' = '+(num/L.gcd(num,den))+'/'+(den/L.gcd(num,den)):''} ≈ ${L.fmt(num/den*100,1)} %</b>`;return num/den}
+const upd=()=>{fg.draw();txt();L.$('#so').innerHTML=''};
+L.bind(['r','b'],upd);L.$('#ev').onchange=upd;
+L.$('#oz').onclick=()=>{back=false;L.$('#oz').classList.add('on');L.$('#mz').classList.remove('on');upd()};
+L.$('#mz').onclick=()=>{back=true;L.$('#mz').classList.add('on');L.$('#oz').classList.remove('on');upd()};
+L.$('#sim').onclick=()=>{const r=L.val('r'),b=L.val('b'),ev=EV[L.$('#ev').value];let hit=0;
+  for(let i=0;i<1000;i++){let u=[...Array(r).fill('r'),...Array(b).fill('b')];const k1=L.rnd(0,u.length-1),c1=u[k1];if(!back)u.splice(k1,1);const c2=u[L.rnd(0,u.length-1)];if(ev(c1+c2))hit++}
+  L.$('#so').innerHTML=`Simulation: ${hit} von 1000 Treffern = ${L.fmt(hit/10,1)} % <span class="info">(berechnet: ${L.fmt(txt()*100,1)} %)</span>`};
+
+L.practice('#pr',[
+  ()=>{const r=L.rnd(2,6),b=L.rnd(2,6),n=r+b;return {q:`Urne: ${r} rote, ${b} blaue Kugeln. Zweimal ziehen <b>ohne</b> Zurücklegen. P(rot, rot) = ?`,a:r*(r-1)/(n*(n-1)),tip:'Als Bruch, z. B. 3/10',sol:`${r}/${n} · ${r-1}/${n-1} = ${r*(r-1)}/${n*(n-1)} = ${L.frs(r*(r-1),n*(n-1))}`}},
+  ()=>{const r=L.rnd(1,6),b=L.rnd(1,6),n=r+b;return {q:`Urne: ${r} rote, ${b} blaue Kugeln. Zweimal ziehen <b>mit</b> Zurücklegen. P(blau, blau) = ?`,a:b*b/(n*n),tip:'Als Bruch',sol:`${b}/${n} · ${b}/${n} = ${b*b}/${n*n}`}},
+  ()=>{const r=L.rnd(2,5),b=L.rnd(2,5),n=r+b,p=(r*b+b*r)/(n*(n-1));return {q:`Urne: ${r} rote, ${b} blaue Kugeln. Zweimal ohne Zurücklegen. P(zwei verschiedene Farben) = ?`,a:p,tip:'Als Bruch',sol:`P(rb) + P(br) = ${r*b}/${n*(n-1)} + ${b*r}/${n*(n-1)} = ${L.frs(2*r*b,n*(n-1))}`}},
+  ()=>{const k=L.pick([2,3]);return {q:`Eine Münze wird ${k}-mal geworfen. Wie groß ist die Wahrscheinlichkeit für <b>mindestens einmal Zahl</b>?`,a:1-1/2**k,tip:'Tipp: Gegenereignis. Als Bruch.',sol:`1 − P(nie Zahl) = 1 − (1/2)<sup>${k}</sup> = ${2**k-1}/${2**k}`}},
+  ()=>{return {q:`Ein Würfel wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für <b>zwei Sechsen</b>?`,a:1/36,tip:'Als Bruch',sol:'1/6 · 1/6 = 1/36'}},
+  ()=>{const p=L.pick([0.1,0.2,0.3,0.4]);return {q:`Ein Spieler trifft beim Elfmeter mit 1 − ${L.fmt(p)} = ${L.fmt(1-p)}. Er schießt zweimal. Wie groß ist P(beide Treffer)?`,a:(1-p)**2,tip:'Dezimalzahl, z. B. 0,64',sol:`${L.fmt(1-p)} · ${L.fmt(1-p)} = ${L.fmt((1-p)**2,4)}`}}
+]);
+}
+</script>
+</body>
+</html>

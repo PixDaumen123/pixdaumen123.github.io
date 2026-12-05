@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potenzen und Potenzfunktionen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 10 · Zahlen und Funktionen</div><h1>Potenzen und Potenzfunktionen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Potenzgesetze</h2>
+  <p>Eine Potenz aⁿ ist eine Kurzschreibweise: 2⁵ = 2 · 2 · 2 · 2 · 2 = 32. Dabei heißt a die <b>Basis</b> und n der <b>Exponent</b>.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>Regel</th><th>Beispiel</th></tr>
+    <tr><td>aᵐ · aⁿ = aᵐ⁺ⁿ</td><td>2³ · 2⁴ = 2⁷</td></tr>
+    <tr><td>aᵐ : aⁿ = aᵐ⁻ⁿ</td><td>5⁶ : 5² = 5⁴</td></tr>
+    <tr><td>(aᵐ)ⁿ = aᵐ·ⁿ</td><td>(3²)³ = 3⁶</td></tr>
+    <tr><td>aⁿ · bⁿ = (a · b)ⁿ</td><td>2³ · 5³ = 10³</td></tr>
+    <tr><td>a⁰ = 1</td><td>7⁰ = 1</td></tr>
+    <tr><td>a⁻ⁿ = 1 : aⁿ</td><td>10⁻² = 1/100 = 0,01</td></tr>
+    <tr><td>a<sup>1/n</sup> = ⁿ√a</td><td>8<sup>1/3</sup> = ∛8 = 2</td></tr>
+  </table></div>
+  <h2 style="margin-top:20px">Potenzfunktionen f(x) = xⁿ</h2>
+  <div class="cards3">
+    <div class="card"><h3 class="c-b">n gerade, positiv</h3>x², x⁴, …: Parabelform, symmetrisch zur y-Achse, durch (−1|1), (0|0), (1|1).</div>
+    <div class="card"><h3 class="c-r">n ungerade, positiv</h3>x³, x⁵, …: punktsymmetrisch zum Ursprung, durch (−1|−1), (0|0), (1|1).</div>
+    <div class="card"><h3 class="c-g">n negativ</h3>x⁻¹ = 1/x, x⁻² = 1/x², …: Hyperbeln, nicht definiert bei x = 0, nähern sich den Achsen.</div>
+  </div>
+  <p class="info">Je größer n, desto flacher verläuft der Graph zwischen −1 und 1 und desto steiler außerhalb.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Verändere den Exponenten</h2>
+  <div class="ctl">
+    <label>Exponent n: <output for="n"></output><input type="range" id="n" min="-4" max="6" value="3"></label>
+    <label>Streckfaktor a: <output for="a"></output><input type="range" id="a" min="-2" max="2" step="0.25" value="1"></label>
+  </div>
+  <div class="row"><button class="btn" id="all">Alle n von 1 bis 6 zeigen</button></div>
+  <div class="fig t" id="f"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let all=false;const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]).join('');
+const pl=L.plot(L.$('#f'),()=>{const n=L.val('n'),a=L.val('a')||.25,f=x=>a*x**n;
+  const cols=['s-b','s-r','s-g','s-o','s-v','s-m'];
+  return {x:[-3,3],y:[-4,4],fns:all?[1,2,3,4,5,6].map((k,i)=>({f:x=>x**k,c:cols[i],w:2.5})):[{f,w:4}],
+    extra:P=>all?[1,2,3,4,5,6].map((k,i)=>`<text x="${P.X(1.55)}" y="${P.Y(Math.min(1.55**k,3.6))-6}" class="${cols[i].replace('s-','f-')}" font-weight="800">x${sup(k)}</text>`).join(''):
+      [[-1,f(-1)],[1,f(1)],...(n>0?[[0,0]]:[])].map(([x,y])=>`<circle cx="${P.X(x)}" cy="${P.Y(y)}" r="6" class="f-r"/>`).join('')}});
+function txt(){const n=L.val('n'),a=L.val('a')||.25;let t;
+  if(n===0)t='x⁰ = 1: eine waagerechte Gerade.';
+  else if(n>0&&n%2===0)t='n gerade: symmetrisch zur y-Achse. Für x → ±∞ geht der Graph '+(a>0?'nach oben':'nach unten')+'.';
+  else if(n>0)t='n ungerade: punktsymmetrisch zum Ursprung. Links und rechts geht es in entgegengesetzte Richtungen.';
+  else t=`n negativ: Hyperbel, bei x = 0 nicht definiert. Für große |x| nähert sich der Graph der x-Achse. ${n%2===0?'Symmetrisch zur y-Achse.':'Punktsymmetrisch zum Ursprung.'}`;
+  L.$('#o').innerHTML=all?'Alle Graphen gehen durch (1|1). Größeres n: flacher zwischen −1 und 1, steiler außerhalb.':`<span class="c-b">f(x) = ${a===1?'':a===-1?'−':L.fmt(a)+' · '}x${sup(n)}</span><br><span class="info">${t}</span>`}
+L.bind(['n','a'],()=>{if(L.val('a')===0){L.$('#a').value=.25;L.$('output[for=a]').textContent='0,25'}pl.draw();txt()});
+L.$('#all').onclick=()=>{all=!all;L.$('#all').classList.toggle('on',all);pl.draw();txt()};
+
+L.practice('#pr',[
+  ()=>{const b=L.rnd(2,9),m=L.rnd(2,8),n=L.rnd(2,8);return {q:`<span class="f">${b}${sup(m)} · ${b}${sup(n)} = ${b}<sup>▢</sup></span>`,a:m+n,sol:`Exponenten addieren: ${m} + ${n} = ${m+n}`}},
+  ()=>{const b=L.rnd(2,9),n=L.rnd(2,5),m=n+L.rnd(1,6);return {q:`<span class="f">${b}${sup(m)} : ${b}${sup(n)} = ${b}<sup>▢</sup></span>`,a:m-n,sol:`Exponenten subtrahieren: ${m} − ${n} = ${m-n}`}},
+  ()=>{const b=L.rnd(2,7),m=L.rnd(2,5),n=L.rnd(2,4);return {q:`<span class="f">(${b}${sup(m)})${sup(n)} = ${b}<sup>▢</sup></span>`,a:m*n,sol:`Exponenten multiplizieren: ${m} · ${n} = ${m*n}`}},
+  ()=>{const n=L.rnd(1,4);return {q:`Schreibe als Dezimalzahl: <span class="f">10${sup(-n)}</span>`,a:10**-n,sol:`1 : 10${sup(n)} = ${L.fmt(10**-n,5)}`}},
+  ()=>{const p=L.pick([[8,3,2],[27,3,3],[16,4,2],[81,4,3],[32,5,2],[125,3,5],[64,3,4],[49,2,7]]);return {q:`<span class="f">${p[0]}<sup>1/${p[1]}</sup> = ?</span>`,a:p[2],sol:`${p[1]}. Wurzel aus ${p[0]} = ${p[2]}, denn ${p[2]}${sup(p[1])} = ${p[0]}`}},
+  ()=>{const b=L.rnd(2,5),n=L.rnd(0,4);return {q:`<span class="f">${b}${sup(n)} = ?</span>`,a:b**n,sol:n?`${Array(n).fill(b).join(' · ')} = ${b**n}`:'Alles hoch 0 ist 1.'}},
+  ()=>{const n=L.pick([2,3,4,5,-1,-2]);const t=n<0?2:n%2===0?0:1;return {q:`Welche Symmetrie hat der Graph von <span class="f">f(x) = x${sup(n)}</span>?`,choices:['symmetrisch zur y-Achse','punktsymmetrisch zum Ursprung',n<0&&n%2===0?'Hyperbel, symmetrisch zur y-Achse':'Hyperbel, punktsymmetrisch zum Ursprung'],a:t,sol:t===2?'Negativer Exponent: Hyperbel.':t===0?'Gerader Exponent: achsensymmetrisch.':'Ungerader Exponent: punktsymmetrisch.'}}
+]);
+}
+</script>
+</body>
+</html>

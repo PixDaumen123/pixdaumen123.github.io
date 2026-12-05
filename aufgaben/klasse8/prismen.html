@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismen: Volumen und Oberfläche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 8 · Messen</div><h1>Prismen: Volumen und Oberfläche</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Was ist ein Prisma?</h2>
+  <p>Ein Prisma hat eine <b>Grundfläche</b> und eine genau gleiche <b>Deckfläche</b>, die parallel darüber liegt. Dazwischen liegen rechteckige Seitenflächen, zusammen heißen sie <b>Mantel</b>. Quader und Würfel sind besondere Prismen mit rechteckiger Grundfläche.</p>
+  <div class="two">
+    <div class="merke"><strong>Volumen</strong>
+      <span class="f">V = G · h</span><br>Die Grundfläche G wird h-mal übereinandergestapelt.<br>Quader: V = a · b · c &nbsp;·&nbsp; Würfel: V = a³
+    </div>
+    <div class="merke"><strong>Oberfläche</strong>
+      <span class="f">O = 2 · G + M</span> &nbsp; mit &nbsp; <span class="f">M = u · h</span><br>u ist der Umfang der Grundfläche.<br>Quader: O = 2ab + 2ac + 2bc &nbsp;·&nbsp; Würfel: O = 6a²
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel: Dreiecksprisma</strong>
+    Grundfläche: rechtwinkliges Dreieck mit den Katheten 3 cm und 4 cm (Hypotenuse 5 cm). Höhe h = 10 cm.<br>
+    G = 3 · 4 : 2 = 6 cm² &nbsp;·&nbsp; V = 6 · 10 = 60 cm³ &nbsp;·&nbsp; u = 3 + 4 + 5 = 12 cm &nbsp;·&nbsp; M = 12 · 10 = 120 cm² &nbsp;·&nbsp; O = 2 · 6 + 120 = 132 cm²
+  </div>
+  <p class="info">Volumeneinheiten: 1 dm³ = 1000 cm³ = 1 Liter, 1 cm³ = 1 ml.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Drehe und verändere das Prisma</h2>
+  <div class="row"><button class="btn on" data-t="q">Quader</button><button class="btn" data-t="d">Dreiecksprisma</button><button class="btn" data-t="s">Sechseckprisma</button></div>
+  <div class="ctl">
+    <label id="la">Länge a: <output for="a"></output><input type="range" id="a" min="1" max="8" value="4"></label>
+    <label id="lb">Breite b: <output for="b"></output><input type="range" id="b" min="1" max="8" value="3"></label>
+    <label>Höhe h: <output for="h"></output><input type="range" id="h" min="1" max="8" value="5"></label>
+    <label>Drehen: <output for="r"></output><input type="range" id="r" min="0" max="360" value="35"></label>
+  </div>
+  <div class="row"><button class="btn" id="ly">Schichten zeigen (V = G · h)</button></div>
+  <div class="fig t" id="f"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let T='q',layers=false;
+const base=()=>{const a=L.val('a'),b=L.val('b');
+  if(T==='q')return [[-a/2,-b/2],[a/2,-b/2],[a/2,b/2],[-a/2,b/2]];
+  if(T==='d')return [[-a/3,-b/3],[2*a/3,-b/3],[-a/3,2*b/3]];
+  return Array.from({length:6},(_,i)=>[a/1.2*Math.cos(i*Math.PI/3),a/1.2*Math.sin(i*Math.PI/3)])};
+const fg=L.fig(L.$('#f'),(W,H)=>{const B=base(),h=L.val('h'),yaw=L.val('r')*Math.PI/180,pit=0.42;
+  const ext=Math.max(...B.map(p=>Math.hypot(p[0],p[1])))*2,k=Math.min(W*.8/Math.max(ext,1),H*.75/(h*Math.cos(pit)+ext*Math.sin(pit)));
+  const pr=([x,y,z])=>{const xr=x*Math.cos(yaw)-z*Math.sin(yaw),zr=x*Math.sin(yaw)+z*Math.cos(yaw),yv=(y-h/2)*Math.cos(pit)+zr*Math.sin(pit),d=-(y-h/2)*Math.sin(pit)+zr*Math.cos(pit);return [W/2+k*xr,H/2-k*yv,d]};
+  const bot=B.map(([x,z])=>[x,0,z]),top=B.map(([x,z])=>[x,h,z]);
+  const faces=[{p:bot,c:'f-b',o:.35},{p:top,c:'f-b',o:.55}];
+  B.forEach((_,i)=>{const j=(i+1)%B.length;faces.push({p:[bot[i],bot[j],top[j],top[i]],c:'f-g',o:.4})});
+  faces.forEach(F=>{F.q=F.p.map(pr);F.d=F.q.reduce((s,q)=>s+q[2],0)/F.q.length});
+  faces.sort((a,b)=>b.d-a.d);
+  let s='';faces.forEach(F=>{s+=`<polygon points="${F.q.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" class="${F.c} s-i" fill-opacity="${F.o}" stroke-width="2" stroke-linejoin="round"/>`});
+  if(layers)for(let y=1;y<h;y++){const q=B.map(([x,z])=>pr([x,y,z]));s+=`<polygon points="${q.map(p=>p[0]+','+p[1]).join(' ')}" class="f-n s-o" stroke-width="2"/>`}
+  const t=pr([B[0][0],h,B[0][1]]),bb=pr([B[0][0],0,B[0][1]]);
+  s+=`<line x1="${bb[0]}" y1="${bb[1]}" x2="${t[0]}" y2="${t[1]}" class="s-r" stroke-width="4"/><text x="${bb[0]<W/2?bb[0]+10:bb[0]-10}" y="${(bb[1]+t[1])/2}" text-anchor="${bb[0]<W/2?'start':'end'}" class="f-r" font-weight="800">h = ${h}</text>`;
+  return s});
+function txt(){const a=L.val('a'),b=L.val('b'),h=L.val('h');let G,u,gt,ut;
+  if(T==='q'){G=a*b;u=2*a+2*b;gt=`G = ${a} · ${b} = ${G}`;ut=`u = 2 · ${a} + 2 · ${b} = ${u}`}
+  else if(T==='d'){const c=Math.hypot(a,b);G=a*b/2;u=a+b+c;gt=`G = ${a} · ${b} : 2 = ${L.fmt(G)}`;ut=`u = ${a} + ${b} + ${L.fmt(c,2)} ≈ ${L.fmt(u,2)}`}
+  else{const s=a/1.2;G=3*Math.sqrt(3)/2*s*s;u=6*s;gt=`G ≈ ${L.fmt(G,2)} (Sechseck, Seite ${L.fmt(s,2)})`;ut=`u = 6 · ${L.fmt(s,2)} ≈ ${L.fmt(u,2)}`}
+  const V=G*h,M=u*h,O=2*G+M;
+  L.$('#o').innerHTML=`<span class="c-b">${gt} cm²</span><br><b>V = G · h = ${L.fmt(G,2)} · ${h} ${T==='s'?'≈':'='} ${L.fmt(V,2)} cm³</b><br><span class="c-g">${ut} cm · M = u · h ${T==='q'?'=':'≈'} ${L.fmt(M,2)} cm²</span><br>O = 2 · G + M ${T==='q'?'=':'≈'} ${L.fmt(O,2)} cm²`}
+L.bind(['a','b','h','r'],()=>{fg.draw();txt()},{r:v=>v+'°'});
+L.$('#ly').onclick=()=>{layers=!layers;L.$('#ly').classList.toggle('on',layers);fg.draw()};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+  L.$('#la').firstChild.textContent=T==='s'?'Größe: ':T==='d'?'Kathete a: ':'Länge a: ';L.$('#lb').hidden=T==='s';L.$('#lb').firstChild.textContent=T==='d'?'Kathete b: ':'Breite b: ';fg.draw();txt()});
+
+L.practice('#pr',[
+  ()=>{const a=L.rnd(2,12),b=L.rnd(2,10),c=L.rnd(2,10);return {q:`Ein Quader ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Berechne das Volumen.`,a:a*b*c,unit:'cm³',sol:`V = ${a} · ${b} · ${c} = ${a*b*c} cm³`}},
+  ()=>{const a=L.rnd(2,10),b=L.rnd(2,8),c=L.rnd(2,8);return {q:`Berechne die Oberfläche eines Quaders mit a = ${a} cm, b = ${b} cm, c = ${c} cm.`,a:2*(a*b+a*c+b*c),unit:'cm²',sol:`O = 2 · ${a*b} + 2 · ${a*c} + 2 · ${b*c} = ${2*(a*b+a*c+b*c)} cm²`}},
+  ()=>{const a=L.rnd(2,9);return {q:`Ein Würfel hat die Kantenlänge ${a} cm. Berechne Volumen und Oberfläche.`,labels:['V in cm³','O in cm²'],a:[a**3,6*a*a],sol:`V = ${a}³ = ${a**3} cm³, O = 6 · ${a*a} = ${6*a*a} cm²`}},
+  ()=>{const [p,q,r]=L.pick([[3,4,5],[6,8,10],[5,12,13]]),h=L.rnd(2,12);return {q:`Ein Prisma hat als Grundfläche ein rechtwinkliges Dreieck mit den Katheten ${p} cm und ${q} cm (Hypotenuse ${r} cm). Es ist ${h} cm hoch. Berechne V und O.`,labels:['V in cm³','O in cm²'],a:[p*q/2*h,p*q+(p+q+r)*h],sol:`G = ${p*q/2} cm², V = ${p*q/2*h} cm³, M = ${p+q+r} · ${h} = ${(p+q+r)*h} cm², O = 2 · ${p*q/2} + ${(p+q+r)*h} = ${p*q+(p+q+r)*h} cm²`}},
+  ()=>{const G=L.rnd(4,30),h=L.rnd(2,12);return {q:`Ein Prisma hat das Volumen ${G*h} cm³ und die Grundfläche ${G} cm². Wie hoch ist es?`,a:h,unit:'cm',sol:`h = V : G = ${G*h} : ${G} = ${h} cm`}},
+  ()=>{const a=L.rnd(2,5)*10,b=L.rnd(2,4)*10,c=L.rnd(1,3)*10;return {q:`Ein Aquarium ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie viele Liter passen hinein?`,a:a*b*c/1000,unit:'l',sol:`${a*b*c} cm³ = ${L.fmt(a*b*c/1000)} dm³ = ${L.fmt(a*b*c/1000)} Liter`}}
+]);
+}
+</script>
+</body>
+</html>

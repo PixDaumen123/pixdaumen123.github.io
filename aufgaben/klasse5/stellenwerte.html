@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Große Zahlen und Stellenwerte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.stt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.col{border:2px solid var(--grid);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:6px 2px;gap:4px}
+.col b{font-family:Fredoka,sans-serif;font-weight:500;font-size:clamp(13px,2.4vw,17px);color:var(--muted)}
+.col .d{font-family:Fredoka,sans-serif;font-size:clamp(26px,5vw,40px);color:var(--blue)}
+.col button{width:100%;max-width:56px;min-height:40px;border-radius:10px;border:2px solid var(--blue);background:var(--paper);color:var(--blue);font-size:22px;font-weight:800;line-height:1}
+.dots{display:grid;grid-template-columns:repeat(3,10px);gap:3px;min-height:46px;align-content:start}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.col.hl{border-color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-5">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 5 · Zahlen</div><h1>Große Zahlen und Stellenwerte</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Die Stellenwerttafel</h2>
+  <p>In unserem Zehnersystem ist jede Stelle <b>zehnmal so viel wert</b> wie die Stelle rechts daneben. Zehn Einer sind ein Zehner, zehn Zehner sind ein Hunderter, und so weiter.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>Mio</th><th>HT</th><th>ZT</th><th>T</th><th>H</th><th>Z</th><th>E</th></tr>
+    <tr><td>3</td><td>0</td><td>4</td><td>2</td><td>5</td><td>0</td><td>7</td></tr>
+  </table></div>
+  <p>Die Zahl heißt <b>3 042 507</b>: drei Millionen zweiundvierzigtausend fünfhundertsieben. Große Zahlen schreibt man in Dreiergruppen von rechts, damit man sie besser lesen kann.</p>
+  <p class="info">Mio = Million, HT = Hunderttausender, ZT = Zehntausender, T = Tausender, H = Hunderter, Z = Zehner, E = Einer. 1 Million = 1 000 000, 1 Milliarde = 1 000 000 000.</p>
+  <div class="merke"><strong>Runden</strong>
+    Schau auf die Ziffer <b>rechts neben</b> der Rundungsstelle.<br>
+    0, 1, 2, 3, 4 → abrunden. &nbsp; 5, 6, 7, 8, 9 → aufrunden.<br>
+    Beispiel: 3 042 507 auf Tausender gerundet: Die Hunderterziffer ist 5, also aufrunden → <b>3 043 000</b>.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Baue eine Zahl</h2>
+  <p class="info">Drücke + und −. Wenn eine Stelle über 9 kommt, werden zehn Plättchen zu einem Plättchen der nächsten Stelle gebündelt.</p>
+  <div class="stt" id="stt"></div>
+  <div class="out" id="zahl"></div>
+  <h3>Runden</h3>
+  <div class="ctl"><label>Runden auf
+    <select id="rs"><option value="10">Zehner</option><option value="100">Hunderter</option><option value="1000" selected>Tausender</option><option value="10000">Zehntausender</option><option value="100000">Hunderttausender</option></select></label></div>
+  <svg class="geo" id="nl" viewBox="0 0 500 150" style="max-width:720px"></svg>
+  <div class="out" id="ro"></div>
+  <div class="row"><button class="btn" id="zf">Zufallszahl</button><button class="btn" id="nu">Alles auf 0</button></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const NM=['Mio','HT','ZT','T','H','Z','E'],FULL=['Millionen','Hunderttausender','Zehntausender','Tausender','Hunderter','Zehner','Einer'];
+let d=[3,0,4,2,5,0,7];
+const val=()=>d.reduce((s,x)=>s*10+x,0);
+const sp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function draw(hl){
+  L.$('#stt').innerHTML=d.map((x,i)=>`<div class="col ${i===hl?'hl':''}"><b>${NM[i]}</b><button data-i="${i}" data-s="1" aria-label="${FULL[i]} plus">+</button><span class="d">${x}</span><div class="dots">${'<i></i>'.repeat(x)}</div><button data-i="${i}" data-s="-1" aria-label="${FULL[i]} minus">−</button></div>`).join('');
+  const v=val(),r=+L.$('#rs').value,lo=Math.floor(v/r)*r,hi=lo+r,ro=Math.round(v/r)*r;
+  L.$('#zahl').innerHTML=`<span class="f" style="font-size:1.4em">${sp(v)}</span>`;
+  const X=t=>40+(t-lo)/r*420;
+  let s=`<line x1="20" y1="80" x2="480" y2="80" class="s-i" stroke-width="3"/>`;
+  for(let k=0;k<=10;k++)s+=`<line x1="${X(lo+k*r/10)}" y1="${k===5?64:72}" x2="${X(lo+k*r/10)}" y2="${k===5?96:88}" class="s-${k===5?'o':'i'}" stroke-width="${k===5?3:1.5}"/>`;
+  s+=`<text x="${X(lo)}" y="122" text-anchor="middle" font-weight="800" font-size="18">${sp(lo)}</text><text x="${X(hi)}" y="122" text-anchor="middle" font-weight="800" font-size="18">${sp(hi)}</text>`;
+  s+=`<text x="${X(lo+r/2)}" y="52" text-anchor="middle" class="f-o" font-size="14">Mitte</text>`;
+  s+=`<path d="M${X(v)} ${80}L${X(ro)} 80" class="s-g" stroke-width="7" stroke-linecap="round" opacity=".5"/><circle cx="${X(v)}" cy="80" r="9" class="f-b"/><text x="${X(v)}" y="34" text-anchor="middle" class="f-b" font-weight="800" font-size="18">${sp(v)}</text>`;
+  L.$('#nl').innerHTML=s;
+  const pos=NM.length-1-Math.log10(r),next=d[pos+1];
+  L.$('#ro').innerHTML=`Gerundet: <b class="c-g">${sp(ro)}</b><br><span class="info">Entscheidend ist die Ziffer rechts neben der Rundungsstelle: ${next} → ${next>=5?'aufrunden':'abrunden'}.</span>`}
+L.$('#stt').onclick=e=>{const b=e.target.closest('button');if(!b)return;let i=+b.dataset.i,s=+b.dataset.s;
+  let v=val()+s*10**(6-i);v=Math.max(0,Math.min(9999999,v));d=String(v).padStart(7,'0').split('').map(Number);draw(i)};
+L.$('#rs').onchange=()=>draw();
+L.$('#zf').onclick=()=>{d=Array.from({length:7},()=>L.rnd(0,9));draw()};
+L.$('#nu').onclick=()=>{d=[0,0,0,0,0,0,0];draw()};
+draw();
+
+L.practice('#pr',[
+  ()=>{const n=L.rnd(1000000,9999999),i=L.rnd(0,6),s=String(n);return {q:`Welche Ziffer steht in <b>${sp(n)}</b> an der Stelle der <b>${FULL[i]}</b>?`,a:+s[i],sol:`${NM.map((x,k)=>x+': '+s[k]).join(', ')}`}},
+  ()=>{const n=L.rnd(10000,9999999),r=L.pick([10,100,1000,10000]),nm={10:'Zehner',100:'Hunderter',1000:'Tausender',10000:'Zehntausender'}[r];
+    return {q:`Runde <b>${sp(n)}</b> auf <b>${nm}</b>.`,a:Math.round(n/r)*r,tip:'Ohne Leerzeichen oder mit, beides geht.',sol:`${sp(Math.round(n/r)*r)}`}},
+  ()=>{const c=[L.rnd(1,9),L.rnd(0,9),L.rnd(0,9),L.rnd(0,9),L.rnd(0,9)];const pos=L.shuffle([0,1,2,3,4,5,6]).slice(0,4).sort();
+    const v=pos.reduce((s,p,k)=>s+c[k]*10**(6-p),0);return {q:`Schreibe als Zahl: ${pos.map((p,k)=>`${c[k]} ${NM[p]}`).join(' + ')}`,a:v,sol:sp(v)}},
+  ()=>{const n=L.rnd(100,99999)*10;return {q:`Welche Zahl kommt direkt <b>nach</b> ${sp(n-1)}?`,a:n,sol:sp(n)}}
+]);
+}
+</script>
+</body>
+</html>

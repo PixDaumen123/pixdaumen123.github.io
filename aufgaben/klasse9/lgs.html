@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineare Gleichungssysteme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 9 · Funktionaler Zusammenhang</div><h1>Lineare Gleichungssysteme</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Zwei Gleichungen, zwei Unbekannte</h2>
+  <p>Ein lineares Gleichungssystem (LGS) besteht aus zwei Gleichungen mit den Unbekannten x und y. Gesucht ist das Zahlenpaar (x|y), das <b>beide</b> Gleichungen erfüllt. Jede Gleichung ist eine Gerade, die Lösung ist ihr <b>Schnittpunkt</b>.</p>
+  <div class="cards3">
+    <div class="card"><h3 class="c-g">Genau eine Lösung</h3>Die Geraden schneiden sich in einem Punkt (verschiedene Steigungen).</div>
+    <div class="card"><h3 class="c-r">Keine Lösung</h3>Die Geraden sind parallel (gleiche Steigung, verschiedener y-Achsenabschnitt).</div>
+    <div class="card"><h3 class="c-b">Unendlich viele</h3>Die Geraden sind identisch (liegen aufeinander).</div>
+  </div>
+  <h3>Drei Lösungsverfahren</h3>
+  <div class="bsp"><strong>Gleichsetzungsverfahren</strong>
+    y = 2x + 1 und y = −x + 7 → 2x + 1 = −x + 7 → 3x = 6 → x = 2, y = 2 · 2 + 1 = 5. Lösung (2|5).
+  </div>
+  <div class="bsp"><strong>Einsetzungsverfahren</strong>
+    y = 3x und 2x + y = 10 → 2x + 3x = 10 → x = 2, y = 6. Lösung (2|6).
+  </div>
+  <div class="bsp"><strong>Additionsverfahren</strong>
+    x + y = 9 und x − y = 3 → addieren: 2x = 12 → x = 6, y = 3. Lösung (6|3).
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Zwei Geraden, ein Schnittpunkt?</h2>
+  <div class="ctl">
+    <label><span class="c-b">Gerade 1: Steigung m₁</span> <output for="m1"></output><input type="range" id="m1" min="-3" max="3" step="0.5" value="2"></label>
+    <label><span class="c-b">Gerade 1: Abschnitt b₁</span> <output for="b1"></output><input type="range" id="b1" min="-6" max="6" step="1" value="1"></label>
+    <label><span class="c-r">Gerade 2: Steigung m₂</span> <output for="m2"></output><input type="range" id="m2" min="-3" max="3" step="0.5" value="-1"></label>
+    <label><span class="c-r">Gerade 2: Abschnitt b₂</span> <output for="b2"></output><input type="range" id="b2" min="-6" max="6" step="1" value="7"></label>
+  </div>
+  <div class="out" id="o"></div>
+  <div class="fig t" id="f"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const v=id=>L.val(id);
+const g=(m,b)=>`y = ${m===0?'':m===1?'x':m===-1?'−x':L.fmt(m)+'x'}${m===0?L.fmt(b):b?' '+L.sg(b):''}`;
+const pl=L.plot(L.$('#f'),()=>{const [m1,b1,m2,b2]=['m1','b1','m2','b2'].map(v);
+  return {x:[-9,9],y:[-8,10],fns:[{f:x=>m1*x+b1,w:4},{f:x=>m2*x+b2,c:'s-r',w:4,dash:m1===m2&&b1===b2?1:0}],
+    extra:P=>{if(m1===m2)return '';const x=(b2-b1)/(m1-m2),y=m1*x+b1;if(x<P.x0||x>P.x1||y<P.y0||y>P.y1)return '';
+      return `<path d="M${P.X(x)} ${P.Y(0)}V${P.Y(y)}H${P.X(0)}" class="f-n s-g dash" stroke-width="2"/><circle cx="${P.X(x)}" cy="${P.Y(y)}" r="10" class="f-g s-p" stroke-width="3"/><text x="${P.X(x)+14}" y="${P.Y(y)-12}" class="f-g" font-weight="800" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">S(${L.fmt(x,2)}|${L.fmt(y,2)})</text>`}}});
+function txt(){const [m1,b1,m2,b2]=['m1','b1','m2','b2'].map(v);let t=`<span class="c-b">I: ${g(m1,b1)}</span> &nbsp; <span class="c-r">II: ${g(m2,b2)}</span><br>`;
+  if(m1===m2)t+=b1===b2?'<b class="c-b">Identische Geraden: unendlich viele Lösungen.</b>':'<b class="c-r">Parallel: keine Lösung.</b>';
+  else{const x=(b2-b1)/(m1-m2),y=m1*x+b1;t+=`<span class="info">Gleichsetzen: ${L.fmt(m1)}x ${L.sg(b1)} = ${L.fmt(m2)}x ${L.sg(b2)} → ${L.fmt(m1-m2)}x = ${L.fmt(b2-b1)} → x = ${L.fmt(x,2)}</span><br><b class="c-g">Genau eine Lösung: (${L.fmt(x,2)}|${L.fmt(y,2)})</b>`}
+  L.$('#o').innerHTML=t}
+L.bind(['m1','b1','m2','b2'],()=>{pl.draw();txt()});
+
+const sg=L.sg;
+L.practice('#pr',[
+  ()=>{const x=L.rnd(-4,5),y=L.rnd(-4,6),m1=L.rndNZ(-3,3);let m2;do m2=L.rndNZ(-3,3);while(m2===m1);const b1=y-m1*x,b2=y-m2*x;
+    return {q:`Löse durch Gleichsetzen:<br><span class="f">y = ${L.fmt(m1)}x ${sg(b1)}</span><br><span class="f">y = ${L.fmt(m2)}x ${sg(b2)}</span>`,labels:['x','y'],a:[x,y],sol:`${L.fmt(m1)}x ${sg(b1)} = ${L.fmt(m2)}x ${sg(b2)} → x = ${x}, y = ${y}`}},
+  ()=>{const x=L.rnd(1,9),y=L.rnd(-5,8);return {q:`Löse mit dem Additionsverfahren:<br><span class="f">x + y = ${x+y}</span><br><span class="f">x − y = ${x-y}</span>`,labels:['x','y'],a:[x,y],sol:`Addieren: 2x = ${2*x} → x = ${x}; y = ${x+y} − ${x} = ${y}`}},
+  ()=>{const x=L.rnd(1,6),k=L.rnd(2,4),a=L.rnd(1,4),y=k*x;return {q:`Löse durch Einsetzen:<br><span class="f">y = ${k}x</span><br><span class="f">${a}x + y = ${a*x+y}</span>`,labels:['x','y'],a:[x,y],sol:`${a}x + ${k}x = ${a*x+y} → ${a+k}x = ${a*x+y} → x = ${x}, y = ${y}`}},
+  ()=>{const t=L.rnd(0,2),m=L.rndNZ(-3,3),b=L.rnd(-4,4);const m2=t===0?m+L.pick([1,-1]):m,b2=t===2?b:b+L.pick([2,-3]);
+    return {q:`Wie viele Lösungen hat das LGS?<br><span class="f">y = ${L.fmt(m)}x ${sg(b)}</span><br><span class="f">y = ${L.fmt(m2)}x ${sg(t===2?b:b2)}</span>`,choices:['genau eine','keine','unendlich viele'],a:t,sol:['Verschiedene Steigungen → ein Schnittpunkt.','Gleiche Steigung, anderer Abschnitt → parallel.','Gleiche Gerade → unendlich viele.'][t]}},
+  ()=>{const k=L.rnd(5,12),e=L.rnd(2,6),K=L.rnd(3,8),E=L.rnd(2,6);return {q:`${K} Kinder und ${E} Erwachsene zahlen zusammen ${K*k+E*(k+e)} € Eintritt. Ein Erwachsener zahlt ${e} € mehr als ein Kind. Was kostet eine Kinderkarte?`,a:k,unit:'€',sol:`${K}x + ${E}(x + ${e}) = ${K*k+E*(k+e)} → ${K+E}x = ${K*k+E*k} → x = ${k} €`}}
+]);
+}
+</script>
+</body>
+</html>

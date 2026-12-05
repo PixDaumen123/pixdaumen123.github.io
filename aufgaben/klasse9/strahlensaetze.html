@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strahlensätze und Ähnlichkeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 9 · Raum und Form</div><h1>Strahlensätze und Ähnlichkeit</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Zwei Strahlen, zwei Parallelen</h2>
+  <p>Zwei Strahlen gehen von einem Punkt Z aus. Sie werden von zwei <b>parallelen</b> Geraden geschnitten: in A und B (näher an Z) und in A′ und B′.</p>
+  <div class="merke"><strong>1. Strahlensatz</strong>
+    Die Abschnitte auf einem Strahl stehen im selben Verhältnis wie die auf dem anderen:
+    <span class="f"><span class="fr"><b>ZA′</b><b>ZA</b></span> = <span class="fr"><b>ZB′</b><b>ZB</b></span></span>
+  </div>
+  <div class="merke"><strong>2. Strahlensatz</strong>
+    Auch die Parallelenabschnitte stehen in diesem Verhältnis:
+    <span class="f"><span class="fr"><b>A′B′</b><b>AB</b></span> = <span class="fr"><b>ZA′</b><b>ZA</b></span></span>
+  </div>
+  <p>Dieses gemeinsame Verhältnis heißt <b>Streckfaktor k</b>. Das große Dreieck ZA′B′ ist eine vergrößerte Kopie (ähnlich) des kleinen Dreiecks ZAB: gleiche Winkel, alle Seiten mal k.</p>
+  <div class="bsp"><strong>Anwendung: Wie hoch ist der Baum?</strong>
+    Ein 1,80 m großer Mensch wirft einen 2,40 m langen Schatten. Der Schatten eines Baumes ist 16 m lang. Die Sonnenstrahlen sind parallel, also gilt:
+    Baumhöhe : 1,80 = 16 : 2,40 → Baumhöhe = 1,80 · 16 : 2,40 = <b>12 m</b>.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Verschiebe die zweite Parallele</h2>
+  <div class="ctl">
+    <label>Streckfaktor k: <output for="k"></output><input type="range" id="k" min="1.2" max="3" step="0.1" value="2"></label>
+    <label>Winkel zwischen den Strahlen: <output for="w"></output><input type="range" id="w" min="15" max="70" value="35"></label>
+    <label>Neigung der Parallelen: <output for="n"></output><input type="range" id="n" min="-40" max="40" value="10"></label>
+  </div>
+  <svg class="geo" id="s" viewBox="0 0 640 420" style="max-width:720px"></svg>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const Z=[40,360],U=36; /* 1 Einheit = 36 px */
+function draw(){const k=L.val('k'),w=L.val('w')*Math.PI/180,n=L.val('n')*Math.PI/180;
+  const d1=[Math.cos(-.05),-Math.sin(-.05)],d2=[Math.cos(w-.05),-Math.sin(w-.05)];
+  /* erste Parallele durch A = Z + 5*d1, Richtung: Neigung n gegen die Senkrechte */
+  const pd=[Math.sin(n),-Math.cos(n)];const inter=(P,d,Q,e)=>{const den=d[0]*e[1]-d[1]*e[0];const t=((Q[0]-P[0])*e[1]-(Q[1]-P[1])*e[0])/den;return t};
+  const A=[Z[0]+5*U*d1[0],Z[1]+5*U*d1[1]],tB=inter(Z,d2,A,pd),B=[Z[0]+tB*d2[0],Z[1]+tB*d2[1]];
+  const A2=[Z[0]+5*k*U*d1[0],Z[1]+5*k*U*d1[1]],B2=[Z[0]+tB*k*d2[0],Z[1]+tB*k*d2[1]];
+  const len=(P,Q)=>Math.hypot(P[0]-Q[0],P[1]-Q[1])/U;
+  const ext=(P,Q,f)=>[P[0]+(Q[0]-P[0])*f,P[1]+(Q[1]-P[1])*f];
+  let s=`<line x1="${Z[0]}" y1="${Z[1]}" x2="${Z[0]+640*d1[0]}" y2="${Z[1]+640*d1[1]}" class="s-i" stroke-width="2.5"/><line x1="${Z[0]}" y1="${Z[1]}" x2="${Z[0]+700*d2[0]}" y2="${Z[1]+700*d2[1]}" class="s-i" stroke-width="2.5"/>`;
+  s+=`<polygon points="${[Z,A2,B2].map(p=>p.join(',')).join(' ')}" class="f-o" fill-opacity=".12"/><polygon points="${[Z,A,B].map(p=>p.join(',')).join(' ')}" class="f-b" fill-opacity=".2"/>`;
+  const e1=ext(A,B,-.25),e2=ext(A,B,1.25),e3=ext(A2,B2,-.12),e4=ext(A2,B2,1.12);
+  s+=`<line x1="${e1[0]}" y1="${e1[1]}" x2="${e2[0]}" y2="${e2[1]}" class="s-b" stroke-width="4"/><line x1="${e3[0]}" y1="${e3[1]}" x2="${e4[0]}" y2="${e4[1]}" class="s-o" stroke-width="4"/>`;
+  const lab=(P,t,dx,dy,c)=>`<circle cx="${P[0]}" cy="${P[1]}" r="6" class="${c}"/><text x="${P[0]+dx}" y="${P[1]+dy}" font-weight="800" font-size="20" class="${c}">${t}</text>`;
+  s+=lab(Z,'Z',-8,28,'f-i')+lab(A,'A',4,28,'f-b')+lab(B,'B',-24,-8,'f-b')+lab(A2,'A′',4,28,'f-o')+lab(B2,'B′',-28,-8,'f-o');
+  L.$('#s').innerHTML=s;
+  const za=len(Z,A),za2=len(Z,A2),zb=len(Z,B),zb2=len(Z,B2),ab=len(A,B),ab2=len(A2,B2),f=v=>L.fmt(v,2);
+  L.$('#o').innerHTML=`<span class="f">${L.fr('ZA′','ZA')} = ${L.fr(f(za2),f(za))} = ${f(za2/za)}</span> &nbsp; <span class="f">${L.fr('ZB′','ZB')} = ${L.fr(f(zb2),f(zb))} = ${f(zb2/zb)}</span> &nbsp; <span class="f">${L.fr('A′B′','AB')} = ${L.fr(f(ab2),f(ab))} = ${f(ab2/ab)}</span><br><span class="info">Alle drei Verhältnisse sind gleich dem Streckfaktor k = ${L.fmt(k)} (Längen in Kästchen-Einheiten).</span>`}
+L.bind(['k','w','n'],draw,{w:v=>v+'°',n:v=>v+'°'});
+
+const fig=(t)=>`<svg viewBox="0 0 320 170"><line x1="16" y1="150" x2="310" y2="150" class="s-i" stroke-width="2"/><line x1="16" y1="150" x2="300" y2="20" class="s-i" stroke-width="2"/><line x1="130" y1="150" x2="130" y2="98" class="s-b" stroke-width="3"/><line x1="270" y1="150" x2="270" y2="34" class="s-o" stroke-width="3"/>${t}<text x="8" y="166" font-weight="800">Z</text></svg>`;
+L.practice('#pr',[
+  ()=>{const za=L.rnd(2,6),aa=L.rnd(1,6),ab=L.rnd(2,5),x=ab*(za+aa)/za;return {q:`ZA = ${za} cm, AA′ = ${aa} cm, AB = ${ab} cm. Wie lang ist A′B′? (zwei Nachkommastellen)${fig(`<text x="60" y="168" class="tk">ZA</text><text x="190" y="168" class="tk">AA′</text><text x="136" y="130" class="f-b" font-weight="800">AB</text><text x="276" y="96" class="f-o" font-weight="800">A′B′ = ?</text>`)}`,a:L.round(x,2),tol:.011,unit:'cm',sol:`A′B′ : AB = ZA′ : ZA → A′B′ = ${ab} · ${za+aa} : ${za} ≈ ${L.fmt(x,2)} cm`}},
+  ()=>{const za=L.rnd(2,6),k=L.pick([1.5,2,2.5,3]),zb=L.rnd(2,6);return {q:`ZA = ${za} cm, ZA′ = ${L.fmt(za*k)} cm und ZB = ${zb} cm. Wie lang ist ZB′?`,a:zb*k,unit:'cm',sol:`k = ${L.fmt(za*k)} : ${za} = ${L.fmt(k)} → ZB′ = ${zb} · ${L.fmt(k)} = ${L.fmt(zb*k)} cm`}},
+  ()=>{const p=L.pick([1.6,1.7,1.8,2]),s=L.pick([1.2,2,2.4,3.2]),S=L.pick([8,10,12,15,16,20]);return {q:`Ein ${L.fmt(p)} m großer Mensch wirft einen ${L.fmt(s)} m langen Schatten. Ein Turm wirft gleichzeitig einen ${S} m langen Schatten. Wie hoch ist der Turm? (zwei Nachkommastellen)`,a:L.round(p*S/s,2),tol:.011,unit:'m',sol:`h = ${L.fmt(p)} · ${S} : ${L.fmt(s)} ≈ ${L.fmt(p*S/s,2)} m`}},
+  ()=>{const a=L.rnd(2,6),b=L.rnd(2,6),k=L.pick([2,3,1.5]);return {q:`Ein Dreieck hat die Seiten ${a} cm, ${b} cm und ${a+b-1} cm. Es wird mit k = ${L.fmt(k)} vergrößert. Wie lang ist die längste Seite danach?`,a:(a+b-1)*k,unit:'cm',sol:`${a+b-1} · ${L.fmt(k)} = ${L.fmt((a+b-1)*k)} cm`}},
+  ()=>{const k=L.pick([2,3,.5]);return {q:`Ein Rechteck wird mit dem Faktor k = ${L.fmt(k)} vergrößert. Wie verändert sich sein Flächeninhalt?`,choices:[`mal ${L.fmt(k)}`,`mal ${L.fmt(k*k)}`,`mal ${L.fmt(2*k)}`],a:1,sol:`Beide Seiten mal ${L.fmt(k)}, also die Fläche mal k² = ${L.fmt(k*k)}.`}}
+]);
+}
+</script>
+</body>
+</html>

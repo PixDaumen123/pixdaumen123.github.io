@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prozent- und Zinsrechnung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 7 · Zahlen</div><h1>Prozent- und Zinsrechnung</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Die drei Größen der Prozentrechnung</h2>
+  <p>„Prozent“ heißt „von Hundert“: 1 % = <span class="fr"><b>1</b><b>100</b></span> = 0,01.</p>
+  <div class="cards3">
+    <div class="card"><h3 class="c-b">Grundwert G</h3>Das Ganze, also 100 %. Beispiel: 80 Schüler.</div>
+    <div class="card"><h3 class="c-r">Prozentsatz p %</h3>Der Anteil in Prozent. Beispiel: 25 %.</div>
+    <div class="card"><h3 class="c-g">Prozentwert W</h3>Der Teil vom Ganzen. Beispiel: 20 Schüler.</div>
+  </div>
+  <div class="merke"><strong>Die Grundformel und ihre Umstellungen</strong>
+    <span class="f">W = G · <span class="fr"><b>p</b><b>100</b></span></span> &nbsp;&nbsp;
+    <span class="f">G = W · <span class="fr"><b>100</b><b>p</b></span></span> &nbsp;&nbsp;
+    <span class="f">p = <span class="fr"><b>W</b><b>G</b></span> · 100</span>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    25 % von 80 € sind 80 · 25 : 100 = <b>20 €</b>.<br>
+    Du kannst auch mit dem Dreisatz rechnen: 100 % → 80 €, 1 % → 0,80 €, 25 % → 20 €.
+  </div>
+  <h3>Zinsrechnung</h3>
+  <p>Zinsrechnung ist Prozentrechnung mit neuen Namen: <b>Kapital K</b> (statt G), <b>Zinssatz p %</b>, <b>Zinsen Z</b> (statt W).</p>
+  <div class="merke"><strong>Jahreszinsen und Monatszinsen</strong>
+    <span class="f">Z = K · <span class="fr"><b>p</b><b>100</b></span></span> für ein Jahr &nbsp;&nbsp;
+    <span class="f">Z = K · <span class="fr"><b>p</b><b>100</b></span> · <span class="fr"><b>m</b><b>12</b></span></span> für m Monate
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Der Prozentstreifen</h2>
+  <div class="ctl">
+    <label>Grundwert G: <output for="g"></output><input type="range" id="g" min="20" max="600" step="10" value="80"></label>
+    <label>Prozentsatz p: <output for="p"></output><input type="range" id="p" min="0" max="150" step="1" value="25"></label>
+  </div>
+  <div class="fig s" id="f"></div>
+  <div class="out" id="o"></div>
+
+  <h2 style="margin-top:28px">Zinsen auf dem Sparbuch</h2>
+  <div class="ctl">
+    <label>Kapital K (€): <output for="k"></output><input type="range" id="k" min="100" max="10000" step="100" value="2000"></label>
+    <label>Zinssatz: <output for="z"></output><input type="range" id="z" min="0.5" max="8" step="0.5" value="3"></label>
+    <label>Monate: <output for="m"></output><input type="range" id="m" min="1" max="12" step="1" value="12"></label>
+  </div>
+  <div class="fig s" id="f2"></div>
+  <div class="out" id="o2"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const fg=L.fig(L.$('#f'),(W,H)=>{const G=L.val('g'),p=L.val('p'),Wv=G*p/100,mx=Math.max(100,p),x0=20,x1=W-20,X=t=>x0+t/mx*(x1-x0),y=H/2-30,h=60;
+  let s=`<rect x="${X(0)}" y="${y}" width="${X(100)-X(0)}" height="${h}" class="f-b" fill-opacity=".15" rx="6"/>`;
+  s+=`<rect x="${X(0)}" y="${y}" width="${X(p)-X(0)}" height="${h}" class="f-g" fill-opacity=".75" rx="6"/>`;
+  s+=`<rect x="${X(0)}" y="${y}" width="${X(100)-X(0)}" height="${h}" class="f-n s-b" stroke-width="3" rx="6"/>`;
+  const step=W<520?25:10;for(let t=0;t<=mx;t+=step){s+=`<line x1="${X(t)}" y1="${y-6}" x2="${X(t)}" y2="${y}" class="s-i"/><text x="${X(t)}" y="${y-12}" text-anchor="middle" class="tk">${t} %</text>`;
+    if(t%(step*2)===0||t===100)s+=`<text x="${X(t)}" y="${y+h+22}" text-anchor="middle" class="tk">${L.fmt(G*t/100)}</text>`}
+  s+=`<line x1="${X(p)}" y1="${y-4}" x2="${X(p)}" y2="${y+h+40}" class="s-r" stroke-width="3"/><text x="${Math.min(Math.max(X(p),60),W-60)}" y="${y+h+58}" text-anchor="middle" font-weight="800" class="f-r">W = ${L.fmt(Wv)}</text>`;
+  return s});
+const fz=L.fig(L.$('#f2'),(W,H)=>{const K=L.val('k'),p=L.val('z'),m=L.val('m'),Z=K*p/100*m/12,mx=10000*1.08,X=t=>20+t/mx*(W-40),y=H/2-26;
+  return `<rect x="${X(0)}" y="${y}" width="${X(K)-X(0)}" height="52" class="f-b" rx="6"/><rect x="${X(K)}" y="${y}" width="${Math.max(2,X(K+Z)-X(K))}" height="52" class="f-o" rx="3"/>
+   <text x="${X(0)+8}" y="${y+33}" class="f-p" font-weight="800">${X(K)-X(0)>90?'Kapital':''}</text><text x="${Math.min(X(K+Z)+8,W-130)}" y="${y-10}" class="f-o" font-weight="800">+ ${L.fmt(Z)} € Zinsen</text>`});
+function txt(){const G=L.val('g'),p=L.val('p');L.$('#o').innerHTML=`<span class="c-g">W</span> = ${L.fmt(G)} · ${p} : 100 = <b class="c-g">${L.fmt(G*p/100)}</b>${p>100?'<br><span class="info">Mehr als 100 % heißt: mehr als das Ganze, z. B. nach einer Erhöhung.</span>':''}`;
+  const K=L.val('k'),z=L.val('z'),m=L.val('m'),Z=K*z/100*m/12;
+  L.$('#o2').innerHTML=`Z = ${L.fmt(K)} € · ${L.fmt(z)} : 100${m<12?` · ${m} : 12`:''} = <b class="c-o">${L.fmt(Z)} €</b><br><span class="info">Nach ${m} ${m===1?'Monat':'Monaten'} hast du ${L.fmt(K+Z)} €.</span>`}
+L.bind(['g','p'],()=>{fg.draw();txt()},{p:v=>v+' %'});L.bind(['k','z','m'],()=>{fz.draw();txt()},{z:v=>L.fmt(v)+' %'});
+
+const nice=()=>{let p,G;do{p=L.pick([5,10,12,15,20,25,30,40,50,60,75,80,120]);G=L.pick([20,40,60,80,120,150,200,240,300,400,500,800])}while(!Number.isInteger(G*p/100));return [G,p]};
+L.practice('#pr',[
+  ()=>{const [G,p]=nice();return {q:`Wie viel sind <b>${p} %</b> von <b>${G} €</b>?`,a:G*p/100,unit:'€',tol:.005,sol:`W = ${G} · ${p} : 100 = ${L.fmt(G*p/100)} €`}},
+  ()=>{const [G,p]=nice(),W=G*p/100;return {q:`${L.fmt(W)} Schüler sind ${p} % aller Schüler einer Schule. Wie viele Schüler hat die Schule?`,a:G,sol:`G = ${L.fmt(W)} · 100 : ${p} = ${G}`}},
+  ()=>{const [G,p]=nice(),W=G*p/100;return {q:`Von ${G} Losen gewinnen ${L.fmt(W)}. Wie viel Prozent sind das?`,a:p,unit:'%',sol:`p = ${L.fmt(W)} : ${G} · 100 = ${p} %`}},
+  ()=>{const K=L.pick([500,1000,1500,2000,2500,4000]),p=L.pick([1,1.5,2,2.5,3,4]);return {q:`${K} € werden ein Jahr lang zu ${L.fmt(p)} % angelegt. Wie viele Zinsen gibt es?`,a:K*p/100,unit:'€',tol:.005,sol:`Z = ${K} · ${L.fmt(p)} : 100 = ${L.fmt(K*p/100)} €`}},
+  ()=>{const K=L.pick([1200,2400,3600,6000]),p=L.pick([2,3,4,5]),m=L.pick([3,4,6,9]);return {q:`${K} € werden ${m} Monate lang zu ${p} % angelegt. Wie viele Zinsen gibt es?`,a:K*p/100*m/12,unit:'€',tol:.005,sol:`Z = ${K} · ${p} : 100 · ${m} : 12 = ${L.fmt(K*p/100*m/12)} €`}},
+  ()=>{const G=L.pick([40,60,80,120,200]),p=L.pick([10,20,25,30,50]);return {q:`Eine Jacke kostet ${G} €. Sie wird um ${p} % reduziert. Wie viel kostet sie jetzt?`,a:G*(100-p)/100,unit:'€',tol:.005,sol:`${100-p} % von ${G} € = ${L.fmt(G*(100-p)/100)} €`}}
+]);
+}
+</script>
+</body>
+</html>

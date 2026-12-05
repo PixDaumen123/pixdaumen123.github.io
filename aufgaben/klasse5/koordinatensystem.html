@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Koordinatensystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-5">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 5 · Raum und Form</div><h1>Das Koordinatensystem</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Punkte genau beschreiben</h2>
+  <p>Ein Koordinatensystem hat zwei Achsen: die <b>x-Achse</b> (waagerecht, nach rechts) und die <b>y-Achse</b> (senkrecht, nach oben). Sie treffen sich im <b>Ursprung</b> O(0|0).</p>
+  <div class="merke"><strong>So liest du P(3|2)</strong>
+    Die erste Zahl ist der <b>x-Wert</b>: 3 Schritte nach rechts.<br>
+    Die zweite Zahl ist der <b>y-Wert</b>: 2 Schritte nach oben.<br>
+    Eselsbrücke: <b>Erst gehen, dann fliegen</b> (erst nach rechts laufen, dann nach oben).
+  </div>
+  <p class="info">Zwischen die beiden Zahlen schreibt man einen senkrechten Strich: P(3|2). Die Reihenfolge ist wichtig: P(3|2) und Q(2|3) sind verschiedene Punkte.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Tippe in das Gitter</h2>
+  <div class="row"><button class="btn on" id="frei">Frei erkunden</button><button class="btn" id="spiel">Spiel: Finde den Punkt</button></div>
+  <div class="out" id="o">Tippe auf eine Kreuzung im Gitter.</div>
+  <svg class="geo" id="s" viewBox="0 0 560 520" style="max-width:600px"></svg>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const u=46,ox=50,oy=480,X=x=>ox+x*u,Y=y=>oy-y*u,svg=L.$('#s');
+let pts=[],game=false,target=null,score=0,tries=0;
+function grid(n=10){let s='';for(let i=0;i<=n;i++){s+=`<line class="gl" x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(n)}"/><line class="gl" x1="${X(0)}" y1="${Y(i)}" x2="${X(n)}" y2="${Y(i)}"/>`;
+  if(i)s+=`<text class="tk" x="${X(i)}" y="${Y(0)+22}" text-anchor="middle" style="font-size:16px">${i}</text><text class="tk" x="${X(0)-12}" y="${Y(i)+5}" text-anchor="end" style="font-size:16px">${i}</text>`}
+  s+=`<line class="ax" x1="${X(0)}" y1="${Y(0)}" x2="${X(n)+16}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(n)-16}"/>`;
+  s+=`<text x="${X(n)+18}" y="${Y(0)-8}" font-weight="800">x</text><text x="${X(0)+8}" y="${Y(n)-12}" font-weight="800">y</text><text x="${X(0)-14}" y="${Y(0)+20}" class="tk" style="font-size:16px">0</text>`;return s}
+function draw(){let s=grid();
+  pts.forEach((p,i)=>{const last=i===pts.length-1;
+    if(last)s+=`<path d="M${X(0)} ${Y(0)}H${X(p[0])}V${Y(p[1])}" class="f-n ${p[2]||'s-b'}" stroke-width="4" stroke-dasharray="${game?'':'8 6'}"/>`;
+    s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${last?10:7}" class="${(p[2]||'s-b').replace('s-','f-')}"/>`;
+    if(last)s+=`<text x="${X(p[0])+12}" y="${Y(p[1])-12}" font-weight="800" font-size="20">(${p[0]}|${p[1]})</text>`});
+  svg.innerHTML=s}
+svg.addEventListener('pointerdown',e=>{const q=L.pt(svg,e),x=Math.round((q.x-ox)/u),y=Math.round((oy-q.y)/u);if(x<0||x>10||y<0||y>10)return;
+  if(!game){pts.push([x,y]);if(pts.length>8)pts.shift();L.$('#o').innerHTML=`P(<span class="c-b">${x}</span>|<span class="c-r">${y}</span>): ${x} nach rechts, ${y} nach oben`}
+  else{tries++;const ok=x===target[0]&&y===target[1];if(ok)score++;pts=[[x,y,ok?'s-g':'s-r']];
+    L.$('#o').innerHTML=(ok?'<span class="ok">Richtig!</span>':`<span class="no">Das ist (${x}|${y}).</span> Gesucht war (${target[0]}|${target[1]}).`)+` &nbsp; ${score} von ${tries} &nbsp;<button class="btn pri" id="nz">Nächster Punkt</button>`;
+    L.$('#nz').onclick=newT}
+  draw()});
+function newT(){target=[L.rnd(0,10),L.rnd(0,10)];pts=[];L.$('#o').innerHTML=`Tippe auf den Punkt <b>P(${target[0]}|${target[1]})</b>`;draw()}
+L.$('#frei').onclick=()=>{game=false;pts=[];L.$('#frei').classList.add('on');L.$('#spiel').classList.remove('on');L.$('#o').textContent='Tippe auf eine Kreuzung im Gitter.';draw()};
+L.$('#spiel').onclick=()=>{game=true;L.$('#spiel').classList.add('on');L.$('#frei').classList.remove('on');newT()};
+draw();
+
+const mini=(x,y)=>{let s='';const a=26,o=24,M=v=>o+v*a,N=v=>8*a+8-v*a;for(let i=0;i<=8;i++)s+=`<line class="gl" x1="${M(i)}" y1="${N(0)}" x2="${M(i)}" y2="${N(8)}"/><line class="gl" x1="${M(0)}" y1="${N(i)}" x2="${M(8)}" y2="${N(i)}"/>${i?`<text class="tk" x="${M(i)}" y="${N(0)+16}" text-anchor="middle">${i}</text><text class="tk" x="${M(0)-8}" y="${N(i)+4}" text-anchor="end">${i}</text>`:''}`;
+  return `<svg viewBox="0 0 250 240">${s}<line class="ax" x1="${M(0)}" y1="${N(0)}" x2="${M(8)}" y2="${N(0)}"/><line class="ax" x1="${M(0)}" y1="${N(0)}" x2="${M(0)}" y2="${N(8)}"/><circle cx="${M(x)}" cy="${N(y)}" r="7" class="f-r"/><text x="${M(x)+9}" y="${N(y)-9}" font-weight="800">P</text></svg>`};
+L.practice('#pr',[
+  ()=>{const x=L.rnd(0,8),y=L.rnd(0,8);return {q:`Welche Koordinaten hat der Punkt P?${mini(x,y)}`,labels:['x','y'],a:[x,y],sol:`P(${x}|${y}): ${x} nach rechts, ${y} nach oben.`}},
+  ()=>{const x=L.rnd(1,9),y=L.rnd(1,9);let o=L.shuffle([[x,y],[y,x],[x+1,y],[x,y-1]].filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i));
+    return {q:`Du startest im Ursprung und gehst ${x} Schritte nach rechts und ${y} nach oben. Wo bist du?`,choices:o.map(p=>`(${p[0]}|${p[1]})`),a:o.findIndex(p=>p[0]===x&&p[1]===y),sol:`Erst x, dann y: (${x}|${y}).`}},
+  ()=>{const x=L.rnd(0,6),y=L.rnd(0,6),a=L.rnd(1,3),b=L.rnd(1,3);return {q:`Ein Rechteck hat die Ecken A(${x}|${y}), B(${x+a}|${y}) und C(${x+a}|${y+b}). Wo liegt die vierte Ecke D?`,labels:['x','y'],a:[x,y+b],sol:`D(${x}|${y+b})`}}
+]);
+}
+</script>
+</body>
+</html>

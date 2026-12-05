@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kgV und ggT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips span{min-width:40px;padding:4px 10px;border-radius:10px;border:2px solid var(--grid);text-align:center;font-weight:800;background:var(--bg)}
+.chips span.gem{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--paper))}
+.chips span.max{outline:3px solid var(--green);outline-offset:2px}
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:560px}
+.sieve span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-weight:800;border:2px solid var(--grid);background:var(--bg);font-size:clamp(12px,2.6vw,17px);transition:background .25s,opacity .25s}
+.sieve span.pr{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.sieve span.x{opacity:.28;text-decoration:line-through}
+.sieve span.cur{background:var(--orange);color:#14213d;border-color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 6 · Zahlen</div><h1>kgV und ggT</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Teiler und Vielfache</h2>
+  <p><b>Teiler</b> einer Zahl teilen sie ohne Rest. Die Teiler von 12 sind: 1, 2, 3, 4, 6, 12.<br>
+  <b>Vielfache</b> einer Zahl erhältst du, wenn du sie mit 1, 2, 3, … malnimmst. Die Vielfachen von 4 sind: 4, 8, 12, 16, 20, …<br>
+  Eine <b>Primzahl</b> hat genau zwei Teiler: 1 und sich selbst (2, 3, 5, 7, 11, 13, …).</p>
+
+  <div class="two">
+    <div class="merke"><strong>ggT = größter gemeinsamer Teiler</strong>
+      Die größte Zahl, die <b>beide</b> Zahlen ohne Rest teilt.<br>
+      Teiler von 12: 1, <b class="c-g">2</b>, <b class="c-g">3</b>, 4, <b class="c-g">6</b>, 12<br>
+      Teiler von 18: 1, <b class="c-g">2</b>, <b class="c-g">3</b>, <b class="c-g">6</b>, 9, 18<br>
+      Gemeinsam: 1, 2, 3, 6 → <b>ggT(12, 18) = 6</b>
+    </div>
+    <div class="merke"><strong>kgV = kleinstes gemeinsames Vielfaches</strong>
+      Die kleinste Zahl, die in <b>beiden</b> Vielfachen-Reihen vorkommt.<br>
+      Vielfache von 4: 4, 8, <b class="c-g">12</b>, 16, 20, <b class="c-g">24</b>, …<br>
+      Vielfache von 6: 6, <b class="c-g">12</b>, 18, <b class="c-g">24</b>, 30, …<br>
+      Gemeinsam: 12, 24, … → <b>kgV(4, 6) = 12</b>
+    </div>
+  </div>
+
+  <h3>Schneller mit Primfaktoren</h3>
+  <p>Zerlege beide Zahlen in Primzahlen: <span class="f">24 = 2 · 2 · 2 · 3</span> und <span class="f">36 = 2 · 2 · 3 · 3</span>.</p>
+  <ul>
+    <li><b>ggT:</b> Nimm nur die Faktoren, die <b>beide</b> haben: 2 · 2 · 3 = <b>12</b>.</li>
+    <li><b>kgV:</b> Nimm jeden Faktor so oft, wie er <b>höchstens</b> in einer Zahl vorkommt: 2 · 2 · 2 · 3 · 3 = <b>72</b>.</li>
+  </ul>
+
+  <h3>Wofür braucht man das?</h3>
+  <div class="two">
+    <div class="bsp"><strong>ggT zum Kürzen</strong>
+      <span class="f"><span class="fr"><b>24</b><b>36</b></span></span>: Der ggT von 24 und 36 ist 12. Kürze durch 12: <span class="f"><span class="fr"><b>24</b><b>36</b></span> = <span class="fr"><b>2</b><b>3</b></span></span>
+    </div>
+    <div class="bsp"><strong>kgV als Hauptnenner</strong>
+      <span class="f"><span class="fr"><b>1</b><b>4</b></span> + <span class="fr"><b>1</b><b>6</b></span></span>: Das kgV von 4 und 6 ist 12. <span class="f">= <span class="fr"><b>3</b><b>12</b></span> + <span class="fr"><b>2</b><b>12</b></span> = <span class="fr"><b>5</b><b>12</b></span></span>
+    </div>
+  </div>
+
+  <h3>Weitere Beispiele</h3>
+  <div class="scroll"><table class="t">
+    <tr><th>Zahlen</th><th>ggT</th><th>kgV</th></tr>
+    <tr><td>8 und 12</td><td>4</td><td>24</td></tr>
+    <tr><td>15 und 25</td><td>5</td><td>75</td></tr>
+    <tr><td>6 und 9</td><td>3</td><td>18</td></tr>
+    <tr><td>7 und 9</td><td>1</td><td>63</td></tr>
+    <tr><td>10 und 15</td><td>5</td><td>30</td></tr>
+  </table></div>
+  <p class="info">Ist der ggT 1, nennt man die Zahlen <b>teilerfremd</b> (z. B. 7 und 9). Dann ist das kgV einfach das Produkt: 7 · 9 = 63.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Wähle zwei Zahlen</h2>
+  <div class="ctl">
+    <label>Zahl a: <output for="a"></output><input type="range" id="a" min="2" max="30" value="12"></label>
+    <label>Zahl b: <output for="b"></output><input type="range" id="b" min="2" max="30" value="18"></label>
+  </div>
+
+  <h3>ggT: gemeinsame Teiler suchen</h3>
+  <div><b class="c-b">Teiler von <span id="la"></span>:</b><div class="chips" id="ta"></div></div>
+  <div><b class="c-r">Teiler von <span id="lb"></span>:</b><div class="chips" id="tb"></div></div>
+  <div class="out" id="og"></div>
+
+  <h3>kgV: Zwei Frösche springen</h3>
+  <p class="info">Der blaue Frosch springt immer <span id="ja"></span> weit, der rote immer <span id="jb"></span> weit. Wo landen beide zum ersten Mal auf derselben Zahl?</p>
+  <svg class="geo" id="fr" viewBox="0 0 900 220"></svg>
+  <div class="out" id="ok"></div>
+
+  <h3>Primfaktoren im Überblick</h3>
+  <svg class="geo" id="ve" viewBox="0 0 600 260" style="max-width:640px"></svg>
+  <p class="info" id="ov"></p>
+
+  <h2 style="margin-top:30px">Primzahlen finden: Sieb des Eratosthenes</h2>
+  <p>Die erste nicht gestrichene Zahl ist eine Primzahl. Dann werden alle ihre Vielfachen durchgestrichen. Was übrig bleibt, sind die Primzahlen bis 100.</p>
+  <div class="row"><button class="btn pri" id="sv">Nächste Primzahl sieben</button><button class="btn" id="sr">Neu starten</button></div>
+  <div class="sieve" id="si"></div>
+  <p class="out" id="so"></p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const divs=n=>{const d=[];for(let i=1;i<=n;i++)if(n%i===0)d.push(i);return d};
+const pf=n=>{const f=[];for(let p=2;n>1;p++)while(n%p===0){f.push(p);n/=p}return f};
+function draw(){
+  const a=L.val('a'),b=L.val('b'),g=L.gcd(a,b),k=L.lcm(a,b);
+  const da=divs(a),db=divs(b);
+  const chip=(d,o)=>`<span class="${o.includes(d)?'gem':''} ${d===g?'max':''}">${d}</span>`;
+  L.$('#la').textContent=a;L.$('#lb').textContent=b;L.$('#ja').textContent=a;L.$('#jb').textContent=b;
+  L.$('#ta').innerHTML=da.map(d=>chip(d,db)).join('');L.$('#tb').innerHTML=db.map(d=>chip(d,da)).join('');
+  L.$('#og').innerHTML=`Gemeinsame Teiler: ${da.filter(d=>db.includes(d)).join(', ')} → <b class="c-g">ggT(${a}, ${b}) = ${g}</b>${g===1?' <span class="info">(teilerfremd)</span>':''}`;
+  /* Frösche */
+  const W=900,x0=30,x1=870,sc=(x1-x0)/k,X=v=>x0+v*sc,y=118;
+  let s=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" class="s-i" stroke-width="3"/>`;
+  const hop=(st,cls,up)=>{let r='';for(let v=0;v<k;v+=st){const xa=X(v),xb=X(v+st),h=Math.min(70,(xb-xa)*.6+12)*(up?-1:1);
+    r+=`<path d="M${xa} ${y}Q${(xa+xb)/2} ${y+h*1.6} ${xb} ${y}" class="f-n ${cls}" stroke-width="3"/>`;
+    r+=`<circle cx="${xb}" cy="${y}" r="5" class="${cls.replace('s-','f-')}"/>`}return r};
+  s+=hop(a,'s-b',true)+hop(b,'s-r',false);
+  const lab=new Set([0,k]);if(k/a<=10)for(let v=a;v<k;v+=a)lab.add(v);if(k/b<=10)for(let v=b;v<k;v+=b)lab.add(v);
+  [...lab].forEach(v=>{s+=`<text x="${X(v)}" y="${v===k?y+28:y+(v%a===0?24:-12)}" text-anchor="middle" font-size="${v===k?22:16}" font-weight="800" class="${v===k?'f-g':''}">${v}</text>`});
+  s+=`<circle cx="${X(k)}" cy="${y}" r="12" class="f-n s-g" stroke-width="4"/>`;
+  L.$('#fr').innerHTML=s;
+  L.$('#ok').innerHTML=`Blau landet auf ${Array.from({length:Math.min(k/a,6)},(_,i)=>(i+1)*a).join(', ')}${k/a>6?', …':''}<br>Rot landet auf ${Array.from({length:Math.min(k/b,6)},(_,i)=>(i+1)*b).join(', ')}${k/b>6?', …':''}<br><b class="c-g">kgV(${a}, ${b}) = ${k}</b>`;
+  /* Venn */
+  const fa=pf(a),fb=pf(b),com=[],ra=[...fa],rb=[...fb];
+  for(let i=ra.length-1;i>=0;i--){const j=rb.indexOf(ra[i]);if(j>=0){com.push(ra[i]);ra.splice(i,1);rb.splice(j,1)}}
+  const col=(arr,cx)=>arr.map((p,i)=>`<text x="${cx}" y="${130+(i-(arr.length-1)/2)*30}" text-anchor="middle" font-size="24" font-weight="800">${p}</text>`).join('');
+  L.$('#ve').innerHTML=`<circle cx="230" cy="130" r="115" class="f-b s-b" fill-opacity=".12" stroke-width="3"/><circle cx="370" cy="130" r="115" class="f-r s-r" fill-opacity=".12" stroke-width="3"/>
+   <text x="120" y="22" class="f-b" font-weight="800" font-size="20">${a}</text><text x="480" y="22" text-anchor="end" class="f-r" font-weight="800" font-size="20">${b}</text>
+   ${col(ra.sort((x,y)=>x-y),170)}${col(com.sort((x,y)=>x-y),300)}${col(rb.sort((x,y)=>x-y),430)}
+   ${com.length?'':'<text x="300" y="138" text-anchor="middle" class="f-m" font-size="16">keine</text>'}`;
+  L.$('#ov').innerHTML=`${a} = ${fa.join(' · ')||a} und ${b} = ${fb.join(' · ')||b}.<br>Mitte (gemeinsam): ${com.join(' · ')||'nichts'} → ggT = ${g}. Alle Zahlen im Bild zusammen: ${[...ra,...com,...rb].sort((x,y)=>x-y).join(' · ')} → kgV = ${k}.`}
+L.bind(['a','b'],draw);
+
+/* Sieb */
+let st;
+const reset=()=>{st={x:new Set([1]),pr:[],done:false};render()};
+const render=cur=>{L.$('#si').innerHTML=Array.from({length:100},(_,i)=>{const n=i+1;
+  return `<span class="${n===cur?'cur':st.pr.includes(n)?'pr':st.x.has(n)?'x':''}">${n}</span>`}).join('');
+  L.$('#so').innerHTML=st.done?`Fertig! Es gibt ${st.pr.length} Primzahlen bis 100.`:st.pr.length?`Gefundene Primzahlen: ${st.pr.join(', ')}`:'1 ist keine Primzahl (sie hat nur einen Teiler).'};
+L.$('#sv').onclick=()=>{if(st.done)return;let p=2;while(p<=100&&(st.x.has(p)||st.pr.includes(p)))p++;
+  if(p>100){st.done=true;render();return}
+  st.pr.push(p);for(let m=2*p;m<=100;m+=p)st.x.add(m);
+  if(p*p>100){for(let n=2;n<=100;n++)if(!st.x.has(n)&&!st.pr.includes(n))st.pr.push(n);st.done=true}
+  render(st.done?0:p);L.$('#sv').disabled=st.done};
+L.$('#sr').onclick=()=>{reset();L.$('#sv').disabled=false};
+reset();
+
+/* Üben */
+const cop=()=>{let m,n;do{m=L.rnd(1,9);n=L.rnd(2,9)}while(m===n||L.gcd(m,n)!==1);return [m,n]};
+const isP=n=>n>1&&pf(n).length===1;
+L.practice('#pr',[
+  ()=>{const g=L.rnd(2,12),[m,n]=cop(),a=g*m,b=g*n;return {q:`Bestimme den <b>ggT(${a}, ${b})</b>.`,a:g,sol:`Teiler von ${a}: ${divs(a).join(', ')}. Teiler von ${b}: ${divs(b).join(', ')}. Der größte gemeinsame ist ${g}.`}},
+  ()=>{let a,b;do{a=L.rnd(2,15);b=L.rnd(2,15)}while(a===b||L.lcm(a,b)>120);const k=L.lcm(a,b);
+    return {q:`Bestimme das <b>kgV(${a}, ${b})</b>.`,a:k,sol:`Vielfache von ${Math.max(a,b)}: ${Array.from({length:k/Math.max(a,b)},(_,i)=>(i+1)*Math.max(a,b)).join(', ')}. Die erste Zahl, die auch durch ${Math.min(a,b)} teilbar ist: ${k}.`}},
+  ()=>{const a=L.rnd(4,30),b=L.rnd(4,30),t=L.gcd(a,b)===1;return {q:`Sind ${a} und ${b} teilerfremd?`,choices:['Ja','Nein'],a:t?0:1,sol:`ggT(${a}, ${b}) = ${L.gcd(a,b)}. ${t?'Der ggT ist 1, also teilerfremd.':'Der ggT ist größer als 1.'}`}},
+  ()=>{const n=L.rnd(2,60);return {q:`Ist <b>${n}</b> eine Primzahl?`,choices:['Ja','Nein'],a:isP(n)?0:1,sol:isP(n)?`${n} hat nur die Teiler 1 und ${n}.`:`Teiler von ${n}: ${divs(n).join(', ')}.`}},
+  ()=>{const g=L.rnd(2,9),[m,n]=cop(),z=g*Math.min(m,n),N=g*Math.max(m,n);
+    return {q:`Du willst <span class="f">${L.fr(z,N)}</span> mit einem Schritt vollständig kürzen. Durch welche Zahl teilst du?`,a:g,sol:`ggT(${z}, ${N}) = ${g}, also <span class="f">${L.fr(z,N)} = ${L.fr(z/g,N/g)}</span>`}},
+  ()=>{let a,b;do{a=L.rnd(2,12);b=L.rnd(2,12)}while(a===b||L.lcm(a,b)>72);const k=L.lcm(a,b);
+    return {q:`Welcher ist der kleinste gemeinsame Nenner (Hauptnenner) von <span class="f">${L.fr(1,a)}</span> und <span class="f">${L.fr(1,b)}</span>?`,a:k,sol:`Der Hauptnenner ist das kgV(${a}, ${b}) = ${k}.`}}
+]);
+}
+</script>
+</body>
+</html>

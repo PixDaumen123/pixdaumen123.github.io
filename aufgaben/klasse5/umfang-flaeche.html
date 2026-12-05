@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umfang und Flächeninhalt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-5">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 5 · Messen</div><h1>Umfang und Flächeninhalt</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Rechteck und Quadrat</h2>
+  <div class="two">
+    <div class="merke"><strong>Umfang u: einmal außen herum</strong>
+      Rechteck: <span class="f">u = 2 · a + 2 · b</span><br>Quadrat: <span class="f">u = 4 · a</span><br>
+      Einheit: eine Länge, z. B. cm
+    </div>
+    <div class="merke"><strong>Flächeninhalt A: wie viele Kästchen passen hinein?</strong>
+      Rechteck: <span class="f">A = a · b</span><br>Quadrat: <span class="f">A = a · a</span><br>
+      Einheit: eine Fläche, z. B. cm² (Quadratzentimeter)
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Ein Rechteck ist a = 5 cm lang und b = 3 cm breit.<br>
+    Umfang: u = 2 · 5 cm + 2 · 3 cm = 16 cm. &nbsp; Flächeninhalt: A = 5 cm · 3 cm = 15 cm².
+  </div>
+  <p class="info">Ein Quadratzentimeter (1 cm²) ist ein Quadrat mit 1 cm Seitenlänge. Rechtecke mit gleichem Umfang können verschieden große Flächen haben, probiere es in der Simulation aus!</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Verändere das Rechteck</h2>
+  <div class="ctl">
+    <label>Länge a: <output for="a"></output><input type="range" id="a" min="1" max="14" value="5"></label>
+    <label>Breite b: <output for="b"></output><input type="range" id="b" min="1" max="9" value="3"></label>
+  </div>
+  <div class="row"><button class="btn" id="go">Ameise läuft den Umfang ab</button></div>
+  <svg class="geo" id="s" viewBox="0 0 700 460"></svg>
+  <div class="out" id="o"></div>
+  <p class="info" id="t"></p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const svg=L.$('#s');let ant=-1,timer=0;
+function draw(){const a=L.val('a'),b=L.val('b'),u=Math.min(600/a,380/b,48),x0=(700-a*u)/2,y0=40+(380-b*u)/2;let s='';
+  for(let i=0;i<a;i++)for(let j=0;j<b;j++)s+=`<rect x="${x0+i*u}" y="${y0+j*u}" width="${u}" height="${u}" class="f-b s-p" fill-opacity="${(i+j)%2?.22:.32}" stroke-width="1.5"/>`;
+  s+=`<rect x="${x0}" y="${y0}" width="${a*u}" height="${b*u}" class="f-n s-r" stroke-width="5"/>`;
+  s+=`<text x="${x0+a*u/2}" y="${y0-12}" text-anchor="middle" font-weight="800" font-size="20" class="f-r">a = ${a} cm</text>`;
+  s+=`<text x="${x0-12}" y="${y0+b*u/2+6}" text-anchor="end" font-weight="800" font-size="20" class="f-r">b = ${b} cm</text>`;
+  if(ant>=0){const per=2*(a+b),t=ant%per;let px,py;
+    if(t<=a){px=x0+t*u;py=y0}else if(t<=a+b){px=x0+a*u;py=y0+(t-a)*u}else if(t<=2*a+b){px=x0+(2*a+b-t)*u;py=y0+b*u}else{px=x0;py=y0+(per-t)*u}
+    s+=`<circle cx="${px}" cy="${py}" r="11" class="f-o s-i" stroke-width="2"/><text x="${px+14}" y="${py-14}" font-weight="800" class="f-o" font-size="20">${Math.round(ant)} cm</text>`}
+  svg.innerHTML=s;
+  L.$('#o').innerHTML=`<span class="c-r">u = 2 · ${a} + 2 · ${b} = ${2*a+2*b} cm</span><br><span class="c-b">A = ${a} · ${b} = ${a*b} cm²</span> <span class="info">(${a*b} Kästchen)</span>`;
+  L.$('#t').textContent=a===b?'Das ist ein Quadrat: alle Seiten sind gleich lang.':`Tipp: Stelle a + b = ${a+b} ein, aber mit anderen Zahlen. Der Umfang bleibt ${2*(a+b)} cm, der Flächeninhalt ändert sich!`}
+L.bind(['a','b'],()=>{ant=-1;draw()});
+L.$('#go').onclick=()=>{clearInterval(timer);ant=0;const per=2*(L.val('a')+L.val('b'));timer=setInterval(()=>{ant+=.25;if(ant>=per){ant=per;clearInterval(timer)}draw()},40)};
+
+L.practice('#pr',[
+  ()=>{const a=L.rnd(2,15),b=L.rnd(2,12);return {q:`Ein Rechteck ist ${a} cm lang und ${b} cm breit. Wie groß ist der <b>Umfang</b>?`,a:2*a+2*b,unit:'cm',sol:`u = 2 · ${a} + 2 · ${b} = ${2*a+2*b} cm`}},
+  ()=>{const a=L.rnd(2,15),b=L.rnd(2,12);return {q:`Ein Rechteck ist ${a} m lang und ${b} m breit. Wie groß ist der <b>Flächeninhalt</b>?`,a:a*b,unit:'m²',sol:`A = ${a} · ${b} = ${a*b} m²`}},
+  ()=>{const a=L.rnd(2,12);return {q:`Ein Quadrat hat die Seitenlänge ${a} cm. Berechne Umfang und Flächeninhalt.`,labels:['u in cm','A in cm²'],a:[4*a,a*a],sol:`u = 4 · ${a} = ${4*a} cm, A = ${a} · ${a} = ${a*a} cm²`}},
+  ()=>{const a=L.rnd(2,12),b=L.rnd(2,12);return {q:`Ein Rechteck hat den Flächeninhalt ${a*b} cm² und ist ${a} cm lang. Wie breit ist es?`,a:b,unit:'cm',sol:`${a*b} : ${a} = ${b} cm`}},
+  ()=>{const a=L.rnd(2,12),b=L.rnd(2,12);return {q:`Ein Rechteck hat den Umfang ${2*(a+b)} cm und ist ${a} cm lang. Wie breit ist es?`,a:b,unit:'cm',sol:`Halber Umfang: ${a+b} cm. ${a+b} − ${a} = ${b} cm`}}
+]);
+}
+</script>
+</body>
+</html>

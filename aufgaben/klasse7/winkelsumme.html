@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winkelsumme im Dreieck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 7 · Raum und Form</div><h1>Winkel an Dreiecken</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Die Winkelsumme im Dreieck</h2>
+  <div class="merke"><strong>Winkelsummensatz</strong>
+    In jedem Dreieck ergeben die drei Innenwinkel zusammen <b>180°</b>: <span class="f">α + β + γ = 180°</span><br>
+    In jedem Viereck sind es 360°, weil man es in zwei Dreiecke zerlegen kann.
+  </div>
+  <p><b>Warum?</b> Reißt man die drei Ecken eines Papierdreiecks ab und legt sie nebeneinander, ergeben sie zusammen einen gestreckten Winkel, also 180°. In der Simulation siehst du das live.</p>
+  <h3>Winkel an sich schneidenden Geraden</h3>
+  <ul>
+    <li><b>Nebenwinkel</b> liegen nebeneinander an einer Geraden und ergeben zusammen 180°.</li>
+    <li><b>Scheitelwinkel</b> liegen sich gegenüber und sind gleich groß.</li>
+    <li>An zwei Parallelen sind <b>Stufenwinkel</b> und <b>Wechselwinkel</b> gleich groß.</li>
+  </ul>
+  <h3>Dreiecksarten nach Winkeln</h3>
+  <p><b>spitzwinklig</b>: alle Winkel kleiner als 90° · <b>rechtwinklig</b>: ein Winkel ist 90° · <b>stumpfwinklig</b>: ein Winkel ist größer als 90°.<br>
+  Im <b>gleichschenkligen</b> Dreieck sind die beiden Basiswinkel gleich groß. Im <b>gleichseitigen</b> Dreieck ist jeder Winkel 60°.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Ziehe die Ecken A, B und C</h2>
+  <svg class="geo" id="s" viewBox="0 0 600 400" style="max-width:680px"></svg>
+  <div class="out" id="o"></div>
+  <h3>Die Ecken „abgerissen“ und nebeneinandergelegt</h3>
+  <svg class="geo" id="s2" viewBox="0 0 600 220" style="max-width:520px"></svg>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let P=[[90,330],[500,330],[230,80]];
+const svg=L.$('#s'),C=['f-b','f-r','f-g'],N=['α','β','γ'],V=['A','B','C'];
+const angAt=i=>{const p=P[i],q=P[(i+1)%3],r=P[(i+2)%3],a1=L.ang(p[0],p[1],q[0],q[1]),a2=L.ang(p[0],p[1],r[0],r[1]);let d=((a2-a1)%360+360)%360;return d>180?[a2,360-d]:[a1,d]};
+function draw(){const A=[0,1,2].map(angAt);let r=A.map(a=>Math.round(a[1]));const diff=180-r[0]-r[1]-r[2];r[2]+=diff;
+  let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" class="f-s s-i" stroke-width="3" stroke-linejoin="round"/>`;
+  A.forEach(([st,d],i)=>{s+=`<path d="${L.arc(P[i][0],P[i][1],42,st,st+d)}" class="${C[i]}" fill-opacity=".45"/>`;
+    const m=(st+d/2)*Math.PI/180;s+=`<text x="${P[i][0]+64*Math.cos(m)}" y="${P[i][1]-64*Math.sin(m)+7}" text-anchor="middle" font-weight="800" font-size="20" class="${C[i]}">${N[i]}</text>`});
+  P.forEach((p,i)=>{const cx=(P[0][0]+P[1][0]+P[2][0])/3,cy=(P[0][1]+P[1][1]+P[2][1])/3,dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;
+    s+=L.knob(i,p[0],p[1],C[i].replace('f-','f-'),11)+`<text x="${p[0]+dx/l*30}" y="${p[1]+dy/l*30+7}" text-anchor="middle" font-weight="800" font-size="22">${V[i]}</text>`});
+  svg.innerHTML=s;
+  const mx=Math.max(...r),art=mx===90?'rechtwinklig':mx>90?'stumpfwinklig':'spitzwinklig';
+  const eq=r.filter((v,i)=>r.some((w,j)=>j!==i&&Math.abs(v-w)<1)).length;
+  L.$('#o').innerHTML=`<span class="c-b">α = ${r[0]}°</span> + <span class="c-r">β = ${r[1]}°</span> + <span class="c-g">γ = ${r[2]}°</span> = <b>180°</b><br><span class="info">Das Dreieck ist ${art}${eq===3?' und gleichseitig':eq===2?' und gleichschenklig':''}.</span>`;
+  /* abgerissen */
+  let t=`<line x1="40" y1="180" x2="560" y2="180" class="s-i" stroke-width="3"/>`,a0=0;const cx=300,cy=180;
+  [2,1,0].forEach(i=>{const d=A[i][1];t+=`<path d="${L.arc(cx,cy,150,a0,a0+d)}" class="${C[i]} s-p" fill-opacity=".55" stroke-width="2"/>`;const m=(a0+d/2)*Math.PI/180;
+    t+=`<text x="${cx+105*Math.cos(m)}" y="${cy-105*Math.sin(m)+7}" text-anchor="middle" font-weight="800" font-size="22">${N[i]}</text>`;a0+=d});
+  t+=`<text x="300" y="210" text-anchor="middle" class="tk" style="font-size:16px">zusammen ein gestreckter Winkel: 180°</text>`;
+  L.$('#s2').innerHTML=t}
+L.drag(svg,(id,x,y)=>{P[+id]=[Math.max(20,Math.min(580,x)),Math.max(20,Math.min(380,y))];draw()});
+draw();
+
+L.practice('#pr',[
+  ()=>{const a=L.rnd(20,100),b=L.rnd(20,150-a);return {q:`In einem Dreieck ist α = ${a}° und β = ${b}°. Wie groß ist γ?`,a:180-a-b,unit:'°',sol:`γ = 180° − ${a}° − ${b}° = ${180-a-b}°`}},
+  ()=>{const g=L.rnd(5,40)*2;return {q:`Ein gleichschenkliges Dreieck hat an der Spitze den Winkel γ = ${g}°. Wie groß ist jeder Basiswinkel?`,a:(180-g)/2,unit:'°',sol:`(180° − ${g}°) : 2 = ${(180-g)/2}°`}},
+  ()=>{const b=L.rnd(25,75);return {q:`Ein Basiswinkel eines gleichschenkligen Dreiecks ist ${b}°. Wie groß ist der Winkel an der Spitze?`,a:180-2*b,unit:'°',sol:`180° − 2 · ${b}° = ${180-2*b}°`}},
+  ()=>{const a=L.rnd(20,160);return {q:`Zwei Geraden schneiden sich. Ein Winkel ist ${a}°. Wie groß ist sein <b>Scheitelwinkel</b>?`,a,unit:'°',sol:`Scheitelwinkel sind gleich groß: ${a}°.`}},
+  ()=>{const ok=Math.random()<.5,a=L.rnd(30,90),b=L.rnd(20,60),c=ok?180-a-b:180-a-b+L.pick([-20,-10,10,20]);
+    return {q:`Kann es ein Dreieck mit den Winkeln ${a}°, ${b}° und ${c}° geben?`,choices:['Ja','Nein'],a:ok?0:1,sol:`Summe: ${a+b+c}°. ${ok?'Genau 180°, also ja.':'Nicht 180°, also nein.'}`}},
+  ()=>{const a=L.rnd(60,120),b=L.rnd(60,120),c=L.rnd(50,110);return {q:`Ein Viereck hat die Winkel ${a}°, ${b}° und ${c}°. Wie groß ist der vierte Winkel?`,a:360-a-b-c,unit:'°',sol:`360° − ${a}° − ${b}° − ${c}° = ${360-a-b-c}°`}}
+]);
+}
+</script>
+</body>
+</html>

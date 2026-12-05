@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proportionale und antiproportionale Zuordnungen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 7 · Funktionaler Zusammenhang</div><h1>Zuordnungen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Je mehr, desto …?</h2>
+  <div class="two">
+    <div class="merke"><strong>Proportional: je mehr, desto mehr</strong>
+      Doppelt so viel x → doppelt so viel y. Halb so viel x → halb so viel y.<br>
+      Der <b>Quotient</b> y : x ist immer gleich.<br>
+      Der Graph ist eine <b>Gerade durch den Ursprung</b>.<br>
+      Beispiel: 1 kg Äpfel kostet 3 €, 2 kg kosten 6 €.
+    </div>
+    <div class="merke"><strong>Antiproportional: je mehr, desto weniger</strong>
+      Doppelt so viel x → halb so viel y. Dreimal so viel x → ein Drittel y.<br>
+      Das <b>Produkt</b> x · y ist immer gleich.<br>
+      Der Graph ist eine gebogene Kurve (<b>Hyperbel</b>).<br>
+      Beispiel: 24 € Gewinn für 2 Personen sind 12 € pro Person, für 4 Personen 6 €.
+    </div>
+  </div>
+  <h3>Der Dreisatz</h3>
+  <div class="two">
+    <div class="bsp"><strong>proportional</strong>
+      3 Hefte kosten 4,50 €. Was kosten 7 Hefte?<br>
+      3 Hefte → 4,50 € &nbsp;| : 3<br>1 Heft → 1,50 € &nbsp;| · 7<br>7 Hefte → <b>10,50 €</b>
+    </div>
+    <div class="bsp"><strong>antiproportional</strong>
+      4 Maler brauchen 6 Tage. Wie lange brauchen 3 Maler?<br>
+      4 Maler → 6 Tage &nbsp;| : 4 (Tage · 4)<br>1 Maler → 24 Tage &nbsp;| · 3 (Tage : 3)<br>3 Maler → <b>8 Tage</b>
+    </div>
+  </div>
+  <p class="info">Wichtig: Beim antiproportionalen Dreisatz machst du auf der rechten Seite immer das <b>Gegenteil</b> der linken Seite.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Beobachte den Graphen</h2>
+  <div class="row"><button class="btn on" id="mp">proportional</button><button class="btn" id="ma">antiproportional</button></div>
+  <div class="ctl">
+    <label id="lk"></label>
+    <label>x wählen: <output for="x"></output><input type="range" id="x" min="1" max="6" step="0.5" value="2"></label>
+  </div>
+  <div class="fig" id="f"></div>
+  <div class="out" id="o"></div>
+  <div class="scroll"><table class="t" id="tb"></table></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+let prop=true,pl=null;
+const lab=()=>{L.$('#lk').innerHTML=prop?'Preis pro kg (€): <output for="k"></output><input type="range" id="k" min="0.5" max="5" step="0.5" value="3">':'Gewinn zum Teilen (€): <output for="k"></output><input type="range" id="k" min="12" max="48" step="12" value="24">';L.bind(['k'],()=>{if(pl){pl.draw();txt()}})};
+lab();
+const f=x=>prop?L.val('k')*x:L.val('k')/x;
+pl=L.plot(L.$('#f'),()=>{const k=L.val('k'),x=L.val('x'),X2=2*x;
+  return {x:[0,12.5],y:[0,prop?Math.max(12,k*12.5):k*1.05+1],equal:false,xn:prop?'kg':'Personen',yn:prop?'€':'€ pro Person',
+    fns:[{f,from:prop?0:.5}],
+    extra:P=>{let s='';const pt=(xx,c,t)=>{const yy=f(xx);s+=`<path d="M${P.X(xx)} ${P.Y(0)}V${P.Y(yy)}H${P.X(0)}" class="f-n ${c.replace('f-','s-')} dash" stroke-width="2"/><circle cx="${P.X(xx)}" cy="${P.Y(yy)}" r="8" class="${c}"/><text x="${P.X(xx)+10}" y="${P.Y(yy)-10}" font-weight="800" class="${c}">${t} (${L.fmt(xx)}|${L.fmt(yy)})</text>`};
+      pt(x,'f-r','');if(X2<=12)pt(X2,'f-g','2x:');return s}}});
+function txt(){const k=L.val('k'),x=L.val('x'),y=f(x);
+  L.$('#o').innerHTML=prop?`x verdoppelt (${L.fmt(x)} → ${L.fmt(2*x)}) → y verdoppelt (${L.fmt(y)} € → ${L.fmt(2*y)} €)<br><span class="info">Quotient y : x = ${L.fmt(k)} bleibt immer gleich.</span>`
+    :`x verdoppelt (${L.fmt(x)} → ${L.fmt(2*x)}) → y halbiert (${L.fmt(y)} € → ${L.fmt(y/2)} €)<br><span class="info">Produkt x · y = ${L.fmt(k)} bleibt immer gleich.</span>`;
+  const xs=[1,2,3,4,6,8,12];L.$('#tb').innerHTML=`<tr><th>${prop?'kg':'Personen'}</th>${xs.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>€</th>${xs.map(v=>`<td>${L.fmt(f(v))}</td>`).join('')}</tr>`}
+const all=()=>{pl.draw();txt()};
+L.bind(['x'],all);
+L.$('#mp').onclick=()=>{prop=true;L.$('#mp').classList.add('on');L.$('#ma').classList.remove('on');lab();all()};
+L.$('#ma').onclick=()=>{prop=false;L.$('#ma').classList.add('on');L.$('#mp').classList.remove('on');lab();all()};
+
+const eur=v=>L.fmt(v)+' €';
+L.practice('#pr',[
+  ()=>{const n=L.rnd(2,6),p=L.rnd(3,30)/2,m=L.rnd(2,12);return {q:`${n} Hefte kosten ${eur(n*p)}. Wie viel kosten ${m} Hefte?`,a:m*p,unit:'€',tol:.005,sol:`1 Heft: ${eur(n*p)} : ${n} = ${eur(p)}. ${m} Hefte: ${m} · ${eur(p)} = ${eur(m*p)}`}},
+  ()=>{const t=L.pick([12,24,36,48,60]),a=L.pick([2,3,4,6].filter(v=>t%v===0)),b=L.pick([2,3,4,6,12].filter(v=>t%v===0&&v!==a));
+    return {q:`${a} Maler brauchen ${t/a} Tage für ein Haus. Wie lange brauchen ${b} Maler (gleich schnell)?`,a:t/b,unit:'Tage',sol:`1 Maler: ${t/a} · ${a} = ${t} Tage. ${b} Maler: ${t} : ${b} = ${t/b} Tage`}},
+  ()=>{const t=L.rnd(0,2),xs=[1,2,4,5];const k=L.rnd(2,6)*2;
+    const ys=t===0?xs.map(x=>k*x):t===1?xs.map(x=>k*20/x):xs.map(x=>k+x);
+    return {q:`Welche Zuordnung zeigt die Tabelle?<table class="t"><tr><th>x</th>${xs.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>y</th>${ys.map(v=>`<td>${L.fmt(v)}</td>`).join('')}</tr></table>`,
+      choices:['proportional','antiproportional','keins von beiden'],a:t,sol:['y : x ist immer gleich.','x · y ist immer gleich.','Weder Quotient noch Produkt sind gleich.'][t]}},
+  ()=>{const v=L.pick([40,50,60,80,100,120]),h=L.pick([2,3,4,1.5]),v2=L.pick([40,60,80,100,120].filter(x=>x!==v&&(v*h)%x===0));
+    return v2?{q:`Mit ${v} km/h braucht ein Auto ${L.fmt(h)} Stunden. Wie lange braucht es mit ${v2} km/h?`,a:v*h/v2,unit:'h',sol:`Strecke ${v*h} km. ${v*h} : ${v2} = ${L.fmt(v*h/v2)} h (antiproportional)`}
+      :{q:`Mit ${v} km/h braucht ein Auto ${L.fmt(h)} Stunden. Wie lang ist die Strecke?`,a:v*h,unit:'km',sol:`${v} · ${L.fmt(h)} = ${L.fmt(v*h)} km`}}
+]);
+}
+</script>
+</body>
+</html>
