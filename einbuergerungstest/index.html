@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einbürgerungstest – Lernen</title>
+<meta name="description" content="Einbürgerungstest lernen: alle 310 Fragen deines Bundeslandes, mit Übersetzung in deine Sprache, Wiederholung falscher Antworten und Bestehens-Chance.">
+<meta name="theme-color" content="#46465B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Einbürgerung">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#46465B; --ink-2:#5c5c76; --stone:#A6A6A0; --paper:#EAE9E3; --card:#F8F7F3; --white:#fff;
+  --line:#D6D5CD; --text:#2f2f3d; --muted:#6b6b70;
+  --ok:#22704A; --ok-bg:#E2F1E8; --bad:#B3261E; --bad-bg:#FBE4E1; --warn:#8A5A00; --warn-bg:#F7ECD5;
+  --r:14px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--paper);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;line-height:1.4}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.flag{height:4px;background:linear-gradient(90deg,#111 0 33.3%,#DD0000 33.3% 66.6%,#FFCE00 66.6%)}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:13px}
+h1,.serif{font-family:"Fraunces",Georgia,serif;color:var(--ink)}
+
+/* ---------- allgemeine Bausteine ---------- */
+.wrap{max-width:560px;margin:0 auto;padding:calc(18px + var(--safe-t)) 16px calc(28px + var(--safe-b))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stack>*+*{margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:16.5px;padding:12px 16px;text-align:center}
+.btn:active{transform:scale(.985)}
+.btn.sec{background:var(--white);color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:46px;font-weight:500}
+.btn[disabled]{opacity:.45}
+.label{font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.field{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;font-size:16px}
+select.field{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2346465B' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang{min-height:48px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-size:16px;font-weight:500;padding:8px 10px}
+.lang.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.linkbtn{background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:8px 0}
+.row{display:flex;gap:8px;align-items:center}
+.row>.field{flex:1}
+.err{color:var(--bad);font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.top h1{font-size:26px;line-height:1.1}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.kicker{font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* ---------- Chance (Heldenzahl) ---------- */
+.hero .row2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:4px}
+.hero .num{font-family:"Fraunces",Georgia,serif;font-size:54px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .num small{font-size:26px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:5px 10px;border-radius:20px}
+.status i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}
+.st-good{background:var(--ok-bg);color:var(--ok)} .st-good i{background:var(--ok)}
+.st-mid{background:var(--warn-bg);color:var(--warn)} .st-mid i{background:var(--warn)}
+.st-low{background:var(--bad-bg);color:var(--bad)} .st-low i{background:var(--bad)}
+
+/* ---------- Fortschrittsbalken (gestapelt) ---------- */
+.seg{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.seg span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13.5px}
+.legend b{font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.kpi b{display:block;font-family:"Fraunces",Georgia,serif;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+
+/* ---------- Diagramm ---------- */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);top:0;left:0;opacity:0;transition:opacity .12s}
+.chart .tip.on{opacity:1}
+
+/* ---------- Lernansicht ---------- */
+.learn{display:flex;flex-direction:column;height:calc(100vh - 4px);height:calc(100dvh - 4px);max-width:1180px;margin:0 auto}
+.lgrid{flex:1;min-height:0;display:flex}
+.lmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.lbar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-t)) 12px 8px;background:var(--paper)}
+.endbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14.5px;color:var(--ink);white-space:nowrap;max-width:38%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.mini{flex:1;min-width:0;display:flex;justify-content:center;gap:6px;border:0;background:none;padding:0}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 9px;border-radius:9px;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--bad)} .chip.rep{color:var(--warn)}
+.trbtn{min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13px;color:var(--ink)}
+.trbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.trbtn[aria-pressed="false"]{text-decoration:line-through;color:var(--muted)}
+.prog{height:3px;background:var(--line);margin:0 12px;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.lscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 16px}
+.qcard{max-width:720px;margin:0 auto}
+.qmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:8px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--warn-bg);color:var(--warn)}
+.qde{font-size:19px;line-height:1.35;font-weight:600;color:var(--text)}
+.qtr{margin-top:6px;font-size:15px;line-height:1.4;color:var(--muted);padding-inline-start:10px;border-inline-start:3px solid var(--stone)}
+.qimg{margin:12px 0 2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;cursor:zoom-in}
+.qimg img{max-width:100%;max-height:34vh;object-fit:contain;display:block;margin:0 auto}
+.qimg figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.answers{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.ans{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;min-height:52px;transition:border-color .12s,background .12s}
+.ans .mk{flex-shrink:0;width:22px;height:22px;margin-top:1px;border-radius:50%;border:2px solid var(--stone);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.ans .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ans .de{font-size:16px;font-weight:500;color:var(--text)}
+.ans .tr{font-size:13.5px;color:var(--muted)}
+.ans.ok{border-color:var(--ok);background:var(--ok-bg)} .ans.ok .mk{background:var(--ok);border-color:var(--ok)}
+.ans.bad{border-color:var(--bad);background:var(--bad-bg)} .ans.bad .mk{background:var(--bad);border-color:var(--bad)}
+.ans.dim{opacity:.55}
+.ans:disabled{cursor:default}
+.fb{margin-top:12px;border-radius:12px;padding:11px 13px;font-weight:600;font-size:15px;display:flex;gap:9px;align-items:flex-start}
+.fb.ok{background:var(--ok-bg);color:var(--ok)} .fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb .sub{display:block;font-weight:400;font-size:13.5px;margin-top:2px}
+.note{margin-top:14px;font-size:12.5px;color:var(--muted);display:flex;gap:6px}
+.lfoot{padding:10px 14px calc(10px + var(--safe-b));background:var(--paper);border-top:1px solid var(--line)}
+.lfoot .btn{max-width:720px;margin:0 auto}
+.side{display:none}
+@media (max-width:400px){.chip{padding:0 6px;font-size:13px}.chip.pct{display:none}.lbar{gap:6px;padding-left:10px;padding-right:10px}}
+.field.need{border-color:var(--bad);background:var(--bad-bg)}
+
+/* Bottom-Sheet / Dialog */
+.sheet-bg{position:fixed;inset:0;background:rgba(30,30,42,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + var(--safe-b))}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--stone);margin:-6px auto 12px}
+.sheet h2{font-family:"Fraunces",Georgia,serif;color:var(--ink);font-size:22px;margin-bottom:12px}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+.zoom{position:fixed;inset:0;background:rgba(20,20,28,.92);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:10px}
+.zoom .x{position:absolute;top:calc(12px + var(--safe-t));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:20px}
+
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-family:"Fraunces",Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.sec-title{font-family:"Fraunces",Georgia,serif;color:var(--ink);font-size:18px;margin:16px 0 8px}
+
+/* Ergebnis: falsche Nummern */
+.nums{display:flex;flex-wrap:wrap;gap:7px}
+.num-chip{min-width:48px;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--bad);background:var(--bad-bg);color:var(--bad);font-weight:600;font-variant-numeric:tabular-nums}
+.num-chip.on{background:var(--bad);color:#fff}
+.detail{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.detail .q{font-weight:600}
+.detail .a{margin-top:8px;color:var(--ok);font-weight:600}
+.detail .t{font-size:13.5px;color:var(--muted);margin-top:3px}
+.codebox{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:28px;font-weight:700;letter-spacing:3px;text-align:center;background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:14px;color:var(--ink);user-select:all}
+.sync{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.foot{font-size:12px;color:var(--muted);line-height:1.5;margin-top:22px;text-align:center}
+.foot a{color:inherit}
+.loader{min-height:70vh;display:grid;place-items:center;color:var(--muted)}
+
+@media (min-width:980px){
+  .side{display:block;width:330px;flex-shrink:0;overflow-y:auto;padding:14px 16px 24px;border-left:1px solid var(--line)}
+  .mini{pointer-events:none}
+  .qde{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<div id="app"><div class="loader">Lädt …</div></div>
+
+<script>
+"use strict";
+/* ================= Einstellungen ================= */
+const SB_URL = "https://ikjcmqlafpynogzirndz.supabase.co";
+const SB_KEY = "sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy";
+const STORE = "ebt_profil_v1";
+const LANGS = [
+  {id:"de",name:"Deutsch"},{id:"tr",name:"Türkçe"},{id:"en",name:"English"},{id:"ar",name:"العربية"},
+  {id:"ru",name:"Русский"},{id:"uk",name:"Українська"},{id:"fr",name:"Français"},{id:"hi",name:"हिन्दी"}];
+const LAENDER = {BW:"Baden-Württemberg",BY:"Bayern",BE:"Berlin",BB:"Brandenburg",HB:"Bremen",HH:"Hamburg",HE:"Hessen",
+  MV:"Mecklenburg-Vorpommern",NI:"Niedersachsen",NW:"Nordrhein-Westfalen",RP:"Rheinland-Pfalz",SL:"Saarland",
+  SN:"Sachsen",ST:"Sachsen-Anhalt",SH:"Schleswig-Holstein",TH:"Thüringen"};
+
+/* ================= Texte der Oberfläche ================= */
+const I18N = {
+de:{lang:"Deine Sprache",state:"Dein Bundesland",name:"Dein Name (freiwillig)",namePh:"z. B. Ayşe",start:"Los geht's",haveCode:"Ich habe schon einen Lerncode",code:"Lerncode",load:"Laden",notFound:"Dieser Lerncode wurde nicht gefunden.",hello:"Hallo",welcomeBack:"Willkommen zurück",chance:"Chance zu bestehen",expected:"Erwartet: {x} von 33 Punkten",testInfo:"Test: 33 Fragen, bestanden ab 17 richtigen Antworten",mastered:"gekonnt",weak:"falsch",unseen:"neu",learn:"Lernen starten",cont:"Weiterlernen",practiceWrong:"Falsche Fragen üben",settings:"Einstellungen",history:"Deine Entwicklung",historyEmpty:"Nach deiner ersten Lerneinheit siehst du hier deinen Verlauf.",days:"Lerntage",streak:"Tage in Folge",total:"Antworten gesamt",end:"Beenden",next:"Weiter",correct:"Richtig",wrong:"Falsch",rate:"Quote",pending:"kommt wieder",rightMsg:"Richtig!",wrongMsg:"Leider falsch.",wrongSub:"Diese Frage kommt in ein paar Fragen noch einmal.",repeatTag:"Wiederholung",general:"Allgemein",question:"Frage",germanNote:"Im Test sind alle Fragen und Antworten nur auf Deutsch.",translation:"Übersetzung",done:"Lerneinheit beendet",allDone:"Super – du hast alle Fragen dieser Runde geschafft!",answered:"beantwortet",wrongList:"Falsch beantwortete Fragen",noneWrong:"Keine Fehler – stark!",relearn:"Falsche Fragen erneut lernen",home:"Zur Übersicht",good:"Sehr gute Chancen",mid:"Gute Chancen – weiter üben",low:"Noch nicht sicher – weiter üben",provisional:"Vorläufig – beantworte mehr Fragen für eine genaue Schätzung.",yourCode:"Dein Lerncode",codeHint:"Mit diesem Code lernst du auf jedem Gerät weiter. Mach am besten einen Screenshot.",copyLink:"Link teilen",copied:"Kopiert",newProfile:"Anderes Profil / neu beginnen",confirmNew:"Neues Profil anlegen? Dein jetziger Lernstand bleibt mit deinem Lerncode gespeichert.",saved:"Lernstand gespeichert",offline:"Offline – wird später gespeichert",homescreen:"Tipp: „Teilen → Zum Home-Bildschirm“ öffnet die Seite wie eine App.",close:"Schließen",stats:"Statistik",session:"Diese Lerneinheit",overall:"Insgesamt",privacy:"Gespeichert werden nur dein Name (freiwillig) und dein Lernstand – verknüpft mit deinem Lerncode.",tapZoom:"Bild antippen zum Vergrößern",left:"noch offen",relearned:"nach Wiederholung gelernt",save:"Speichern",chartTitle:"Chance zu bestehen je Lerneinheit",ok:"Verstanden",tapAnswer:"Antwort antippen"},
+tr:{lang:"Dilin",state:"Eyaletin",name:"Adın (isteğe bağlı)",namePh:"örn. Ayşe",start:"Başla",haveCode:"Zaten bir öğrenme kodum var",code:"Öğrenme kodu",load:"Yükle",notFound:"Bu öğrenme kodu bulunamadı.",hello:"Merhaba",welcomeBack:"Tekrar hoş geldin",chance:"Geçme şansı",expected:"Beklenen: 33 üzerinden {x} puan",testInfo:"Sınav: 33 soru, en az 17 doğru cevapla geçilir",mastered:"biliyorsun",weak:"yanlış",unseen:"yeni",learn:"Öğrenmeye başla",cont:"Öğrenmeye devam et",practiceWrong:"Yanlış soruları çalış",settings:"Ayarlar",history:"Gelişimin",historyEmpty:"İlk çalışmandan sonra gelişimini burada görürsün.",days:"Çalışma günü",streak:"Art arda gün",total:"Toplam cevap",end:"Bitir",next:"İleri",correct:"Doğru",wrong:"Yanlış",rate:"Başarı",pending:"tekrar gelecek",rightMsg:"Doğru!",wrongMsg:"Maalesef yanlış.",wrongSub:"Bu soru birkaç soru sonra tekrar gelecek.",repeatTag:"Tekrar",general:"Genel",question:"Soru",germanNote:"Sınavda tüm sorular ve cevaplar sadece Almancadır.",translation:"Çeviri",done:"Çalışma bitti",allDone:"Harika – bu turdaki tüm soruları bitirdin!",answered:"cevaplandı",wrongList:"Yanlış cevaplanan sorular",noneWrong:"Hiç hata yok – süper!",relearn:"Yanlış soruları tekrar çalış",home:"Genel bakış",good:"Geçme şansın çok yüksek",mid:"İyi gidiyorsun – çalışmaya devam",low:"Henüz yeterli değil – çalışmaya devam",provisional:"Tahmini – daha kesin sonuç için daha fazla soru cevapla.",yourCode:"Öğrenme kodun",codeHint:"Bu kodla her cihazda kaldığın yerden devam edersin. En iyisi ekran görüntüsü al.",copyLink:"Bağlantıyı paylaş",copied:"Kopyalandı",newProfile:"Başka profil / yeniden başla",confirmNew:"Yeni profil oluşturulsun mu? Mevcut ilerlemen öğrenme kodunla kayıtlı kalır.",saved:"İlerleme kaydedildi",offline:"Çevrimdışı – sonra kaydedilecek",homescreen:"İpucu: „Paylaş → Ana Ekrana Ekle“ ile sayfa bir uygulama gibi açılır.",close:"Kapat",stats:"İstatistik",session:"Bu çalışma",overall:"Toplam",privacy:"Sadece adın (isteğe bağlı) ve öğrenme durumun, öğrenme kodunla birlikte kaydedilir.",tapZoom:"Büyütmek için resme dokun",left:"kalan",relearned:"tekrar sonrası öğrenildi",save:"Kaydet",chartTitle:"Çalışma başına geçme şansı",ok:"Anladım",tapAnswer:"Bir cevaba dokun"},
+en:{lang:"Your language",state:"Your federal state",name:"Your name (optional)",namePh:"e.g. Ayşe",start:"Let's go",haveCode:"I already have a learning code",code:"Learning code",load:"Load",notFound:"This learning code was not found.",hello:"Hello",welcomeBack:"Welcome back",chance:"Chance of passing",expected:"Expected: {x} of 33 points",testInfo:"Test: 33 questions, pass with at least 17 correct",mastered:"known",weak:"wrong",unseen:"new",learn:"Start learning",cont:"Continue learning",practiceWrong:"Practise wrong questions",settings:"Settings",history:"Your progress",historyEmpty:"After your first session you will see your progress here.",days:"Learning days",streak:"Days in a row",total:"Answers total",end:"Finish",next:"Next",correct:"Correct",wrong:"Wrong",rate:"Score",pending:"coming back",rightMsg:"Correct!",wrongMsg:"Sorry, that's wrong.",wrongSub:"This question will come back in a few questions.",repeatTag:"Repeat",general:"General",question:"Question",germanNote:"In the test, all questions and answers are in German only.",translation:"Translation",done:"Session finished",allDone:"Great – you finished all questions in this round!",answered:"answered",wrongList:"Wrongly answered questions",noneWrong:"No mistakes – excellent!",relearn:"Learn wrong questions again",home:"Overview",good:"Very good chance",mid:"Good chance – keep practising",low:"Not safe yet – keep practising",provisional:"Preliminary – answer more questions for a precise estimate.",yourCode:"Your learning code",codeHint:"Use this code to continue on any device. Best take a screenshot.",copyLink:"Share link",copied:"Copied",newProfile:"Other profile / start over",confirmNew:"Create a new profile? Your current progress stays saved under your learning code.",saved:"Progress saved",offline:"Offline – will be saved later",homescreen:"Tip: “Share → Add to Home Screen” opens the page like an app.",close:"Close",stats:"Statistics",session:"This session",overall:"Overall",privacy:"Only your name (optional) and your learning progress are stored, linked to your learning code.",tapZoom:"Tap image to enlarge",left:"left",relearned:"learned after repeating",save:"Save",chartTitle:"Chance of passing per session",ok:"Got it",tapAnswer:"Tap an answer"},
+ar:{lang:"لغتك",state:"ولايتك",name:"اسمك (اختياري)",namePh:"مثال: أحمد",start:"لنبدأ",haveCode:"لدي رمز تعلّم بالفعل",code:"رمز التعلّم",load:"تحميل",notFound:"لم يتم العثور على رمز التعلّم هذا.",hello:"مرحباً",welcomeBack:"مرحباً بعودتك",chance:"فرصة النجاح",expected:"المتوقع: {x} من 33 نقطة",testInfo:"الاختبار: 33 سؤالاً، النجاح بـ 17 إجابة صحيحة على الأقل",mastered:"تعرفها",weak:"خاطئة",unseen:"جديدة",learn:"ابدأ التعلّم",cont:"تابع التعلّم",practiceWrong:"تدرّب على الأسئلة الخاطئة",settings:"الإعدادات",history:"تقدّمك",historyEmpty:"بعد أول جلسة تعلّم سترى تقدّمك هنا.",days:"أيام التعلّم",streak:"أيام متتالية",total:"مجموع الإجابات",end:"إنهاء",next:"التالي",correct:"صحيح",wrong:"خطأ",rate:"النسبة",pending:"سيتكرر",rightMsg:"صحيح!",wrongMsg:"للأسف خطأ.",wrongSub:"سيظهر هذا السؤال مرة أخرى بعد بضعة أسئلة.",repeatTag:"تكرار",general:"عام",question:"السؤال",germanNote:"في الاختبار تكون جميع الأسئلة والإجابات باللغة الألمانية فقط.",translation:"الترجمة",done:"انتهت جلسة التعلّم",allDone:"رائع – أنهيت جميع أسئلة هذه الجولة!",answered:"تمت الإجابة",wrongList:"الأسئلة التي أجبت عنها خطأً",noneWrong:"لا أخطاء – ممتاز!",relearn:"تعلّم الأسئلة الخاطئة مرة أخرى",home:"نظرة عامة",good:"فرصة جيدة جداً",mid:"فرصة جيدة – واصل التدرّب",low:"ليست آمنة بعد – واصل التدرّب",provisional:"تقديري – أجب عن مزيد من الأسئلة لتقدير أدق.",yourCode:"رمز التعلّم الخاص بك",codeHint:"بهذا الرمز تتابع التعلّم على أي جهاز. يُفضَّل أخذ لقطة شاشة.",copyLink:"مشاركة الرابط",copied:"تم النسخ",newProfile:"ملف آخر / البدء من جديد",confirmNew:"إنشاء ملف جديد؟ يبقى تقدّمك الحالي محفوظاً برمز التعلّم.",saved:"تم حفظ التقدّم",offline:"غير متصل – سيتم الحفظ لاحقاً",homescreen:"نصيحة: عبر «مشاركة ← إضافة إلى الشاشة الرئيسية» تُفتح الصفحة كتطبيق.",close:"إغلاق",stats:"الإحصائيات",session:"هذه الجلسة",overall:"الإجمالي",privacy:"يتم حفظ اسمك (اختياري) وتقدّمك في التعلّم فقط، مرتبطَين برمز التعلّم.",tapZoom:"اضغط على الصورة لتكبيرها",left:"متبقٍ",relearned:"تعلّمتها بعد التكرار",save:"حفظ",chartTitle:"فرصة النجاح لكل جلسة",ok:"فهمت",tapAnswer:"اختر إجابة"},
+ru:{lang:"Твой язык",state:"Твоя федеральная земля",name:"Твоё имя (необязательно)",namePh:"напр. Анна",start:"Начать",haveCode:"У меня уже есть код обучения",code:"Код обучения",load:"Загрузить",notFound:"Этот код обучения не найден.",hello:"Привет",welcomeBack:"С возвращением",chance:"Шанс сдать",expected:"Ожидается: {x} из 33 баллов",testInfo:"Тест: 33 вопроса, сдан при минимум 17 правильных ответах",mastered:"знаешь",weak:"неверно",unseen:"новые",learn:"Начать обучение",cont:"Продолжить обучение",practiceWrong:"Повторить ошибки",settings:"Настройки",history:"Твой прогресс",historyEmpty:"После первого занятия здесь появится твой прогресс.",days:"Дней обучения",streak:"Дней подряд",total:"Всего ответов",end:"Завершить",next:"Далее",correct:"Верно",wrong:"Неверно",rate:"Результат",pending:"повторится",rightMsg:"Верно!",wrongMsg:"К сожалению, неверно.",wrongSub:"Этот вопрос появится снова через несколько вопросов.",repeatTag:"Повтор",general:"Общие",question:"Вопрос",germanNote:"На экзамене все вопросы и ответы только на немецком языке.",translation:"Перевод",done:"Занятие завершено",allDone:"Отлично – ты прошёл все вопросы этого раунда!",answered:"отвечено",wrongList:"Вопросы с неверным ответом",noneWrong:"Без ошибок – отлично!",relearn:"Ещё раз выучить ошибки",home:"Обзор",good:"Очень хорошие шансы",mid:"Хорошие шансы – продолжай заниматься",low:"Пока ненадёжно – продолжай заниматься",provisional:"Предварительно – ответь на больше вопросов для точной оценки.",yourCode:"Твой код обучения",codeHint:"С этим кодом ты продолжишь на любом устройстве. Лучше сделай скриншот.",copyLink:"Поделиться ссылкой",copied:"Скопировано",newProfile:"Другой профиль / начать заново",confirmNew:"Создать новый профиль? Текущий прогресс останется сохранён под твоим кодом.",saved:"Прогресс сохранён",offline:"Офлайн – сохраним позже",homescreen:"Совет: «Поделиться → На экран „Домой“» открывает страницу как приложение.",close:"Закрыть",stats:"Статистика",session:"Это занятие",overall:"Всего",privacy:"Сохраняются только твоё имя (необязательно) и прогресс, связанные с кодом обучения.",tapZoom:"Нажми на картинку, чтобы увеличить",left:"осталось",relearned:"выучено после повтора",save:"Сохранить",chartTitle:"Шанс сдать по занятиям",ok:"Понятно",tapAnswer:"Выбери ответ"},
+uk:{lang:"Твоя мова",state:"Твоя федеральна земля",name:"Твоє ім'я (необов'язково)",namePh:"напр. Олена",start:"Почати",haveCode:"У мене вже є код навчання",code:"Код навчання",load:"Завантажити",notFound:"Цей код навчання не знайдено.",hello:"Привіт",welcomeBack:"З поверненням",chance:"Шанс скласти",expected:"Очікується: {x} з 33 балів",testInfo:"Тест: 33 питання, складено при щонайменше 17 правильних відповідях",mastered:"знаєш",weak:"неправильно",unseen:"нові",learn:"Почати навчання",cont:"Продовжити навчання",practiceWrong:"Повторити помилки",settings:"Налаштування",history:"Твій прогрес",historyEmpty:"Після першого заняття тут з'явиться твій прогрес.",days:"Днів навчання",streak:"Днів поспіль",total:"Усього відповідей",end:"Завершити",next:"Далі",correct:"Правильно",wrong:"Неправильно",rate:"Результат",pending:"повториться",rightMsg:"Правильно!",wrongMsg:"На жаль, неправильно.",wrongSub:"Це питання з'явиться знову через кілька питань.",repeatTag:"Повтор",general:"Загальні",question:"Питання",germanNote:"На іспиті всі питання та відповіді лише німецькою мовою.",translation:"Переклад",done:"Заняття завершено",allDone:"Чудово – ти пройшов усі питання цього раунду!",answered:"відповідей",wrongList:"Питання з неправильною відповіддю",noneWrong:"Без помилок – чудово!",relearn:"Ще раз вивчити помилки",home:"Огляд",good:"Дуже добрі шанси",mid:"Добрі шанси – продовжуй вчитися",low:"Ще ненадійно – продовжуй вчитися",provisional:"Попередньо – дай більше відповідей для точної оцінки.",yourCode:"Твій код навчання",codeHint:"З цим кодом ти продовжиш на будь-якому пристрої. Краще зроби скриншот.",copyLink:"Поділитися посиланням",copied:"Скопійовано",newProfile:"Інший профіль / почати знову",confirmNew:"Створити новий профіль? Поточний прогрес залишиться збереженим під твоїм кодом.",saved:"Прогрес збережено",offline:"Офлайн – збережемо пізніше",homescreen:"Порада: «Поділитися → На початковий екран» відкриває сторінку як застосунок.",close:"Закрити",stats:"Статистика",session:"Це заняття",overall:"Загалом",privacy:"Зберігаються лише твоє ім'я (необов'язково) і прогрес, пов'язані з кодом навчання.",tapZoom:"Торкнися зображення, щоб збільшити",left:"залишилось",relearned:"вивчено після повтору",save:"Зберегти",chartTitle:"Шанс скласти за заняттями",ok:"Зрозуміло",tapAnswer:"Вибери відповідь"},
+fr:{lang:"Ta langue",state:"Ton Land",name:"Ton prénom (facultatif)",namePh:"p. ex. Amina",start:"C'est parti",haveCode:"J'ai déjà un code d'apprentissage",code:"Code d'apprentissage",load:"Charger",notFound:"Ce code d'apprentissage est introuvable.",hello:"Bonjour",welcomeBack:"Bon retour",chance:"Chance de réussite",expected:"Prévu : {x} points sur 33",testInfo:"Test : 33 questions, réussi avec au moins 17 bonnes réponses",mastered:"sues",weak:"fausses",unseen:"nouvelles",learn:"Commencer",cont:"Continuer",practiceWrong:"Revoir les erreurs",settings:"Réglages",history:"Ta progression",historyEmpty:"Après ta première séance, ta progression s'affichera ici.",days:"Jours d'étude",streak:"Jours d'affilée",total:"Réponses au total",end:"Terminer",next:"Suivant",correct:"Juste",wrong:"Faux",rate:"Taux",pending:"reviendra",rightMsg:"Juste !",wrongMsg:"Dommage, c'est faux.",wrongSub:"Cette question reviendra dans quelques questions.",repeatTag:"Révision",general:"Général",question:"Question",germanNote:"Au test, toutes les questions et réponses sont uniquement en allemand.",translation:"Traduction",done:"Séance terminée",allDone:"Super – tu as terminé toutes les questions de ce tour !",answered:"répondues",wrongList:"Questions mal répondues",noneWrong:"Aucune erreur – bravo !",relearn:"Réapprendre les questions fausses",home:"Aperçu",good:"Très bonnes chances",mid:"Bonnes chances – continue à t'entraîner",low:"Pas encore sûr – continue à t'entraîner",provisional:"Provisoire – réponds à plus de questions pour une estimation précise.",yourCode:"Ton code d'apprentissage",codeHint:"Avec ce code, tu continues sur n'importe quel appareil. Fais de préférence une capture d'écran.",copyLink:"Partager le lien",copied:"Copié",newProfile:"Autre profil / recommencer",confirmNew:"Créer un nouveau profil ? Ta progression actuelle reste enregistrée avec ton code.",saved:"Progression enregistrée",offline:"Hors ligne – sera enregistré plus tard",homescreen:"Astuce : « Partager → Sur l'écran d'accueil » ouvre la page comme une app.",close:"Fermer",stats:"Statistiques",session:"Cette séance",overall:"Au total",privacy:"Seuls ton prénom (facultatif) et ta progression sont enregistrés, liés à ton code.",tapZoom:"Touche l'image pour l'agrandir",left:"restantes",relearned:"apprises après révision",save:"Enregistrer",chartTitle:"Chance de réussite par séance",ok:"Compris",tapAnswer:"Touche une réponse"},
+hi:{lang:"आपकी भाषा",state:"आपका राज्य (Bundesland)",name:"आपका नाम (वैकल्पिक)",namePh:"जैसे: प्रिया",start:"शुरू करें",haveCode:"मेरे पास पहले से लर्निंग कोड है",code:"लर्निंग कोड",load:"लोड करें",notFound:"यह लर्निंग कोड नहीं मिला।",hello:"नमस्ते",welcomeBack:"फिर से स्वागत है",chance:"पास होने की संभावना",expected:"अनुमान: 33 में से {x} अंक",testInfo:"परीक्षा: 33 प्रश्न, कम से कम 17 सही उत्तरों पर पास",mastered:"आते हैं",weak:"गलत",unseen:"नए",learn:"सीखना शुरू करें",cont:"सीखना जारी रखें",practiceWrong:"गलत प्रश्नों का अभ्यास",settings:"सेटिंग्स",history:"आपकी प्रगति",historyEmpty:"पहले सत्र के बाद आपकी प्रगति यहाँ दिखेगी।",days:"सीखने के दिन",streak:"लगातार दिन",total:"कुल उत्तर",end:"समाप्त करें",next:"आगे",correct:"सही",wrong:"गलत",rate:"सफलता दर",pending:"फिर आएँगे",rightMsg:"सही!",wrongMsg:"माफ़ करें, गलत।",wrongSub:"यह प्रश्न कुछ प्रश्नों के बाद फिर आएगा।",repeatTag:"दोहराव",general:"सामान्य",question:"प्रश्न",germanNote:"परीक्षा में सभी प्रश्न और उत्तर केवल जर्मन भाषा में होते हैं।",translation:"अनुवाद",done:"सत्र समाप्त",allDone:"बहुत बढ़िया – आपने इस दौर के सभी प्रश्न पूरे कर लिए!",answered:"उत्तर दिए",wrongList:"गलत उत्तर वाले प्रश्न",noneWrong:"कोई गलती नहीं – शानदार!",relearn:"गलत प्रश्न फिर से सीखें",home:"अवलोकन",good:"बहुत अच्छी संभावना",mid:"अच्छी संभावना – अभ्यास जारी रखें",low:"अभी पक्का नहीं – अभ्यास जारी रखें",provisional:"अनुमानित – सटीक अनुमान के लिए और प्रश्नों के उत्तर दें।",yourCode:"आपका लर्निंग कोड",codeHint:"इस कोड से आप किसी भी डिवाइस पर आगे सीख सकते हैं। बेहतर है स्क्रीनशॉट ले लें।",copyLink:"लिंक शेयर करें",copied:"कॉपी हो गया",newProfile:"दूसरी प्रोफ़ाइल / फिर से शुरू",confirmNew:"नई प्रोफ़ाइल बनाएँ? आपकी मौजूदा प्रगति आपके लर्निंग कोड के साथ सुरक्षित रहेगी।",saved:"प्रगति सहेजी गई",offline:"ऑफ़लाइन – बाद में सहेजा जाएगा",homescreen:"सुझाव: „शेयर → होम स्क्रीन में जोड़ें“ से पेज ऐप की तरह खुलता है।",close:"बंद करें",stats:"आँकड़े",session:"यह सत्र",overall:"कुल",privacy:"केवल आपका नाम (वैकल्पिक) और आपकी प्रगति आपके लर्निंग कोड से जुड़ी सहेजी जाती है।",tapZoom:"बड़ा करने के लिए चित्र पर टैप करें",left:"बाकी",relearned:"दोहराने के बाद सीखे",save:"सहेजें",chartTitle:"हर सत्र में पास होने की संभावना",ok:"समझ गया",tapAnswer:"एक उत्तर चुनें"}
+};
+
+/* ================= Zustand ================= */
+let FRAGEN = [], BYID = {}, TR = {}, TR_LANG = "de";
+let P = null;          // Profil (Lernstand)
+let S = null;          // laufende Lerneinheit
+let uiLang = "de";     // Sprache vor dem Anlegen eines Profils
+let syncState = "";    // "", "ok", "off"
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L = () => (P ? P.lang : uiLang);
+function t(k, v){ let s = (I18N[L()] && I18N[L()][k]) || I18N.de[k] || k; if (v) for (const x in v) s = s.replace("{"+x+"}", v[x]); return s; }
+const isRTL = l => l === "ar";
+const now = () => Math.floor(Date.now()/1000);
+const randInt = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sortIds(ids){ return ids.slice().sort((a,b)=>{ const sa=a.includes("-"), sb=b.includes("-"); if(sa!==sb) return sa?1:-1; if(!sa) return +a - +b; const [la,na]=a.split("-"),[lb,nb]=b.split("-"); return la===lb ? +na - +nb : la.localeCompare(lb); }); }
+
+/* ================= Speicher ================= */
+function readLocal(){ try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
+function saveLocal(){ if (!P) return; P.upd = now(); try { localStorage.setItem(STORE, JSON.stringify(P)); } catch(e){} }
+function newCode(){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = new Uint8Array(8); crypto.getRandomValues(r);
+  return Array.from(r, x => A[x % 32]).join("");
+}
+const fmtCode = c => c ? c.slice(0,4) + "-" + c.slice(4) : "";
+const cleanCode = s => String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+
+async function rpc(fn, body, keepalive){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", keepalive: !!keepalive,
+    headers:{apikey:SB_KEY, "Content-Type":"application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(await r.text());
+  const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+}
+let syncTimer = null;
+function scheduleSync(ms=4000){ clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms); }
+async function syncNow(keepalive){
+  clearTimeout(syncTimer); if (!P || !P.code) return;
+  const daten = Object.assign({}, P); delete daten.code;
+  try { await rpc("ebt_speichern", {lerncode:P.code, lname:P.name||"", ldaten:daten}, keepalive); syncState = "ok"; }
+  catch(e){ syncState = "off"; }
+  const el = $("#sync"); if (el) el.textContent = syncText();
+}
+const syncText = () => syncState === "ok" ? "☁︎ " + t("saved") : syncState === "off" ? "⚠︎ " + t("offline") : "";
+function mergeProfiles(a, b){ // a = lokal, b = Server
+  if (!a) return b; if (!b) return a;
+  const m = Object.assign({}, (b.upd||0) > (a.upd||0) ? b : a);
+  m.st = {};
+  for (const id of new Set([...Object.keys(a.st||{}), ...Object.keys(b.st||{})])){
+    const x = (a.st||{})[id], y = (b.st||{})[id];
+    if (!x) m.st[id] = y; else if (!y) m.st[id] = x;
+    else { const nx = x[0]+x[1], ny = y[0]+y[1]; m.st[id] = nx > ny ? x : ny > nx ? y : (x[4] >= y[4] ? x : y); }
+  }
+  const seen = new Map(); for (const s of [...(a.sess||[]), ...(b.sess||[])]) seen.set(s.d, s);
+  m.sess = [...seen.values()].sort((x,y)=>x.d-y.d).slice(-300);
+  m.act = a.act || null; m.code = a.code || b.code;
+  return m;
+}
+async function pullServer(){
+  if (!P || !P.code) return false;
+  try {
+    const r = await rpc("ebt_laden", {lerncode:P.code});
+    syncState = "ok";
+    if (r && r.daten){
+      const before = JSON.stringify([P.st, P.sess, P.name, P.lang, P.land]);
+      const srv = Object.assign({}, r.daten, {code:P.code, name: r.name || r.daten.name || ""});
+      P = mergeProfiles(P, srv); saveLocal();
+      return before !== JSON.stringify([P.st, P.sess, P.name, P.lang, P.land]);
+    } else { syncNow(); }
+  } catch(e){ syncState = "off"; }
+  return false;
+}
+
+/* ================= Daten ================= */
+async function loadData(){
+  const r = await fetch("data/fragen.json"); const j = await r.json();
+  FRAGEN = j.fragen; BYID = {}; for (const q of FRAGEN) BYID[q.n] = q;
+}
+async function loadLang(l){
+  if (l === "de"){ TR = {}; TR_LANG = "de"; return; }
+  if (TR_LANG === l) return;
+  try { const r = await fetch(`data/${l}.json`); TR = await r.json(); TR_LANG = l; } catch(e){ TR = {}; TR_LANG = "de"; }
+}
+function poolIds(){ return FRAGEN.filter(q => !q.l || q.l === P.land).map(q => q.n); }
+function overview(){
+  const ids = poolIds(); let ok=0, bad=0, neu=0;
+  for (const id of ids){ const s = P.st[id]; if (!s) neu++; else if (s[2]) ok++; else bad++; }
+  return {ok, bad, neu, total: ids.length};
+}
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function passChance(){
+  const ids = poolIds(); let fs=0, fc=0;
+  for (const id of ids){ const s = P.st[id]; if (s){ fs++; fc += s[3]; } }
+  const pu = (fc + 0.25*20) / (fs + 20);                       // geschätzte Trefferquote bei neuen Fragen
+  const pOf = id => { const s = P.st[id]; if (!s) return pu; const base = (s[0]+1)/(s[0]+s[1]+2); return 0.5*base + 0.5*(s[2] ? 0.95 : 0.3); };
+  const G = ids.filter(id => !id.includes("-")).map(pOf), Lp = ids.filter(id => id.includes("-")).map(pOf);
+  const mean = a => a.reduce((x,y)=>x+y,0) / (a.length||1);
+  const exp = 30*mean(G) + 3*mean(Lp);
+  const rnd = mulberry32(20251); const sims = 4000; let pass = 0;
+  const g = G.slice(), l = Lp.slice();
+  for (let k=0;k<sims;k++){
+    let sum = 0;
+    for (let i=0;i<30;i++){ const j = i + Math.floor(rnd()*(g.length-i)); const tmp=g[i]; g[i]=g[j]; g[j]=tmp; if (rnd() < g[i]) sum++; }
+    for (let i=0;i<3;i++){ const j = i + Math.floor(rnd()*(l.length-i)); const tmp=l[i]; l[i]=l[j]; l[j]=tmp; if (rnd() < l[i]) sum++; }
+    if (sum >= 17) pass++;
+  }
+  return {prob: pass/sims, exp, seen: fs};
+}
+function statusOf(p){
+  if (p >= .9) return {cls:"st-good", ic:"✓", txt:t("good")};
+  if (p >= .6) return {cls:"st-mid", ic:"!", txt:t("mid")};
+  return {cls:"st-low", ic:"✕", txt:t("low")};
+}
+function dayKey(sec){ const d = new Date(sec*1000); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function learnDays(){
+  const days = new Set((P.sess||[]).map(s => dayKey(s.d)));
+  let streak = 0; const d = new Date();
+  if (!days.has(dayKey(now()))) d.setDate(d.getDate()-1);
+  while (days.has(dayKey(Math.floor(d.getTime()/1000)))) { streak++; d.setDate(d.getDate()-1); }
+  return {days: days.size, streak};
+}
+function totalAnswers(){ let n=0; for (const id in P.st) n += P.st[id][0] + P.st[id][1]; return n; }
+
+/* ================= Bausteine (HTML) ================= */
+function chanceBlock(ch){
+  const st = statusOf(ch.prob), few = ch.seen < 10;
+  return `<div class="hero"><div class="kicker">${esc(t("chance"))}</div><div class="row2">
+      <div class="num">${few ? "–" : Math.round(ch.prob*100) + "<small> %</small>"}</div>
+      ${few ? "" : `<span class="status ${st.cls}"><i>${st.ic}</i>${esc(st.txt)}</span>`}</div></div>
+    <p class="small muted" style="margin-top:8px">${few ? "" : esc(t("expected",{x:ch.exp.toFixed(1).replace(".", L()==="en"||L()==="hi"?".":",")})) + " · "}${esc(t("testInfo"))}</p>
+    ${ch.seen < 40 ? `<p class="small muted" style="margin-top:4px">${esc(t("provisional"))}</p>` : ""}`;
+}
+function progressBlock(o){
+  const w = x => (x/o.total*100).toFixed(2)+"%";
+  return `<div class="seg" role="img" aria-label="${o.ok} ${esc(t("mastered"))}, ${o.bad} ${esc(t("weak"))}, ${o.neu} ${esc(t("unseen"))}">
+      ${o.ok?`<span style="width:${w(o.ok)};background:var(--ok)"></span>`:""}${o.bad?`<span style="width:${w(o.bad)};background:var(--bad)"></span>`:""}${o.neu?`<span style="width:${w(o.neu)};background:var(--stone)"></span>`:""}</div>
+    <div class="legend"><span><i class="dot" style="background:var(--ok)"></i><b>${o.ok}</b> ${esc(t("mastered"))}</span>
+      <span><i class="dot" style="background:var(--bad)"></i><b>${o.bad}</b> ${esc(t("weak"))}</span>
+      <span><i class="dot" style="background:var(--stone)"></i><b>${o.neu}</b> ${esc(t("unseen"))}</span>
+      <span class="muted">/ ${o.total}</span></div>`;
+}
+function chartBlock(){
+  const last = (P.sess||[]).slice(-12);
+  if (!last.length) return `<p class="small muted">${esc(t("historyEmpty"))}</p>`;
+  const W=320,H=140,pl=30,pr=8,pt=20,pb=22, iw=W-pl-pr, ih=H-pt-pb, n=last.length, slot=iw/n, bw=Math.min(24, slot*0.62);
+  const y = v => pt + ih*(1 - v/100);
+  let g = "";
+  for (const v of [0,50,100]) g += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#D6D5CD" stroke-width="1"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#6b6b70">${v}%</text>`;
+  last.forEach((s,i) => {
+    const x = pl + slot*i + (slot-bw)/2, h = Math.max(2, ih*s.p/100), top = pt+ih-h, r = Math.min(4, h/2);
+    g += `<path d="M${x},${pt+ih} V${top+r} Q${x},${top} ${x+r},${top} H${x+bw-r} Q${x+bw},${top} ${x+bw},${top+r} V${pt+ih} Z" fill="#46465B"/>`;
+    if (i === n-1) g += `<text x="${x+bw/2}" y="${top-5}" text-anchor="middle" font-size="11" font-weight="600" fill="#2f2f3d">${s.p}%</text>`;
+    g += `<rect class="hit" data-i="${i}" x="${pl+slot*i}" y="${pt}" width="${slot}" height="${ih}" fill="transparent"/>`;
+  });
+  const dl = s => new Date(s.d*1000).toLocaleDateString(L()==="de"?"de-DE":L(), {day:"numeric", month:"short"});
+  g += `<text x="${pl}" y="${H-4}" font-size="10" fill="#6b6b70">${esc(dl(last[0]))}</text>`;
+  if (n > 1) g += `<text x="${W-pr}" y="${H-4}" text-anchor="end" font-size="10" fill="#6b6b70">${esc(dl(last[n-1]))}</text>`;
+  return `<div class="chart" data-chart><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chartTitle"))}">${g}</svg><div class="tip"></div></div>
+    <p class="small muted" style="margin-top:4px">${esc(t("chartTitle"))}</p>`;
+}
+function wireChart(root){
+  const box = root.querySelector("[data-chart]"); if (!box) return;
+  const tip = box.querySelector(".tip"), svg = box.querySelector("svg"), last = (P.sess||[]).slice(-12);
+  const show = e => {
+    const i = +e.target.dataset.i, s = last[i]; if (!s) return;
+    const r = e.target.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const d = new Date(s.d*1000).toLocaleString(L()==="de"?"de-DE":L(), {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+    tip.innerHTML = `<b>${esc(d)}</b><br>${s.n} ${esc(t("answered"))} · ${esc(t("rate"))} ${s.n?Math.round(s.r/s.n*100):0}%<br>${esc(t("chance"))}: ${s.p}%`;
+    let left = r.left - b.left + r.width/2; left = Math.max(70, Math.min(b.width-70, left));
+    tip.style.left = left+"px"; tip.style.top = "0px"; tip.classList.add("on");
+  };
+  svg.querySelectorAll(".hit").forEach(h => { h.addEventListener("pointerenter", show); h.addEventListener("pointerdown", show); h.addEventListener("pointerleave", () => tip.classList.remove("on")); });
+}
+function langButtons(cur){ return `<div class="langs">${LANGS.map(l => `<button class="lang ${l.id===cur?"on":""}" data-lang="${l.id}" lang="${l.id}" ${isRTL(l.id)?'dir="rtl"':""}>${esc(l.name)}</button>`).join("")}</div>`; }
+function landSelect(cur, id){ return `<select class="field" id="${id}">${cur?"":`<option value="" selected>— ${esc(t("state"))} —</option>`}${Object.entries(LAENDER).map(([k,v]) => `<option value="${k}" ${k===cur?"selected":""}>${esc(v)}</option>`).join("")}</select>`; }
+const footer = () => `<p class="foot">Fragen: Gesamtfragenkatalog des BAMF zum Test „Leben in Deutschland“, Stand 07.05.2025.<br>Übersetzungen: lebenindeutschland.org (<a href="data/LIZENZ-uebersetzungen.txt">MIT-Lizenz</a>). Inoffizielle Lernhilfe, ohne Gewähr.<br><a href="/" target="_top">Utaz</a></p>`;
+
+/* ================= Bildschirm: Willkommen ================= */
+function renderWelcome(err){
+  document.documentElement.lang = uiLang;
+  app.innerHTML = `<div class="wrap stack">
+    <div><div class="kicker">Leben in Deutschland</div><h1 style="font-size:32px;line-height:1.05;margin-top:4px">Einbürgerungstest</h1>
+      <p class="muted" style="margin-top:6px">${uiLang==="de"?"Lernen mit Übersetzung in deine Sprache.":esc(t("germanNote"))}</p></div>
+    <div class="card"><div class="label">${esc(t("lang"))}</div>${langButtons(uiLang)}</div>
+    <div class="card"><div class="label">${esc(t("state"))}</div>${landSelect("","w-land")}</div>
+    <div class="card"><div class="label">${esc(t("name"))}</div><input class="field" id="w-name" maxlength="40" autocomplete="given-name" placeholder="${esc(t("namePh"))}"></div>
+    <button class="btn" id="w-start">${esc(t("start"))} →</button>
+    <div class="card"><button class="linkbtn" id="w-have">${esc(t("haveCode"))}</button>
+      <div id="w-codebox" class="${err?"":"hidden"}" style="margin-top:8px">
+        <div class="row"><input class="field" id="w-code" placeholder="ABCD-EFGH" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"><button class="btn sec" style="width:auto" id="w-load">${esc(t("load"))}</button></div>
+        <p class="err" id="w-err" style="margin-top:6px">${err?esc(err):""}</p></div></div>
+    ${footer()}</div>`;
+  app.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { uiLang = b.dataset.lang; const land=$("#w-land").value, nm=$("#w-name").value; renderWelcome(); $("#w-land").value=land; $("#w-name").value=nm; });
+  $("#w-have").onclick = () => $("#w-codebox").classList.toggle("hidden");
+  $("#w-load").onclick = () => restoreByCode($("#w-code").value);
+  $("#w-code").onkeydown = e => { if (e.key === "Enter") restoreByCode($("#w-code").value); };
+  $("#w-land").onchange = e => e.target.classList.remove("need");
+  $("#w-start").onclick = async () => {
+    if (!$("#w-land").value){ const l=$("#w-land"); l.classList.add("need"); l.scrollIntoView({block:"center",behavior:"smooth"}); l.focus(); return; }
+    P = {v:1, code:newCode(), name:$("#w-name").value.trim().slice(0,40), lang:uiLang, land:$("#w-land").value, tr:true, st:{}, sess:[], act:null, created:now(), upd:now()};
+    saveLocal(); await loadLang(P.lang); syncNow(); showCodeSheet(true);
+  };
+}
+async function restoreByCode(raw){
+  const code = cleanCode(raw);
+  const err = $("#w-err"); if (err) err.textContent = "…";
+  if (!/^[A-Z2-9]{8}$/.test(code)){ if (err) err.textContent = t("notFound"); return; }
+  try {
+    const r = await rpc("ebt_laden", {lerncode:code});
+    if (!r || !r.daten){ if (err) err.textContent = t("notFound"); return; }
+    const local = readLocal();
+    const srv = Object.assign({}, r.daten, {code, name: r.name || r.daten.name || ""});
+    P = (local && local.code === code) ? mergeProfiles(local, srv) : srv;
+    P.st = P.st || {}; P.sess = P.sess || []; P.lang = P.lang || uiLang; P.land = P.land || "HE"; if (P.tr === undefined) P.tr = true;
+    syncState = "ok"; saveLocal(); await loadLang(P.lang); renderHome();
+  } catch(e){ if (err) err.textContent = t("offline"); }
+}
+
+/* ================= Bildschirm: Übersicht ================= */
+function renderHome(){
+  document.documentElement.lang = P.lang;
+  finalizeOpenSession();
+  const o = overview(), ch = passChance(), ld = learnDays(), hasSess = (P.sess||[]).length > 0;
+  const greet = hasSess ? t("welcomeBack") : t("hello");
+  app.innerHTML = `<div class="wrap stack">
+    <div class="top"><div style="min-width:0"><div class="kicker">Einbürgerungstest · ${esc(LAENDER[P.land])}</div>
+      <h1 dir="auto">${esc(greet)}${P.name?", "+esc(P.name):""}!</h1></div>
+      <button class="iconbtn" id="h-set" aria-label="${esc(t("settings"))}">⚙︎</button></div>
+    <div class="card">${chanceBlock(ch)}</div>
+    <div class="card">${progressBlock(o)}</div>
+    <button class="btn" id="h-learn">${esc(hasSess ? t("cont") : t("learn"))} →</button>
+    <button class="btn sec" id="h-weak" ${o.bad?"":"disabled"}>${esc(t("practiceWrong"))} (${o.bad})</button>
+    <div class="card"><div class="sec-title" style="margin-top:0">${esc(t("history"))}</div>
+      <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${ld.days}</b><span>${esc(t("days"))}</span></div>
+        <div class="kpi"><b>${ld.streak}</b><span>${esc(t("streak"))}</span></div>
+        <div class="kpi"><b>${totalAnswers()}</b><span>${esc(t("total"))}</span></div></div>
+      ${chartBlock()}</div>
+    <p class="small muted" style="display:flex;gap:6px">ℹ︎ <span>${P.lang!=="de"?esc(I18N.de.germanNote)+"<br>":""}<span dir="auto">${esc(t("germanNote"))}</span></span></p>
+    <p class="sync" id="sync">${syncText()}</p>
+    ${footer()}</div>`;
+  wireChart(app);
+  $("#h-set").onclick = showSettings;
+  $("#h-learn").onclick = () => startSession("all");
+  $("#h-weak").onclick = () => startSession("weak");
+}
+
+/* ================= Lerncode / Einstellungen ================= */
+function sheet(html, onClose){
+  const bg = document.createElement("div"); bg.className = "sheet-bg";
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); onClose && onClose(); };
+  bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  bg.querySelectorAll("[data-close]").forEach(b => b.onclick = close);
+  return {el: bg, close};
+}
+function shareLink(btn){
+  const url = location.origin + location.pathname + "#lerncode=" + P.code;
+  if (navigator.share){ navigator.share({title:"Einbürgerungstest", text: t("yourCode")+": "+fmtCode(P.code), url}).catch(()=>{}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { btn.textContent = "✓ " + t("copied"); }).catch(() => prompt(t("copyLink"), url));
+}
+function showCodeSheet(first){
+  const s = sheet(`<h2>${esc(t("yourCode"))}</h2><div class="codebox">${fmtCode(P.code)}</div>
+    <p class="muted" style="margin:10px 0 14px" dir="auto">${esc(t("codeHint"))}</p>
+    <div class="stack"><button class="btn sec" id="c-share">${esc(t("copyLink"))}</button>
+    <button class="btn" data-close>${esc(t("ok"))}</button></div>
+    <p class="small muted" style="margin-top:12px" dir="auto">${esc(t("homescreen"))}</p>`, () => { if (first) renderHome(); });
+  s.el.querySelector("#c-share").onclick = e => shareLink(e.currentTarget);
+}
+function showSettings(){
+  const s = sheet(`<h2>${esc(t("settings"))}</h2>
+    <div class="stack">
+      <div><div class="label">${esc(t("lang"))}</div>${langButtons(P.lang)}</div>
+      <div><div class="label">${esc(t("state"))}</div>${landSelect(P.land,"s-land")}</div>
+      <div><div class="label">${esc(t("name"))}</div><input class="field" id="s-name" maxlength="40" value="${esc(P.name||"")}" placeholder="${esc(t("namePh"))}"></div>
+      <div><div class="label">${esc(t("yourCode"))}</div><div class="codebox" style="font-size:22px;padding:10px">${fmtCode(P.code)}</div>
+        <p class="small muted" style="margin-top:6px" dir="auto">${esc(t("codeHint"))}</p></div>
+      <button class="btn sec" id="s-share">${esc(t("copyLink"))}</button>
+      <button class="btn" id="s-save">${esc(t("save"))}</button>
+      <p class="small muted" dir="auto">${esc(t("homescreen"))}</p>
+      <p class="small muted" dir="auto">${esc(t("privacy"))}</p>
+      <button class="btn ghost" id="s-new">${esc(t("newProfile"))}</button>
+    </div>`);
+  let lang = P.lang;
+  s.el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; s.el.querySelectorAll("[data-lang]").forEach(x => x.classList.toggle("on", x === b)); });
+  s.el.querySelector("#s-share").onclick = e => shareLink(e.currentTarget);
+  s.el.querySelector("#s-save").onclick = async () => {
+    P.lang = lang; P.land = s.el.querySelector("#s-land").value; P.name = s.el.querySelector("#s-name").value.trim().slice(0,40);
+    saveLocal(); await loadLang(P.lang); syncNow(); s.close(); renderHome();
+  };
+  s.el.querySelector("#s-new").onclick = () => {
+    if (!confirm(t("confirmNew"))) return;
+    syncNow(); uiLang = P.lang; P = null; try { localStorage.removeItem(STORE); } catch(e){}
+    s.close(); renderWelcome();
+  };
+}
+
+/* ================= Lerneinheit ================= */
+function startSession(mode, list){
+  let ids;
+  if (mode === "list") ids = shuffle(list.slice());
+  else if (mode === "weak") ids = shuffle(poolIds().filter(id => P.st[id] && !P.st[id][2]));
+  else {
+    const pool = poolIds(), fresh = [], known = [];
+    for (const id of pool){ const s = P.st[id]; if (s && s[2]) known.push(id); else fresh.push(id); }
+    known.sort((a,b) => P.st[a][4] - P.st[b][4]);          // richtig Beantwortetes erst später, Ältestes zuerst
+    ids = shuffle(fresh).concat(known);
+  }
+  if (!ids.length) return renderHome();
+  S = {mode, queue: ids, pending: [], k:0, r:0, w:0, wrongSet: new Set(), relearned:0, cur:null, rep:false, answered:false, start: now(), total: ids.length};
+  renderLearnFrame(); nextQuestion();
+}
+function renderLearnFrame(){
+  const showTr = P.lang !== "de";
+  app.innerHTML = `<div class="learn">
+    <header class="lbar">
+      <button class="endbtn" id="l-end">✕ ${esc(t("end"))}</button>
+      <button class="mini" id="l-mini" aria-label="${esc(t("stats"))}"></button>
+      ${showTr ? `<button class="trbtn" id="l-tr" aria-pressed="${P.tr}" title="${esc(t("translation"))}">${LANGS.find(l=>l.id===P.lang).id.toUpperCase()}</button>` : ""}
+    </header>
+    <div class="prog"><i id="l-prog" style="width:0"></i></div>
+    <div class="lgrid">
+      <div class="lmain">
+        <main class="lscroll" id="l-scroll"><div class="qcard" id="l-q"></div></main>
+        <footer class="lfoot"><button class="btn" id="l-next" disabled>${esc(t("tapAnswer"))}</button></footer>
+      </div>
+      <aside class="side" id="l-side"></aside>
+    </div></div>`;
+  $("#l-end").onclick = () => finishSession(false);
+  $("#l-mini").onclick = () => { if (window.innerWidth < 980) sheet(`<h2>${esc(t("stats"))}</h2>${statsPanel()}<button class="btn" style="margin-top:14px" data-close>${esc(t("close"))}</button>`); };
+  $("#l-next").onclick = () => { if (S.answered) nextQuestion(); };
+  if ($("#l-tr")) $("#l-tr").onclick = () => { P.tr = !P.tr; saveLocal(); $("#l-tr").setAttribute("aria-pressed", P.tr); renderQuestion(true); };
+}
+function updateLearnStats(){
+  const remaining = S.queue.length + S.pending.length;
+  $("#l-mini").innerHTML = `<span class="chip ok">✓ ${S.r}</span><span class="chip bad">✕ ${S.w}</span>${S.pending.length?`<span class="chip rep">↻ ${S.pending.length}</span>`:""}<span class="chip pct">${S.k ? Math.round(S.r/S.k*100) : 0}%</span>`;
+  const done = S.k, prog = done / Math.max(1, done + remaining + (S.answered ? 0 : 1));
+  $("#l-prog").style.width = (prog*100).toFixed(1) + "%";
+  if (window.innerWidth >= 980) $("#l-side").innerHTML = statsPanel();
+}
+function statsPanel(){
+  const o = overview(), ch = passChance(), rem = S ? S.queue.length + S.pending.length : 0;
+  return `<div class="sec-title" style="margin-top:0">${esc(t("session"))}</div>
+    <div class="statgrid">
+      <div class="stat"><b>${S.k}</b><span>${esc(t("answered"))}</span></div>
+      <div class="stat"><b>${S.k ? Math.round(S.r/S.k*100) : 0}%</b><span>${esc(t("rate"))}</span></div>
+      <div class="stat ok"><b>${S.r}</b><span>${esc(t("correct"))}</span></div>
+      <div class="stat bad"><b>${S.w}</b><span>${esc(t("wrong"))}</span></div>
+      <div class="stat"><b>${S.pending.length}</b><span>↻ ${esc(t("pending"))}</span></div>
+      <div class="stat"><b>${rem}</b><span>${esc(t("left"))}</span></div>
+    </div>
+    ${S.relearned ? `<p class="small" style="margin-top:8px;color:var(--ok)">✓ ${S.relearned} ${esc(t("relearned"))}</p>` : ""}
+    <div class="sec-title">${esc(t("overall"))}</div>
+    <div class="card" style="background:#fff">${chanceBlock(ch)}</div>
+    <div style="margin-top:10px">${progressBlock(o)}</div>`;
+}
+function nextQuestion(){
+  const due = S.pending.filter(p => p.due <= S.k).sort((a,b) => a.due - b.due)[0];
+  let id = null, rep = false;
+  if (due){ id = due.id; rep = true; }
+  else if (S.queue.length) id = S.queue.shift();
+  else if (S.pending.length){ S.pending.sort((a,b) => a.due - b.due); id = S.pending[0].id; rep = true; }
+  else return finishSession(true);
+  if (rep) S.pending = S.pending.filter(p => p.id !== id);
+  S.cur = id; S.rep = rep; S.answered = false; S.choice = null;
+  renderQuestion();
+  $("#l-scroll").scrollTop = 0;
+}
+function renderQuestion(keep){
+  const q = BYID[S.cur], tr = (P.lang !== "de" && P.tr) ? TR[q.n] : null, rtl = isRTL(P.lang);
+  const trAttr = `lang="${P.lang}" dir="${rtl?"rtl":"ltr"}"`;
+  const meta = `${esc(t("question"))} ${esc(q.n)} · ${esc(q.l ? LAENDER[q.l] : t("general"))}`;
+  let h = `<div class="qmeta"><span>${meta}</span>${S.rep ? `<span class="tag">↻ ${esc(t("repeatTag"))}</span>` : ""}</div>
+    <h2 class="qde" lang="de">${esc(q.q)}</h2>${tr ? `<p class="qtr" ${trAttr}>${esc(tr[0])}</p>` : ""}`;
+  if (q.img) h += `<figure class="qimg" id="l-img"><img src="${q.img}" alt="${esc(t("question"))} ${esc(q.n)}" decoding="async"><figcaption>${esc(t("tapZoom"))}</figcaption></figure>`;
+  h += `<div class="answers">` + q.a.map((a,i) => `<button class="ans" data-i="${i}"><span class="mk"></span><span class="tx"><span class="de" lang="de">${esc(a)}</span>${tr ? `${tr[i+1] !== a ? `<span class="tr" ${trAttr}>${esc(tr[i+1])}</span>` : ""}` : ""}</span></button>`).join("") + `</div>
+    <div id="l-fb" aria-live="polite"></div>
+    <p class="note">ℹ︎ <span>${esc(I18N.de.germanNote)}${tr ? `<br><span ${trAttr}>${esc(t("germanNote"))}</span>` : ""}</span></p>`;
+  $("#l-q").innerHTML = h;
+  $("#l-q").querySelectorAll(".ans").forEach(b => b.onclick = () => answer(+b.dataset.i));
+  if (q.img) $("#l-img").onclick = () => zoom(q.img);
+  if (keep && S.answered) paintAnswer();
+  else { const nb = $("#l-next"); nb.disabled = true; nb.textContent = t("tapAnswer"); }
+  updateLearnStats();
+}
+function answer(i){
+  if (S.answered) return;
+  const q = BYID[S.cur], ok = i === q.c;
+  S.answered = true; S.choice = i; S.k++;
+  const s = P.st[q.n] || [0,0,0,ok?1:0,0];
+  if (ok) s[0]++; else s[1]++;
+  s[2] = ok ? 1 : 0; s[4] = now(); P.st[q.n] = s;
+  if (ok){ S.r++; if (S.wrongSet.has(q.n)) S.relearned++; }
+  else { S.w++; S.wrongSet.add(q.n); S.pending.push({id:q.n, due: S.k + randInt(3,5)}); }
+  P.act = {m:S.mode, s:S.start, n:S.k, r:S.r, w:S.w};
+  saveLocal(); scheduleSync();
+  paintAnswer(); updateLearnStats();
+}
+function paintAnswer(){
+  const q = BYID[S.cur], ok = S.choice === q.c, tr = (P.lang !== "de" && P.tr) ? TR[q.n] : null;
+  $("#l-q").querySelectorAll(".ans").forEach(b => {
+    const i = +b.dataset.i; b.disabled = true;
+    if (i === q.c){ b.classList.add("ok"); b.querySelector(".mk").textContent = "✓"; }
+    else if (i === S.choice){ b.classList.add("bad"); b.querySelector(".mk").textContent = "✕"; }
+    else b.classList.add("dim");
+  });
+  $("#l-fb").innerHTML = ok
+    ? `<div class="fb ok"><span>✓</span><span>${esc(t("rightMsg"))}</span></div>`
+    : `<div class="fb bad"><span>✕</span><span>${esc(t("wrongMsg"))}<span class="sub">${esc(t("wrongSub"))}</span>
+        <span class="sub" style="color:var(--text)"><b>✓ ${esc(q.a[q.c])}</b>${tr ? ` – <span lang="${P.lang}" dir="auto">${esc(tr[q.c+1])}</span>` : ""}</span></span></div>`;
+  const nb = $("#l-next"); nb.disabled = false; nb.textContent = t("next") + " →";
+  requestAnimationFrame(() => { const fb = $("#l-fb"); if (fb) fb.scrollIntoView({block:"nearest", behavior:"smooth"}); });
+}
+function zoom(src){
+  const z = document.createElement("div"); z.className = "zoom";
+  z.innerHTML = `<img src="${src}" alt=""><button class="x" aria-label="${esc(t("close"))}">✕</button>`;
+  z.onclick = () => z.remove(); document.body.appendChild(z);
+}
+function finalizeOpenSession(){
+  if (P && P.act && P.act.n > 0){
+    const ch = passChance();
+    P.sess.push({d: P.act.s, n:P.act.n, r:P.act.r, w:P.act.w, p: Math.round(ch.prob*100), m: P.act.m});
+    P.sess = P.sess.slice(-300); P.act = null; saveLocal(); scheduleSync(500);
+  } else if (P && P.act){ P.act = null; saveLocal(); }
+}
+function finishSession(allDone){
+  const sum = {n:S.k, r:S.r, w:S.w, wrong: sortIds([...S.wrongSet]), relearned:S.relearned, allDone, mode:S.mode};
+  P.act = null;
+  const ch = passChance();
+  if (S.k > 0){ P.sess.push({d:S.start, n:S.k, r:S.r, w:S.w, p:Math.round(ch.prob*100), m:S.mode}); P.sess = P.sess.slice(-300); }
+  saveLocal(); syncNow(); S = null;
+  renderResult(sum, ch);
+}
+
+/* ================= Bildschirm: Ergebnis ================= */
+function renderResult(sum, ch){
+  const o = overview();
+  app.innerHTML = `<div class="wrap stack">
+    <div><div class="kicker">${esc(t("session"))}</div><h1 style="font-size:28px;margin-top:2px">${esc(sum.allDone ? t("allDone") : t("done"))}</h1></div>
+    <div class="statgrid">
+      <div class="stat"><b>${sum.n}</b><span>${esc(t("answered"))}</span></div>
+      <div class="stat"><b>${sum.n ? Math.round(sum.r/sum.n*100) : 0}%</b><span>${esc(t("rate"))}</span></div>
+      <div class="stat ok"><b>${sum.r}</b><span>${esc(t("correct"))}</span></div>
+      <div class="stat bad"><b>${sum.w}</b><span>${esc(t("wrong"))}</span></div>
+    </div>
+    ${sum.relearned ? `<p class="small" style="color:var(--ok)">✓ ${sum.relearned} ${esc(t("relearned"))}</p>` : ""}
+    <div class="card">${chanceBlock(ch)}</div>
+    <div class="card"><div class="sec-title" style="margin-top:0">${esc(t("wrongList"))} ${sum.wrong.length ? `(${sum.wrong.length})` : ""}</div>
+      ${sum.wrong.length ? `<div class="nums">${sum.wrong.map(id => `<button class="num-chip" data-id="${esc(id)}">${esc(id)}</button>`).join("")}</div><div id="r-detail"></div>`
+        : `<p style="color:var(--ok);font-weight:600">✓ ${esc(t("noneWrong"))}</p>`}</div>
+    ${sum.wrong.length ? `<button class="btn" id="r-relearn">↻ ${esc(t("relearn"))} (${sum.wrong.length})</button>` : ""}
+    <button class="btn ${sum.wrong.length ? "sec" : ""}" id="r-cont">${esc(t("cont"))} →</button>
+    <button class="btn ghost" id="r-home">${esc(t("home"))}</button>
+    <div class="card"><div class="sec-title" style="margin-top:0">${esc(t("history"))}</div>${progressBlock(o)}<div style="margin-top:14px">${chartBlock()}</div></div>
+    <p class="sync" id="sync">${syncText()}</p>
+    ${footer()}</div>`;
+  window.scrollTo(0,0);
+  wireChart(app);
+  app.querySelectorAll(".num-chip").forEach(b => b.onclick = () => {
+    const on = b.classList.contains("on");
+    app.querySelectorAll(".num-chip").forEach(x => x.classList.remove("on"));
+    const d = $("#r-detail");
+    if (on){ d.innerHTML = ""; return; }
+    b.classList.add("on");
+    const q = BYID[b.dataset.id], tr = P.lang !== "de" ? TR[q.n] : null;
+    d.innerHTML = `<div class="detail"><div class="small muted">${esc(t("question"))} ${esc(q.n)}</div><div class="q" lang="de">${esc(q.q)}</div>
+      ${tr ? `<div class="t" lang="${P.lang}" dir="auto">${esc(tr[0])}</div>` : ""}
+      ${q.img ? `<img src="${q.img}" alt="" style="max-width:100%;max-height:220px;margin-top:8px;border-radius:8px">` : ""}
+      <div class="a" lang="de">✓ ${esc(q.a[q.c])}</div>${tr ? `<div class="t" lang="${P.lang}" dir="auto">${esc(tr[q.c+1])}</div>` : ""}</div>`;
+  });
+  if ($("#r-relearn")) $("#r-relearn").onclick = () => startSession("list", sum.wrong);
+  $("#r-cont").onclick = () => startSession("all");
+  $("#r-home").onclick = renderHome;
+}
+
+/* ================= Start ================= */
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && P) syncNow(true); });
+(async function init(){
+  try { await loadData(); } catch(e){ app.innerHTML = `<div class="loader">Fragen konnten nicht geladen werden. Bitte Seite neu laden.</div>`; return; }
+  const nav = (navigator.language || "de").slice(0,2); if (I18N[nav]) uiLang = nav;
+  const m = location.hash.match(/lerncode=([A-Za-z0-9-]+)/);
+  if (m){ history.replaceState(null, "", location.pathname); renderWelcome(); $("#w-code").value = m[1]; $("#w-codebox").classList.remove("hidden"); return restoreByCode(m[1]); }
+  P = readLocal();
+  if (!P){ renderWelcome(); return; }
+  await loadLang(P.lang); renderHome();
+  if (await pullServer()){ await loadLang(P.lang); if (!S) renderHome(); }
+  else { const el = $("#sync"); if (el) el.textContent = syncText(); }
+})();
+</script>
+</body>
+</html>
