@@ -110,6 +110,33 @@
   .rt.past{stroke:#6a6040}
   @keyframes dash{to{stroke-dashoffset:-18}}
   @media (prefers-reduced-motion:reduce){.rt.go{animation:none}}
+  /* Flüge & Hinweise */
+  .hint{font-size:13.5px;color:var(--muted);margin-top:10px}
+  .flights{display:grid;gap:8px;margin-bottom:12px}
+  .fl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+  .fl .k{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);grid-column:1/-1}
+  .fl .no{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px}
+  .fl .pl{color:#c6cfe0;font-size:14px}
+  .fl .tm{font-size:14px;color:#c6cfe0}
+  .fl .gate{grid-row:2/4;grid-column:2;text-align:center}
+  .fl .gate .chip{display:inline-block;font-size:18px;padding:6px 10px}
+  .fl .gate small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);margin-inline-start:4px}
+  .tag.warn{background:rgba(255,176,32,.18);border-color:var(--warn);color:var(--warn)}
+  .tag.bad{background:rgba(255,91,91,.18);border-color:var(--bad);color:var(--bad)}
+  .tag.ok{background:rgba(53,212,154,.15);border-color:var(--ok);color:var(--ok)}
+  .live{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin:-4px 0 12px}
+  .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:blink 2s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .notice{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+  .notice b{display:block;font-size:16px;margin-bottom:4px}
+  .notice.pick{background:rgba(79,179,255,.12);border:1px solid var(--sky)}
+  .notice.bad{background:rgba(255,91,91,.12);border:1px solid var(--bad)}
+  .notice.info{background:var(--panel2);border:1px solid var(--line)}
+  .notice.chg{background:var(--sign);color:var(--signInk);font-weight:700;font-size:17px}
+  .notice p{margin-top:4px}
+  details.manual{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  details.manual summary{cursor:pointer;font-weight:700;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -125,31 +152,27 @@
   <!-- ===== Eingabe ===== -->
   <section id="setup">
     <p class="tagline" data-t="tagline"></p>
-
     <div class="card">
-      <h2><span class="num">1</span><span data-t="arrival"></span></h2>
-      <label><span data-t="flightNo"></span>
-        <div class="row"><input id="af" class="gate-in" autocomplete="off" data-ph="flightPh"><button class="ghost" data-look="a" data-t="search"></button></div>
-      </label>
-      <label><span data-t="gate"></span><input id="ag" class="gate-in" autocomplete="off" maxlength="5" data-ph="gatePh"></label>
-      <label><span data-t="origin"></span><select id="ao"></select></label>
+      <h2 data-t="yourFlights"></h2>
+      <label><span data-t="arrFlight"></span><input id="af" class="gate-in" autocomplete="off" inputmode="text" data-ph="flightPh"></label>
+      <label><span data-t="depFlight"></span><input id="df" class="gate-in" autocomplete="off" inputmode="text" data-ph="flightPh2"></label>
+      <p class="hint" data-t="onlyNo"></p>
     </div>
-
-    <div class="card">
-      <h2><span class="num">2</span><span data-t="departure"></span></h2>
-      <label><span data-t="flightNo"></span>
-        <div class="row"><input id="df" class="gate-in" autocomplete="off" data-ph="flightPh"><button class="ghost" data-look="d" data-t="search"></button></div>
-      </label>
-      <div class="two">
-        <label><span data-t="gate"></span><input id="dg" class="gate-in" autocomplete="off" maxlength="5" data-ph="gatePh2"></label>
-        <label><span data-t="depTime"></span><input id="dt" type="time"></label>
-      </div>
-      <label><span data-t="dest"></span><select id="dd"></select></label>
-    </div>
-
     <div id="msg" class="msg" hidden></div>
     <button id="go" class="primary" data-t="start"></button>
     <button id="ex" class="link" data-t="example"></button>
+
+    <details class="manual" id="manual">
+      <summary data-t="manual"></summary>
+      <div class="two">
+        <label><span data-t="arrInfo"></span><input id="ag" class="gate-in" maxlength="5" data-ph="gatePh"></label>
+        <label><span data-t="depInfo"></span><input id="dg" class="gate-in" maxlength="5" data-ph="gatePh2"></label>
+      </div>
+      <label><span data-t="origin"></span><select id="ao"></select></label>
+      <label><span data-t="dest"></span><select id="dd"></select></label>
+      <label><span data-t="depTime"></span><input id="dt" type="time"></label>
+      <button id="goManual" class="ghost wide" data-t="start"></button>
+    </details>
   </section>
 
   <!-- ===== Route ===== -->
@@ -163,8 +186,10 @@
         <div><small data-t="buffer"></small><b id="fBuf">--</b></div>
       </div>
     </div>
-    <div id="banner" class="msg warn" hidden></div>
-    <div class="trip"><span class="chip mono" id="rA"></span><span class="arr">→</span><span class="chip y mono" id="rD"></span><span id="rTot"></span></div>
+    <div id="notices"></div>
+    <div class="flights" id="flights"></div>
+    <div class="live" id="live" hidden></div>
+    <div class="trip"><span id="rTot"></span></div>
     <div class="card map" id="map"></div>
     <ol class="steps" id="steps"></ol>
     <details class="help"><summary data-t="help"></summary><p data-t="helpD"></p></details>
@@ -178,24 +203,17 @@
 "use strict";
 /* =====================================================================
    FRA Transfer Navi
-   ---------------------------------------------------------------------
-   SCHNITTSTELLE (Flughafen / Airlines)
-   1) Flugdaten-API: Sobald ein Backend (z. B. Supabase Edge Function als
-      Proxy zur Fraport-Flug-API) steht, hier die URL eintragen.
-      Erwartet:  GET {API_BASE}/flight?no=LH401
-      Antwort:   {"flight":"LH401","gate":"Z25","country":"US",
-                  "time":"14:35","status":"..."}
-        country = Herkunftsland (Ankunft) bzw. Zielland (Abflug), ISO-Code
-        time    = planmäßige/erwartete Abflugzeit (nur Weiterflug)
-      Ist API_BASE gesetzt, prüft die App alle 60 s auf Gate-Änderungen.
-   2) Direktlink für Airlines (funktioniert schon jetzt): Airlines können
-      Umsteigern per SMS/App einen fertigen Link schicken, z. B.
-      /fra-navi/?ag=Z25&ao=US&dg=A20&dd=IT&dt=14:35&af=LH401&df=LH330&lang=en
+   Live-Daten kommen von der Supabase Edge Function "fra-flight"
+   (Code: fra-navi/supabase/fra-flight/index.ts). Sie fragt je nach
+   Airline die Lufthansa Open API, AeroDataBox oder aviationstack ab und
+   liefert außerdem Hinweise von Fluggesellschaften (z. B. Abholservice).
+   Direktlink für Airlines:  /fra-navi/?af=LH401&df=LH330&lang=en
    ===================================================================== */
-const API_BASE = null;
+const API_URL = "https://ikjcmqlafpynogzirndz.supabase.co/functions/v1/fra-flight";
+const POLL_MS = 60e3;
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
@@ -214,18 +232,25 @@ es:{appName:"FRA Transfer Navi",tagline:"Hacer escala en el aeropuerto de Fránc
 fr:{appName:"FRA Transfer Navi",tagline:"Correspondance à l'aéroport de Francfort – pas à pas jusqu'à votre vol suivant.",arrival:"J'arrive",departure:"Mon vol suivant",flightNo:"Numéro de vol",search:"Rechercher",gate:"Porte",gatePh:"ex. Z25",gatePh2:"ex. A20",flightPh:"ex. LH401",origin:"D'où arrivez-vous ?",dest:"Où partez-vous ensuite ?",choose:"Choisir un pays",depTime:"Heure de départ",start:"Démarrer l'itinéraire",example:"Voir un exemple",apiOff:"Les données en direct de l'aéroport ne sont pas encore connectées. Saisissez votre porte : elle figure sur la carte d'embarquement et sur les écrans.",apiErr:"Impossible de charger les données du vol. Saisissez la porte manuellement.",needGate:"Saisissez les deux portes.",badGate:"Porte inconnue : {g}. Francfort compte les jetées A, B, C, Z (Terminal 1) et G, H, J (Terminal 3).",t2closed:"Le Terminal 2 (D/E) est fermé depuis le 9 juin 2026. Vérifiez votre porte sur les écrans.",needCountry:"Choisissez les deux pays.",needTime:"Saisissez l'heure de départ.",untilClose:"avant la fermeture de la porte",gateCloses:"Fermeture porte vers",eta:"Vous y serez vers",buffer:"Marge",sOk:"Largement faisable",sTight:"Juste – marchez vite",sLate:"Très juste – adressez-vous tout de suite au personnel",sGone:"Porte sans doute fermée – allez au comptoir correspondances de votre compagnie",sDone:"Vous êtes à la porte",deplane:"Débarquer",deplaneD:"Suivez les panneaux « Correspondances / Flight connections ». N'allez pas aux bagages.",passIn:"Contrôle des passeports (entrée)",passInD:"Votre vol suivant va vers un pays Schengen. Préparez passeport ou carte d'identité.",passOut:"Contrôle des passeports (sortie)",passOutD:"Vous quittez l'espace Schengen. Préparez votre passeport.",security:"Contrôle de sûreté",securityD:"Préparez liquides et ordinateur. Généralement obligatoire en provenance de pays hors UE.",walk:"Aller à la jetée {p}",walkD:"Suivez les panneaux « {p} ».",walkSameD:"Votre porte de correspondance est dans la même jetée. Suivez les panneaux vers la porte {g}.",tunnelD:"Entre A/Z et B/C, descendez par ascenseur ou escalator jusqu'au tunnel de liaison.",levelD:"A et Z sont dans le même bâtiment : Z est un niveau au-dessus de A.",toSky:"Vers le Sky Line",toSkyD:"Le Sky Line est le train entre les terminaux. Suivez les panneaux « Sky Line » jusqu'à la station du {t}.",ride:"Sky Line jusqu'au {t}",rideD:"Passe environ toutes les 2 minutes, trajet de 8 à 10 minutes. Passagers Schengen et non-Schengen voyagent séparément : suivez les panneaux de votre porte.",walkGate:"Aller à la porte {g}",walkGateD:"Suivez les panneaux « {p} » jusqu'à votre porte.",arrive:"À la porte {g}",arriveD:"C'est gagné ! Écoutez les annonces : les portes peuvent changer.",done:"Fait ✓",current:"Maintenant",min:"min",newRoute:"Nouvel itinéraire",help:"Besoin d'aide ?",helpD:"Adressez-vous à un comptoir d'information ou de correspondance ou à un agent de l'aéroport. En cas de correspondance manquée, votre compagnie vous réachemine.",disclaimer:"Projet indépendant, sans lien avec Fraport AG ni aucune compagnie. Tous les temps sont estimés. Les écrans de l'aéroport et votre carte d'embarquement font foi.",gateChanged:"Changement de porte : nouvelle porte {g}. Itinéraire mis à jour.",t1:"Terminal 1",t3:"Terminal 3",t2c:"T2 fermé",here:"Vous",walkTime:"env. {n} min"},
 ru:{appName:"FRA Transfer Navi",tagline:"Пересадка в аэропорту Франкфурта – шаг за шагом к стыковочному рейсу.",arrival:"Я прилетаю",departure:"Мой следующий рейс",flightNo:"Номер рейса",search:"Найти",gate:"Выход",gatePh:"напр. Z25",gatePh2:"напр. A20",flightPh:"напр. LH401",origin:"Откуда вы прилетели?",dest:"Куда летите дальше?",choose:"Выберите страну",depTime:"Время вылета",start:"Начать маршрут",example:"Посмотреть пример",apiOff:"Онлайн-данные аэропорта пока не подключены. Введите номер выхода – он указан в посадочном талоне и на табло.",apiErr:"Не удалось загрузить данные рейса. Введите выход вручную.",needGate:"Введите оба выхода.",badGate:"Неизвестный выход: {g}. Во Франкфурте есть галереи A, B, C, Z (Терминал 1) и G, H, J (Терминал 3).",t2closed:"Терминал 2 (D/E) закрыт с 9 июня 2026 г. Проверьте выход на табло.",needCountry:"Выберите обе страны.",needTime:"Введите время вылета.",untilClose:"до закрытия выхода",gateCloses:"Выход закроется ок.",eta:"Вы будете там ок.",buffer:"Запас",sOk:"Успеваете спокойно",sTight:"Впритык – идите быстро",sLate:"Очень впритык – сразу обратитесь к персоналу",sGone:"Выход, вероятно, закрыт – идите к стойке трансфера вашей авиакомпании",sDone:"Вы у выхода",deplane:"Выход из самолёта",deplaneD:"Следуйте указателям «Пересадка / Flight connections». Не идите в зону выдачи багажа.",passIn:"Паспортный контроль (въезд)",passInD:"Следующий рейс – в страну Шенгена. Приготовьте паспорт.",passOut:"Паспортный контроль (выезд)",passOutD:"Вы покидаете Шенгенскую зону. Приготовьте паспорт.",security:"Досмотр",securityD:"Приготовьте жидкости и ноутбук. Обычно обязателен при прилёте из-за пределов ЕС.",walk:"Идите к галерее {p}",walkD:"Следуйте указателям «{p}».",walkSameD:"Ваш выход в той же галерее. Следуйте указателям к выходу {g}.",tunnelD:"Между A/Z и B/C спуститесь на лифте или эскалаторе в соединительный тоннель.",levelD:"A и Z в одном здании: Z на этаж выше A.",toSky:"К Sky Line",toSkyD:"Sky Line – поезд между терминалами. Следуйте указателям «Sky Line» к станции ({t}).",ride:"Sky Line → {t}",rideD:"Ходит примерно каждые 2 минуты, в пути 8–10 минут. Пассажиры Шенгена и не-Шенгена едут раздельно – следуйте указателям к вашему выходу.",walkGate:"Идите к выходу {g}",walkGateD:"Следуйте указателям «{p}» до вашего выхода.",arrive:"У выхода {g}",arriveD:"Получилось! Слушайте объявления – выходы могут меняться.",done:"Готово ✓",current:"Сейчас",min:"мин",newRoute:"Новый маршрут",help:"Нужна помощь?",helpD:"Обратитесь к стойке информации или трансфера или к сотруднику аэропорта. Если опоздаете на стыковку, авиакомпания перебронирует вас.",disclaimer:"Независимый проект, не связан с Fraport AG или авиакомпаниями. Все времена ориентировочные. Главное – табло аэропорта и ваш посадочный талон.",gateChanged:"Смена выхода: новый выход {g}. Маршрут обновлён.",t1:"Терминал 1",t3:"Терминал 3",t2c:"T2 закрыт",here:"Вы",walkTime:"ок. {n} мин"}
 };
+const I18N2 = {
+de:{yourFlights:"Deine Flüge",arrFlight:"Ankommender Flug",depFlight:"Anschlussflug",flightPh2:"z. B. LH 330",onlyNo:"Nur die Flugnummern – Gates, Zeiten, Verspätungen und Gate-Wechsel holen wir live.",loading:"Flugdaten werden geladen …",notFound:"Flug {f} nicht gefunden. Bitte Nummer prüfen (z. B. LH 401).",notFra:"Flug {f} fliegt heute nicht über Frankfurt – bitte Nummer prüfen.",apiDown:"Live-Daten gerade nicht erreichbar. Du kannst die Gates unten selbst eingeben.",apiOff:"Die Live-Datenquelle ist noch nicht freigeschaltet. Probier das Beispiel oder gib die Gates unten selbst ein.",manual:"Ohne Live-Daten: Gates selbst eingeben",from:"aus {c}",to:"nach {c}",gateTbd:"Gate folgt",st_scheduled:"planmäßig",st_delayed:"verspätet",st_boarding:"Boarding",st_gateclosed:"Gate geschlossen",st_departed:"gestartet",st_enroute:"in der Luft",st_landed:"gelandet",st_cancelled:"annulliert",st_diverted:"umgeleitet",late:"+{n} Min.",updated:"Live · aktualisiert vor {n} s",gateChg:"Gate geändert: {a} → {b}",timeChg:"Neue Abflugzeit: {t}",pickupT:"Abholservice deiner Airline",pickupD:"Du wirst abgeholt. Folge dem Personal – die Schritte unten brauchst du dann nicht.",meet:"Treffpunkt: {m}",cancelD:"Dein Anschlussflug ist annulliert. Geh zum Transferschalter deiner Airline – dort wirst du umgebucht.",toTerm:"Richtung {t} gehen",toTermD:"Dein Gate steht noch nicht fest. Geh schon Richtung {t} – die App meldet sich, sobald das Gate feststeht.",maybePass:"Passkontrolle (falls nötig)",maybePassD:"Ob du durch die Passkontrolle musst, hängt von deinem Ziel ab. Folge den Schildern zu deinem Gate.",maybeSec:"Sicherheitskontrolle (falls nötig)",maybeSecD:"Bei Ankunft von außerhalb der EU musst du meist erneut durch die Sicherheitskontrolle.",arrInfo:"Ankunft",depInfo:"Weiterflug",demoNote:"Beispiel mit erfundenen Flügen – nach etwa 20 Sekunden ändert sich das Gate.",demoPickup:"Wegen der Verspätung holt dich unser Team am Flugzeug ab und bringt dich zum Anschlussflug.",demoMeet:"Am Flugzeugausgang, Schild „DEMO 2“",tightHint:"Sehr knapp? Manche Airlines holen Umsteiger direkt am Flugzeug ab – achte am Ausgang auf Personal mit einem Schild deines Anschlussflugs.",needFlights:"Bitte beide Flugnummern eingeben.",badNo:"Ungültige Flugnummer: {f}"},
+en:{yourFlights:"Your flights",arrFlight:"Arriving flight",depFlight:"Connecting flight",flightPh2:"e.g. LH 330",onlyNo:"Just the flight numbers – we fetch gates, times, delays and gate changes live.",loading:"Loading flight data …",notFound:"Flight {f} not found. Please check the number (e.g. LH 401).",notFra:"Flight {f} doesn't operate via Frankfurt today – please check the number.",apiDown:"Live data is unavailable right now. You can enter the gates yourself below.",apiOff:"The live data source isn't activated yet. Try the example or enter the gates yourself below.",manual:"Without live data: enter gates yourself",from:"from {c}",to:"to {c}",gateTbd:"Gate TBA",st_scheduled:"scheduled",st_delayed:"delayed",st_boarding:"boarding",st_gateclosed:"gate closed",st_departed:"departed",st_enroute:"in the air",st_landed:"landed",st_cancelled:"cancelled",st_diverted:"diverted",late:"+{n} min",updated:"Live · updated {n} s ago",gateChg:"Gate changed: {a} → {b}",timeChg:"New departure time: {t}",pickupT:"Pick-up service by your airline",pickupD:"You will be picked up. Follow the staff – you won't need the steps below.",meet:"Meeting point: {m}",cancelD:"Your connecting flight is cancelled. Go to your airline's transfer desk to be rebooked.",toTerm:"Head to {t}",toTermD:"Your gate isn't assigned yet. Start walking to {t} – the app will tell you as soon as the gate is known.",maybePass:"Passport control (if required)",maybePassD:"Whether you need passport control depends on your destination. Follow the signs to your gate.",maybeSec:"Security check (if required)",maybeSecD:"When arriving from outside the EU you usually have to go through security again.",arrInfo:"Arrival",depInfo:"Connection",demoNote:"Example with made-up flights – the gate changes after about 20 seconds.",demoPickup:"Because of the delay, our team will meet you at the aircraft and take you to your connecting flight.",demoMeet:"At the aircraft exit, sign “DEMO 2”",tightHint:"Very tight? Some airlines pick up transfer passengers right at the aircraft – look for staff holding a sign with your connecting flight at the exit.",needFlights:"Please enter both flight numbers.",badNo:"Invalid flight number: {f}"},
+tr:{yourFlights:"Uçuşlarınız",arrFlight:"Geliş uçuşu",depFlight:"Bağlantı uçuşu",flightPh2:"ör. LH 330",onlyNo:"Sadece uçuş numaraları – kapı, saat, rötar ve kapı değişikliklerini canlı alıyoruz.",loading:"Uçuş bilgileri yükleniyor …",notFound:"{f} uçuşu bulunamadı. Lütfen numarayı kontrol edin (ör. LH 401).",notFra:"{f} uçuşu bugün Frankfurt üzerinden değil – lütfen numarayı kontrol edin.",apiDown:"Canlı veriler şu an alınamıyor. Kapıları aşağıda kendiniz girebilirsiniz.",apiOff:"Canlı veri kaynağı henüz etkin değil. Örneği deneyin veya kapıları aşağıda kendiniz girin.",manual:"Canlı veri olmadan: kapıları kendiniz girin",from:"{c} çıkışlı",to:"{c} varışlı",gateTbd:"Kapı belli değil",st_scheduled:"planlandı",st_delayed:"rötarlı",st_boarding:"biniş",st_gateclosed:"kapı kapandı",st_departed:"kalktı",st_enroute:"havada",st_landed:"indi",st_cancelled:"iptal",st_diverted:"yönlendirildi",late:"+{n} dk",updated:"Canlı · {n} sn önce güncellendi",gateChg:"Kapı değişti: {a} → {b}",timeChg:"Yeni kalkış saati: {t}",pickupT:"Havayolunuzun karşılama hizmeti",pickupD:"Sizi karşılayacaklar. Personeli takip edin – aşağıdaki adımlara gerek kalmaz.",meet:"Buluşma noktası: {m}",cancelD:"Bağlantı uçuşunuz iptal edildi. Yeni uçuş için havayolunuzun transfer bankosuna gidin.",toTerm:"{t} yönüne gidin",toTermD:"Kapınız henüz belli değil. Şimdiden {t} yönüne gidin – kapı belli olunca uygulama haber verir.",maybePass:"Pasaport kontrolü (gerekirse)",maybePassD:"Pasaport kontrolü gerekip gerekmediği varış noktanıza bağlıdır. Kapınızın tabelalarını izleyin.",maybeSec:"Güvenlik kontrolü (gerekirse)",maybeSecD:"AB dışından gelişlerde genellikle tekrar güvenlik kontrolünden geçmeniz gerekir.",arrInfo:"Geliş",depInfo:"Bağlantı",demoNote:"Uydurma uçuşlarla örnek – yaklaşık 20 saniye sonra kapı değişir.",demoPickup:"Rötar nedeniyle ekibimiz sizi uçakta karşılayıp bağlantı uçuşunuza götürecek.",demoMeet:"Uçak çıkışında, “DEMO 2” tabelası",tightHint:"Çok mu sıkışık? Bazı havayolları transfer yolcularını doğrudan uçakta karşılar – çıkışta bağlantı uçuşunuzun tabelasını tutan personele bakın.",needFlights:"Lütfen iki uçuş numarasını da girin.",badNo:"Geçersiz uçuş numarası: {f}"},
+ar:{yourFlights:"رحلاتك",arrFlight:"الرحلة القادمة",depFlight:"الرحلة التالية",flightPh2:"مثال: LH 330",onlyNo:"أرقام الرحلات فقط – نجلب البوابات والأوقات والتأخيرات وتغييرات البوابة مباشرة.",loading:"جارٍ تحميل بيانات الرحلة …",notFound:"لم يتم العثور على الرحلة {f}. يرجى التحقق من الرقم (مثال: LH 401).",notFra:"الرحلة {f} لا تمر عبر فرانكفورت اليوم – يرجى التحقق من الرقم.",apiDown:"البيانات المباشرة غير متاحة الآن. يمكنك إدخال البوابات بنفسك أدناه.",apiOff:"مصدر البيانات المباشرة غير مفعّل بعد. جرّب المثال أو أدخل البوابات بنفسك أدناه.",manual:"بدون بيانات مباشرة: أدخل البوابات بنفسك",from:"من {c}",to:"إلى {c}",gateTbd:"البوابة لاحقًا",st_scheduled:"في الموعد",st_delayed:"متأخرة",st_boarding:"الصعود",st_gateclosed:"البوابة مغلقة",st_departed:"أقلعت",st_enroute:"في الجو",st_landed:"هبطت",st_cancelled:"ملغاة",st_diverted:"محوّلة",late:"+{n} د",updated:"مباشر · حُدّث قبل {n} ث",gateChg:"تغيّرت البوابة: {a} ← {b}",timeChg:"وقت الإقلاع الجديد: {t}",pickupT:"خدمة الاستقبال من شركة الطيران",pickupD:"سيتم استقبالك. اتبع الموظفين – لن تحتاج إلى الخطوات أدناه.",meet:"نقطة اللقاء: {m}",cancelD:"رحلتك التالية ملغاة. توجّه إلى مكتب التحويل لشركة الطيران لإعادة الحجز.",toTerm:"توجّه نحو {t}",toTermD:"لم تُحدَّد بوابتك بعد. ابدأ بالتوجه نحو {t} – سيخبرك التطبيق فور تحديد البوابة.",maybePass:"مراقبة الجوازات (إن لزم)",maybePassD:"يعتمد ذلك على وجهتك. اتبع لافتات بوابتك.",maybeSec:"التفتيش الأمني (إن لزم)",maybeSecD:"عند القدوم من خارج الاتحاد الأوروبي يلزم عادةً تفتيش أمني جديد.",arrInfo:"الوصول",depInfo:"الرحلة التالية",demoNote:"مثال برحلات وهمية – تتغير البوابة بعد نحو 20 ثانية.",demoPickup:"بسبب التأخير سيستقبلك فريقنا عند الطائرة ويوصلك إلى رحلتك التالية.",demoMeet:"عند باب الطائرة، لافتة «DEMO 2»",tightHint:"الوقت ضيق جدًا؟ بعض شركات الطيران تستقبل ركاب التحويل عند الطائرة مباشرة – ابحث عند المخرج عن موظف يحمل لافتة برقم رحلتك التالية.",needFlights:"يرجى إدخال رقمي الرحلتين.",badNo:"رقم رحلة غير صالح: {f}"},
+zh:{yourFlights:"你的航班",arrFlight:"到达航班",depFlight:"转机航班",flightPh2:"例如 LH 330",onlyNo:"只需航班号——登机口、时间、延误和登机口变更都会实时获取。",loading:"正在加载航班数据……",notFound:"未找到航班 {f}。请检查航班号（例如 LH 401）。",notFra:"航班 {f} 今天不经停法兰克福——请检查航班号。",apiDown:"实时数据暂时无法获取。你可以在下方自行输入登机口。",apiOff:"实时数据源尚未开通。请试试示例，或在下方自行输入登机口。",manual:"无实时数据：自行输入登机口",from:"来自{c}",to:"飞往{c}",gateTbd:"登机口待定",st_scheduled:"计划",st_delayed:"延误",st_boarding:"登机中",st_gateclosed:"登机口已关闭",st_departed:"已起飞",st_enroute:"飞行中",st_landed:"已降落",st_cancelled:"已取消",st_diverted:"已备降",late:"+{n} 分钟",updated:"实时 · {n} 秒前更新",gateChg:"登机口变更：{a} → {b}",timeChg:"新的起飞时间：{t}",pickupT:"航空公司接送服务",pickupD:"会有人来接你。请跟随工作人员——无需按下面的步骤走。",meet:"集合地点：{m}",cancelD:"你的转机航班已取消。请前往航空公司中转柜台改签。",toTerm:"前往{t}",toTermD:"你的登机口尚未确定。请先前往{t}——登机口确定后应用会通知你。",maybePass:"边检（如需要）",maybePassD:"是否需要边检取决于你的目的地。请按登机口标识走。",maybeSec:"安检（如需要）",maybeSecD:"从欧盟以外到达时通常需要再次安检。",arrInfo:"到达",depInfo:"转机",demoNote:"示例使用虚构航班——约 20 秒后登机口会变更。",demoPickup:"由于延误，我们的团队将在飞机旁接你并送你去转机航班。",demoMeet:"飞机出口处，牌子“DEMO 2”",tightHint:"时间非常紧？有些航空公司会在飞机旁直接接转机旅客——请留意出口处举着你转机航班号牌子的工作人员。",needFlights:"请输入两个航班号。",badNo:"航班号无效：{f}"},
+es:{yourFlights:"Tus vuelos",arrFlight:"Vuelo de llegada",depFlight:"Vuelo de conexión",flightPh2:"p. ej. LH 330",onlyNo:"Solo los números de vuelo: puertas, horarios, retrasos y cambios de puerta los obtenemos en directo.",loading:"Cargando datos del vuelo …",notFound:"No se encontró el vuelo {f}. Comprueba el número (p. ej. LH 401).",notFra:"El vuelo {f} no pasa hoy por Fráncfort: comprueba el número.",apiDown:"Los datos en directo no están disponibles ahora. Puedes introducir las puertas abajo.",apiOff:"La fuente de datos en directo aún no está activada. Prueba el ejemplo o introduce las puertas abajo.",manual:"Sin datos en directo: introducir puertas",from:"desde {c}",to:"a {c}",gateTbd:"Puerta por confirmar",st_scheduled:"programado",st_delayed:"retrasado",st_boarding:"embarcando",st_gateclosed:"puerta cerrada",st_departed:"despegado",st_enroute:"en vuelo",st_landed:"aterrizado",st_cancelled:"cancelado",st_diverted:"desviado",late:"+{n} min",updated:"En directo · actualizado hace {n} s",gateChg:"Cambio de puerta: {a} → {b}",timeChg:"Nueva hora de salida: {t}",pickupT:"Servicio de recogida de tu aerolínea",pickupD:"Te recogerán. Sigue al personal: no necesitarás los pasos de abajo.",meet:"Punto de encuentro: {m}",cancelD:"Tu vuelo de conexión está cancelado. Ve al mostrador de tránsito de tu aerolínea para que te reubiquen.",toTerm:"Ve hacia la {t}",toTermD:"Tu puerta aún no está asignada. Ve ya hacia la {t}: la app te avisará en cuanto se conozca.",maybePass:"Control de pasaportes (si es necesario)",maybePassD:"Depende de tu destino. Sigue las señales a tu puerta.",maybeSec:"Control de seguridad (si es necesario)",maybeSecD:"Si llegas de fuera de la UE normalmente tienes que pasar de nuevo el control.",arrInfo:"Llegada",depInfo:"Conexión",demoNote:"Ejemplo con vuelos inventados: la puerta cambia tras unos 20 segundos.",demoPickup:"Por el retraso, nuestro equipo te recogerá en el avión y te llevará a tu conexión.",demoMeet:"En la salida del avión, cartel «DEMO 2»",tightHint:"¿Muy justo? Algunas aerolíneas recogen a los pasajeros en tránsito en el mismo avión: busca en la salida a personal con un cartel de tu vuelo de conexión.",needFlights:"Introduce los dos números de vuelo.",badNo:"Número de vuelo no válido: {f}"},
+fr:{yourFlights:"Vos vols",arrFlight:"Vol d'arrivée",depFlight:"Vol de correspondance",flightPh2:"ex. LH 330",onlyNo:"Seulement les numéros de vol : portes, horaires, retards et changements de porte sont récupérés en direct.",loading:"Chargement des données du vol …",notFound:"Vol {f} introuvable. Vérifiez le numéro (ex. LH 401).",notFra:"Le vol {f} ne passe pas par Francfort aujourd'hui – vérifiez le numéro.",apiDown:"Données en direct indisponibles pour le moment. Vous pouvez saisir les portes ci-dessous.",apiOff:"La source de données en direct n'est pas encore activée. Essayez l'exemple ou saisissez les portes ci-dessous.",manual:"Sans données en direct : saisir les portes",from:"de {c}",to:"vers {c}",gateTbd:"Porte à venir",st_scheduled:"prévu",st_delayed:"retardé",st_boarding:"embarquement",st_gateclosed:"porte fermée",st_departed:"parti",st_enroute:"en vol",st_landed:"atterri",st_cancelled:"annulé",st_diverted:"dérouté",late:"+{n} min",updated:"En direct · mis à jour il y a {n} s",gateChg:"Changement de porte : {a} → {b}",timeChg:"Nouvelle heure de départ : {t}",pickupT:"Service d'accueil de votre compagnie",pickupD:"On vient vous chercher. Suivez le personnel – les étapes ci-dessous ne sont alors pas nécessaires.",meet:"Point de rencontre : {m}",cancelD:"Votre vol de correspondance est annulé. Allez au comptoir correspondances de votre compagnie pour être réacheminé.",toTerm:"Aller vers le {t}",toTermD:"Votre porte n'est pas encore attribuée. Dirigez-vous déjà vers le {t} – l'appli vous préviendra dès qu'elle sera connue.",maybePass:"Contrôle des passeports (si nécessaire)",maybePassD:"Cela dépend de votre destination. Suivez les panneaux de votre porte.",maybeSec:"Contrôle de sûreté (si nécessaire)",maybeSecD:"En provenance de pays hors UE, un nouveau contrôle est généralement obligatoire.",arrInfo:"Arrivée",depInfo:"Correspondance",demoNote:"Exemple avec des vols fictifs – la porte change après environ 20 secondes.",demoPickup:"En raison du retard, notre équipe vous attend à l'avion et vous conduit à votre correspondance.",demoMeet:"À la sortie de l'avion, panneau « DEMO 2 »",tightHint:"Très juste ? Certaines compagnies viennent chercher les passagers en correspondance à l'avion – cherchez à la sortie un agent avec un panneau de votre vol suivant.",needFlights:"Saisissez les deux numéros de vol.",badNo:"Numéro de vol invalide : {f}"},
+ru:{yourFlights:"Ваши рейсы",arrFlight:"Прилетающий рейс",depFlight:"Стыковочный рейс",flightPh2:"напр. LH 330",onlyNo:"Только номера рейсов – выходы, время, задержки и смену выхода мы получаем онлайн.",loading:"Загрузка данных рейса …",notFound:"Рейс {f} не найден. Проверьте номер (напр. LH 401).",notFra:"Рейс {f} сегодня не летит через Франкфурт – проверьте номер.",apiDown:"Онлайн-данные сейчас недоступны. Введите выходы вручную ниже.",apiOff:"Источник онлайн-данных ещё не подключён. Попробуйте пример или введите выходы вручную ниже.",manual:"Без онлайн-данных: ввести выходы вручную",from:"из: {c}",to:"в: {c}",gateTbd:"Выход уточняется",st_scheduled:"по расписанию",st_delayed:"задерживается",st_boarding:"посадка",st_gateclosed:"выход закрыт",st_departed:"вылетел",st_enroute:"в полёте",st_landed:"приземлился",st_cancelled:"отменён",st_diverted:"перенаправлен",late:"+{n} мин",updated:"Онлайн · обновлено {n} с назад",gateChg:"Смена выхода: {a} → {b}",timeChg:"Новое время вылета: {t}",pickupT:"Сопровождение от авиакомпании",pickupD:"Вас встретят. Следуйте за сотрудником – шаги ниже не понадобятся.",meet:"Место встречи: {m}",cancelD:"Ваш стыковочный рейс отменён. Обратитесь к стойке трансфера авиакомпании для перебронирования.",toTerm:"Идите к: {t}",toTermD:"Выход ещё не назначен. Идите к: {t} – приложение сообщит, как только выход станет известен.",maybePass:"Паспортный контроль (если нужен)",maybePassD:"Зависит от пункта назначения. Следуйте указателям к выходу.",maybeSec:"Досмотр (если нужен)",maybeSecD:"При прилёте из-за пределов ЕС обычно нужен повторный досмотр.",arrInfo:"Прилёт",depInfo:"Стыковка",demoNote:"Пример с вымышленными рейсами – примерно через 20 секунд выход сменится.",demoPickup:"Из-за задержки наша команда встретит вас у самолёта и проводит к стыковочному рейсу.",demoMeet:"У выхода из самолёта, табличка «DEMO 2»",tightHint:"Очень впритык? Некоторые авиакомпании встречают транзитных пассажиров прямо у самолёта – ищите у выхода сотрудника с табличкой вашего следующего рейса.",needFlights:"Введите оба номера рейса.",badNo:"Неверный номер рейса: {f}"}
+};
+for (const k in I18N2) Object.assign(I18N[k], I18N2[k]);
 let L = "de";
 function t(k, v){ v = v || {}; const s = (I18N[L] && I18N[L][k]) || I18N.en[k] || k; return s.replace(/\{(\w)\}/g, (m, x) => v[x] != null ? v[x] : m); }
 
 /* ---------------- Länder ---------------- */
 const SCHENGEN = new Set("AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH".split(" "));
-// Ankunft aus diesen Ländern: in der Regel keine erneute Sicherheitskontrolle (EU/EWR/Schweiz)
-const NO_RESCREEN = new Set([...SCHENGEN, "CY", "IE"]);
+const NO_RESCREEN = new Set([...SCHENGEN, "CY", "IE"]); // EU/EWR/CH: in der Regel keine erneute Sicherheitskontrolle
 const COUNTRIES = [...SCHENGEN, ..."CY IE GB AL BA RS ME MK TR UA MD GE AM AZ RU US CA MX BR AR CO PE CL EG MA TN DZ NG GH KE ET ZA AE QA SA KW BH OM JO LB IL IR IQ IN PK BD LK CN HK TW JP KR SG TH VN MY ID PH AU NZ".split(" ")];
-
-function countryName(code){
-  try { return new Intl.DisplayNames([L], {type:"region"}).of(code) || code; } catch(e){ return code; }
-}
+function countryName(code){ try { return new Intl.DisplayNames([L], {type:"region"}).of(code) || code; } catch(e){ return code; } }
 function fillCountries(){
   const list = COUNTRIES.map(c => [c, countryName(c)]).sort((a,b) => a[1].localeCompare(b[1], L));
   ["#ao","#dd"].forEach(sel => {
@@ -236,140 +261,224 @@ function fillCountries(){
 }
 
 /* ---------------- Flughafen-Modell (schematisch) ---------------- */
-const ZONES = {           // Flugsteige, Terminal, Kartenposition
+const ZONES = {
   A:{t:1,x:48,y:112}, Z:{t:1,x:112,y:112}, B:{t:1,x:170,y:148}, C:{t:1,x:232,y:138},
-  G:{t:3,x:62,y:349}, H:{t:3,x:168,y:430}, J:{t:3,x:248,y:430}
+  G:{t:3,x:62,y:349}, H:{t:3,x:168,y:430}, J:{t:3,x:248,y:430},
+  T1:{t:1,x:165,y:76,hub:true}, T3:{t:3,x:210,y:348,hub:true}      // Gate noch unbekannt
 };
 const HUB = {1:[165,76], 3:[210,348]};
-const SKY = {A:[95,40], Z:[95,40], B:[170,40], C:[232,40], T3:[330,348]};
-const WALK = {"A-Z":5,"A-B":12,"A-C":15,"B-Z":12,"C-Z":14,"B-C":6,"G-H":8,"G-J":11,"H-J":6}; // Minuten inkl. Rolltreppen
-const TO_SKY = {A:4,Z:4,B:3,C:3,G:10,H:7,J:4};
-const MIN = {deplane:8, passIn:12, passOut:10, security:10, ride:11, same:6};
-const GATE_CLOSE_BEFORE = 20; // Gate schließt ca. 20 Min. vor Abflug
+const SKY = {A:[95,40], Z:[95,40], B:[170,40], C:[232,40], T1:[165,40], T3:[330,348]};
+const WALK = {"A-Z":5,"A-B":12,"A-C":15,"B-Z":12,"C-Z":14,"B-C":6,"G-H":8,"G-J":11,"H-J":6};
+const TO_SKY = {A:4,Z:4,B:3,C:3,G:10,H:7,J:4,T1:3,T3:3};
+const MIN = {deplane:8, pass:12, passOut:10, security:10, ride:11, same:6, hub:8};
+const GATE_CLOSE_BEFORE = 20;
 
 function parseGate(raw){
   const g = String(raw || "").toUpperCase().replace(/[\s-]/g, "");
+  if (!g) return {none:true};
   const m = g.match(/^([A-Z])(\d{0,3})$/);
   if (!m) return {bad:true, code:g};
   if (m[1] === "D" || m[1] === "E") return {closed:true, code:g};
-  if (!ZONES[m[1]]) return {bad:true, code:g};
-  return {zone:m[1], code:g};
+  if (!ZONES[m[1]] || m[1] === "T") return {bad:true, code:g};
+  return {zone:m[1], code:g, num:parseInt(m[2], 10)};
+}
+function parseNo(raw){
+  const s = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const m = s.match(/^([A-Z0-9]{2})(\d{1,4})([A-Z]?)$/);
+  return m ? m[1] + " " + (+m[2]) + m[3] : null;
 }
 const terminalName = n => t(n === 1 ? "t1" : "t3");
+function zoneOf(leg){
+  const z = parseGate(leg && leg.gate).zone;
+  if (z) return z;
+  if (leg && leg.terminal === "3") return "T3";
+  return "T1";
+}
+function schengenByGate(g){
+  const p = parseGate(g);
+  if (p.zone === "A") return true;
+  if (p.zone === "Z" || p.zone === "C") return false;
+  if (p.zone === "B" && !isNaN(p.num)) return p.num < 20;
+  return null;
+}
+const isSchengen = leg => leg.country ? SCHENGEN.has(leg.country) : schengenByGate(leg.gate);
 
-function buildRoute(inp){
-  const a = parseGate(inp.ag).zone, d = parseGate(inp.dg).zone;
-  const za = ZONES[a], zd = ZONES[d];
-  const sO = SCHENGEN.has(inp.ao), sD = SCHENGEN.has(inp.dd);
+function buildRoute(A, D){
+  const a = zoneOf(A), d = zoneOf(D), za = ZONES[a], zd = ZONES[d];
+  const sO = isSchengen(A), sD = isSchengen(D);
+  const sec = A.country ? !NO_RESCREEN.has(A.country) : (sO === true ? false : null);
   const P = z => [ZONES[z].x, ZONES[z].y];
   const steps = [{k:"deplane", min:MIN.deplane, pt:0}];
-  if (!sO && sD) steps.push({k:"passIn", min:MIN.passIn, pt:0});
-  if (sO && !sD) steps.push({k:"passOut", min:MIN.passOut, pt:0});
-  if (!NO_RESCREEN.has(inp.ao)) steps.push({k:"security", min:MIN.security, pt:0});
+  if (sO == null || sD == null) steps.push({k:"maybePass", min:MIN.pass, pt:0});
+  else if (!sO && sD) steps.push({k:"passIn", min:MIN.pass, pt:0});
+  else if (sO && !sD) steps.push({k:"passOut", min:MIN.passOut, pt:0});
+  if (sec === true) steps.push({k:"security", min:MIN.security, pt:0});
+  else if (sec === null) steps.push({k:"maybeSec", min:MIN.security, pt:0});
   let pts;
   if (za.t === zd.t){
-    const az = (a === "A" || a === "Z") && (d === "A" || d === "Z");
+    const az = "AZ".includes(a) && "AZ".includes(d) && !za.hub && !zd.hub;
     pts = (a === d || az) ? [P(a), P(d)] : [P(a), HUB[za.t], P(d)];
-    const tunnel = za.t === 1 && ("AZ".includes(a) !== "AZ".includes(d));
-    steps.push({k:"walk", min: a === d ? MIN.same : (WALK[[a,d].sort().join("-")] || 12), pt:pts.length-1,
-      same: a === d, tunnel, level: az && a !== d});
+    const tunnel = za.t === 1 && !za.hub && !zd.hub && ("AZ".includes(a) !== "AZ".includes(d));
+    const min = a === d ? MIN.same : (za.hub || zd.hub) ? MIN.hub : (WALK[[a,d].sort().join("-")] || 12);
+    steps.push({k: zd.hub ? "toTerm" : "walk", min, pt:pts.length-1, tn:zd.t, same:a === d && !zd.hub, tunnel, level: az && a !== d});
   } else {
     const t1z = za.t === 1 ? a : d, t3z = za.t === 1 ? d : a;
     pts = [P(t1z), SKY[t1z], [330,40], SKY.T3, HUB[3], P(t3z)];
     if (za.t !== 1) pts.reverse();
     steps.push({k:"toSky", min:TO_SKY[a], pt: za.t === 1 ? 1 : 2, tn:za.t});
     steps.push({k:"ride", min:MIN.ride, pt: za.t === 1 ? 3 : 4, tn:zd.t});
-    steps.push({k:"walkGate", min:TO_SKY[d], pt:5});
+    steps.push({k: zd.hub ? "toTerm" : "walkGate", min:TO_SKY[d], pt:5, tn:zd.t});
   }
   steps.push({k:"arrive", min:0, pt:pts.length-1});
   return {a, d, pts, steps, total: steps.reduce((s,x) => s + x.min, 0)};
 }
 
 /* ---------------- Zustand ---------------- */
-const KEY = "fraNavi.v1";
-let S = null;      // {inp, route, idx, stepStart, close}
+const KEY = "fraNavi.v2";
+let S = null;   // {mode, arrNo, depNo, arr, dep, idx, stepStart, updated, demoStart, route}
 let timer = null, poll = null;
+const depTime = () => S && S.dep ? Date.parse(S.dep.est || S.dep.sched || "") : NaN;
+const closeTime = () => depTime() - GATE_CLOSE_BEFORE * 60e3;
 
-function depDate(hhmm){
-  const [h, m] = hhmm.split(":").map(Number);
-  const d = new Date(); d.setHours(h, m, 0, 0);
-  if (d.getTime() < Date.now() - 3*3600e3) d.setDate(d.getDate() + 1);
-  return d.getTime();
+function save(){ const c = {...S}; delete c.route; store.set(KEY, c); }
+function showMsg(text, kind){ const m = $("#msg"); m.textContent = text || ""; m.className = "msg " + (kind || ""); m.hidden = !text; }
+
+/* ---------------- Live-Daten ---------------- */
+async function fetchLeg(no, role){
+  const r = await fetch(API_URL + "?no=" + encodeURIComponent(no) + "&role=" + role, {headers:{accept:"application/json"}});
+  if (!r.ok) throw new Error("http " + r.status);
+  const j = await r.json();
+  if (!j.ok) return {error: j.error || "not_found"};
+  return {leg:{
+    flight:j.flight, airline:j.airline, status:j.status,
+    gate:j.fra.gate, terminal:j.fra.terminal, sched:j.fra.sched, est:j.fra.est, act:j.fra.act, delay:j.fra.delay,
+    country:j.other.country, name:j.other.name, iata:j.other.iata, hinweise:j.hinweise || []
+  }};
+}
+function demoLegs(){
+  const s = S.demoStart, el = Date.now() - s, changed = el > 20e3;
+  const iso = ms => new Date(ms).toISOString();
+  const arr = {flight:"DEMO 1", status:"landed", gate:"J5", terminal:"3", country:"TR", name:"Istanbul", iata:"IST",
+    sched:iso(s - 28*60e3), est:iso(s - 3*60e3), act:iso(s - 3*60e3), delay:25, hinweise:[]};
+  const dsch = s + 45*60e3;
+  const dep = {flight:"DEMO 2", status: changed ? "delayed" : "scheduled", gate: changed ? "B12" : "A20", terminal:"1",
+    country:"IT", name:"Roma", iata:"FCO", sched:iso(dsch), est:iso(dsch + (changed ? 10 : 0)*60e3), act:null,
+    delay: changed ? 10 : 0, hinweise:[{art:"abholung", text:t("demoPickup"), treffpunkt:t("demoMeet")}]};
+  return {arr, dep};
 }
 
-function readInputs(){
-  return {
-    af:$("#af").value.trim().toUpperCase(), ag:$("#ag").value.trim().toUpperCase(), ao:$("#ao").value,
-    df:$("#df").value.trim().toUpperCase(), dg:$("#dg").value.trim().toUpperCase(), dd:$("#dd").value, dt:$("#dt").value
-  };
+async function refresh(){
+  if (!S || S.mode === "manual") return;
+  let A = S.arr, D = S.dep;
+  try {
+    if (S.mode === "demo"){ ({arr:A, dep:D} = demoLegs()); }
+    else {
+      const needArr = !(S.arr && (S.arr.status === "landed" || S.arr.act));
+      const [ra, rd] = await Promise.all([needArr ? fetchLeg(S.arrNo, "arr") : null, fetchLeg(S.depNo, "dep")]);
+      if (ra && ra.leg) A = ra.leg;
+      if (rd && rd.leg) D = rd.leg;
+    }
+  } catch(e){ return; }
+  applyUpdate(A, D);
 }
-function writeInputs(i){
-  ["af","ag","ao","df","dg","dd","dt"].forEach(k => { if (i[k] != null) $("#"+k).value = i[k]; });
-}
-function validate(i){
-  if (!i.ag || !i.dg) return t("needGate");
-  for (const g of [i.ag, i.dg]){
-    const p = parseGate(g);
-    if (p.closed) return t("t2closed");
-    if (p.bad) return t("badGate", {g: p.code});
+
+function applyUpdate(A, D){
+  const old = S.dep, notes = [];
+  if (old && old.gate && D.gate && old.gate !== D.gate) notes.push({cls:"chg", text:t("gateChg", {a:old.gate, b:D.gate})});
+  const oT = Date.parse(old && (old.est || old.sched) || ""), nT = Date.parse(D.est || D.sched || "");
+  if (!isNaN(oT) && !isNaN(nT) && Math.abs(nT - oT) >= 5*60e3) notes.push({cls:"chg", text:t("timeChg", {t:fmtClock(nT)})});
+  const gateMoved = old && old.gate !== D.gate;
+  S.arr = A; S.dep = D; S.updated = Date.now();
+  const route = buildRoute(A, D);
+  if (gateMoved && S.route){
+    const firstMove = route.steps.findIndex(s => ["walk","toSky","toTerm"].includes(s.k));
+    S.idx = Math.min(S.idx, firstMove);
   }
-  if (!i.ao || !i.dd) return t("needCountry");
-  if (!/^\d{1,2}:\d{2}$/.test(i.dt)) return t("needTime");
-  return null;
-}
-function showMsg(text, kind){
-  const m = $("#msg"); m.textContent = text; m.className = "msg " + (kind || ""); m.hidden = !text;
-}
-
-function start(inp, keepIdx){
-  const route = buildRoute(inp);
-  const idx = keepIdx != null ? Math.min(keepIdx, route.steps.length - 1) : 0;
-  S = {inp, route, idx, stepStart: Date.now(), close: depDate(inp.dt) - GATE_CLOSE_BEFORE*60e3};
-  store.set(KEY, S);
-  showRoute();
+  S.route = route;
+  S.idx = Math.min(S.idx, route.steps.length - 1);
+  if (notes.length){
+    S.alerts = notes;
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){}
+  }
+  save();
+  renderAll();
 }
 
 /* ---------------- Anzeige ---------------- */
-const ICON = {deplane:"✈️", passIn:"🛂", passOut:"🛂", security:"🛡️", walk:"🚶", toSky:"🚶", ride:"🚝", walkGate:"🚶", arrive:"📍"};
+const ICON = {deplane:"✈️", passIn:"🛂", passOut:"🛂", maybePass:"🛂", security:"🛡️", maybeSec:"🛡️", walk:"🚶", toSky:"🚶", ride:"🚝", walkGate:"🚶", toTerm:"🚶", arrive:"📍"};
 function stepTitle(s){
-  const r = S.route, g = parseGate(S.inp.dg).code;
+  const g = S.dep.gate, r = S.route;
+  if (s.k === "toTerm") return t("toTerm", {t:terminalName(s.tn)});
+  if (s.k === "arrive") return g ? t("arrive", {g}) : t("gateTbd");
   if (s.k === "walk") return s.same ? t("walkGate", {g}) : t("walk", {p:r.d});
   return t(s.k, {g, p:r.d, t: s.tn ? terminalName(s.tn) : ""});
 }
 function stepDetail(s){
-  const r = S.route, g = parseGate(S.inp.dg).code;
+  const g = S.dep.gate, r = S.route;
   if (s.k === "walk"){
     let d = s.same ? t("walkSameD", {g}) : t("walkD", {p:r.d});
     if (s.tunnel) d += " " + t("tunnelD");
     if (s.level) d += " " + t("levelD");
     return d;
   }
-  if (s.k === "toSky") return t("toSkyD", {t: terminalName(s.tn)});
+  if (s.k === "toSky") return t("toSkyD", {t:terminalName(s.tn)});
+  if (s.k === "toTerm") return t("toTermD", {t:terminalName(s.tn)});
   if (s.k === "walkGate") return t("walkGateD", {p:r.d});
   return t(s.k + "D");
 }
+function fmtClock(ms){ return new Intl.DateTimeFormat(L, {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Berlin"}).format(new Date(ms)); }
+function fmtLeft(ms){
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  const p = n => String(n).padStart(2, "0");
+  return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`;
+}
 
-function showRoute(){
-  $("#setup").hidden = true; $("#route").hidden = false;
-  $("#rA").textContent = parseGate(S.inp.ag).code;
-  $("#rD").textContent = parseGate(S.inp.dg).code;
+function legCard(kind, Lg){
+  if (!Lg) return "";
+  const place = Lg.name || (Lg.country ? countryName(Lg.country) : "") || Lg.iata || "";
+  const placeTxt = place ? t(kind === "arr" ? "from" : "to", {c: place + (Lg.iata && Lg.name !== Lg.iata ? ` (${Lg.iata})` : "")}) : "";
+  const tm = Date.parse(Lg.act || Lg.est || Lg.sched || "");
+  const sch = Date.parse(Lg.sched || "");
+  let times = "";
+  if (!isNaN(tm)) times = (!isNaN(sch) && Math.abs(tm - sch) >= 60e3 ? `<s>${fmtClock(sch)}</s> ` : "") + `<b>${fmtClock(tm)}</b>`;
+  const tags = [];
+  if (Lg.status && Lg.status !== "scheduled"){
+    const cls = ["cancelled","diverted","gateclosed"].includes(Lg.status) ? "bad" : Lg.status === "delayed" ? "warn" : "ok";
+    tags.push(`<span class="tag ${cls}">${esc(t("st_" + Lg.status))}</span>`);
+  }
+  if (Lg.delay >= 5) tags.push(`<span class="tag warn">${esc(t("late", {n:Lg.delay}))}</span>`);
+  const gate = Lg.gate ? `<span class="chip ${kind === "dep" ? "y" : ""} mono">${esc(Lg.gate)}</span>` : `<span class="tag">${esc(t("gateTbd"))}</span>`;
+  return `<div class="fl"><span class="k">${esc(t(kind === "arr" ? "arrInfo" : "depInfo"))}</span>
+    <div><span class="no">${esc(Lg.flight || "")}</span> <span class="pl">${esc(placeTxt)}</span></div>
+    <div class="gate">${gate}<small>${esc(t("gate"))}</small></div>
+    <div class="tm">${times} ${tags.join("")}</div></div>`;
+}
+
+function renderNotices(){
+  const n = [];
+  (S.alerts || []).forEach(a => n.push(`<div class="notice ${a.cls}">${esc(a.text)}</div>`));
+  if (S.mode === "demo") n.push(`<div class="notice info">${esc(t("demoNote"))}</div>`);
+  if (S.dep.status === "cancelled") n.push(`<div class="notice bad"><b>${esc(t("st_cancelled"))}</b>${esc(t("cancelD"))}</div>`);
+  (S.dep.hinweise || []).forEach(h => {
+    if (h.art === "abholung") n.push(`<div class="notice pick"><b>🚐 ${esc(t("pickupT"))}</b>${esc(h.text)}${h.treffpunkt ? `<p>📍 ${esc(t("meet", {m:h.treffpunkt}))}</p>` : ""}<p>${esc(t("pickupD"))}</p></div>`);
+    else n.push(`<div class="notice info">${esc(h.text)}${h.treffpunkt ? `<p>📍 ${esc(h.treffpunkt)}</p>` : ""}</div>`);
+  });
+  n.push(`<div id="tight" class="notice info" hidden>${esc(t("tightHint"))}</div>`);
+  $("#notices").innerHTML = n.join("");
+}
+
+function renderAll(){
+  renderNotices();
+  $("#flights").innerHTML = legCard("arr", S.arr) + legCard("dep", S.dep);
   $("#rTot").textContent = t("walkTime", {n: S.route.total});
   renderSteps(); renderMap(); tick();
-  clearInterval(timer); timer = setInterval(tick, 1000);
-  clearInterval(poll); if (API_BASE && S.inp.df) poll = setInterval(checkGate, 60e3);
-  window.scrollTo(0, 0);
-}
-function showSetup(){
-  clearInterval(timer); clearInterval(poll);
-  $("#route").hidden = true; $("#setup").hidden = false;
 }
 
 function renderSteps(){
   const st = S.route.steps;
   $("#steps").innerHTML = st.map((s, i) => {
     const cls = i < S.idx ? "done" : i === S.idx ? "cur" : "";
-    const cur = i === S.idx;
-    const last = i === st.length - 1;
+    const cur = i === S.idx, last = i === st.length - 1;
     return `<li class="${cls}" data-i="${i}">
       <div class="ico" aria-hidden="true">${ICON[s.k]}</div>
       <div class="body">
@@ -387,15 +496,14 @@ function renderMap(){
   const line = a => a.map(p => p.join(",")).join(" ");
   const past = pts.slice(0, curPt + 1), ahead = pts.slice(curPt);
   const [hx, hy] = pts[curPt], [dx, dy] = pts[pts.length - 1], [sx, sy] = pts[0];
-  const gA = esc(parseGate(S.inp.ag).code), gD = esc(parseGate(S.inp.dg).code);
+  const gA = esc(S.arr.gate || "?"), gD = esc(S.dep.gate || "?");
   const arrived = S.idx === r.steps.length - 1;
   $("#map").innerHTML = `
-  <svg viewBox="0 0 360 490" dir="ltr" role="img" aria-label="Frankfurt Airport">
+  <svg viewBox="0 0 360 490" role="img" aria-label="Frankfurt Airport">
     <path class="track" d="M60 40 H330 V348"/>
     <circle class="stn" cx="95" cy="40" r="5"/><circle class="stn" cx="170" cy="40" r="5"/><circle class="stn" cx="232" cy="40" r="5"/>
     <circle class="stn" cx="330" cy="200" r="4" style="stroke:#56607a"/><circle class="stn" cx="330" cy="348" r="6"/>
     <text class="lbl" x="336" y="30" text-anchor="end" style="fill:var(--sky)">Sky Line</text>
-
     <rect class="bld" x="60" y="56" width="190" height="38" rx="6"/>
     <text class="lbl" x="256" y="80" text-anchor="start">${esc(t("t1"))}</text>
     <rect class="pier" x="18" y="98" width="128" height="28" rx="6"/>
@@ -403,26 +511,22 @@ function renderMap(){
     <text class="lbl" x="80" y="117" text-anchor="middle" style="font-size:9px">A↕Z</text>
     <rect class="pier" x="152" y="98" width="36" height="96" rx="6"/><text class="zone" x="170" y="185" text-anchor="middle">B</text>
     <rect class="pier" x="214" y="98" width="36" height="76" rx="6"/><text class="zone" x="232" y="165" text-anchor="middle">C</text>
-
     <rect class="t2" x="232" y="182" width="78" height="40" rx="6"/>
     <text class="lbl grey" x="271" y="206" text-anchor="middle">${esc(t("t2c"))}</text>
-
     <rect class="bld" x="120" y="330" width="180" height="36" rx="6"/>
     <text class="lbl" x="124" y="322" text-anchor="start">${esc(t("t3"))}</text>
     <rect class="pier" x="22" y="336" width="98" height="26" rx="6"/><text class="zone" x="36" y="354" text-anchor="middle">G</text>
     <rect class="pier" x="150" y="370" width="36" height="104" rx="6"/><text class="zone" x="168" y="466" text-anchor="middle">H</text>
     <rect class="pier" x="230" y="370" width="36" height="104" rx="6"/><text class="zone" x="248" y="466" text-anchor="middle">J</text>
-
     ${past.length > 1 ? `<polyline class="rt past" points="${line(past)}"/>` : ""}
     ${ahead.length > 1 && !arrived ? `<polyline class="rt go" points="${line(ahead)}"/>` : ""}
-
     <circle cx="${sx}" cy="${sy}" r="7" fill="#fff" stroke="#0b1220" stroke-width="2"/>
+    <text x="${sx}" y="${sy + 22}" text-anchor="middle" style="font:700 11px 'IBM Plex Mono',monospace;fill:#fff">${gA}</text>
     <g transform="translate(${dx},${dy})">
       <rect x="-22" y="-30" width="44" height="20" rx="4" fill="var(--sign)"/>
       <text x="0" y="-15.5" text-anchor="middle" style="font:700 12px 'IBM Plex Mono',monospace;fill:#14110a">${gD}</text>
       <circle r="7" fill="var(--sign)" stroke="#0b1220" stroke-width="2"/>
     </g>
-    <text x="${sx}" y="${sy + 22}" text-anchor="middle" style="font:700 11px 'IBM Plex Mono',monospace;fill:#fff">${gA}</text>
     <g transform="translate(${hx},${hy})">
       <circle r="9" fill="rgba(79,179,255,.35)"><animate attributeName="r" values="8;16;8" dur="1.8s" repeatCount="indefinite"/></circle>
       <circle r="6" fill="var(--sky)" stroke="#fff" stroke-width="2"/>
@@ -430,12 +534,6 @@ function renderMap(){
   </svg>`;
 }
 
-function fmtClock(ms){ return new Intl.DateTimeFormat(L, {hour:"2-digit", minute:"2-digit"}).format(new Date(ms)); }
-function fmtLeft(ms){
-  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
-  const p = n => String(n).padStart(2, "0");
-  return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`;
-}
 function remainingMin(now){
   const st = S.route.steps; let r = 0;
   for (let i = S.idx; i < st.length; i++){
@@ -445,65 +543,101 @@ function remainingMin(now){
   return r;
 }
 function tick(){
-  if (!S) return;
-  const now = Date.now(), left = S.close - now;
-  const rem = remainingMin(now), eta = now + rem * 60e3, buf = Math.round((S.close - eta) / 60e3);
+  if (!S || !S.route) return;
+  const now = Date.now(), close = closeTime(), left = close - now;
+  const rem = remainingMin(now), eta = now + rem * 60e3, buf = Math.round((close - eta) / 60e3);
   const arrived = S.idx === S.route.steps.length - 1;
+  const hasPickup = (S.dep.hinweise || []).some(h => h.art === "abholung");
   let st, col;
-  if (arrived){ st = "sDone"; col = "var(--ok)"; }
+  if (S.dep.status === "cancelled"){ st = "st_cancelled"; col = "var(--bad)"; }
+  else if (arrived){ st = "sDone"; col = "var(--ok)"; }
+  else if (isNaN(close)){ st = "gateTbd"; col = "var(--muted)"; }
   else if (left <= 0){ st = "sGone"; col = "var(--bad)"; }
+  else if (buf < 15 && hasPickup){ st = "pickupT"; col = "var(--sky)"; }
   else if (buf < 0){ st = "sLate"; col = "var(--bad)"; }
   else if (buf < 15){ st = "sTight"; col = "var(--warn)"; }
   else { st = "sOk"; col = "var(--ok)"; }
   $("#status").style.setProperty("--st", col);
-  $("#cd").textContent = fmtLeft(left);
+  $("#cd").textContent = isNaN(close) ? "--:--" : fmtLeft(left);
   $("#pill").textContent = t(st);
-  $("#fClose").textContent = fmtClock(S.close);
+  $("#fClose").textContent = isNaN(close) ? "--" : fmtClock(close);
   $("#fEta").textContent = arrived ? "✓" : fmtClock(eta);
-  $("#fBuf").textContent = arrived ? "✓" : (buf > 0 ? "+" : "") + buf + " " + t("min");
+  $("#fBuf").textContent = arrived || isNaN(close) ? "–" : (buf > 0 ? "+" : "") + buf + " " + t("min");
+  const tight = $("#tight"); if (tight) tight.hidden = !(st === "sLate" && !hasPickup);
+  const live = $("#live");
+  if (S.mode !== "manual" && S.updated){ live.hidden = false; live.textContent = t("updated", {n: Math.round((now - S.updated) / 1000)}); }
+  else live.hidden = true;
 }
 
 function setIdx(i){
   S.idx = Math.max(0, Math.min(i, S.route.steps.length - 1));
-  S.stepStart = Date.now();
-  store.set(KEY, S);
-  renderSteps(); renderMap(); tick();
+  S.stepStart = Date.now(); S.alerts = [];
+  save(); renderNotices(); renderSteps(); renderMap(); tick();
   const cur = document.querySelector(".steps li.cur");
   if (cur) cur.scrollIntoView({behavior:"smooth", block:"center"});
 }
 
-/* ---------------- Schnittstelle ---------------- */
-async function fetchFlight(no){
-  const r = await fetch(API_BASE.replace(/\/$/, "") + "/flight?no=" + encodeURIComponent(no), {headers:{accept:"application/json"}});
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
+function showRoute(){
+  $("#setup").hidden = true; $("#route").hidden = false;
+  S.route = buildRoute(S.arr, S.dep);
+  renderAll();
+  clearInterval(timer); timer = setInterval(tick, 1000);
+  clearInterval(poll);
+  if (S.mode !== "manual") poll = setInterval(refresh, S.mode === "demo" ? 5e3 : POLL_MS);
+  window.scrollTo(0, 0);
 }
-async function lookup(side){
-  const no = $("#" + side + "f").value.trim().toUpperCase().replace(/\s/g, "");
-  if (!API_BASE){ showMsg(t("apiOff")); $("#" + side + "g").focus(); return; }
-  if (!no) return;
-  try {
-    const f = await fetchFlight(no);
-    if (f.gate) $("#" + side + "g").value = String(f.gate).toUpperCase();
-    if (f.country) $(side === "a" ? "#ao" : "#dd").value = String(f.country).toUpperCase();
-    if (side === "d" && f.time) $("#dt").value = f.time;
-    showMsg("");
-  } catch(e){ showMsg(t("apiErr"), "warn"); }
-}
-async function checkGate(){
-  try {
-    const f = await fetchFlight(S.inp.df);
-    if (f.gate && parseGate(f.gate).zone && f.gate.toUpperCase() !== parseGate(S.inp.dg).code){
-      const inp = {...S.inp, dg: f.gate.toUpperCase()};
-      if (f.time) inp.dt = f.time;
-      const firstMove = buildRoute(inp).steps.findIndex(s => ["walk","toSky"].includes(s.k));
-      start(inp, Math.min(S.idx, firstMove));
-      const b = $("#banner"); b.textContent = t("gateChanged", {g: inp.dg}); b.hidden = false;
-    }
-  } catch(e){}
+function showSetup(){
+  clearInterval(timer); clearInterval(poll);
+  $("#route").hidden = true; $("#setup").hidden = false;
 }
 
-/* ---------------- Sprache anwenden ---------------- */
+/* ---------------- Start ---------------- */
+async function startLive(){
+  const a = parseNo($("#af").value), d = parseNo($("#df").value);
+  if (!$("#af").value.trim() || !$("#df").value.trim()) return showMsg(t("needFlights"), "err");
+  if (!a) return showMsg(t("badNo", {f:$("#af").value}), "err");
+  if (!d) return showMsg(t("badNo", {f:$("#df").value}), "err");
+  showMsg(t("loading")); $("#go").disabled = true;
+  try {
+    const [ra, rd] = await Promise.all([fetchLeg(a, "arr"), fetchLeg(d, "dep")]);
+    const err = ra.error ? [ra.error, a] : rd.error ? [rd.error, d] : null;
+    if (err){
+      if (err[0] === "not_configured"){ showMsg(t("apiOff"), "warn"); $("#manual").open = true; }
+      else if (err[0] === "not_fra") showMsg(t("notFra", {f:err[1]}), "err");
+      else showMsg(t("notFound", {f:err[1]}), "err");
+      return;
+    }
+    showMsg("");
+    S = {mode:"live", arrNo:a, depNo:d, arr:ra.leg, dep:rd.leg, idx:0, stepStart:Date.now(), updated:Date.now(), alerts:[]};
+    save(); showRoute();
+  } catch(e){
+    showMsg(t("apiDown"), "warn"); $("#manual").open = true;
+  } finally { $("#go").disabled = false; }
+}
+function startDemo(){
+  S = {mode:"demo", demoStart:Date.now(), idx:0, stepStart:Date.now(), updated:Date.now(), alerts:[]};
+  const {arr, dep} = demoLegs(); S.arr = arr; S.dep = dep;
+  save(); showRoute();
+}
+function startManual(){
+  const ag = $("#ag").value.trim().toUpperCase(), dg = $("#dg").value.trim().toUpperCase();
+  for (const g of [ag, dg]){
+    const p = parseGate(g);
+    if (p.none) return showMsg(t("needGate"), "err");
+    if (p.closed) return showMsg(t("t2closed"), "err");
+    if (p.bad) return showMsg(t("badGate", {g:p.code}), "err");
+  }
+  if (!$("#ao").value || !$("#dd").value) return showMsg(t("needCountry"), "err");
+  const dt = $("#dt").value;
+  if (!/^\d{1,2}:\d{2}$/.test(dt)) return showMsg(t("needTime"), "err");
+  const [h, m] = dt.split(":").map(Number), dd = new Date(); dd.setHours(h, m, 0, 0);
+  if (dd.getTime() < Date.now() - 3*3600e3) dd.setDate(dd.getDate() + 1);
+  showMsg("");
+  S = {mode:"manual", idx:0, stepStart:Date.now(), alerts:[],
+    arr:{gate:ag, country:$("#ao").value}, dep:{gate:dg, country:$("#dd").value, sched:dd.toISOString()}};
+  save(); showRoute();
+}
+
 function setLang(l){
   L = I18N[l] ? l : "en";
   document.documentElement.lang = L;
@@ -513,49 +647,37 @@ function setLang(l){
   $("#lang").value = L;
   store.set("fraNavi.lang", L);
   fillCountries();
-  if (S && !$("#route").hidden) showRoute();
+  if (S && S.route && !$("#route").hidden){
+    if (S.mode === "demo"){ const {arr, dep} = demoLegs(); S.arr = arr; S.dep.hinweise = dep.hinweise; }
+    renderAll();
+  }
 }
 
-/* ---------------- Start ---------------- */
 $("#lang").innerHTML = Object.entries(LANGS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("");
 $("#lang").onchange = e => setLang(e.target.value);
-document.querySelectorAll("[data-look]").forEach(b => b.onclick = () => lookup(b.dataset.look));
-$("#go").onclick = () => {
-  const inp = readInputs(), err = validate(inp);
-  if (err){ showMsg(err, "err"); return; }
-  showMsg(""); start(inp);
-};
-$("#ex").onclick = () => {
-  const d = new Date(Date.now() + 85 * 60e3);
-  d.setMinutes(Math.round(d.getMinutes() / 5) * 5);
-  writeInputs({af:"", ag:"J5", ao:"TR", df:"", dg:"A20", dd:"IT",
-    dt: String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0")});
-  showMsg("");
-  $("#go").scrollIntoView({behavior:"smooth", block:"center"});
-};
-$("#reset").onclick = () => { store.del(KEY); S = null; $("#banner").hidden = true; showSetup(); };
+$("#go").onclick = startLive;
+$("#goManual").onclick = startManual;
+$("#ex").onclick = startDemo;
+["#af","#df"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") startLive(); }));
+$("#reset").onclick = () => { store.del(KEY); S = null; showSetup(); };
 $("#steps").addEventListener("click", e => {
   if (e.target.closest("[data-done]")){ setIdx(S.idx + 1); return; }
   const li = e.target.closest("li[data-i]");
   if (li && +li.dataset.i !== S.idx) setIdx(+li.dataset.i);
 });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.route) refresh(); });
 
 (function init(){
   const q = new URLSearchParams(location.search);
   const nav = (navigator.language || "en").slice(0, 2);
   setLang(q.get("lang") || store.get("fraNavi.lang") || (I18N[nav] ? nav : "en"));
-  const link = {af:q.get("af"), ag:q.get("ag"), ao:(q.get("ao")||"").toUpperCase() || null,
-                df:q.get("df"), dg:q.get("dg"), dd:(q.get("dd")||"").toUpperCase() || null, dt:q.get("dt")};
-  if (link.ag || link.dg || link.af || link.df){
-    writeInputs(link);
-    const inp = readInputs();
-    if (!validate(inp)) { start(inp); return; }
-  }
+  if (q.get("af") && q.get("df")){ $("#af").value = q.get("af"); $("#df").value = q.get("df"); startLive(); return; }
   const saved = store.get(KEY);
-  if (saved && saved.inp && saved.close > Date.now() - 2*3600e3 && !validate(saved.inp)){
-    writeInputs(saved.inp);
-    start(saved.inp, saved.idx);
-    S.stepStart = saved.stepStart; store.set(KEY, S);
+  if (saved && saved.dep){
+    const dT = Date.parse(saved.dep.est || saved.dep.sched || "");
+    if (saved.mode === "demo" && Date.now() - saved.demoStart > 3600e3) return;
+    if (!isNaN(dT) && dT < Date.now() - 2*3600e3) return;
+    S = saved; showRoute(); refresh();
   }
 })();
 </script>
