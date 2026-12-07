@@ -154,6 +154,8 @@
 <script>
 // ===== Projektliste: hier neue Projekte eintragen =====
 const PROJECTS = [
+  { id:"dezentrale-vereine", name:"Dezentrale Vereine", cat:"App",
+    url:"/dezentrale-vereine/", text:"Abstimmen per Handy – anonym und nachprüfbar. Für Vereine, Konferenzen und Klassen: Stimmcode ziehen, abstimmen, danach selbst prüfen, ob die eigene Stimme richtig gezählt wurde." },
   { id:"fra-navi", name:"FRA Transfer Navi", cat:"Reisen",
     url:"/fra-navi/", text:"Umsteigen am Flughafen Frankfurt: nur die Flugnummern eingeben – die App führt live zum richtigen Gate, meldet Gate-Wechsel, Verspätungen und Abholservice der Airline. In 8 Sprachen." },
   { id:"einbuergerungstest", name:"Einbürgerungstest", cat:"Lernen",
@@ -185,7 +187,6 @@ const PROJECTS = [
 ];
 const SOON = [
   { name:"Fragen an mich", cat:"Blog", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
-  { name:"Dezentrale Vereine", cat:"App", text:"Mitglieder wählen und entscheiden direkt, dezentral und digital." },
 ];
 
 const $ = s => document.querySelector(s);

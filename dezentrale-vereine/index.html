@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dezentrale Vereine – Abstimmen</title>
+<meta name="description" content="Anonym per Handy abstimmen und das Ergebnis selbst nachprüfen. Für Vereine, Konferenzen und Klassen.">
+<meta name="theme-color" content="#121a3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121a3a'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%23ff5a33' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* VOICE: sachlich, vertrauenswürdig – wie ein amtlicher Stimmzettel, aber freundlich
+   IDEA: Stimmzettel + Quittung (Beleg) zum Abreißen
+   PICTURE: Stimmzettel mit rotem Wahlkreuz, daneben der Beleg
+   COLOUR/TYPE: Papierweiß, Tintenblau, Signalrot fürs Kreuz; Systemschrift (keine externen Fonts, DSGVO)
+   LAYOUT: eine ruhige Spalte, mobil zuerst; Verwaltung und Ergebnis zweispaltig ab 760px */
+:root{color-scheme:light dark;--bg:#eef0f6;--paper:#fff;--ink:#121a3a;--mute:#566082;--line:#d8dbea;--blue:#1f3fbf;--onblue:#fff;--cross:#e2380f;--ok:#0d7a48;--soft:rgba(226,56,15,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1024;--paper:#151c38;--ink:#e9ecf7;--mute:#a1a8c6;--line:#2b3459;--blue:#8fa3ff;--onblue:#0b1024;--cross:#ff6a45;--ok:#4fd39a;--soft:rgba(255,106,69,.12)}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.04em}
+a{color:var(--blue)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.25;margin:0 0 12px}
+p{margin:0 0 12px}
+:focus-visible{outline:3px solid var(--cross);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px;flex:none}
+.top nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.top nav a{padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:650;font-size:15px}
+.top nav a:hover{background:var(--bg);color:var(--ink)}
+.sm{display:none}
+@media(max-width:520px){.top{flex-wrap:nowrap}.brand{font-size:16px}.top nav{flex-wrap:nowrap}.top nav a{padding:8px 9px}.lg{display:none}.sm{display:inline}}
+</style>
+<header class="top">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#121a3a"/><path d="M10 10l12 12M22 10L10 22" stroke="#ff5a33" stroke-width="4" stroke-linecap="round"/></svg>Dezentrale Vereine</a>
+  <nav aria-label="Hauptmenü"><a href="#c=">Abstimmen</a><a href="#neu"><span class="lg">Neue Abstimmung</span><span class="sm">Neu</span></a></nav>
+</header>
+
+<style>
+main{max-width:980px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,16px) 56px}
+.narrow{max-width:620px;margin:0 auto}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}.row.end{justify-content:flex-end}.row.center{justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.btn.warn{background:var(--cross);border-color:var(--cross);color:#fff}
+.btn.danger{color:var(--cross);border-color:currentColor;background:transparent}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+input:focus,textarea:focus{border-color:var(--blue);outline:none}
+label{font-weight:700;display:block;margin:0 0 6px}
+.field{margin-bottom:20px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.err{background:var(--soft);border-left:4px solid var(--cross);padding:12px 14px;border-radius:8px;margin:0 0 16px}
+.good{color:var(--ok);font-weight:700}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:700;background:var(--bg);color:var(--mute);margin-right:8px}
+.pill.offen{background:var(--ok);color:var(--paper)}
+.pill.geschlossen{background:var(--ink);color:var(--paper)}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:10px}
+.big{font-size:clamp(44px,9vw,68px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:20px;color:var(--mute);font-weight:700}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.grid2>.card{margin:0}
+@media(min-width:760px){.grid2{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.stack{display:grid;gap:18px;margin-top:18px}
+.stack>.card{margin:0}
+.bar{height:12px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .5s}
+.linkrow{display:flex;gap:8px;margin-top:10px}.linkrow input{font-size:14px;padding:10px}
+.muted{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:99px;font-weight:700;z-index:60}
+.modal{position:fixed;inset:0;background:rgba(8,12,30,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .card{max-width:460px;width:100%;margin:0;box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+footer{text-align:center;font-size:14px;color:var(--mute);padding:0 16px 40px}
+footer a{color:inherit}
+</style>
+<main id="main"><p class="muted">Lädt …</p></main>
+
+<style>
+/* Start */
+.hero{display:grid;gap:clamp(20px,4vw,48px);align-items:center;grid-template-columns:minmax(0,1fr);margin-bottom:clamp(28px,5vw,56px)}
+@media(min-width:800px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.hero-pic svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+@media(max-width:799px){.hero-pic{order:2}.hero-pic svg{max-width:280px}}
+.codebox{margin-top:22px}
+.codebox .row input{flex:1 1 180px;font-size:20px;font-weight:700;text-transform:uppercase}
+.p-sh{fill:rgba(18,26,58,.12)}.p-paper{fill:var(--paper);stroke:var(--line);stroke-width:1.5}.p-ink{fill:var(--ink)}
+.p-l1{fill:var(--ink);opacity:.75}.p-l2{fill:var(--mute);opacity:.35}.p-ring{fill:none;stroke:var(--ink);stroke-width:3}
+.p-x{stroke:var(--cross);stroke-width:6;stroke-linecap:round;fill:none}.p-t{fill:var(--paper);font:700 13px system-ui,sans-serif}
+.p-rt{fill:var(--mute);font:600 11px system-ui,sans-serif}.p-rc{fill:var(--ink);font:800 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.steps{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-bottom:28px}
+@media(min-width:700px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step b{display:block;font-size:18px;margin:10px 0 6px}
+.step p{color:var(--mute);font-size:15px;margin:0}
+.step .n{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.list a{font-weight:700;text-decoration:none}
+.link-btn{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px}
+</style>
+
+<style>
+/* Stimmzettel + Beleg */
+.ballot{background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 22px 50px -30px rgba(10,20,60,.45);overflow:hidden}
+.ballot-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 20px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:700}
+.ballot-body{padding:22px 20px 24px}
+.ballot h1{font-size:clamp(24px,5vw,34px)}
+.opt{display:flex;width:100%;align-items:center;gap:16px;justify-content:space-between;text-align:left;padding:14px 16px 14px 18px;margin:0 0 10px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:650;cursor:pointer;min-height:64px}
+.opt .box{flex:none;width:38px;height:38px;border:2.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.opt .box svg{width:26px;height:26px;opacity:0;transform:scale(.3) rotate(-20deg);transition:.2s}
+.opt[aria-checked=true]{border-color:var(--cross);background:var(--soft)}
+.opt[aria-checked=true] .box svg{opacity:1;transform:none}
+.receipt{background:var(--paper);border-radius:8px;padding:30px 22px 26px;text-align:center;box-shadow:0 22px 50px -30px rgba(10,20,60,.45);position:relative}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
+.ok-badge{display:inline-flex;gap:8px;align-items:center;color:var(--ok);font-weight:800;font-size:18px;margin-bottom:14px}
+.ok-badge svg{width:26px;height:26px}
+.choice{font-size:24px;font-weight:800;margin:0 0 6px}
+.perf{border-top:2px dashed var(--line);margin:20px -22px}
+.beleg{font-size:clamp(26px,8vw,40px);font-weight:800;letter-spacing:.08em;margin:6px 0 18px;overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--mute);margin-top:18px;text-align:left}
+</style>
+
+<style>
+/* Anlegen */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.optrow{display:flex;gap:8px;margin-bottom:8px}
+.optrow .x{flex:none;width:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--mute);font-size:22px;cursor:pointer}
+.optrow .x:disabled{opacity:.35}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none}
+.opt-l{font-weight:400;color:var(--mute)}
+/* Verwaltung */
+.stepper{display:flex;gap:6px;list-style:none;padding:0;margin:18px 0}
+.stepper li{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding-top:8px;border-top:4px solid var(--line)}
+.stepper li.done{border-color:var(--ink);color:var(--ink)}
+.stepper li.now{border-color:var(--cross);color:var(--ink)}
+.qr{display:flex;justify-content:center;margin:6px 0 10px}
+.qr img{width:180px;height:180px;image-rendering:pixelated;border:8px solid #fff;border-radius:6px}
+.howto{margin:0 0 8px;padding-left:22px}
+</style>
+
+<style>
+/* Ergebnis */
+.res-row{margin-bottom:16px}
+.res-row .rt{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:6px}
+.res-row .num{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.res-row.win .bar i{background:var(--cross)}
+.res-row.win .rt span:first-child::after{content:" · meiste Stimmen";color:var(--cross);font-size:13px}
+.hash{font-size:16px;line-height:1.8;word-spacing:.35em;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.verify{font-weight:700;margin-bottom:12px}
+.verify .bad{color:var(--cross)}
+.tbl-wrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{position:sticky;top:0;background:var(--paper);font-size:13px;color:var(--mute)}
+tr.mine td{background:var(--soft);font-weight:800}
+details summary{cursor:pointer;font-weight:700;font-size:18px}
+details ul{padding-left:20px;margin:12px 0 0}details li{margin-bottom:8px}
+</style>
+
+<footer>Dezentrale Vereine · ein Projekt von <a href="https://pixdaumen123.github.io/">UTAZ</a> · kein Konto, keine Werbung, kein Tracking · Server in Frankfurt (EU)</footer>
+
+<style>
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:9mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .sheet{display:grid;grid-template-columns:repeat(3,1fr)}
+  .slip{border:1px dashed #888;padding:4mm 3mm;text-align:center;break-inside:avoid;color:#000;font:9pt/1.3 system-ui,sans-serif}
+  .slip img{width:30mm;height:30mm;image-rendering:pixelated;display:block;margin:2mm auto}
+  .s-t{font-weight:700;height:2.6em;overflow:hidden}
+  .s-c{font:800 14pt ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;margin-bottom:1mm}
+  .s-h{font-size:7.5pt;color:#333}
+}
+</style>
+<div id="printArea"></div>
+
+<script>/* qrcode-generator 2.0.4 (c) Kazuhiko Arase, MIT */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+{
+const SB = 'https://ikjcmqlafpynogzirndz.supabase.co';
+const KEY = 'sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy';
+const PUBLIC_URL = 'https://pixdaumen123.github.io/dezentrale-vereine/';
+const BASE = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_URL;
+const HOST = BASE.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const AL = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CODE = /^[2-9A-HJKMNP-Z]{10}$/;
+const STATUS = { vorbereitet: 'Vorbereitet', offen: 'Läuft', geschlossen: 'Geschlossen' };
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const X_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 5l16 16M21 5L5 21" stroke="var(--cross)" stroke-width="4.5" stroke-linecap="round"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="currentColor"/><path d="M7.5 13.5l3.6 3.6 7.4-7.6" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let timer = null, rt = 0;
+
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function rnd(n) {
+  let s = '';
+  while (s.length < n) for (const x of crypto.getRandomValues(new Uint8Array(n * 2))) if (x < 248 && s.length < n) s += AL[x % 31];
+  return s;
+}
+const newBeleg = () => rnd(4) + '-' + rnd(4) + '-' + rnd(4);
+const normCode = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+const fmtCode = c => c.slice(0, 5) + '-' + c.slice(5);
+const normBeleg = s => { const c = normCode(s); return c.length === 12 ? c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8) : c; };
+const fmtDate = d => d ? new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : '';
+async function sha(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function qrImg(text, cell) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createDataURL(cell, 0); }
+async function rpc(fn, args) {
+  let r;
+  try {
+    r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  } catch { throw new Error('Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.'); }
+  const t = await r.text(); let d = null;
+  try { d = t ? JSON.parse(t) : null; } catch {}
+  if (!r.ok) throw new Error((d && d.message) || 'Serverfehler (' + r.status + ')');
+  return d;
+}
+const set = html => { main.innerHTML = html; };
+const errBox = m => `<div class="err" role="alert">${h(m)}</div>`;
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 1800); }
+function ask(title, html, ok, warn) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'modal';
+    d.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${h(title)}</h2><p>${html}</p>
+      <div class="row end"><button class="btn" data-a="0">Abbrechen</button><button class="btn ${warn ? 'warn' : 'primary'}" data-a="1">${h(ok)}</button></div></div>`;
+    const done = v => { d.remove(); document.removeEventListener('keydown', esc); res(v); };
+    const esc = e => { if (e.key === 'Escape') done(false); };
+    d.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) done(a.dataset.a === '1'); else if (e.target === d) done(false); });
+    document.addEventListener('keydown', esc);
+    document.body.append(d); d.querySelector('[data-a="1"]').focus();
+  });
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast('Kopiert'); } catch { toast('Bitte manuell kopieren'); }
+});
+
+/* ---------- Start ---------- */
+const BALLOT = `<svg viewBox="0 0 380 330" role="img" aria-label="Stimmzettel mit Wahlkreuz und abgerissenem Beleg">
+  <ellipse class="p-sh" cx="185" cy="312" rx="150" ry="12"/>
+  <g transform="rotate(-5 170 160)">
+    <rect class="p-paper" x="45" y="22" width="240" height="276" rx="8"/>
+    <path class="p-ink" d="M45 30a8 8 0 0 1 8-8h224a8 8 0 0 1 8 8v26H45z"/>
+    <text class="p-t" x="62" y="44">Stimmzettel</text>
+    ${[96, 158, 220].map((y, i) => `<rect class="p-l1" x="66" y="${y - 12}" width="${[118, 96, 132][i]}" height="10" rx="5"/><rect class="p-l2" x="66" y="${y + 4}" width="${[80, 104, 70][i]}" height="8" rx="4"/><circle class="p-ring" cx="250" cy="${y - 2}" r="17"/>`).join('')}
+    <path class="p-x" d="M239 145l22 22M261 145l-22 22"/>
+  </g>
+  <g transform="rotate(7 300 250)">
+    <path class="p-paper" d="M222 206h124v74l-8.8 8-8.8-8-8.8 8-8.8-8-8.8 8-8.8-8-8.8 8-8.8-8-8.8 8-8.8-8-8.8 8-8.8-8-8.8 8-8.8-8z"/>
+    <text class="p-rt" x="236" y="230">Dein Beleg</text>
+    <text class="p-rc" x="236" y="252">K7QF-M2XP</text>
+    <text class="p-rc" x="236" y="270">9HRT</text>
+  </g>
+</svg>`;
+function codeForm(id) {
+  return `<form id="${id}" class="card codebox"><label for="${id}-i">Stimmcode eingeben</label>
+    <div class="row"><input id="${id}-i" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="16"><button class="btn primary">Weiter</button></div>
+    <p class="hint">Oder den QR-Code auf deinem Zettel mit der Handykamera scannen.</p></form>`;
+}
+function bindCodeForm(id) {
+  $('#' + id).addEventListener('submit', e => { e.preventDefault(); location.hash = 'c=' + normCode($('#' + id + '-i').value); });
+}
+function viewHome() {
+  const mine = store.get('dv_meine', []);
+  set(`<section class="hero">
+    <div><h1>Abstimmen in 30 Sekunden. Anonym und nachprüfbar.</h1>
+      <p class="lead">Für Vereine, Konferenzen und Klassen: Jede Person zieht einen Stimmcode, stimmt per Handy ab und prüft danach selbst in der öffentlichen Liste, ob ihre Stimme richtig gezählt wurde.</p>
+      ${codeForm('cf')}</div>
+    <div class="hero-pic">${BALLOT}</div></section>
+  <section class="steps">
+    <div class="step"><span class="n">1</span><b>Zettel ziehen</b><p>Stimmcodes werden gedruckt, gemischt und verdeckt gezogen. Niemand weiß, wer welchen Code hat.</p></div>
+    <div class="step"><span class="n">2</span><b>Abstimmen</b><p>QR-Code scannen, Kreuz setzen, abschicken. Dein Handy erzeugt dabei einen geheimen Beleg, den nur du kennst.</p></div>
+    <div class="step"><span class="n">3</span><b>Nachprüfen</b><p>Nach dem Schließen sind alle Belege mit ihrer Stimme öffentlich. Du findest deinen – und alle können nachzählen.</p></div>
+  </section>
+  <section class="card">
+    <div class="row between"><h2 style="margin:0">Meine Abstimmungen</h2><a class="btn primary" href="#neu">Neue Abstimmung</a></div>
+    ${mine.length ? '<ul class="list">' + mine.map((m, i) => `<li><span><a href="#admin=${h(m.id)}.${h(m.key)}">${h(m.titel)}</a><br><span class="hint">angelegt ${fmtDate(m.erstellt)}</span></span><button class="link-btn" data-rm="${i}">aus Liste entfernen</button></li>`).join('') + '</ul>'
+      : '<p class="hint">Auf diesem Gerät noch keine. Wer eine Abstimmung anlegt, verwaltet sie von hier aus.</p>'}
+  </section>`);
+  bindCodeForm('cf');
+  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+    if (!await ask('Aus der Liste entfernen?', 'Die Abstimmung bleibt bestehen. Ohne gespeicherten Verwaltungslink kannst du sie danach aber nicht mehr öffnen oder schließen.', 'Entfernen', true)) return;
+    const l = store.get('dv_meine', []); l.splice(+b.dataset.rm, 1); store.set('dv_meine', l); viewHome();
+  });
+}
+
+/* ---------- Abstimmen ---------- */
+function voteEntry(err) {
+  set(`<div class="narrow"><h1>Abstimmen</h1>${err ? errBox(err) : ''}${codeForm('vf')}</div>`);
+  bindCodeForm('vf'); $('#vf-i').focus();
+}
+async function viewVote(raw, my) {
+  const c = normCode(raw);
+  if (!c) return voteEntry('');
+  if (!CODE.test(c)) return voteEntry('Dieser Code hat nicht das richtige Format: 10 Zeichen, zum Beispiel K7QFM-2XP9H.');
+  set('<p class="muted">Stimmzettel wird geladen …</p>');
+  let info;
+  try { info = await rpc('dv_info', { p_code: c }); } catch (e) { if (my === rt) voteEntry(e.message); return; }
+  if (my === rt) voteState(c, info, my);
+}
+async function voteState(c, info, my) {
+  const id = info.id;
+  if (info.benutzt) {
+    let mine = store.get('dv_belege', {})[id];
+    const pend = store.get('dv_pending', {})[id];
+    if (!mine && pend) {   // Antwort ging verloren, Stimme aber angekommen?
+      try { const b = await rpc('dv_beleg', { p_id: id, p_beleg: pend.beleg }); if (b.gefunden) { mine = { beleg: pend.beleg, option: b.option }; saveBeleg(id, mine); } } catch {}
+    }
+    if (my !== rt) return;
+    if (mine) { history.replaceState(null, '', '#e=' + id); return receipt(info, mine.beleg, mine.option); }
+    return set(`<div class="narrow"><p class="crumbs">${h(info.titel)}</p><div class="card"><h2>Mit diesem Code wurde bereits abgestimmt.</h2>
+      <p>Jeder Code zählt genau einmal. Den Beleg kennt nur das Gerät, mit dem abgestimmt wurde.</p><a class="btn primary" href="#e=${id}">Zur Ergebnis- und Prüfseite</a></div></div>`);
+  }
+  if (info.status === 'geschlossen') {
+    return set(`<div class="narrow"><p class="crumbs">${h(info.titel)}</p><div class="card"><h2>Die Abstimmung ist beendet.</h2><a class="btn primary" href="#e=${id}">Ergebnis ansehen</a></div></div>`);
+  }
+  if (info.status === 'vorbereitet') {
+    set(`<div class="narrow"><p class="crumbs"><span class="pill">Vorbereitet</span></p><h1>${h(info.titel)}</h1>
+      <div class="card"><h2>Gleich geht's los.</h2><p>Die Abstimmung ist noch nicht geöffnet. Lass diese Seite offen – sie aktualisiert sich von selbst.</p></div></div>`);
+    timer = setInterval(async () => {
+      try { const i = await rpc('dv_info', { p_code: c }); if (i.status !== 'vorbereitet' && my === rt) { clearInterval(timer); voteState(c, i, my); } } catch {}
+    }, 4000);
+    return;
+  }
+  let sel = -1;
+  set(`<div class="narrow"><div class="ballot">
+    <div class="ballot-head"><span>Stimmzettel</span><span class="mono">Code ${fmtCode(c)}</span></div>
+    <div class="ballot-body"><h1>${h(info.titel)}</h1>${info.beschreibung ? `<p class="muted">${h(info.beschreibung)}</p>` : ''}
+      <div role="radiogroup" aria-label="Antwortmöglichkeiten" style="margin-top:18px">
+        ${info.optionen.map((o, i) => `<button class="opt" role="radio" aria-checked="false" data-i="${i}"><span>${h(o)}</span><span class="box">${X_SVG}</span></button>`).join('')}
+      </div>
+      <div id="verr"></div>
+      <button class="btn primary wide" id="send" disabled>Stimme abgeben</button>
+      <p class="hint">Du hast eine Stimme. Nach dem Abschicken ist sie nicht mehr änderbar.</p>
+    </div></div></div>`);
+  const opts = main.querySelectorAll('.opt');
+  opts.forEach(b => b.onclick = () => { sel = +b.dataset.i; opts.forEach(o => o.setAttribute('aria-checked', o === b)); $('#send').disabled = false; });
+  $('#send').onclick = async () => {
+    if (sel < 0 || !await ask('Stimme verbindlich abgeben?', `Deine Wahl: <b>${h(info.optionen[sel])}</b><br>Danach kann sie nicht mehr geändert werden.`, 'Verbindlich abgeben')) return;
+    const btn = $('#send'); btn.disabled = true; btn.textContent = 'Wird gesendet …'; $('#verr').innerHTML = '';
+    for (let t = 0; t < 3; t++) {
+      const beleg = newBeleg();
+      const pend = store.get('dv_pending', {}); pend[id] = { beleg, option: sel }; store.set('dv_pending', pend);
+      try {
+        const r = await rpc('dv_abstimmen', { p_code: c, p_option: sel, p_beleg: beleg });
+        saveBeleg(id, { beleg: r.beleg, option: sel });
+        history.replaceState(null, '', '#e=' + id);
+        return receipt(info, r.beleg, sel);
+      } catch (e) {
+        if (/Beleg bereits vergeben/.test(e.message)) continue;
+        $('#verr').innerHTML = errBox(e.message); btn.disabled = false; btn.textContent = 'Stimme abgeben'; return;
+      }
+    }
+  };
+}
+function saveBeleg(id, v) {
+  const all = store.get('dv_belege', {}); all[id] = v; store.set('dv_belege', all);
+  const p = store.get('dv_pending', {}); delete p[id]; store.set('dv_pending', p);
+}
+function receipt(info, beleg, sel) {
+  set(`<div class="narrow"><div class="receipt">
+    <div class="ok-badge">${CHECK_SVG} Stimme gespeichert</div>
+    <p class="hint" style="margin:0">${h(info.titel)}</p>
+    <p class="choice">${h(info.optionen[sel])}</p>
+    <div class="perf"></div>
+    <p class="hint" style="margin:0">Dein persönlicher Beleg</p>
+    <div class="beleg mono">${h(beleg)}</div>
+    <div class="row center"><button class="btn" data-copy="${h(beleg)}">Beleg kopieren</button><button class="btn primary" id="toRes">Zur Prüfseite</button></div>
+    <p class="small">Notiere oder fotografiere den Beleg. Nur du kennst ihn – er steht nirgends neben deinem Namen. Sobald die Abstimmung geschlossen ist, erscheint er mit deiner Wahl in der öffentlichen Liste. So siehst du selbst, dass deine Stimme richtig gezählt wurde.</p>
+  </div></div>`);
+  $('#toRes').onclick = route;
+}
+
+/* ---------- Anlegen ---------- */
+function viewNew() {
+  set(`<div class="narrow"><h1>Neue Abstimmung</h1><p class="lead">In zwei Minuten bereit. Kein Konto nötig.</p>
+  <form id="nf" class="card" novalidate>
+    <div class="field"><label for="t">Worüber wird abgestimmt?</label><input id="t" maxlength="200" placeholder="z. B. Sollen wir neue Trikots anschaffen?"></div>
+    <div class="field"><label for="d">Erläuterung <span class="opt-l">(optional)</span></label><textarea id="d" rows="3" maxlength="2000"></textarea></div>
+    <div class="field"><label>Antwortmöglichkeiten</label>
+      <div class="chips"><button type="button" class="chip" data-p="jn">Ja / Nein</button><button type="button" class="chip" data-p="pers">Personenwahl</button></div>
+      <div id="ol"></div>
+      <button type="button" class="btn" id="addO">+ Option hinzufügen</button>
+      <label class="check"><input type="checkbox" id="enth" checked> „Enthaltung“ zusätzlich anbieten</label></div>
+    <div class="field"><label for="n">Wie viele Stimmberechtigte?</label><input id="n" type="number" inputmode="numeric" min="1" max="2000" value="30">
+      <p class="hint">So viele Stimmcodes werden erzeugt. Plane ein paar Reserve-Codes ein – unbenutzte zählen nicht mit.</p></div>
+    <div id="nerr"></div>
+    <button class="btn primary wide" id="nsub">Abstimmung anlegen</button>
+    <p class="hint">Abstimmen ist erst möglich, wenn du die Abstimmung öffnest. Vorher druckst du die Stimmzettel.</p>
+  </form></div>`);
+  let opts = ['Ja', 'Nein'];
+  const draw = () => {
+    $('#ol').innerHTML = opts.map((o, i) => `<div class="optrow"><input value="${h(o)}" data-i="${i}" maxlength="200" placeholder="Option ${i + 1}" aria-label="Option ${i + 1}"><button type="button" class="x" data-i="${i}" aria-label="Option ${i + 1} entfernen" ${opts.length <= 2 ? 'disabled' : ''}>×</button></div>`).join('');
+    $('#addO').disabled = opts.length >= 19;
+  };
+  draw();
+  $('#ol').addEventListener('input', e => { if (e.target.dataset.i) opts[+e.target.dataset.i] = e.target.value; });
+  $('#ol').addEventListener('click', e => { const b = e.target.closest('.x'); if (b && !b.disabled) { opts.splice(+b.dataset.i, 1); draw(); } });
+  $('#addO').onclick = () => { opts.push(''); draw(); $('#ol').lastElementChild.querySelector('input').focus(); };
+  main.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    opts = c.dataset.p === 'jn' ? ['Ja', 'Nein'] : ['', '', ''];
+    $('#enth').checked = true; draw();
+    if (c.dataset.p === 'pers') { main.querySelectorAll('#ol input').forEach((x, i) => x.placeholder = 'Name ' + (i + 1)); $('#ol input').focus(); }
+  });
+  $('#nf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const fail = m => { $('#nerr').innerHTML = errBox(m); };
+    const titel = $('#t').value.trim(), beschr = $('#d').value.trim(), n = Math.floor(+$('#n').value);
+    const list = opts.map(o => o.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    if ($('#enth').checked && !list.some(o => o.toLowerCase() === 'enthaltung')) list.push('Enthaltung');
+    if (!titel) return fail('Bitte eine Frage oder einen Titel eingeben.');
+    if (list.length < 2) return fail('Bitte mindestens zwei Antwortmöglichkeiten angeben.');
+    if (new Set(list.map(o => o.toLowerCase())).size !== list.length) return fail('Die Antwortmöglichkeiten müssen sich unterscheiden.');
+    if (!(n >= 1 && n <= 2000)) return fail('Bitte 1 bis 2000 Stimmberechtigte angeben.');
+    const btn = $('#nsub'); btn.disabled = true; btn.textContent = 'Wird angelegt …'; $('#nerr').innerHTML = '';
+    try {
+      const codes = new Set(); while (codes.size < n) codes.add(rnd(10));
+      const arr = [...codes], key = rnd(32);
+      const hashes = await Promise.all(arr.map(sha));
+      const id = await rpc('dv_erstellen', { p_titel: titel, p_beschreibung: beschr, p_optionen: list, p_code_hashes: hashes, p_admin_hash: await sha(key) });
+      const mine = store.get('dv_meine', []);
+      mine.unshift({ id, key, titel, codes: arr.map(fmtCode), erstellt: new Date().toISOString() });
+      store.set('dv_meine', mine);
+      location.hash = 'admin=' + id + '.' + key;
+    } catch (err) { fail(err.message); btn.disabled = false; btn.textContent = 'Abstimmung anlegen'; }
+  });
+}
+
+/* ---------- Verwalten ---------- */
+async function viewAdmin(v, my) {
+  const [id, key] = v.split('.');
+  if (!UUID.test(id || '') || !key) return set(`<div class="narrow">${errBox('Dieser Verwaltungslink ist unvollständig.')}</div>`);
+  set('<p class="muted">Lädt …</p>');
+  let a;
+  try { a = await rpc('dv_admin', { p_id: id, p_admin: key }); }
+  catch (e) { if (my === rt) set(`<div class="narrow">${errBox(e.message)}<a class="btn" href="#">Zur Startseite</a></div>`); return; }
+  if (my !== rt) return;
+  const mine = store.get('dv_meine', []);
+  let m = mine.find(x => x.id === id);
+  if (!m) { m = { id, key, titel: a.titel, codes: null, erstellt: a.erstellt_am }; mine.unshift(m); store.set('dv_meine', mine); }
+  adminDraw(a, m);
+  if (a.status !== 'geschlossen') timer = setInterval(async () => {
+    try {
+      const b = await rpc('dv_admin', { p_id: id, p_admin: key }); if (my !== rt) return;
+      if (b.status !== a.status) { a = b; adminDraw(a, m); if (a.status === 'geschlossen') clearInterval(timer); }
+      else { $('#cnt').textContent = b.stimmen_anzahl; $('#cbar').style.width = (100 * b.stimmen_anzahl / b.codes_gesamt) + '%'; }
+    } catch {}
+  }, 4000);
+}
+function adminDraw(a, m) {
+  const resUrl = BASE + '#e=' + a.id, admUrl = BASE + '#admin=' + a.id + '.' + m.key;
+  const st = ['vorbereitet', 'offen', 'geschlossen'], cur = st.indexOf(a.status);
+  const act = a.status === 'vorbereitet' ? '<button class="btn primary" id="open">Abstimmung öffnen</button><button class="btn danger" id="del">Löschen</button>'
+    : a.status === 'offen' ? '<button class="btn warn" id="close">Abstimmung schließen</button>'
+    : `<a class="btn primary" href="#e=${a.id}">Ergebnis ansehen</a>`;
+  set(`<p class="crumbs"><span class="pill ${a.status}">${STATUS[a.status]}</span>Verwaltung</p>
+  <h1>${h(a.titel)}</h1>${a.beschreibung ? `<p class="lead">${h(a.beschreibung)}</p>` : ''}
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <div class="big"><span id="cnt">${a.stimmen_anzahl}</span><small> von ${a.codes_gesamt}</small></div>
+      <p class="hint">Stimmen abgegeben${a.status === 'offen' ? ' · aktualisiert sich live' : ''}</p>
+      <div class="bar" style="margin-top:12px"><i id="cbar" style="width:${100 * a.stimmen_anzahl / a.codes_gesamt}%"></i></div>
+      <ol class="stepper">${st.map((s, i) => `<li class="${i < cur ? 'done' : i === cur ? 'now' : ''}">${STATUS[s]}</li>`).join('')}</ol>
+      <div class="row">${act}</div><div id="aerr" style="margin-top:12px"></div>
+      ${a.status === 'geschlossen' ? `<p style="margin-top:8px"><b>Prüfsumme</b> – jetzt am Beamer zeigen oder notieren:</p><p class="hash mono">${h(a.pruefsumme).match(/.{1,8}/g).join(' ')}</p>` : ''}
+    </div>
+    <div class="card"><h2>Ergebnis- und Prüfseite</h2>
+      <div class="qr"><img src="${qrImg(resUrl, 6)}" alt="QR-Code zur Ergebnisseite"></div>
+      <p class="hint">Öffentlich, z. B. für Beamer oder Aushang. Zwischenstände sieht niemand; Ergebnis und Belegliste erscheinen erst nach dem Schließen.</p>
+      <div class="linkrow"><input readonly value="${h(resUrl)}"><button class="btn" data-copy="${h(resUrl)}">Kopieren</button></div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card"><h2>Stimmzettel</h2>
+      ${m.codes ? `<ol class="howto"><li>Zettel drucken (${m.codes.length} Stück, je mit QR-Code) und ausschneiden.</li><li>Gefaltet in eine Box geben und mischen.</li><li>Jede stimmberechtigte Person zieht verdeckt einen Zettel.</li></ol>
+        <p class="hint">So weiß niemand – auch du nicht –, wer welchen Code hat. Übrig gebliebene Zettel einsammeln und vernichten.</p>
+        <div class="row" style="margin-top:14px"><button class="btn primary" id="print">Stimmzettel drucken</button><button class="btn" id="dl">Codes als Textdatei</button></div>`
+      : '<p class="hint">Die Stimmcodes liegen nur auf dem Gerät, auf dem die Abstimmung angelegt wurde.</p>'}
+    </div>
+    <div class="card"><h2>Verwaltungslink</h2>
+      <p class="hint">Geheim halten: Wer ihn hat, kann die Abstimmung öffnen und schließen. Damit verwaltest du sie auch von einem anderen Gerät.</p>
+      <div class="linkrow"><input readonly value="${h(admUrl)}"><button class="btn" data-copy="${h(admUrl)}">Kopieren</button></div>
+    </div>
+  </div>`);
+  const err = e => { $('#aerr').innerHTML = errBox(e.message); };
+  const setStatus = async s => { try { const b = await rpc('dv_status', { p_id: a.id, p_admin: m.key, p_status: s }); Object.assign(a, b); adminDraw(a, m); if (s === 'geschlossen') clearInterval(timer); } catch (e) { err(e); } };
+  if ($('#open')) $('#open').onclick = async () => { if (await ask('Abstimmung öffnen?', 'Ab jetzt kann jede Person mit Stimmcode abstimmen.', 'Öffnen')) setStatus('offen'); };
+  if ($('#close')) $('#close').onclick = async () => { if (await ask('Abstimmung schließen?', 'Danach kann niemand mehr abstimmen. Ergebnis, Belegliste und Prüfsumme werden sofort veröffentlicht.', 'Schließen', true)) setStatus('geschlossen'); };
+  if ($('#del')) $('#del').onclick = async () => {
+    if (!await ask('Abstimmung löschen?', 'Sie wird mit allen Stimmcodes endgültig entfernt. Das geht nur, solange sie nicht geöffnet war.', 'Endgültig löschen', true)) return;
+    try { await rpc('dv_loeschen', { p_id: a.id, p_admin: m.key }); store.set('dv_meine', store.get('dv_meine', []).filter(x => x.id !== a.id)); location.hash = ''; } catch (e) { err(e); }
+  };
+  if ($('#print')) $('#print').onclick = () => {
+    $('#print').textContent = 'Wird vorbereitet …';
+    setTimeout(() => {
+      document.getElementById('printArea').innerHTML = '<div class="sheet">' + m.codes.map(c => `<div class="slip"><div class="s-t">${h(a.titel)}</div><img src="${qrImg(BASE + '#c=' + normCode(c), 4)}" alt=""><div class="s-c">${h(c)}</div><div class="s-h">Handykamera auf den QR-Code richten<br>oder Code eingeben auf ${h(HOST)}</div></div>`).join('') + '</div>';
+      $('#print').textContent = 'Stimmzettel drucken';
+      try { window.print(); } catch {}
+    }, 30);
+  };
+  if ($('#dl')) $('#dl').onclick = () => download('stimmcodes.txt', `${a.titel}\nStimmcodes (${m.codes.length}) – abstimmen auf ${BASE}\n\n` + m.codes.join('\n') + '\n', 'text/plain;charset=utf-8');
+}
+
+/* ---------- Ergebnis & Prüfung ---------- */
+async function viewResult(id, my) {
+  if (!UUID.test(id)) return set(`<div class="narrow">${errBox('Dieser Link ist unvollständig.')}</div>`);
+  set('<p class="muted">Lädt …</p>');
+  let r;
+  try { r = await rpc('dv_ergebnis', { p_id: id }); } catch (e) { if (my === rt) set(`<div class="narrow">${errBox(e.message)}</div>`); return; }
+  if (my !== rt) return;
+  resultDraw(r);
+  if (r.status !== 'geschlossen') timer = setInterval(async () => {
+    try {
+      const n = await rpc('dv_ergebnis', { p_id: id }); if (my !== rt) return;
+      if (n.status !== r.status) { r = n; resultDraw(r); if (r.status === 'geschlossen') clearInterval(timer); }
+      else if ($('#live')) $('#live').textContent = n.stimmen_anzahl;
+    } catch {}
+  }, 5000);
+}
+function resultDraw(r) {
+  const mine = store.get('dv_belege', {})[r.id];
+  const head = `<p class="crumbs"><span class="pill ${r.status}">${STATUS[r.status]}</span>Ergebnis- und Prüfseite</p><h1>${h(r.titel)}</h1>${r.beschreibung ? `<p class="lead">${h(r.beschreibung)}</p>` : ''}`;
+  const check = `<div class="card"><h2>Eigenen Beleg prüfen</h2>
+    <form id="bf" class="row"><input id="bi" class="mono" style="flex:1 1 200px;text-transform:uppercase" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" value="${mine ? h(mine.beleg) : ''}"><button class="btn primary">Prüfen</button></form>
+    <div id="bres" style="margin-top:12px"></div></div>`;
+  if (r.status !== 'geschlossen') {
+    set(`<div class="narrow">${head}<div class="card"><div class="big"><span id="live">${r.stimmen_anzahl}</span><small> von ${r.codes_gesamt}</small></div>
+      <p class="hint">${r.status === 'offen' ? 'Stimmen bisher abgegeben – die Seite aktualisiert sich selbst.' : 'Die Abstimmung ist noch nicht geöffnet.'}</p>
+      <p style="margin-top:14px">Ergebnis, Belegliste und Prüfsumme erscheinen hier, sobald die Abstimmung geschlossen ist. Zwischenstände sieht niemand.</p></div>${check}</div>`);
+    bindCheck(r, async b => { const x = await rpc('dv_beleg', { p_id: r.id, p_beleg: b }); return x.gefunden ? x.option : -1; }, mine);
+    return;
+  }
+  const total = r.stimmen.length, max = Math.max(...r.zaehlung), wins = r.zaehlung.filter(z => z === max).length;
+  set(`${head}<p class="hint">Geschlossen am ${fmtDate(r.geschlossen_am)} · ${total} von ${r.codes_gesamt} Stimmcodes genutzt</p>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card"><h2>Ergebnis</h2>${r.optionen.map((o, i) => {
+      const z = r.zaehlung[i], p = total ? Math.round(1000 * z / total) / 10 : 0;
+      return `<div class="res-row${z === max && max > 0 && wins === 1 ? ' win' : ''}"><div class="rt"><span>${h(o)}</span><span class="num">${z} · ${p.toLocaleString('de-DE')} %</span></div><div class="bar"><i style="width:${total ? 100 * z / total : 0}%"></i></div></div>`;
+    }).join('')}${max > 0 && wins > 1 ? '<p class="hint">Gleichstand an der Spitze.</p>' : ''}</div>
+    <div class="card"><h2>Prüfsumme</h2><p class="hash mono">${h(r.pruefsumme).match(/.{1,8}/g).join(' ')}</p>
+      <div class="verify" id="ver">Wird in deinem Browser nachgerechnet …</div>
+      <p class="hint">Vergleiche sie mit der Prüfsumme, die beim Schließen gezeigt wurde. Jede spätere Änderung an der Liste würde sie komplett verändern.</p></div>
+  </div>
+  <div class="stack">${check}
+    <div class="card"><div class="row between"><h2 style="margin:0">Belegliste (${total})</h2><button class="btn" id="dlj">Liste herunterladen</button></div>
+      <input id="flt" class="mono" style="margin-top:14px" placeholder="Beleg suchen …" autocapitalize="characters" spellcheck="false">
+      <div class="tbl-wrap"><table><thead><tr><th>Beleg</th><th>Stimme</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+    <details class="card"><summary>Wie funktioniert die Prüfung?</summary><ul>
+      <li><b>Anonym:</b> Stimmcodes werden verdeckt gezogen. Den Beleg erzeugt das Handy der wählenden Person. In der Datenbank gibt es keine Verbindung zwischen Code und Stimme und keine Uhrzeit der Stimmabgabe.</li>
+      <li><b>Transparent:</b> Nach dem Schließen ist jede Stimme mit ihrem Beleg öffentlich. Jede Person findet ihren Beleg und sieht, ob ihre Stimme richtig gezählt wurde.</li>
+      <li><b>Nachzählbar:</b> Dein Browser zählt die Liste selbst neu und vergleicht mit dem Ergebnis – ohne dem Server zu vertrauen.</li>
+      <li><b>Unveränderlich:</b> Die Prüfsumme (SHA-256) ist ein Fingerabdruck der vollständigen Liste. Wird sie beim Schließen gezeigt oder notiert, fällt jede spätere Änderung sofort auf.</li>
+      <li><b>Keine zusätzlichen Stimmen:</b> Genutzte Codes (${total}) dürfen nicht mehr sein als Personen, die abgestimmt haben.</li>
+    </ul></details>
+  </div>`);
+  const sorted = [...r.stimmen].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const rows = f => sorted.filter(s => !f || s[0].replace(/-/g, '').includes(f)).map(s => `<tr class="${mine && s[0] === mine.beleg ? 'mine' : ''}"><td class="mono">${h(s[0])}</td><td>${h(r.optionen[s[1]])}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Keine Einträge</td></tr>';
+  $('#tb').innerHTML = rows('');
+  $('#flt').addEventListener('input', e => { $('#tb').innerHTML = rows(normCode(e.target.value)); });
+  $('#dlj').onclick = () => download('abstimmung-' + r.id.slice(0, 8) + '.json', JSON.stringify({ id: r.id, titel: r.titel, optionen: r.optionen, codes_gesamt: r.codes_gesamt, geschlossen_am: r.geschlossen_am, pruefsumme: r.pruefsumme, zaehlung: r.zaehlung, stimmen: sorted }, null, 1), 'application/json');
+  bindCheck(r, async b => { const s = r.stimmen.find(x => x[0] === b); return s ? s[1] : -1; }, mine);
+  (async () => {
+    const canon = 'ABSTIMMUNG;' + r.id + '\n' + r.optionen.map((t, i) => 'OPTION;' + i + ';' + t).join('\n') + '\n' + sorted.map(s => 'STIMME;' + s[0] + ';' + s[1]).join('\n');
+    const okH = (await sha(canon)) === r.pruefsumme;
+    const cnt = r.optionen.map(() => 0); sorted.forEach(s => cnt[s[1]]++);
+    const okZ = cnt.every((c, i) => c === r.zaehlung[i]);
+    const line = (ok, yes, no) => ok ? `<div class="good">✓ ${yes}</div>` : `<div class="bad">✗ ${no}</div>`;
+    if ($('#ver')) $('#ver').innerHTML = line(okH, 'Prüfsumme passt zur veröffentlichten Liste', 'Prüfsumme passt NICHT zur Liste') + line(okZ, `Nachgezählt: ${total} Stimmen, Ergebnis stimmt`, 'Nachzählung weicht vom Ergebnis ab');
+  })();
+}
+function bindCheck(r, find, mine) {
+  const run = async () => {
+    const b = normBeleg($('#bi').value), out = $('#bres');
+    if (!/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(b)) { out.innerHTML = errBox('Ein Beleg hat 12 Zeichen, zum Beispiel K7QF-M2XP-9HRT.'); return; }
+    try {
+      const o = await find(b);
+      out.innerHTML = o >= 0 ? `<div class="good">✓ Gefunden: Diese Stimme zählt für „${h(r.optionen[o])}“.</div>${r.status !== 'geschlossen' ? '<p class="hint">Nach dem Schließen steht sie auch in der öffentlichen Liste.</p>' : ''}`
+        : errBox('Dieser Beleg ist nicht in der Liste. Bitte Schreibweise prüfen. Wenn er stimmt, melde das der Versammlungsleitung.');
+    } catch (e) { out.innerHTML = errBox(e.message); }
+  };
+  $('#bf').addEventListener('submit', e => { e.preventDefault(); run(); });
+  if (mine) run();
+}
+
+/* ---------- Navigation ---------- */
+function route() {
+  clearInterval(timer); timer = null; const my = ++rt;
+  let hs = location.hash.slice(1); try { hs = decodeURIComponent(hs); } catch {}
+  const i = hs.indexOf('=');
+  const k = i < 0 ? hs : hs.slice(0, i), v = i < 0 ? '' : hs.slice(i + 1);
+  window.scrollTo(0, 0);
+  if (k === 'c') return viewVote(v, my);
+  if (k === 'neu') return viewNew();
+  if (k === 'admin') return viewAdmin(v, my);
+  if (k === 'e') return viewResult(v, my);
+  return viewHome();
+}
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
