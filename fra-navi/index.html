@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>FRA Transfer Navi</title>
+<meta name="description" content="Umsteigen am Flughafen Frankfurt: Gate eingeben und Schritt für Schritt mit Countdown zum Anschlussflug – in 8 Sprachen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1220'/><rect x='10' y='22' width='44' height='20' rx='5' fill='%23ffcc1a'/><text x='32' y='37.5' font-size='14' text-anchor='middle' fill='%2314110a' font-family='Arial' font-weight='700'>FRA</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#131c2e; --panel2:#1a2540; --line:#27334f;
+    --text:#eef2f8; --muted:#93a0bb; --sign:#ffcc1a; --signInk:#14110a;
+    --sky:#4fb3ff; --ok:#35d49a; --warn:#ffb020; --bad:#ff5b5b; --r:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* Kopf */
+  .top{display:flex;align-items:center;gap:12px;padding:16px 0 12px}
+  .logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .mark{background:var(--sign);color:var(--signInk);font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;padding:6px 8px;border-radius:7px;letter-spacing:.5px}
+  .logo b{display:block;font-size:18px}
+  .logo small{color:var(--muted);font-size:12px}
+  select,input{font:inherit;font-size:16px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;height:48px;padding:0 12px;width:100%;outline:none}
+  select:focus,input:focus{border-color:var(--sign);box-shadow:0 0 0 3px rgba(255,204,26,.18)}
+  #lang{width:auto;height:40px;font-size:14px}
+  input::placeholder{color:#5f6b86;text-transform:none;letter-spacing:0;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:400}
+  input[type=time]{color-scheme:dark}
+
+  .tagline{font-size:20px;font-weight:700;margin:6px 0 16px;line-height:1.3}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .card h2{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:12px}
+  .num{width:26px;height:26px;border-radius:50%;background:var(--sign);color:var(--signInk);display:grid;place-items:center;font-size:14px;font-weight:700;flex-shrink:0}
+  label{display:block;margin-top:10px}
+  label>span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+  .row{display:flex;gap:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gate-in{font-family:"IBM Plex Mono",monospace;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  button{font:inherit;cursor:pointer;border:0}
+  .primary{background:var(--sign);color:var(--signInk);font-weight:700;font-size:17px;height:54px;border-radius:14px;width:100%}
+  .primary:active{transform:translateY(1px)}
+  .primary.sm{height:44px;font-size:15px;margin-top:10px}
+  .ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;height:48px;padding:0 14px;font-weight:700;white-space:nowrap}
+  .ghost.wide{width:100%;margin-top:14px}
+  .link{background:none;color:var(--sign);text-decoration:underline;font-size:15px;display:block;margin:14px auto 0;padding:6px}
+  .msg{border-radius:12px;padding:12px 14px;font-size:14.5px;margin-bottom:14px;background:var(--panel2);border:1px solid var(--line)}
+  .msg.warn{border-color:var(--warn);background:rgba(255,176,32,.1)}
+  .msg.err{border-color:var(--bad);background:rgba(255,91,91,.1)}
+
+  /* Status */
+  .status{position:sticky;top:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:0 0 var(--r) var(--r);border-top:0;padding:14px 16px;margin:0 -16px 14px;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+  .status::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--st,var(--ok))}
+  .cd-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #cd{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:40px;line-height:1;letter-spacing:-1px}
+  .cd-row small{color:var(--muted);font-size:13px;flex:1;min-width:90px}
+  .pill{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px;background:var(--st,var(--ok));color:#0b1220}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .facts div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+  .facts small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+  .facts b{font-family:"IBM Plex Mono",monospace;font-size:16px}
+
+  .trip{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+  .chip{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px;padding:4px 10px;border-radius:7px;background:#fff;color:#0b1220}
+  .chip.y{background:var(--sign);color:var(--signInk)}
+  [dir=rtl] .arr{display:inline-block;transform:scaleX(-1)}
+
+  .map{padding:8px}
+  .map svg{display:block;width:100%;height:auto;direction:ltr}
+
+  /* Schritte */
+  .steps{list-style:none;margin-bottom:14px}
+  .steps li{display:flex;gap:12px;position:relative;padding-bottom:12px;cursor:pointer}
+  .steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+  .steps .ico{width:44px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+  .steps .body{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+  .steps .st{display:flex;align-items:baseline;gap:8px}
+  .steps .st b{flex:1;font-size:16px}
+  .steps .mins{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+  .steps p{font-size:14.5px;color:#c6cfe0;margin-top:6px}
+  .steps li.cur .body{border-color:var(--sign);box-shadow:0 0 0 1px var(--sign)}
+  .steps li.cur .ico{background:var(--sign);border-color:var(--sign)}
+  .steps li.done .body{opacity:.5}
+  .steps li.done .st b{text-decoration:line-through}
+  .steps li.done .ico{opacity:.5}
+  .now{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--sign);display:block;margin-bottom:2px}
+
+  details.help{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  details.help summary{font-weight:700;cursor:pointer}
+  details.help p{margin-top:8px;font-size:14.5px;color:#c6cfe0}
+  footer p{font-size:12px;color:var(--muted);margin-top:22px;text-align:center}
+
+  /* Karte */
+  .bld{fill:#1d2944;stroke:#3a4a72;stroke-width:1.2}
+  .pier{fill:#22304f;stroke:#3a4a72;stroke-width:1.2}
+  .t2{fill:none;stroke:#3a4560;stroke-dasharray:4 4}
+  .lbl{fill:#aeb9d0;font:600 11px "Atkinson Hyperlegible",sans-serif}
+  .zone{fill:#fff;font:700 15px "IBM Plex Mono",monospace}
+  .grey{fill:#56607a}
+  .track{fill:none;stroke:var(--sky);stroke-width:3;stroke-linecap:round;opacity:.8}
+  .stn{fill:#0b1220;stroke:var(--sky);stroke-width:2.5}
+  .rt{fill:none;stroke:var(--sign);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  .rt.go{stroke-dasharray:10 8;animation:dash 1s linear infinite}
+  .rt.past{stroke:#6a6040}
+  @keyframes dash{to{stroke-dashoffset:-18}}
+  @media (prefers-reduced-motion:reduce){.rt.go{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <span class="mark">FRA</span>
+      <div><b data-t="appName"></b><small>Frankfurt am Main · Transfer</small></div>
+    </div>
+    <select id="lang" aria-label="Sprache / Language"></select>
+  </header>
+
+  <!-- ===== Eingabe ===== -->
+  <section id="setup">
+    <p class="tagline" data-t="tagline"></p>
+
+    <div class="card">
+      <h2><span class="num">1</span><span data-t="arrival"></span></h2>
+      <label><span data-t="flightNo"></span>
+        <div class="row"><input id="af" class="gate-in" autocomplete="off" data-ph="flightPh"><button class="ghost" data-look="a" data-t="search"></button></div>
+      </label>
+      <label><span data-t="gate"></span><input id="ag" class="gate-in" autocomplete="off" maxlength="5" data-ph="gatePh"></label>
+      <label><span data-t="origin"></span><select id="ao"></select></label>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span><span data-t="departure"></span></h2>
+      <label><span data-t="flightNo"></span>
+        <div class="row"><input id="df" class="gate-in" autocomplete="off" data-ph="flightPh"><button class="ghost" data-look="d" data-t="search"></button></div>
+      </label>
+      <div class="two">
+        <label><span data-t="gate"></span><input id="dg" class="gate-in" autocomplete="off" maxlength="5" data-ph="gatePh2"></label>
+        <label><span data-t="depTime"></span><input id="dt" type="time"></label>
+      </div>
+      <label><span data-t="dest"></span><select id="dd"></select></label>
+    </div>
+
+    <div id="msg" class="msg" hidden></div>
+    <button id="go" class="primary" data-t="start"></button>
+    <button id="ex" class="link" data-t="example"></button>
+  </section>
+
+  <!-- ===== Route ===== -->
+  <section id="route" hidden>
+    <div class="status" id="status">
+      <div class="cd-row"><span id="cd">--:--</span><small data-t="untilClose"></small></div>
+      <span class="pill" id="pill"></span>
+      <div class="facts">
+        <div><small data-t="gateCloses"></small><b id="fClose">--</b></div>
+        <div><small data-t="eta"></small><b id="fEta">--</b></div>
+        <div><small data-t="buffer"></small><b id="fBuf">--</b></div>
+      </div>
+    </div>
+    <div id="banner" class="msg warn" hidden></div>
+    <div class="trip"><span class="chip mono" id="rA"></span><span class="arr">→</span><span class="chip y mono" id="rD"></span><span id="rTot"></span></div>
+    <div class="card map" id="map"></div>
+    <ol class="steps" id="steps"></ol>
+    <details class="help"><summary data-t="help"></summary><p data-t="helpD"></p></details>
+    <button id="reset" class="ghost wide" data-t="newRoute"></button>
+  </section>
+
+  <footer><p data-t="disclaimer"></p></footer>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   FRA Transfer Navi
+   ---------------------------------------------------------------------
+   SCHNITTSTELLE (Flughafen / Airlines)
+   1) Flugdaten-API: Sobald ein Backend (z. B. Supabase Edge Function als
+      Proxy zur Fraport-Flug-API) steht, hier die URL eintragen.
+      Erwartet:  GET {API_BASE}/flight?no=LH401
+      Antwort:   {"flight":"LH401","gate":"Z25","country":"US",
+                  "time":"14:35","status":"..."}
+        country = Herkunftsland (Ankunft) bzw. Zielland (Abflug), ISO-Code
+        time    = planmäßige/erwartete Abflugzeit (nur Weiterflug)
+      Ist API_BASE gesetzt, prüft die App alle 60 s auf Gate-Änderungen.
+   2) Direktlink für Airlines (funktioniert schon jetzt): Airlines können
+      Umsteigern per SMS/App einen fertigen Link schicken, z. B.
+      /fra-navi/?ag=Z25&ao=US&dg=A20&dd=IT&dt=14:35&af=LH401&df=LH330&lang=en
+   ===================================================================== */
+const API_BASE = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ---------------- Sprachen ---------------- */
+const LANGS = {de:"Deutsch",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文",es:"Español",fr:"Français",ru:"Русский"};
+const I18N = {
+de:{appName:"FRA Transfer Navi",tagline:"Umsteigen am Flughafen Frankfurt – Schritt für Schritt zum Anschlussflug.",arrival:"Ich komme an",departure:"Ich fliege weiter",flightNo:"Flugnummer",search:"Suchen",gate:"Gate",gatePh:"z. B. Z25",gatePh2:"z. B. A20",flightPh:"z. B. LH401",origin:"Woher kommst du?",dest:"Wohin fliegst du weiter?",choose:"Land wählen",depTime:"Abflugzeit",start:"Route starten",example:"Beispiel ansehen",apiOff:"Die Live-Abfrage der Flughafendaten ist noch nicht verbunden. Bitte Gate eingeben – es steht auf der Bordkarte und auf den Bildschirmen.",apiErr:"Flugdaten konnten nicht geladen werden. Bitte Gate von Hand eingeben.",needGate:"Bitte beide Gates eingeben.",badGate:"Unbekanntes Gate: {g}. In Frankfurt gibt es die Flugsteige A, B, C, Z (Terminal 1) und G, H, J (Terminal 3).",t2closed:"Terminal 2 (D/E) ist seit 9. Juni 2026 geschlossen. Bitte Gate auf den Bildschirmen prüfen.",needCountry:"Bitte Herkunfts- und Zielland wählen.",needTime:"Bitte Abflugzeit eingeben.",untilClose:"bis das Gate schließt",gateCloses:"Gate schließt ca.",eta:"Du bist da ca.",buffer:"Puffer",sOk:"Gut zu schaffen",sTight:"Knapp – zügig gehen",sLate:"Sehr knapp – sprich sofort Personal an",sGone:"Gate vermutlich geschlossen – geh zum Transferschalter deiner Airline",sDone:"Am Gate angekommen",deplane:"Aussteigen",deplaneD:"Folge den Schildern „Anschlussflüge / Flight connections“. Nicht zur Gepäckausgabe gehen.",passIn:"Passkontrolle (Einreise)",passInD:"Du fliegst in ein Schengen-Land weiter. Reisepass oder Ausweis bereithalten.",passOut:"Passkontrolle (Ausreise)",passOutD:"Du verlässt den Schengen-Raum. Reisepass bereithalten.",security:"Sicherheitskontrolle",securityD:"Flüssigkeiten und Laptop bereithalten. Bei Ankunft von außerhalb der EU ist das in der Regel Pflicht.",walk:"Zu Flugsteig {p} gehen",walkD:"Folge den Schildern „{p}“.",walkSameD:"Dein Anschluss-Gate liegt im gleichen Flugsteig. Folge den Schildern zu Gate {g}.",tunnelD:"Zwischen A/Z und B/C geht es per Aufzug oder Rolltreppe ins Untergeschoss und durch den Verbindungstunnel.",levelD:"A und Z liegen im selben Gebäude: Z ist eine Ebene über A.",toSky:"Zur Sky Line",toSkyD:"Die Sky Line ist die Bahn zwischen den Terminals. Folge den Schildern „Sky Line“ zur Haltestelle in {t}.",ride:"Mit der Sky Line nach {t}",rideD:"Fährt etwa alle 2 Minuten, Fahrzeit 8–10 Minuten. Schengen- und Nicht-Schengen-Fahrgäste fahren getrennt – folge den Schildern zu deinem Gate.",walkGate:"Zu Gate {g} gehen",walkGateD:"Folge den Schildern „{p}“ bis zu deinem Gate.",arrive:"Am Gate {g}",arriveD:"Geschafft! Achte auf Durchsagen – Gates können sich ändern.",done:"Erledigt ✓",current:"Jetzt",min:"Min.",newRoute:"Neue Route",help:"Hilfe nötig?",helpD:"Wende dich an einen Info- oder Transferschalter oder an Flughafenpersonal. Verpasst du den Anschluss, bucht dich deine Airline um.",disclaimer:"Unabhängiges Projekt, kein Angebot der Fraport AG oder einer Airline. Alle Zeiten sind Schätzungen. Maßgeblich sind die Anzeigen im Flughafen und deine Bordkarte.",gateChanged:"Gate-Änderung: neues Gate {g}. Route wurde angepasst.",t1:"Terminal 1",t3:"Terminal 3",t2c:"T2 geschlossen",here:"Du",walkTime:"Weg ca. {n} Min."},
+en:{appName:"FRA Transfer Navi",tagline:"Changing planes at Frankfurt Airport – step by step to your connecting flight.",arrival:"I'm arriving",departure:"My next flight",flightNo:"Flight number",search:"Search",gate:"Gate",gatePh:"e.g. Z25",gatePh2:"e.g. A20",flightPh:"e.g. LH401",origin:"Where are you flying in from?",dest:"Where are you flying to next?",choose:"Choose country",depTime:"Departure time",start:"Start route",example:"See an example",apiOff:"Live airport data is not connected yet. Please enter your gate – it's on your boarding pass and on the screens.",apiErr:"Could not load flight data. Please enter the gate manually.",needGate:"Please enter both gates.",badGate:"Unknown gate: {g}. Frankfurt has piers A, B, C, Z (Terminal 1) and G, H, J (Terminal 3).",t2closed:"Terminal 2 (D/E) has been closed since 9 June 2026. Please check your gate on the screens.",needCountry:"Please choose both countries.",needTime:"Please enter the departure time.",untilClose:"until the gate closes",gateCloses:"Gate closes approx.",eta:"You'll be there approx.",buffer:"Buffer",sOk:"Easy to make",sTight:"Tight – walk briskly",sLate:"Very tight – ask staff right away",sGone:"Gate probably closed – go to your airline's transfer desk",sDone:"You've reached the gate",deplane:"Leave the aircraft",deplaneD:"Follow the “Flight connections” signs. Do not go to baggage claim.",passIn:"Passport control (entry)",passInD:"Your next flight goes to a Schengen country. Have your passport or ID ready.",passOut:"Passport control (exit)",passOutD:"You are leaving the Schengen area. Have your passport ready.",security:"Security check",securityD:"Have liquids and laptop ready. Usually required when arriving from outside the EU.",walk:"Walk to pier {p}",walkD:"Follow the “{p}” signs.",walkSameD:"Your connecting gate is in the same pier. Follow the signs to gate {g}.",tunnelD:"Between A/Z and B/C, take the lift or escalator down to the connecting tunnel.",levelD:"A and Z are in the same building: Z is one level above A.",toSky:"To the Sky Line",toSkyD:"The Sky Line is the train between terminals. Follow the “Sky Line” signs to the station in {t}.",ride:"Take the Sky Line to {t}",rideD:"Runs about every 2 minutes, 8–10 minute ride. Schengen and non-Schengen passengers travel separately – follow the signs to your gate.",walkGate:"Walk to gate {g}",walkGateD:"Follow the “{p}” signs to your gate.",arrive:"At gate {g}",arriveD:"You made it! Listen for announcements – gates can change.",done:"Done ✓",current:"Now",min:"min",newRoute:"New route",help:"Need help?",helpD:"Ask at an information or transfer desk or any airport staff. If you miss your connection, your airline will rebook you.",disclaimer:"Independent project, not affiliated with Fraport AG or any airline. All times are estimates. Airport screens and your boarding pass take precedence.",gateChanged:"Gate change: new gate {g}. Route updated.",t1:"Terminal 1",t3:"Terminal 3",t2c:"T2 closed",here:"You",walkTime:"approx. {n} min"},
+tr:{appName:"FRA Transfer Navi",tagline:"Frankfurt Havalimanı'nda aktarma – bağlantılı uçuşunuza adım adım.",arrival:"Geliyorum",departure:"Devam uçuşum",flightNo:"Uçuş numarası",search:"Ara",gate:"Kapı",gatePh:"ör. Z25",gatePh2:"ör. A20",flightPh:"ör. LH401",origin:"Nereden geliyorsunuz?",dest:"Nereye devam ediyorsunuz?",choose:"Ülke seçin",depTime:"Kalkış saati",start:"Rotayı başlat",example:"Örneği gör",apiOff:"Canlı havalimanı verileri henüz bağlı değil. Lütfen kapı numarasını girin – biniş kartınızda ve ekranlarda yazıyor.",apiErr:"Uçuş bilgileri yüklenemedi. Lütfen kapıyı elle girin.",needGate:"Lütfen iki kapıyı da girin.",badGate:"Bilinmeyen kapı: {g}. Frankfurt'ta A, B, C, Z (Terminal 1) ve G, H, J (Terminal 3) iskeleleri var.",t2closed:"Terminal 2 (D/E) 9 Haziran 2026'dan beri kapalı. Lütfen kapınızı ekranlardan kontrol edin.",needCountry:"Lütfen iki ülkeyi de seçin.",needTime:"Lütfen kalkış saatini girin.",untilClose:"kapı kapanana kadar",gateCloses:"Kapı kapanışı yakl.",eta:"Varışınız yakl.",buffer:"Pay",sOk:"Rahat yetişirsiniz",sTight:"Sıkışık – hızlı yürüyün",sLate:"Çok sıkışık – hemen görevliye başvurun",sGone:"Kapı muhtemelen kapandı – havayolunuzun transfer bankosuna gidin",sDone:"Kapıya ulaştınız",deplane:"Uçaktan inin",deplaneD:"“Bağlantılı uçuşlar / Flight connections” tabelalarını izleyin. Bagaj alım alanına gitmeyin.",passIn:"Pasaport kontrolü (giriş)",passInD:"Sonraki uçuşunuz bir Schengen ülkesine. Pasaportunuzu hazır tutun.",passOut:"Pasaport kontrolü (çıkış)",passOutD:"Schengen bölgesinden çıkıyorsunuz. Pasaportunuzu hazır tutun.",security:"Güvenlik kontrolü",securityD:"Sıvıları ve dizüstü bilgisayarı hazır tutun. AB dışından gelişlerde genellikle zorunludur.",walk:"{p} iskelesine yürüyün",walkD:"“{p}” tabelalarını izleyin.",walkSameD:"Bağlantı kapınız aynı iskelede. {g} kapısı tabelalarını izleyin.",tunnelD:"A/Z ile B/C arasında asansör veya yürüyen merdivenle alt kata inip bağlantı tünelinden geçin.",levelD:"A ve Z aynı binada: Z, A'nın bir kat üstünde.",toSky:"Sky Line'a gidin",toSkyD:"Sky Line terminaller arası trendir. “Sky Line” tabelalarını izleyerek {t} istasyonuna gidin.",ride:"Sky Line ile {t}",rideD:"Yaklaşık her 2 dakikada bir kalkar, yolculuk 8–10 dakika. Schengen ve Schengen dışı yolcular ayrı gider – kapınızın tabelalarını izleyin.",walkGate:"{g} kapısına yürüyün",walkGateD:"Kapınıza kadar “{p}” tabelalarını izleyin.",arrive:"{g} kapısındasınız",arriveD:"Başardınız! Anonsları dinleyin – kapılar değişebilir.",done:"Tamam ✓",current:"Şimdi",min:"dk",newRoute:"Yeni rota",help:"Yardım mı lazım?",helpD:"Bilgi veya transfer bankosuna ya da havalimanı personeline başvurun. Bağlantıyı kaçırırsanız havayolunuz sizi yeni uçuşa aktarır.",disclaimer:"Bağımsız proje; Fraport AG veya bir havayoluyla bağlantısı yoktur. Tüm süreler tahminidir. Havalimanı ekranları ve biniş kartınız esastır.",gateChanged:"Kapı değişikliği: yeni kapı {g}. Rota güncellendi.",t1:"Terminal 1",t3:"Terminal 3",t2c:"T2 kapalı",here:"Siz",walkTime:"yakl. {n} dk"},
+ar:{appName:"FRA Transfer Navi",tagline:"التحويل في مطار فرانكفورت – خطوة بخطوة إلى رحلتك التالية.",arrival:"أنا قادم",departure:"رحلتي التالية",flightNo:"رقم الرحلة",search:"بحث",gate:"البوابة",gatePh:"مثال: Z25",gatePh2:"مثال: A20",flightPh:"مثال: LH401",origin:"من أين تصل؟",dest:"إلى أين رحلتك التالية؟",choose:"اختر الدولة",depTime:"وقت الإقلاع",start:"ابدأ المسار",example:"عرض مثال",apiOff:"بيانات المطار المباشرة غير متصلة بعد. يرجى إدخال رقم البوابة – تجده على بطاقة الصعود وعلى الشاشات.",apiErr:"تعذر تحميل بيانات الرحلة. يرجى إدخال البوابة يدويًا.",needGate:"يرجى إدخال البوابتين.",badGate:"بوابة غير معروفة: {g}. في فرانكفورت توجد الأرصفة A وB وC وZ (المبنى 1) وG وH وJ (المبنى 3).",t2closed:"المبنى 2 (D/E) مغلق منذ 9 يونيو 2026. يرجى التحقق من البوابة على الشاشات.",needCountry:"يرجى اختيار الدولتين.",needTime:"يرجى إدخال وقت الإقلاع.",untilClose:"حتى إغلاق البوابة",gateCloses:"تُغلق البوابة نحو",eta:"تصل نحو",buffer:"الاحتياطي",sOk:"الوقت كافٍ",sTight:"الوقت ضيق – أسرع في المشي",sLate:"الوقت ضيق جدًا – اطلب المساعدة من الموظفين فورًا",sGone:"البوابة مغلقة على الأرجح – توجّه إلى مكتب التحويل لشركة الطيران",sDone:"وصلت إلى البوابة",deplane:"النزول من الطائرة",deplaneD:"اتبع لافتات «الرحلات المتصلة / Flight connections». لا تذهب إلى استلام الأمتعة.",passIn:"مراقبة الجوازات (دخول)",passInD:"رحلتك التالية إلى دولة شنغن. جهّز جواز سفرك أو هويتك.",passOut:"مراقبة الجوازات (خروج)",passOutD:"أنت تغادر منطقة شنغن. جهّز جواز سفرك.",security:"التفتيش الأمني",securityD:"جهّز السوائل والحاسوب المحمول. عادةً إلزامي عند القدوم من خارج الاتحاد الأوروبي.",walk:"توجّه إلى الرصيف {p}",walkD:"اتبع لافتات «{p}».",walkSameD:"بوابتك التالية في نفس الرصيف. اتبع اللافتات إلى البوابة {g}.",tunnelD:"بين A/Z وB/C انزل بالمصعد أو السلم المتحرك إلى النفق الواصل.",levelD:"A وZ في نفس المبنى: Z أعلى من A بطابق واحد.",toSky:"إلى قطار Sky Line",toSkyD:"Sky Line هو القطار بين المباني. اتبع لافتات «Sky Line» إلى المحطة في {t}.",ride:"استقل Sky Line إلى {t}",rideD:"يمر كل دقيقتين تقريبًا، ومدة الرحلة 8–10 دقائق. ركاب شنغن وغير شنغن يسافرون منفصلين – اتبع لافتات بوابتك.",walkGate:"توجّه إلى البوابة {g}",walkGateD:"اتبع لافتات «{p}» حتى بوابتك.",arrive:"عند البوابة {g}",arriveD:"وصلت! انتبه للإعلانات – قد تتغير البوابات.",done:"تم ✓",current:"الآن",min:"د",newRoute:"مسار جديد",help:"تحتاج مساعدة؟",helpD:"توجّه إلى مكتب الاستعلامات أو التحويل أو أي موظف في المطار. إذا فاتتك الرحلة، ستعيد شركة الطيران حجزك.",disclaimer:"مشروع مستقل، غير تابع لشركة Fraport AG أو أي شركة طيران. جميع الأوقات تقديرية. المرجع هو شاشات المطار وبطاقة صعودك.",gateChanged:"تغيير البوابة: البوابة الجديدة {g}. تم تحديث المسار.",t1:"المبنى 1",t3:"المبنى 3",t2c:"المبنى 2 مغلق",here:"أنت",walkTime:"نحو {n} د"},
+zh:{appName:"FRA Transfer Navi",tagline:"在法兰克福机场转机——一步步带你到转机航班。",arrival:"我到达",departure:"我的下一程航班",flightNo:"航班号",search:"搜索",gate:"登机口",gatePh:"例如 Z25",gatePh2:"例如 A20",flightPh:"例如 LH401",origin:"你从哪里飞来？",dest:"你接下来飞往哪里？",choose:"选择国家",depTime:"起飞时间",start:"开始导航",example:"查看示例",apiOff:"机场实时数据尚未接入。请输入登机口——登机牌和屏幕上都有。",apiErr:"无法加载航班数据。请手动输入登机口。",needGate:"请输入两个登机口。",badGate:"未知登机口：{g}。法兰克福有 A、B、C、Z 指廊（1 号航站楼）和 G、H、J 指廊（3 号航站楼）。",t2closed:"2 号航站楼（D/E）自 2026 年 6 月 9 日起关闭。请在屏幕上核对登机口。",needCountry:"请选择两个国家。",needTime:"请输入起飞时间。",untilClose:"后登机口关闭",gateCloses:"登机口约关闭于",eta:"预计到达",buffer:"余量",sOk:"时间充足",sTight:"时间紧——请快步走",sLate:"非常紧张——请立即求助工作人员",sGone:"登机口可能已关闭——请前往航空公司中转柜台",sDone:"已到达登机口",deplane:"下飞机",deplaneD:"按照“转机 / Flight connections”标识走。不要去行李提取处。",passIn:"边检（入境）",passInD:"你的下一程飞往申根国家。请准备好护照或身份证件。",passOut:"边检（出境）",passOutD:"你将离开申根区。请准备好护照。",security:"安检",securityD:"准备好液体和笔记本电脑。从欧盟以外到达时通常必须安检。",walk:"前往 {p} 指廊",walkD:"按照“{p}”标识走。",walkSameD:"你的转机登机口在同一指廊。按照标识前往 {g} 登机口。",tunnelD:"A/Z 与 B/C 之间：乘电梯或扶梯到地下层，穿过连接通道。",levelD:"A 和 Z 在同一栋楼：Z 在 A 的上一层。",toSky:"前往 Sky Line 轻轨",toSkyD:"Sky Line 是航站楼之间的轻轨。按照“Sky Line”标识前往{t}的车站。",ride:"乘 Sky Line 前往{t}",rideD:"约每 2 分钟一班，车程 8–10 分钟。申根和非申根旅客分开乘坐——请按登机口标识走。",walkGate:"前往 {g} 登机口",walkGateD:"按照“{p}”标识走到登机口。",arrive:"已到 {g} 登机口",arriveD:"成功了！注意广播——登机口可能变更。",done:"完成 ✓",current:"当前",min:"分钟",newRoute:"新路线",help:"需要帮助？",helpD:"请前往问询或中转柜台，或询问机场工作人员。如错过转机，航空公司会为你改签。",disclaimer:"独立项目，与 Fraport AG 或任何航空公司无关。所有时间均为估算，以机场屏幕和登机牌为准。",gateChanged:"登机口变更：新登机口 {g}。路线已更新。",t1:"1 号航站楼",t3:"3 号航站楼",t2c:"T2 已关闭",here:"你",walkTime:"约 {n} 分钟"},
+es:{appName:"FRA Transfer Navi",tagline:"Hacer escala en el aeropuerto de Fráncfort – paso a paso hasta tu vuelo de conexión.",arrival:"Llego",departure:"Mi siguiente vuelo",flightNo:"Número de vuelo",search:"Buscar",gate:"Puerta",gatePh:"p. ej. Z25",gatePh2:"p. ej. A20",flightPh:"p. ej. LH401",origin:"¿De dónde llegas?",dest:"¿A dónde vuelas después?",choose:"Elige país",depTime:"Hora de salida",start:"Iniciar ruta",example:"Ver ejemplo",apiOff:"Los datos en directo del aeropuerto aún no están conectados. Introduce tu puerta: aparece en la tarjeta de embarque y en las pantallas.",apiErr:"No se pudieron cargar los datos del vuelo. Introduce la puerta manualmente.",needGate:"Introduce las dos puertas.",badGate:"Puerta desconocida: {g}. Fráncfort tiene los muelles A, B, C, Z (Terminal 1) y G, H, J (Terminal 3).",t2closed:"La Terminal 2 (D/E) está cerrada desde el 9 de junio de 2026. Comprueba tu puerta en las pantallas.",needCountry:"Elige los dos países.",needTime:"Introduce la hora de salida.",untilClose:"hasta que cierre la puerta",gateCloses:"La puerta cierra aprox.",eta:"Llegas aprox.",buffer:"Margen",sOk:"Llegas bien",sTight:"Justo – camina rápido",sLate:"Muy justo – pide ayuda al personal ya",sGone:"La puerta probablemente está cerrada – ve al mostrador de tránsito de tu aerolínea",sDone:"Has llegado a la puerta",deplane:"Bajar del avión",deplaneD:"Sigue las señales «Conexiones / Flight connections». No vayas a recogida de equipajes.",passIn:"Control de pasaportes (entrada)",passInD:"Tu siguiente vuelo va a un país Schengen. Ten a mano el pasaporte o DNI.",passOut:"Control de pasaportes (salida)",passOutD:"Sales del espacio Schengen. Ten el pasaporte a mano.",security:"Control de seguridad",securityD:"Ten listos líquidos y portátil. Normalmente obligatorio si llegas de fuera de la UE.",walk:"Ve al muelle {p}",walkD:"Sigue las señales «{p}».",walkSameD:"Tu puerta de conexión está en el mismo muelle. Sigue las señales a la puerta {g}.",tunnelD:"Entre A/Z y B/C baja en ascensor o escalera mecánica al túnel de conexión.",levelD:"A y Z están en el mismo edificio: Z está una planta encima de A.",toSky:"Al Sky Line",toSkyD:"El Sky Line es el tren entre terminales. Sigue las señales «Sky Line» hasta la estación de la {t}.",ride:"Sky Line hasta la {t}",rideD:"Pasa cada 2 minutos aprox., trayecto de 8–10 minutos. Pasajeros Schengen y no Schengen viajan por separado: sigue las señales a tu puerta.",walkGate:"Ve a la puerta {g}",walkGateD:"Sigue las señales «{p}» hasta tu puerta.",arrive:"En la puerta {g}",arriveD:"¡Lo lograste! Atento a los avisos: las puertas pueden cambiar.",done:"Hecho ✓",current:"Ahora",min:"min",newRoute:"Nueva ruta",help:"¿Necesitas ayuda?",helpD:"Pregunta en un mostrador de información o tránsito o a cualquier empleado. Si pierdes la conexión, tu aerolínea te recoloca.",disclaimer:"Proyecto independiente, sin relación con Fraport AG ni con ninguna aerolínea. Todos los tiempos son estimados. Prevalecen las pantallas del aeropuerto y tu tarjeta de embarque.",gateChanged:"Cambio de puerta: nueva puerta {g}. Ruta actualizada.",t1:"Terminal 1",t3:"Terminal 3",t2c:"T2 cerrada",here:"Tú",walkTime:"aprox. {n} min"},
+fr:{appName:"FRA Transfer Navi",tagline:"Correspondance à l'aéroport de Francfort – pas à pas jusqu'à votre vol suivant.",arrival:"J'arrive",departure:"Mon vol suivant",flightNo:"Numéro de vol",search:"Rechercher",gate:"Porte",gatePh:"ex. Z25",gatePh2:"ex. A20",flightPh:"ex. LH401",origin:"D'où arrivez-vous ?",dest:"Où partez-vous ensuite ?",choose:"Choisir un pays",depTime:"Heure de départ",start:"Démarrer l'itinéraire",example:"Voir un exemple",apiOff:"Les données en direct de l'aéroport ne sont pas encore connectées. Saisissez votre porte : elle figure sur la carte d'embarquement et sur les écrans.",apiErr:"Impossible de charger les données du vol. Saisissez la porte manuellement.",needGate:"Saisissez les deux portes.",badGate:"Porte inconnue : {g}. Francfort compte les jetées A, B, C, Z (Terminal 1) et G, H, J (Terminal 3).",t2closed:"Le Terminal 2 (D/E) est fermé depuis le 9 juin 2026. Vérifiez votre porte sur les écrans.",needCountry:"Choisissez les deux pays.",needTime:"Saisissez l'heure de départ.",untilClose:"avant la fermeture de la porte",gateCloses:"Fermeture porte vers",eta:"Vous y serez vers",buffer:"Marge",sOk:"Largement faisable",sTight:"Juste – marchez vite",sLate:"Très juste – adressez-vous tout de suite au personnel",sGone:"Porte sans doute fermée – allez au comptoir correspondances de votre compagnie",sDone:"Vous êtes à la porte",deplane:"Débarquer",deplaneD:"Suivez les panneaux « Correspondances / Flight connections ». N'allez pas aux bagages.",passIn:"Contrôle des passeports (entrée)",passInD:"Votre vol suivant va vers un pays Schengen. Préparez passeport ou carte d'identité.",passOut:"Contrôle des passeports (sortie)",passOutD:"Vous quittez l'espace Schengen. Préparez votre passeport.",security:"Contrôle de sûreté",securityD:"Préparez liquides et ordinateur. Généralement obligatoire en provenance de pays hors UE.",walk:"Aller à la jetée {p}",walkD:"Suivez les panneaux « {p} ».",walkSameD:"Votre porte de correspondance est dans la même jetée. Suivez les panneaux vers la porte {g}.",tunnelD:"Entre A/Z et B/C, descendez par ascenseur ou escalator jusqu'au tunnel de liaison.",levelD:"A et Z sont dans le même bâtiment : Z est un niveau au-dessus de A.",toSky:"Vers le Sky Line",toSkyD:"Le Sky Line est le train entre les terminaux. Suivez les panneaux « Sky Line » jusqu'à la station du {t}.",ride:"Sky Line jusqu'au {t}",rideD:"Passe environ toutes les 2 minutes, trajet de 8 à 10 minutes. Passagers Schengen et non-Schengen voyagent séparément : suivez les panneaux de votre porte.",walkGate:"Aller à la porte {g}",walkGateD:"Suivez les panneaux « {p} » jusqu'à votre porte.",arrive:"À la porte {g}",arriveD:"C'est gagné ! Écoutez les annonces : les portes peuvent changer.",done:"Fait ✓",current:"Maintenant",min:"min",newRoute:"Nouvel itinéraire",help:"Besoin d'aide ?",helpD:"Adressez-vous à un comptoir d'information ou de correspondance ou à un agent de l'aéroport. En cas de correspondance manquée, votre compagnie vous réachemine.",disclaimer:"Projet indépendant, sans lien avec Fraport AG ni aucune compagnie. Tous les temps sont estimés. Les écrans de l'aéroport et votre carte d'embarquement font foi.",gateChanged:"Changement de porte : nouvelle porte {g}. Itinéraire mis à jour.",t1:"Terminal 1",t3:"Terminal 3",t2c:"T2 fermé",here:"Vous",walkTime:"env. {n} min"},
+ru:{appName:"FRA Transfer Navi",tagline:"Пересадка в аэропорту Франкфурта – шаг за шагом к стыковочному рейсу.",arrival:"Я прилетаю",departure:"Мой следующий рейс",flightNo:"Номер рейса",search:"Найти",gate:"Выход",gatePh:"напр. Z25",gatePh2:"напр. A20",flightPh:"напр. LH401",origin:"Откуда вы прилетели?",dest:"Куда летите дальше?",choose:"Выберите страну",depTime:"Время вылета",start:"Начать маршрут",example:"Посмотреть пример",apiOff:"Онлайн-данные аэропорта пока не подключены. Введите номер выхода – он указан в посадочном талоне и на табло.",apiErr:"Не удалось загрузить данные рейса. Введите выход вручную.",needGate:"Введите оба выхода.",badGate:"Неизвестный выход: {g}. Во Франкфурте есть галереи A, B, C, Z (Терминал 1) и G, H, J (Терминал 3).",t2closed:"Терминал 2 (D/E) закрыт с 9 июня 2026 г. Проверьте выход на табло.",needCountry:"Выберите обе страны.",needTime:"Введите время вылета.",untilClose:"до закрытия выхода",gateCloses:"Выход закроется ок.",eta:"Вы будете там ок.",buffer:"Запас",sOk:"Успеваете спокойно",sTight:"Впритык – идите быстро",sLate:"Очень впритык – сразу обратитесь к персоналу",sGone:"Выход, вероятно, закрыт – идите к стойке трансфера вашей авиакомпании",sDone:"Вы у выхода",deplane:"Выход из самолёта",deplaneD:"Следуйте указателям «Пересадка / Flight connections». Не идите в зону выдачи багажа.",passIn:"Паспортный контроль (въезд)",passInD:"Следующий рейс – в страну Шенгена. Приготовьте паспорт.",passOut:"Паспортный контроль (выезд)",passOutD:"Вы покидаете Шенгенскую зону. Приготовьте паспорт.",security:"Досмотр",securityD:"Приготовьте жидкости и ноутбук. Обычно обязателен при прилёте из-за пределов ЕС.",walk:"Идите к галерее {p}",walkD:"Следуйте указателям «{p}».",walkSameD:"Ваш выход в той же галерее. Следуйте указателям к выходу {g}.",tunnelD:"Между A/Z и B/C спуститесь на лифте или эскалаторе в соединительный тоннель.",levelD:"A и Z в одном здании: Z на этаж выше A.",toSky:"К Sky Line",toSkyD:"Sky Line – поезд между терминалами. Следуйте указателям «Sky Line» к станции ({t}).",ride:"Sky Line → {t}",rideD:"Ходит примерно каждые 2 минуты, в пути 8–10 минут. Пассажиры Шенгена и не-Шенгена едут раздельно – следуйте указателям к вашему выходу.",walkGate:"Идите к выходу {g}",walkGateD:"Следуйте указателям «{p}» до вашего выхода.",arrive:"У выхода {g}",arriveD:"Получилось! Слушайте объявления – выходы могут меняться.",done:"Готово ✓",current:"Сейчас",min:"мин",newRoute:"Новый маршрут",help:"Нужна помощь?",helpD:"Обратитесь к стойке информации или трансфера или к сотруднику аэропорта. Если опоздаете на стыковку, авиакомпания перебронирует вас.",disclaimer:"Независимый проект, не связан с Fraport AG или авиакомпаниями. Все времена ориентировочные. Главное – табло аэропорта и ваш посадочный талон.",gateChanged:"Смена выхода: новый выход {g}. Маршрут обновлён.",t1:"Терминал 1",t3:"Терминал 3",t2c:"T2 закрыт",here:"Вы",walkTime:"ок. {n} мин"}
+};
+let L = "de";
+function t(k, v){ v = v || {}; const s = (I18N[L] && I18N[L][k]) || I18N.en[k] || k; return s.replace(/\{(\w)\}/g, (m, x) => v[x] != null ? v[x] : m); }
+
+/* ---------------- Länder ---------------- */
+const SCHENGEN = new Set("AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH".split(" "));
+// Ankunft aus diesen Ländern: in der Regel keine erneute Sicherheitskontrolle (EU/EWR/Schweiz)
+const NO_RESCREEN = new Set([...SCHENGEN, "CY", "IE"]);
+const COUNTRIES = [...SCHENGEN, ..."CY IE GB AL BA RS ME MK TR UA MD GE AM AZ RU US CA MX BR AR CO PE CL EG MA TN DZ NG GH KE ET ZA AE QA SA KW BH OM JO LB IL IR IQ IN PK BD LK CN HK TW JP KR SG TH VN MY ID PH AU NZ".split(" ")];
+
+function countryName(code){
+  try { return new Intl.DisplayNames([L], {type:"region"}).of(code) || code; } catch(e){ return code; }
+}
+function fillCountries(){
+  const list = COUNTRIES.map(c => [c, countryName(c)]).sort((a,b) => a[1].localeCompare(b[1], L));
+  ["#ao","#dd"].forEach(sel => {
+    const el = $(sel), cur = el.value;
+    el.innerHTML = `<option value="">${esc(t("choose"))}</option>` + list.map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join("");
+    el.value = cur;
+  });
+}
+
+/* ---------------- Flughafen-Modell (schematisch) ---------------- */
+const ZONES = {           // Flugsteige, Terminal, Kartenposition
+  A:{t:1,x:48,y:112}, Z:{t:1,x:112,y:112}, B:{t:1,x:170,y:148}, C:{t:1,x:232,y:138},
+  G:{t:3,x:62,y:349}, H:{t:3,x:168,y:430}, J:{t:3,x:248,y:430}
+};
+const HUB = {1:[165,76], 3:[210,348]};
+const SKY = {A:[95,40], Z:[95,40], B:[170,40], C:[232,40], T3:[330,348]};
+const WALK = {"A-Z":5,"A-B":12,"A-C":15,"B-Z":12,"C-Z":14,"B-C":6,"G-H":8,"G-J":11,"H-J":6}; // Minuten inkl. Rolltreppen
+const TO_SKY = {A:4,Z:4,B:3,C:3,G:10,H:7,J:4};
+const MIN = {deplane:8, passIn:12, passOut:10, security:10, ride:11, same:6};
+const GATE_CLOSE_BEFORE = 20; // Gate schließt ca. 20 Min. vor Abflug
+
+function parseGate(raw){
+  const g = String(raw || "").toUpperCase().replace(/[\s-]/g, "");
+  const m = g.match(/^([A-Z])(\d{0,3})$/);
+  if (!m) return {bad:true, code:g};
+  if (m[1] === "D" || m[1] === "E") return {closed:true, code:g};
+  if (!ZONES[m[1]]) return {bad:true, code:g};
+  return {zone:m[1], code:g};
+}
+const terminalName = n => t(n === 1 ? "t1" : "t3");
+
+function buildRoute(inp){
+  const a = parseGate(inp.ag).zone, d = parseGate(inp.dg).zone;
+  const za = ZONES[a], zd = ZONES[d];
+  const sO = SCHENGEN.has(inp.ao), sD = SCHENGEN.has(inp.dd);
+  const P = z => [ZONES[z].x, ZONES[z].y];
+  const steps = [{k:"deplane", min:MIN.deplane, pt:0}];
+  if (!sO && sD) steps.push({k:"passIn", min:MIN.passIn, pt:0});
+  if (sO && !sD) steps.push({k:"passOut", min:MIN.passOut, pt:0});
+  if (!NO_RESCREEN.has(inp.ao)) steps.push({k:"security", min:MIN.security, pt:0});
+  let pts;
+  if (za.t === zd.t){
+    const az = (a === "A" || a === "Z") && (d === "A" || d === "Z");
+    pts = (a === d || az) ? [P(a), P(d)] : [P(a), HUB[za.t], P(d)];
+    const tunnel = za.t === 1 && ("AZ".includes(a) !== "AZ".includes(d));
+    steps.push({k:"walk", min: a === d ? MIN.same : (WALK[[a,d].sort().join("-")] || 12), pt:pts.length-1,
+      same: a === d, tunnel, level: az && a !== d});
+  } else {
+    const t1z = za.t === 1 ? a : d, t3z = za.t === 1 ? d : a;
+    pts = [P(t1z), SKY[t1z], [330,40], SKY.T3, HUB[3], P(t3z)];
+    if (za.t !== 1) pts.reverse();
+    steps.push({k:"toSky", min:TO_SKY[a], pt: za.t === 1 ? 1 : 2, tn:za.t});
+    steps.push({k:"ride", min:MIN.ride, pt: za.t === 1 ? 3 : 4, tn:zd.t});
+    steps.push({k:"walkGate", min:TO_SKY[d], pt:5});
+  }
+  steps.push({k:"arrive", min:0, pt:pts.length-1});
+  return {a, d, pts, steps, total: steps.reduce((s,x) => s + x.min, 0)};
+}
+
+/* ---------------- Zustand ---------------- */
+const KEY = "fraNavi.v1";
+let S = null;      // {inp, route, idx, stepStart, close}
+let timer = null, poll = null;
+
+function depDate(hhmm){
+  const [h, m] = hhmm.split(":").map(Number);
+  const d = new Date(); d.setHours(h, m, 0, 0);
+  if (d.getTime() < Date.now() - 3*3600e3) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+function readInputs(){
+  return {
+    af:$("#af").value.trim().toUpperCase(), ag:$("#ag").value.trim().toUpperCase(), ao:$("#ao").value,
+    df:$("#df").value.trim().toUpperCase(), dg:$("#dg").value.trim().toUpperCase(), dd:$("#dd").value, dt:$("#dt").value
+  };
+}
+function writeInputs(i){
+  ["af","ag","ao","df","dg","dd","dt"].forEach(k => { if (i[k] != null) $("#"+k).value = i[k]; });
+}
+function validate(i){
+  if (!i.ag || !i.dg) return t("needGate");
+  for (const g of [i.ag, i.dg]){
+    const p = parseGate(g);
+    if (p.closed) return t("t2closed");
+    if (p.bad) return t("badGate", {g: p.code});
+  }
+  if (!i.ao || !i.dd) return t("needCountry");
+  if (!/^\d{1,2}:\d{2}$/.test(i.dt)) return t("needTime");
+  return null;
+}
+function showMsg(text, kind){
+  const m = $("#msg"); m.textContent = text; m.className = "msg " + (kind || ""); m.hidden = !text;
+}
+
+function start(inp, keepIdx){
+  const route = buildRoute(inp);
+  const idx = keepIdx != null ? Math.min(keepIdx, route.steps.length - 1) : 0;
+  S = {inp, route, idx, stepStart: Date.now(), close: depDate(inp.dt) - GATE_CLOSE_BEFORE*60e3};
+  store.set(KEY, S);
+  showRoute();
+}
+
+/* ---------------- Anzeige ---------------- */
+const ICON = {deplane:"✈️", passIn:"🛂", passOut:"🛂", security:"🛡️", walk:"🚶", toSky:"🚶", ride:"🚝", walkGate:"🚶", arrive:"📍"};
+function stepTitle(s){
+  const r = S.route, g = parseGate(S.inp.dg).code;
+  if (s.k === "walk") return s.same ? t("walkGate", {g}) : t("walk", {p:r.d});
+  return t(s.k, {g, p:r.d, t: s.tn ? terminalName(s.tn) : ""});
+}
+function stepDetail(s){
+  const r = S.route, g = parseGate(S.inp.dg).code;
+  if (s.k === "walk"){
+    let d = s.same ? t("walkSameD", {g}) : t("walkD", {p:r.d});
+    if (s.tunnel) d += " " + t("tunnelD");
+    if (s.level) d += " " + t("levelD");
+    return d;
+  }
+  if (s.k === "toSky") return t("toSkyD", {t: terminalName(s.tn)});
+  if (s.k === "walkGate") return t("walkGateD", {p:r.d});
+  return t(s.k + "D");
+}
+
+function showRoute(){
+  $("#setup").hidden = true; $("#route").hidden = false;
+  $("#rA").textContent = parseGate(S.inp.ag).code;
+  $("#rD").textContent = parseGate(S.inp.dg).code;
+  $("#rTot").textContent = t("walkTime", {n: S.route.total});
+  renderSteps(); renderMap(); tick();
+  clearInterval(timer); timer = setInterval(tick, 1000);
+  clearInterval(poll); if (API_BASE && S.inp.df) poll = setInterval(checkGate, 60e3);
+  window.scrollTo(0, 0);
+}
+function showSetup(){
+  clearInterval(timer); clearInterval(poll);
+  $("#route").hidden = true; $("#setup").hidden = false;
+}
+
+function renderSteps(){
+  const st = S.route.steps;
+  $("#steps").innerHTML = st.map((s, i) => {
+    const cls = i < S.idx ? "done" : i === S.idx ? "cur" : "";
+    const cur = i === S.idx;
+    const last = i === st.length - 1;
+    return `<li class="${cls}" data-i="${i}">
+      <div class="ico" aria-hidden="true">${ICON[s.k]}</div>
+      <div class="body">
+        ${cur ? `<span class="now">${esc(t("current"))}</span>` : ""}
+        <div class="st"><b>${esc(stepTitle(s))}</b>${s.min ? `<span class="mins">~${s.min} ${esc(t("min"))}</span>` : ""}</div>
+        ${cur || i === S.idx + 1 ? `<p>${esc(stepDetail(s))}</p>` : ""}
+        ${cur && !last ? `<button class="primary sm" data-done="1">${esc(t("done"))}</button>` : ""}
+      </div></li>`;
+  }).join("");
+}
+
+function renderMap(){
+  const r = S.route, pts = r.pts;
+  const curPt = S.idx === 0 ? 0 : r.steps[S.idx - 1].pt;
+  const line = a => a.map(p => p.join(",")).join(" ");
+  const past = pts.slice(0, curPt + 1), ahead = pts.slice(curPt);
+  const [hx, hy] = pts[curPt], [dx, dy] = pts[pts.length - 1], [sx, sy] = pts[0];
+  const gA = esc(parseGate(S.inp.ag).code), gD = esc(parseGate(S.inp.dg).code);
+  const arrived = S.idx === r.steps.length - 1;
+  $("#map").innerHTML = `
+  <svg viewBox="0 0 360 490" dir="ltr" role="img" aria-label="Frankfurt Airport">
+    <path class="track" d="M60 40 H330 V348"/>
+    <circle class="stn" cx="95" cy="40" r="5"/><circle class="stn" cx="170" cy="40" r="5"/><circle class="stn" cx="232" cy="40" r="5"/>
+    <circle class="stn" cx="330" cy="200" r="4" style="stroke:#56607a"/><circle class="stn" cx="330" cy="348" r="6"/>
+    <text class="lbl" x="336" y="30" text-anchor="end" style="fill:var(--sky)">Sky Line</text>
+
+    <rect class="bld" x="60" y="56" width="190" height="38" rx="6"/>
+    <text class="lbl" x="256" y="80" text-anchor="start">${esc(t("t1"))}</text>
+    <rect class="pier" x="18" y="98" width="128" height="28" rx="6"/>
+    <text class="zone" x="48" y="117" text-anchor="middle">A</text><text class="zone" x="112" y="117" text-anchor="middle">Z</text>
+    <text class="lbl" x="80" y="117" text-anchor="middle" style="font-size:9px">A↕Z</text>
+    <rect class="pier" x="152" y="98" width="36" height="96" rx="6"/><text class="zone" x="170" y="185" text-anchor="middle">B</text>
+    <rect class="pier" x="214" y="98" width="36" height="76" rx="6"/><text class="zone" x="232" y="165" text-anchor="middle">C</text>
+
+    <rect class="t2" x="232" y="182" width="78" height="40" rx="6"/>
+    <text class="lbl grey" x="271" y="206" text-anchor="middle">${esc(t("t2c"))}</text>
+
+    <rect class="bld" x="120" y="330" width="180" height="36" rx="6"/>
+    <text class="lbl" x="124" y="322" text-anchor="start">${esc(t("t3"))}</text>
+    <rect class="pier" x="22" y="336" width="98" height="26" rx="6"/><text class="zone" x="36" y="354" text-anchor="middle">G</text>
+    <rect class="pier" x="150" y="370" width="36" height="104" rx="6"/><text class="zone" x="168" y="466" text-anchor="middle">H</text>
+    <rect class="pier" x="230" y="370" width="36" height="104" rx="6"/><text class="zone" x="248" y="466" text-anchor="middle">J</text>
+
+    ${past.length > 1 ? `<polyline class="rt past" points="${line(past)}"/>` : ""}
+    ${ahead.length > 1 && !arrived ? `<polyline class="rt go" points="${line(ahead)}"/>` : ""}
+
+    <circle cx="${sx}" cy="${sy}" r="7" fill="#fff" stroke="#0b1220" stroke-width="2"/>
+    <g transform="translate(${dx},${dy})">
+      <rect x="-22" y="-30" width="44" height="20" rx="4" fill="var(--sign)"/>
+      <text x="0" y="-15.5" text-anchor="middle" style="font:700 12px 'IBM Plex Mono',monospace;fill:#14110a">${gD}</text>
+      <circle r="7" fill="var(--sign)" stroke="#0b1220" stroke-width="2"/>
+    </g>
+    <text x="${sx}" y="${sy + 22}" text-anchor="middle" style="font:700 11px 'IBM Plex Mono',monospace;fill:#fff">${gA}</text>
+    <g transform="translate(${hx},${hy})">
+      <circle r="9" fill="rgba(79,179,255,.35)"><animate attributeName="r" values="8;16;8" dur="1.8s" repeatCount="indefinite"/></circle>
+      <circle r="6" fill="var(--sky)" stroke="#fff" stroke-width="2"/>
+    </g>
+  </svg>`;
+}
+
+function fmtClock(ms){ return new Intl.DateTimeFormat(L, {hour:"2-digit", minute:"2-digit"}).format(new Date(ms)); }
+function fmtLeft(ms){
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  const p = n => String(n).padStart(2, "0");
+  return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`;
+}
+function remainingMin(now){
+  const st = S.route.steps; let r = 0;
+  for (let i = S.idx; i < st.length; i++){
+    if (i === S.idx) r += Math.max(st[i].min - (now - S.stepStart) / 60e3, st[i].min ? 1 : 0);
+    else r += st[i].min;
+  }
+  return r;
+}
+function tick(){
+  if (!S) return;
+  const now = Date.now(), left = S.close - now;
+  const rem = remainingMin(now), eta = now + rem * 60e3, buf = Math.round((S.close - eta) / 60e3);
+  const arrived = S.idx === S.route.steps.length - 1;
+  let st, col;
+  if (arrived){ st = "sDone"; col = "var(--ok)"; }
+  else if (left <= 0){ st = "sGone"; col = "var(--bad)"; }
+  else if (buf < 0){ st = "sLate"; col = "var(--bad)"; }
+  else if (buf < 15){ st = "sTight"; col = "var(--warn)"; }
+  else { st = "sOk"; col = "var(--ok)"; }
+  $("#status").style.setProperty("--st", col);
+  $("#cd").textContent = fmtLeft(left);
+  $("#pill").textContent = t(st);
+  $("#fClose").textContent = fmtClock(S.close);
+  $("#fEta").textContent = arrived ? "✓" : fmtClock(eta);
+  $("#fBuf").textContent = arrived ? "✓" : (buf > 0 ? "+" : "") + buf + " " + t("min");
+}
+
+function setIdx(i){
+  S.idx = Math.max(0, Math.min(i, S.route.steps.length - 1));
+  S.stepStart = Date.now();
+  store.set(KEY, S);
+  renderSteps(); renderMap(); tick();
+  const cur = document.querySelector(".steps li.cur");
+  if (cur) cur.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+/* ---------------- Schnittstelle ---------------- */
+async function fetchFlight(no){
+  const r = await fetch(API_BASE.replace(/\/$/, "") + "/flight?no=" + encodeURIComponent(no), {headers:{accept:"application/json"}});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function lookup(side){
+  const no = $("#" + side + "f").value.trim().toUpperCase().replace(/\s/g, "");
+  if (!API_BASE){ showMsg(t("apiOff")); $("#" + side + "g").focus(); return; }
+  if (!no) return;
+  try {
+    const f = await fetchFlight(no);
+    if (f.gate) $("#" + side + "g").value = String(f.gate).toUpperCase();
+    if (f.country) $(side === "a" ? "#ao" : "#dd").value = String(f.country).toUpperCase();
+    if (side === "d" && f.time) $("#dt").value = f.time;
+    showMsg("");
+  } catch(e){ showMsg(t("apiErr"), "warn"); }
+}
+async function checkGate(){
+  try {
+    const f = await fetchFlight(S.inp.df);
+    if (f.gate && parseGate(f.gate).zone && f.gate.toUpperCase() !== parseGate(S.inp.dg).code){
+      const inp = {...S.inp, dg: f.gate.toUpperCase()};
+      if (f.time) inp.dt = f.time;
+      const firstMove = buildRoute(inp).steps.findIndex(s => ["walk","toSky"].includes(s.k));
+      start(inp, Math.min(S.idx, firstMove));
+      const b = $("#banner"); b.textContent = t("gateChanged", {g: inp.dg}); b.hidden = false;
+    }
+  } catch(e){}
+}
+
+/* ---------------- Sprache anwenden ---------------- */
+function setLang(l){
+  L = I18N[l] ? l : "en";
+  document.documentElement.lang = L;
+  document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = t(el.dataset.ph));
+  $("#lang").value = L;
+  store.set("fraNavi.lang", L);
+  fillCountries();
+  if (S && !$("#route").hidden) showRoute();
+}
+
+/* ---------------- Start ---------------- */
+$("#lang").innerHTML = Object.entries(LANGS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("");
+$("#lang").onchange = e => setLang(e.target.value);
+document.querySelectorAll("[data-look]").forEach(b => b.onclick = () => lookup(b.dataset.look));
+$("#go").onclick = () => {
+  const inp = readInputs(), err = validate(inp);
+  if (err){ showMsg(err, "err"); return; }
+  showMsg(""); start(inp);
+};
+$("#ex").onclick = () => {
+  const d = new Date(Date.now() + 85 * 60e3);
+  d.setMinutes(Math.round(d.getMinutes() / 5) * 5);
+  writeInputs({af:"", ag:"J5", ao:"TR", df:"", dg:"A20", dd:"IT",
+    dt: String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0")});
+  showMsg("");
+  $("#go").scrollIntoView({behavior:"smooth", block:"center"});
+};
+$("#reset").onclick = () => { store.del(KEY); S = null; $("#banner").hidden = true; showSetup(); };
+$("#steps").addEventListener("click", e => {
+  if (e.target.closest("[data-done]")){ setIdx(S.idx + 1); return; }
+  const li = e.target.closest("li[data-i]");
+  if (li && +li.dataset.i !== S.idx) setIdx(+li.dataset.i);
+});
+
+(function init(){
+  const q = new URLSearchParams(location.search);
+  const nav = (navigator.language || "en").slice(0, 2);
+  setLang(q.get("lang") || store.get("fraNavi.lang") || (I18N[nav] ? nav : "en"));
+  const link = {af:q.get("af"), ag:q.get("ag"), ao:(q.get("ao")||"").toUpperCase() || null,
+                df:q.get("df"), dg:q.get("dg"), dd:(q.get("dd")||"").toUpperCase() || null, dt:q.get("dt")};
+  if (link.ag || link.dg || link.af || link.df){
+    writeInputs(link);
+    const inp = readInputs();
+    if (!validate(inp)) { start(inp); return; }
+  }
+  const saved = store.get(KEY);
+  if (saved && saved.inp && saved.close > Date.now() - 2*3600e3 && !validate(saved.inp)){
+    writeInputs(saved.inp);
+    start(saved.inp, saved.idx);
+    S.stepStart = saved.stepStart; store.set(KEY, S);
+  }
+})();
+</script>
+</body>
+</html>
