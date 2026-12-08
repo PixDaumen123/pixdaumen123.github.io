@@ -91,6 +91,7 @@ const VORLAGEN = {
 function vorlage(id) { return VORLAGEN[id].zeilen.map(([ab, note, wert]) => ({ ab, note, wert })); }
 function sortiert(s) { return [...(s || [])].sort((a, b) => b.ab - a.ab); }
 function noteFuer(pct, s) {
+  pct = Math.round(pct * 10) / 10; // wie angezeigt (eine Nachkommastelle)
   const z = sortiert(s);
   return z.find(r => pct >= r.ab - 1e-9) || z[z.length - 1] || null;
 }
@@ -153,8 +154,9 @@ function dialog({ titel, text = '', html = '', felder = [], ok = 'OK', abbrechen
       if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); hg.querySelector('[data-a="1"]')?.click(); }
       if (e.key === 'Escape') zu(null);
     });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.appendChild(hg);
-    const erstes = hg.querySelector('input,select'); if (erstes && matchMedia('(pointer:fine)').matches) setTimeout(() => erstes.focus(), 60);
+    const erstes = hg.querySelector('input,select'); if (erstes) setTimeout(() => erstes.focus(), 60);
   });
 }
 // Kleines Auswahlmenü: eintraege = [{k, text, gefahr}] → liefert k oder null

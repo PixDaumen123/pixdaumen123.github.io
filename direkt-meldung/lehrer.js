@@ -404,7 +404,7 @@ function baueLive() {
       <button data-akt="tab" data-t="chat">💬 Chat <span id="ls-neu"></span></button>
       <button data-akt="tab" data-t="klasse">👥 Klasse</button>
     </div>
-    <div class="live" id="live">
+    <div class="lraster" id="live">
       <div class="panel" id="p-frage">
         <div id="buehne"></div>
         <div class="box">
@@ -714,6 +714,7 @@ function frageEditor(f) {
       const l = $('#fe-loes', hg); if (l) loes = l.value;
       $$('[data-ot]', hg).forEach(i => texte[i.dataset.ot] = i.value);
     }
+    let gerendert = false;
     function render() {
       const ks = keys();
       richtig = new Set([...richtig].filter(k => ks.includes(k)));
@@ -743,6 +744,8 @@ function frageEditor(f) {
           <button class="rand" data-a="1">Speichern</button>
           ${!f || f.status !== 'offen' ? `<button class="gelb" data-a="2">▶ ${f && f.status === 'geplant' || !f ? 'Speichern &amp; starten' : 'Speichern &amp; wieder öffnen'}</button>` : ''}
         </div></div>`;
+      if (gerendert) $('.dialog', hg).classList.add('still');
+      gerendert = true;
     }
     hg.addEventListener('click', e => {
       if (e.target === hg) { hg.remove(); return resolve(null); }

@@ -132,10 +132,10 @@
     <div class="live-gitter">
       <div id="frage"></div>
       <div class="chat versteckt" id="chat">
-        <div class="chat-kopf"><h2 id="chat-titel">Direkt an deine Lehrkraft</h2><span class="chip grau">🔒 nur Lehrkraft</span></div>
+        <div class="chat-kopf"><h2 id="chat-titel">Deine Meldungen</h2><span class="chip grau">🔒 nur Lehrkraft</span></div>
         <div class="blasen" id="blasen"></div>
         <form class="eingabe" id="senden">
-          <textarea id="nachricht" rows="1" maxlength="500" placeholder="Deine Meldung, Frage oder Antwort …"></textarea>
+          <textarea id="nachricht" rows="1" maxlength="500" placeholder="Deine Meldung …"></textarea>
           <button type="submit" class="gelb" aria-label="Senden">Senden</button>
         </form>
       </div>
@@ -294,7 +294,6 @@ async function liveTick() {
   const st = $('#lk-status');
   st.className = 'chip ' + (d.stunde ? 'live' : 'grau');
   st.textContent = d.stunde ? 'Stunde läuft' : 'keine Stunde';
-  $('#chat-titel').textContent = 'Direkt an ' + d.lehrkraft;
   renderFrage(d); renderChat(d);
 }
 
