@@ -2,7 +2,11 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8f5cf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tagebuch">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>📔</text></svg>">
 <title>Mein Tagebuch</title>
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -10,59 +14,68 @@
 <div class="wrap">
 
   <!-- Anmelden mit Code -->
-  <div id="anmelden">
-    <h1>Mein Tagebuch</h1>
-    <p class="unter">Eine Nachricht an dein zukünftiges Ich.</p>
-    <div class="karte" style="max-width:420px">
-      <label for="code">Dein Code</label>
-      <input id="code" class="code" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="z. B. K7MQ2XPA">
-      <div class="reihe" style="margin-top:14px">
-        <button id="los">Weiter</button>
-      </div>
-      <p class="fehler" id="anmeldeFehler"></p>
+  <div id="anmelden" style="max-width:480px;margin:0 auto">
+    <div class="kopf">
+      <div class="symbol">📔✨</div>
+      <h1>Mein Tagebuch</h1>
+      <p class="unter">Eine Nachricht an dein zukünftiges Ich.</p>
     </div>
-    <p style="font-size:.9rem"><a href="lehrer.html" style="color:var(--blass)">Für Lehrkräfte →</a></p>
+    <div class="karte">
+      <label for="code" style="text-align:center;margin-top:4px">Gib deinen Code ein</label>
+      <input id="code" class="code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="••••••••" inputmode="text">
+      <div style="margin-top:16px"><button id="los" class="gross-btn">Los geht's →</button></div>
+      <p class="fehler" id="anmeldeFehler" style="text-align:center"></p>
+    </div>
+    <p style="text-align:center;font-size:.9rem"><a href="lehrer.html" style="color:var(--blass)">Für Lehrkräfte →</a></p>
   </div>
 
   <!-- Bereich nach Anmeldung -->
-  <div id="bereich" class="versteckt">
-    <div class="reihe" style="justify-content:space-between">
-      <div>
-        <h1 id="hallo"></h1>
-        <p class="unter" id="heuteText" style="margin:0"></p>
+  <div id="bereich" class="versteckt" style="max-width:760px;margin:0 auto">
+    <div class="kopf">
+      <div class="reihe zwischen" style="align-items:flex-start">
+        <div>
+          <div class="symbol" id="symbol">📔</div>
+          <h1 id="hallo"></h1>
+          <p class="unter" id="heuteText"></p>
+        </div>
+        <button class="hell klein" id="abmelden">Abmelden</button>
       </div>
-      <button class="zweit klein" id="abmelden">Abmelden</button>
     </div>
 
-    <div class="tabs" style="margin-top:18px">
-      <button class="aktiv" data-tab="schreiben">Heute schreiben</button>
-      <button data-tab="lesen">Mein Tagebuch</button>
+    <div class="tabs">
+      <button class="aktiv" data-tab="schreiben">✏️ Heute schreiben</button>
+      <button data-tab="lesen">📚 Mein Tagebuch</button>
     </div>
 
     <div id="tab-schreiben">
-      <div class="karte" id="geschlossen">
-        <h2>Heute ist kein Schreibtag</h2>
-        <p>Deine Lehrkraft gibt Bescheid, wenn du wieder schreiben kannst.</p>
+      <div class="karte streifen" id="geschlossen">
+        <div class="leer" style="padding-bottom:6px">
+          <h2 style="margin-bottom:6px">Heute ist kein Schreibtag</h2>
+          Deine Lehrkraft sagt dir Bescheid, wann du wieder schreiben kannst.<br>
+          Du kannst aber in deinem Tagebuch lesen. 📚
+        </div>
       </div>
       <div class="karte versteckt" id="offen">
         <div class="impuls versteckt" id="impuls"></div>
         <label for="text">Dein Eintrag für heute</label>
         <textarea id="text" class="gross" maxlength="10000" placeholder="Liebes zukünftiges Ich, …"></textarea>
         <div class="hinweis" id="lesehinweis"></div>
-        <div class="reihe">
-          <button id="speichern">Speichern</button>
-          <span id="status"></span>
+        <div class="leiste">
+          <div class="reihe zwischen">
+            <span id="status" style="font-size:.92rem"></span>
+            <button id="speichern" class="minze">💾 Speichern</button>
+          </div>
         </div>
       </div>
     </div>
 
     <div id="tab-lesen" class="versteckt">
       <div class="karte">
-        <div class="reihe" style="justify-content:space-between">
+        <div class="reihe zwischen">
           <h2 style="margin:0">Alle meine Einträge</h2>
-          <button class="zweit klein" id="drucken">Drucken / als PDF</button>
+          <button class="zweit klein" id="drucken">🖨️ Drucken / PDF</button>
         </div>
-        <div id="liste" style="margin-top:10px"></div>
+        <div id="liste"></div>
       </div>
     </div>
   </div>
@@ -72,7 +85,8 @@
 <script src="gemeinsam.js"></script>
 <script>
 let code = sessionStorage.getItem('tb_code') || '';
-let buch = null;
+let buch = null, ungespeichert = false;
+const SYMBOLE = ['📔', '🌈', '🚀', '🌻', '⭐', '🦋', '🎈', '🌙'];
 
 async function anmelden() {
   const c = $('#code').value.trim().toUpperCase();
@@ -81,7 +95,7 @@ async function anmelden() {
   $('#los').disabled = true;
   try {
     const st = await rpc('tb_s_status', { p_code: c });
-    if (!st) { $('#anmeldeFehler').textContent = 'Diesen Code gibt es nicht.'; return; }
+    if (!st) { $('#anmeldeFehler').textContent = 'Diesen Code gibt es nicht. 🤔'; return; }
     code = c; sessionStorage.setItem('tb_code', c);
     zeige(st);
   } catch (e) { $('#anmeldeFehler').textContent = e.message; }
@@ -91,6 +105,8 @@ async function anmelden() {
 function zeige(st) {
   $('#anmelden').classList.add('versteckt');
   $('#bereich').classList.remove('versteckt');
+  document.activeElement && document.activeElement.blur();
+  $('#symbol').textContent = SYMBOLE[new Date(st.heute).getDate() % SYMBOLE.length];
   $('#hallo').textContent = 'Hallo ' + st.vorname + '!';
   $('#heuteText').textContent = datumLang(st.heute);
   $('#offen').classList.toggle('versteckt', !st.offen);
@@ -98,32 +114,33 @@ function zeige(st) {
   $('#impuls').classList.toggle('versteckt', !st.impuls);
   $('#impuls').textContent = st.impuls || '';
   $('#text').value = st.text || '';
-  $('#lesehinweis').textContent = 'Bitte beachte: ' + (st.lehrkraft || 'Deine Lehrkraft') +
-    ' kann deine Einträge lesen. Am Ende deiner Schulzeit bekommst du alle Einträge als dein Tagebuch.';
-  $('#status').textContent = st.text ? 'Gespeichert – du kannst heute noch ändern.' : '';
-  $('#status').className = 'ok';
+  $('#lesehinweis').textContent = 'Gut zu wissen: ' + (st.lehrkraft || 'Deine Lehrkraft') +
+    ' kann deine Einträge lesen. Am Ende deiner Schulzeit bekommst du alle Einträge als dein eigenes Tagebuch.';
+  setStatus(st.text ? 'Gespeichert – du kannst heute noch ändern.' : '', 'ok');
 }
+
+function setStatus(t, k) { $('#status').textContent = t; $('#status').className = k || ''; }
 
 async function speichern() {
   $('#speichern').disabled = true;
   try {
     await rpc('tb_s_schreiben', { p_code: code, p_text: $('#text').value });
-    $('#status').className = 'ok';
-    $('#status').textContent = 'Gespeichert ✓ (' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ')';
-    buch = null;
-  } catch (e) { $('#status').className = 'fehler'; $('#status').textContent = e.message; }
+    ungespeichert = false; buch = null;
+    setStatus('Gespeichert ✓ ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), 'ok');
+    toast('Super, dein Eintrag ist gespeichert! 🎉');
+  } catch (e) { setStatus(e.message, 'fehler'); }
   finally { $('#speichern').disabled = false; }
 }
 
 async function ladeBuch() {
-  $('#liste').innerHTML = '<p>Lädt …</p>';
+  $('#liste').innerHTML = '<p class="leer">Lädt …</p>';
   buch = await rpc('tb_s_tagebuch', { p_code: code });
-  $('#liste').innerHTML = buch.eintraege.length ? buch.eintraege.map(e => `
-    <div class="eintrag">
+  $('#liste').innerHTML = buch.eintraege.length ? buch.eintraege.map((e, i) => `
+    <div class="eintrag" style="--f:${FARBEN[i % FARBEN.length]}">
       <div class="datum">${esc(datumLang(e.datum))}</div>
-      ${e.impuls ? `<div class="imp">${esc(e.impuls)}</div>` : ''}
+      ${e.impuls ? `<div class="imp">💡 ${esc(e.impuls)}</div>` : ''}
       <div class="text">${esc(e.text)}</div>
-    </div>`).join('') : '<p>Noch keine Einträge.</p>';
+    </div>`).join('') : '<p class="leer">Noch keine Einträge.</p>';
 }
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -135,8 +152,13 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 
 $('#los').onclick = anmelden;
 $('#code').onkeydown = e => { if (e.key === 'Enter') anmelden(); };
+$('#text').oninput = () => { ungespeichert = true; setStatus('Noch nicht gespeichert', ''); };
 $('#speichern').onclick = speichern;
-$('#abmelden').onclick = () => { sessionStorage.removeItem('tb_code'); location.reload(); };
+$('#abmelden').onclick = async () => {
+  if (ungespeichert && !(await dialog({ titel: 'Noch nicht gespeichert', text: 'Willst du dich trotzdem abmelden? Dein Text geht dann verloren.', ok: 'Abmelden', gefahr: true }))) return;
+  sessionStorage.removeItem('tb_code'); location.reload();
+};
+window.addEventListener('beforeunload', e => { if (ungespeichert) { e.preventDefault(); e.returnValue = ''; } });
 $('#drucken').onclick = () => {
   if (!buch) return;
   $('#druck').innerHTML = buchHTML(buch.vorname, buch.klasse, buch.eintraege);

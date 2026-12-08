@@ -2,8 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff6b6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tagebuch Lehrkraft">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🍎</text></svg>">
 <title>Tagebuch – Lehrkraft</title>
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -11,11 +15,14 @@
 <div class="wrap">
 
   <!-- Login / Registrierung -->
-  <div id="login">
-    <h1>Tagebuch der Lernenden</h1>
-    <p class="unter">Bereich für Lehrkräfte</p>
-    <div class="karte" style="max-width:440px">
-      <div class="tabs">
+  <div id="login" style="max-width:480px;margin:0 auto">
+    <div class="kopf warm">
+      <div class="symbol">🍎📚</div>
+      <h1>Tagebuch der Lernenden</h1>
+      <p class="unter">Bereich für Lehrkräfte</p>
+    </div>
+    <div class="karte">
+      <div class="tabs" style="box-shadow:inset 0 0 0 2px var(--linie)">
         <button class="aktiv" id="tLogin">Anmelden</button>
         <button id="tReg">Neues Konto</button>
       </div>
@@ -24,67 +31,73 @@
         <input id="name" placeholder="z. B. Herr Yilmaz">
       </div>
       <label for="benutzer">Benutzername</label>
-      <input id="benutzer" autocomplete="username" autocapitalize="none">
+      <input id="benutzer" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       <label for="passwort">Passwort</label>
       <input id="passwort" type="password" autocomplete="current-password">
-      <div class="reihe" style="margin-top:14px"><button id="loginBtn">Anmelden</button></div>
+      <div style="margin-top:16px"><button id="loginBtn" class="gross-btn">Anmelden</button></div>
       <p class="fehler" id="loginFehler"></p>
     </div>
+    <p style="text-align:center;font-size:.9rem"><a href="./" style="color:var(--blass)">← Zur Schülerseite</a></p>
   </div>
 
   <!-- Adminbereich -->
   <div id="admin" class="versteckt">
-    <div class="reihe" style="justify-content:space-between">
-      <div><h1 id="titel"></h1><p class="unter" id="heute" style="margin:0"></p></div>
-      <button class="zweit klein" id="logout">Abmelden</button>
-    </div>
-
-    <div class="tabs" style="margin-top:18px">
-      <button class="aktiv" data-tab="klasse">Schüler:innen</button>
-      <button data-tab="tage">Schreibtage</button>
-      <button data-tab="lesen">Einträge lesen</button>
-    </div>
-
-    <!-- Schüler -->
-    <div id="tab-klasse">
-      <div class="karte" id="heuteKarte"></div>
-
-      <div class="karte">
-        <h2>Schüler:innen anlegen</h2>
-        <label for="namen">Vornamen (einer pro Zeile)</label>
-        <textarea id="namen" placeholder="Ali&#10;Mia&#10;Jonas"></textarea>
-        <label for="klasse">Klasse (optional)</label>
-        <input id="klasse" style="max-width:160px" placeholder="5a">
-        <div class="reihe" style="margin-top:14px"><button id="anlegen">Anlegen &amp; Codes erzeugen</button><span id="anlegenStatus"></span></div>
+    <div class="kopf warm">
+      <div class="reihe zwischen" style="align-items:flex-start">
+        <div><div class="symbol">🍎</div><h1 id="titel"></h1><p class="unter" id="heute"></p></div>
+        <button class="hell klein" id="logout">Abmelden</button>
       </div>
+    </div>
+
+    <div class="kacheln">
+      <div class="kachel" style="--f:var(--himmel)"><b id="kSchueler">0</b><span>Schüler:innen</span></div>
+      <div class="kachel" style="--f:var(--minze)"><b id="kHeute">–</b><span>heute geschrieben</span></div>
+      <div class="kachel" style="--f:var(--lila)"><b id="kTage">0</b><span>Schreibtage</span></div>
+    </div>
+
+    <div class="tabs">
+      <button class="aktiv" data-tab="klasse">👩‍🎓 Klasse</button>
+      <button data-tab="tage">📅 Schreibtage</button>
+      <button data-tab="lesen">📖 Einträge</button>
+    </div>
+
+    <!-- Klasse -->
+    <div id="tab-klasse">
+      <div class="karte sonne" id="heuteKarte"></div>
 
       <div class="karte">
-        <div class="reihe" style="justify-content:space-between">
-          <h2 style="margin:0">Liste</h2>
+        <div class="reihe zwischen">
+          <h2 style="margin:0">Schüler:innen</h2>
           <div class="reihe">
-            <button class="zweit klein" id="codesDrucken">Codekarten drucken</button>
-            <button class="zweit klein" id="alleDrucken">Alle Tagebücher drucken</button>
+            <button class="zweit klein" id="codesDrucken">🎟️ Codekarten</button>
+            <button class="zweit klein" id="alleDrucken">🖨️ Alle Tagebücher</button>
           </div>
         </div>
-        <div style="overflow-x:auto;margin-top:10px">
-          <table>
-            <thead><tr><th>Name</th><th class="ausblenden-mobil">Klasse</th><th>Code</th><th>Einträge</th><th>Heute</th><th></th></tr></thead>
-            <tbody id="tabelle"></tbody>
-          </table>
-        </div>
+        <input id="suche" type="search" placeholder="🔍 Suchen …" style="margin-top:12px">
+        <div class="schuelergitter" id="gitter"></div>
+      </div>
+
+      <div class="karte minze">
+        <h2>➕ Schüler:innen anlegen</h2>
+        <label for="namen">Vornamen (einer pro Zeile)</label>
+        <textarea id="namen" placeholder="Ali&#10;Mia&#10;Jonas" autocapitalize="words"></textarea>
+        <label for="klasse">Klasse (optional)</label>
+        <input id="klasse" style="max-width:180px" placeholder="5a">
+        <div style="margin-top:16px"><button id="anlegen" class="minze gross-btn">Anlegen &amp; Codes erzeugen</button></div>
       </div>
     </div>
 
     <!-- Schreibtage -->
     <div id="tab-tage" class="versteckt">
       <div class="karte">
-        <h2>Schreibtag freigeben</h2>
-        <p class="unter" style="margin-bottom:8px">Kinder können nur an freigegebenen Tagen schreiben – und nur für diesen Tag.</p>
+        <h2>📅 Schreibtag freigeben</h2>
+        <p class="unter" style="margin-bottom:6px">Die Kinder können nur an freigegebenen Tagen schreiben – und nur für diesen Tag.</p>
         <label for="tagDatum">Datum</label>
-        <input id="tagDatum" type="date" style="max-width:200px">
+        <input id="tagDatum" type="date" style="max-width:240px">
         <label for="tagImpuls">Impuls / Schreibanlass (optional)</label>
         <input id="tagImpuls" placeholder="z. B. Was möchtest du deinem Ich in 5 Jahren sagen?">
-        <div class="reihe" style="margin-top:14px"><button id="tagSetzen">Freigeben</button><span id="tagStatus"></span></div>
+        <div class="reihe" style="margin-top:10px" id="ideen"></div>
+        <div style="margin-top:16px"><button id="tagSetzen" class="gross-btn">Freigeben</button></div>
       </div>
       <div class="karte"><h2>Bisherige Schreibtage</h2><div id="tageListe"></div></div>
     </div>
@@ -93,10 +106,10 @@
     <div id="tab-lesen" class="versteckt">
       <div class="karte">
         <div class="reihe">
-          <select id="leseWahl" style="max-width:320px"></select>
-          <button class="zweit klein" id="einzelDrucken">Als Tagebuch drucken</button>
+          <select id="leseWahl" style="flex:1 1 220px"></select>
+          <button class="zweit klein" id="einzelDrucken">🖨️ Als Tagebuch drucken</button>
         </div>
-        <div id="leseListe" style="margin-top:10px"></div>
+        <div id="leseListe"></div>
       </div>
     </div>
   </div>
@@ -108,6 +121,9 @@
 let token = localStorage.getItem('tb_token') || '';
 let daten = null;
 let regModus = false;
+const IDEEN = ['Was hat dich diese Woche stolz gemacht?', 'Was möchtest du deinem Ich in 5 Jahren sagen?',
+  'Wer ist gerade dein bester Freund / deine beste Freundin?', 'Was willst du später einmal werden?',
+  'Worüber hast du heute gelacht?', 'Was wünschst du dir für das nächste Schuljahr?'];
 
 // ---------- Login ----------
 function setModus(reg) {
@@ -146,10 +162,14 @@ async function laden() {
   catch (e) { localStorage.removeItem('tb_token'); token = ''; return; }
   $('#login').classList.add('versteckt');
   $('#admin').classList.remove('versteckt');
-  $('#titel').textContent = daten.name;
+  $('#titel').textContent = 'Hallo, ' + daten.name + '!';
   $('#heute').textContent = datumLang(daten.heute);
   if (!$('#tagDatum').value) $('#tagDatum').value = daten.heute;
-  zeichneHeute(); zeichneTabelle(); zeichneTage(); fuelleAuswahl();
+  const t = heuteTag();
+  $('#kSchueler').textContent = daten.schueler.length;
+  $('#kHeute').textContent = t ? daten.schueler.filter(s => s.heute).length : '–';
+  $('#kTage').textContent = daten.schreibtage.length;
+  zeichneHeute(); zeichneGitter(); zeichneTage(); fuelleAuswahl();
 }
 
 function heuteTag() { return daten.schreibtage.find(t => t.datum === daten.heute); }
@@ -157,43 +177,50 @@ function heuteTag() { return daten.schreibtage.find(t => t.datum === daten.heute
 function zeichneHeute() {
   const t = heuteTag();
   const n = daten.schueler.length, fertig = daten.schueler.filter(s => s.heute).length;
+  const pct = n ? Math.round(fertig / n * 100) : 0;
   $('#heuteKarte').innerHTML = t
-    ? `<h2>Heute ist Schreibtag ✓</h2>
+    ? `<h2>✅ Heute ist Schreibtag</h2>
        ${t.impuls ? `<div class="impuls">${esc(t.impuls)}</div>` : ''}
-       <p>${fertig} von ${n} haben heute geschrieben.</p>
-       <div class="reihe"><button class="zweit klein" onclick="laden()">Aktualisieren</button>
-       <button class="gefahr klein" onclick="tagSchalten('${daten.heute}', false)">Schreibtag beenden</button></div>`
-    : `<h2>Heute ist kein Schreibtag</h2>
+       <p style="margin:0 0 6px"><b>${fertig} von ${n}</b> haben heute geschrieben.</p>
+       <div style="height:14px;border-radius:99px;background:#f1ead9;overflow:hidden;margin-bottom:14px">
+         <div style="height:100%;width:${pct}%;background:repeating-linear-gradient(45deg,var(--minze) 0 10px,#4fd8bd 10px 20px);border-radius:99px"></div></div>
+       <div class="reihe stapel"><button class="zweit" onclick="laden()">🔄 Aktualisieren</button>
+       <button class="gefahr" onclick="tagSchalten('${daten.heute}', false)">Schreibtag beenden</button></div>`
+    : `<h2>☀️ Heute ist (noch) kein Schreibtag</h2>
        <label for="schnellImpuls">Impuls (optional)</label>
-       <input id="schnellImpuls" placeholder="z. B. Was hat dich heute stolz gemacht?">
-       <div class="reihe" style="margin-top:12px"><button onclick="tagSchalten('${daten.heute}', true, $('#schnellImpuls').value)">Heute zum Schreiben freigeben</button></div>`;
+       <input id="schnellImpuls" placeholder="z. B. Worüber hast du heute gelacht?">
+       <div style="margin-top:14px"><button class="gross-btn" onclick="tagSchalten('${daten.heute}', true, $('#schnellImpuls').value)">Heute zum Schreiben freigeben</button></div>`;
 }
 
-function zeichneTabelle() {
-  $('#tabelle').innerHTML = daten.schueler.map(s => `
-    <tr>
-      <td>${esc(s.vorname)}</td>
-      <td class="ausblenden-mobil">${esc(s.klasse || '')}</td>
-      <td class="code">${esc(s.code)}</td>
-      <td>${s.anzahl}</td>
-      <td>${s.heute ? '✓' : ''}</td>
-      <td><div class="reihe" style="justify-content:flex-end">
-        <button class="zweit klein" onclick="lesenFuer('${s.id}')">Lesen</button>
-        <button class="zweit klein" onclick="codeAendern('${s.id}')">Code ändern</button>
-        <button class="zweit klein" onclick="bearbeiten('${s.id}')">Bearbeiten</button>
-        <button class="gefahr klein" onclick="loeschen('${s.id}')">Löschen</button>
-      </div></td>
-    </tr>`).join('') || '<tr><td colspan="6">Noch niemand angelegt.</td></tr>';
+function zeichneGitter() {
+  const q = $('#suche').value.trim().toLowerCase();
+  const liste = daten.schueler.filter(s => !q || (s.vorname + ' ' + (s.klasse || '') + ' ' + s.code).toLowerCase().includes(q));
+  $('#gitter').innerHTML = liste.map(s => `
+    <div class="skarte">
+      ${s.heute ? '<span class="haken">✓ heute</span>' : ''}
+      <div class="kopfzeile">
+        <div class="avatar" style="--f:${farbe(s.id)}">${esc(s.vorname.charAt(0).toUpperCase())}</div>
+        <div><div class="name">${esc(s.vorname)}</div>
+          <div class="meta">${s.klasse ? 'Klasse ' + esc(s.klasse) + ' · ' : ''}${s.anzahl} ${s.anzahl === 1 ? 'Eintrag' : 'Einträge'}</div></div>
+      </div>
+      <div class="codechip">${esc(s.code)}</div>
+      <div class="reihe">
+        <button class="klein" onclick="lesenFuer('${s.id}')">📖 Lesen</button>
+        <button class="zweit klein" onclick="aktionen('${s.id}')">⋯ Mehr</button>
+      </div>
+    </div>`).join('') || `<p class="leer" style="grid-column:1/-1">${daten.schueler.length ? 'Keine Treffer.' : 'Noch niemand angelegt – unten kannst du Namen eintragen.'}</p>`;
 }
 
 function zeichneTage() {
-  $('#tageListe').innerHTML = daten.schreibtage.map(t => `
-    <div class="eintrag reihe" style="justify-content:space-between">
-      <div><div class="datum">${esc(datumLang(t.datum))}</div>
-        ${t.impuls ? `<div class="imp">${esc(t.impuls)}</div>` : ''}
-        <div class="imp">${t.anzahl} Einträge</div></div>
-      <button class="gefahr klein" onclick="tagSchalten('${t.datum}', false)">Freigabe entfernen</button>
-    </div>`).join('') || '<p>Noch keine Schreibtage.</p>';
+  $('#tageListe').innerHTML = daten.schreibtage.map((t, i) => `
+    <div class="eintrag" style="--f:${FARBEN[i % FARBEN.length]}">
+      <div class="reihe zwischen">
+        <div><div class="datum">${esc(datumLang(t.datum))}</div>
+          ${t.impuls ? `<div class="imp">💡 ${esc(t.impuls)}</div>` : ''}
+          <div class="imp">${t.anzahl} ${t.anzahl === 1 ? 'Eintrag' : 'Einträge'}</div></div>
+        <button class="gefahr klein" onclick="tagSchalten('${t.datum}', false)">Freigabe entfernen</button>
+      </div>
+    </div>`).join('') || '<p class="leer">Noch keine Schreibtage.</p>';
 }
 
 function fuelleAuswahl() {
@@ -203,98 +230,139 @@ function fuelleAuswahl() {
   $('#leseWahl').value = alt;
 }
 
+$('#ideen').innerHTML = IDEEN.map((t, i) => `<button class="zweit klein" data-i="${i}" style="font-weight:600">${esc(t)}</button>`).join('');
+$('#ideen').onclick = e => { const b = e.target.closest('[data-i]'); if (b) $('#tagImpuls').value = IDEEN[b.dataset.i]; };
+$('#suche').oninput = zeichneGitter;
+
 // ---------- Aktionen ----------
 $('#anlegen').onclick = async () => {
   const namen = $('#namen').value.split('\n').map(n => n.trim()).filter(Boolean);
-  if (!namen.length) return;
+  if (!namen.length) return toast('Bitte mindestens einen Namen eintragen.');
   $('#anlegen').disabled = true;
   try {
     const neu = await rpc('tb_schueler_anlegen', { p_token: token, p_namen: namen, p_klasse: $('#klasse').value });
     $('#namen').value = '';
-    $('#anlegenStatus').className = 'ok';
-    $('#anlegenStatus').textContent = neu.length + ' angelegt ✓';
+    toast(neu.length + ' angelegt ✓ – Codes stehen in der Liste.');
     await laden();
-  } catch (e) { $('#anlegenStatus').className = 'fehler'; $('#anlegenStatus').textContent = e.message; }
+  } catch (e) { toast(e.message); }
   finally { $('#anlegen').disabled = false; }
 };
 
+async function aktionen(id) {
+  const s = daten.schueler.find(x => x.id === id);
+  const hg = document.createElement('div');
+  hg.className = 'dialog-hg';
+  hg.innerHTML = `<div class="dialog">
+    <div class="kopfzeile reihe" style="margin-bottom:14px">
+      <div class="avatar" style="--f:${farbe(s.id)}">${esc(s.vorname.charAt(0).toUpperCase())}</div>
+      <h2 style="margin:0">${esc(s.vorname)}</h2></div>
+    <div class="reihe stapel" style="flex-direction:column;align-items:stretch">
+      <button data-a="code">🔑 Code ändern</button>
+      <button class="zweit" data-a="bearb">✏️ Name / Klasse ändern</button>
+      <button class="zweit" data-a="druck">🖨️ Tagebuch drucken</button>
+      <button class="gefahr" data-a="loesch">🗑️ Löschen</button>
+      <button class="zweit" data-a="zu">Schließen</button>
+    </div></div>`;
+  document.body.appendChild(hg);
+  hg.onclick = async e => {
+    const a = e.target === hg ? 'zu' : e.target.closest('[data-a]')?.dataset.a;
+    if (!a) return;
+    hg.remove();
+    if (a === 'code') codeAendern(id);
+    if (a === 'bearb') bearbeiten(id);
+    if (a === 'druck') druckeFuer([s]);
+    if (a === 'loesch') loeschen(id);
+  };
+}
+
 async function codeAendern(id) {
   const s = daten.schueler.find(x => x.id === id);
-  const eingabe = prompt(`Neuer Code für ${s.vorname}:\n(leer lassen = zufälligen Code erzeugen)\nDer alte Code ${s.code} funktioniert danach nicht mehr.`, '');
-  if (eingabe === null) return;
-  try { const c = await rpc('tb_code_aendern', { p_token: token, p_id: id, p_code: eingabe }); alert('Neuer Code: ' + c); await laden(); }
-  catch (e) { alert(e.message); }
+  const r = await dialog({ titel: '🔑 Neuer Code für ' + s.vorname,
+    text: `Leer lassen = zufälligen Code erzeugen.<br>Der alte Code <b class="code">${esc(s.code)}</b> funktioniert danach nicht mehr.`,
+    felder: [{ label: 'Neuer Code (6–12 Zeichen)', platzhalter: 'zufällig', code: true }], ok: 'Code ändern' });
+  if (!r) return;
+  try {
+    const c = await rpc('tb_code_aendern', { p_token: token, p_id: id, p_code: r[0] });
+    await laden();
+    dialog({ titel: 'Neuer Code', text: `${esc(s.vorname)}: <span class="codechip">${esc(c)}</span>`, abbrechen: null });
+  } catch (e) { toast(e.message); }
 }
 
 async function bearbeiten(id) {
   const s = daten.schueler.find(x => x.id === id);
-  const name = prompt('Vorname:', s.vorname); if (name === null) return;
-  const kl = prompt('Klasse:', s.klasse || ''); if (kl === null) return;
-  try { await rpc('tb_schueler_aendern', { p_token: token, p_id: id, p_vorname: name, p_klasse: kl }); await laden(); }
-  catch (e) { alert(e.message); }
+  const r = await dialog({ titel: '✏️ Bearbeiten', felder: [{ label: 'Vorname', wert: s.vorname }, { label: 'Klasse', wert: s.klasse || '' }], ok: 'Speichern' });
+  if (!r) return;
+  try { await rpc('tb_schueler_aendern', { p_token: token, p_id: id, p_vorname: r[0], p_klasse: r[1] }); await laden(); toast('Gespeichert ✓'); }
+  catch (e) { toast(e.message); }
 }
 
 async function loeschen(id) {
   const s = daten.schueler.find(x => x.id === id);
-  if (!confirm(`${s.vorname} und alle ${s.anzahl} Einträge endgültig löschen?\nDas kann nicht rückgängig gemacht werden.`)) return;
-  try { await rpc('tb_schueler_loeschen', { p_token: token, p_id: id }); await laden(); }
-  catch (e) { alert(e.message); }
+  const ok = await dialog({ titel: '🗑️ ' + s.vorname + ' löschen?',
+    text: `Damit werden auch <b>alle ${s.anzahl} Einträge</b> endgültig gelöscht. Das kann nicht rückgängig gemacht werden.`,
+    ok: 'Endgültig löschen', gefahr: true });
+  if (!ok) return;
+  try { await rpc('tb_schueler_loeschen', { p_token: token, p_id: id }); await laden(); toast('Gelöscht.'); }
+  catch (e) { toast(e.message); }
 }
 
 async function tagSchalten(datum, offen, impuls) {
-  try { await rpc('tb_schreibtag', { p_token: token, p_datum: datum, p_impuls: impuls || null, p_offen: offen }); await laden(); }
-  catch (e) { alert(e.message); }
+  try {
+    await rpc('tb_schreibtag', { p_token: token, p_datum: datum, p_impuls: impuls || null, p_offen: offen });
+    await laden();
+    toast(offen ? 'Schreibtag freigegeben ✓' : 'Freigabe entfernt.');
+  } catch (e) { toast(e.message); }
 }
 $('#tagSetzen').onclick = async () => {
+  if (!$('#tagDatum').value) return toast('Bitte ein Datum wählen.');
   await tagSchalten($('#tagDatum').value, true, $('#tagImpuls').value);
   $('#tagImpuls').value = '';
-  $('#tagStatus').className = 'ok'; $('#tagStatus').textContent = 'Freigegeben ✓';
 };
 
 // ---------- Lesen & Drucken ----------
 async function ladeEintraege(id) { return rpc('tb_eintraege', { p_token: token, p_schueler: id || null }); }
 
 async function zeigeLesen() {
-  $('#leseListe').innerHTML = '<p>Lädt …</p>';
+  $('#leseListe').innerHTML = '<p class="leer">Lädt …</p>';
   const liste = await ladeEintraege($('#leseWahl').value);
   $('#leseListe').innerHTML = liste.map(e => `
-    <div class="eintrag">
-      <div class="datum">${esc(e.vorname)} · ${esc(datumLang(e.datum))}</div>
-      ${e.impuls ? `<div class="imp">${esc(e.impuls)}</div>` : ''}
+    <div class="eintrag" style="--f:${farbe(e.schueler_id)}">
+      <div class="reihe" style="gap:10px">
+        <div class="avatar" style="--f:${farbe(e.schueler_id)};width:34px;height:34px;font-size:.95rem">${esc(e.vorname.charAt(0).toUpperCase())}</div>
+        <div><div class="datum">${esc(e.vorname)}</div><div class="imp" style="font-style:normal">${esc(datumLang(e.datum))}</div></div>
+      </div>
+      ${e.impuls ? `<div class="imp" style="margin-top:8px">💡 ${esc(e.impuls)}</div>` : ''}
       <div class="text">${esc(e.text)}</div>
-    </div>`).join('') || '<p>Keine Einträge.</p>';
+    </div>`).join('') || '<p class="leer">Keine Einträge.</p>';
 }
-$('#leseWahl').onchange = () => zeigeLesen().catch(e => alert(e.message));
+$('#leseWahl').onchange = () => zeigeLesen().catch(e => toast(e.message));
 
 function lesenFuer(id) {
   wechsleTab('lesen');
   $('#leseWahl').value = id;
-  zeigeLesen().catch(e => alert(e.message));
+  zeigeLesen().catch(e => toast(e.message));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function buecher(liste, schueler) {
-  return schueler.map(s => buchHTML(s.vorname, s.klasse, liste.filter(e => e.schueler_id === s.id))).join('');
+async function druckeFuer(schueler) {
+  if (!schueler.length) return toast('Noch niemand angelegt.');
+  const liste = await ladeEintraege(schueler.length === 1 ? schueler[0].id : null);
+  $('#druck').innerHTML = schueler.map(s => buchHTML(s.vorname, s.klasse, liste.filter(e => e.schueler_id === s.id))).join('');
+  window.print();
 }
-
-$('#einzelDrucken').onclick = async () => {
+$('#einzelDrucken').onclick = () => {
   const id = $('#leseWahl').value;
-  const liste = await ladeEintraege(id);
-  const wer = id ? daten.schueler.filter(s => s.id === id) : daten.schueler;
-  $('#druck').innerHTML = buecher(liste, wer);
-  window.print();
+  druckeFuer(id ? daten.schueler.filter(s => s.id === id) : daten.schueler).catch(e => toast(e.message));
 };
-$('#alleDrucken').onclick = async () => {
-  if (!daten.schueler.length) return;
-  $('#druck').innerHTML = buecher(await ladeEintraege(null), daten.schueler);
-  window.print();
-};
+$('#alleDrucken').onclick = () => druckeFuer(daten.schueler).catch(e => toast(e.message));
 $('#codesDrucken').onclick = () => {
+  if (!daten.schueler.length) return toast('Noch niemand angelegt.');
   const url = location.href.replace(/lehrer\.html.*$/, '');
   $('#druck').innerHTML = '<div class="codekarten">' + daten.schueler.map(s => `
-    <div class="codekarte">
-      <div><strong>${esc(s.vorname)}</strong>${s.klasse ? ' · ' + esc(s.klasse) : ''}</div>
+    <div class="codekarte" style="border-color:${farbe(s.id)}">
+      <div>📔 <strong>${esc(s.vorname)}</strong>${s.klasse ? ' · ' + esc(s.klasse) : ''}</div>
       <div>Dein Tagebuch-Code:</div>
-      <div class="code">${esc(s.code)}</div>
+      <div class="code" style="color:${farbe(s.id)}">${esc(s.code)}</div>
       <small>${esc(url)}</small>
     </div>`).join('') + '</div>';
   window.print();
@@ -304,7 +372,7 @@ $('#codesDrucken').onclick = () => {
 function wechsleTab(name) {
   document.querySelectorAll('#admin .tabs button').forEach(x => x.classList.toggle('aktiv', x.dataset.tab === name));
   ['klasse', 'tage', 'lesen'].forEach(t => $('#tab-' + t).classList.toggle('versteckt', t !== name));
-  if (name === 'lesen') zeigeLesen().catch(e => alert(e.message));
+  if (name === 'lesen') zeigeLesen().catch(e => toast(e.message));
 }
 document.querySelectorAll('#admin .tabs button').forEach(b => b.onclick = () => wechsleTab(b.dataset.tab));
 
