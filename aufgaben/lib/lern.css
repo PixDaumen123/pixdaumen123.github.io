@@ -44,16 +44,16 @@ header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px 22px;margin:14px 0}
 .ctl label{display:flex;flex-direction:column;gap:0;font-weight:800;font-size:15px;color:var(--muted)}
 .ctl output{color:var(--ink);font-size:18px;font-family:Fredoka,sans-serif}
-.ctl input[type=range]{width:100%;height:38px;accent-color:var(--blue);margin:0}
+
 .ctl select,.ctl input[type=number]{min-height:46px;border-radius:12px;border:2px solid var(--grid);background:var(--bg);color:var(--ink);padding:0 10px;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--blue);background:var(--paper);color:var(--blue);font-family:Fredoka,sans-serif;font-size:17px;font-weight:500}
 .btn.on,.btn.pri{background:var(--blue);color:var(--paper)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.fig{position:relative;min-height:360px;border-radius:14px;background:var(--bg);border:2px solid var(--grid);overflow:hidden;touch-action:pan-y}
+.fig{position:relative;min-height:360px;border-radius:14px;background:var(--bg);border:2px solid var(--grid);overflow:hidden}
 .fig.s{min-height:260px}.fig.t{min-height:440px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg.geo{display:block;margin-inline:auto;width:100%;height:auto;background:var(--bg);border:2px solid var(--grid);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.geo{display:block;margin-inline:auto;width:100%;height:auto;background:var(--bg);border:2px solid var(--grid);border-radius:14px;user-select:none;-webkit-user-select:none}
 .out{font-family:Fredoka,sans-serif;font-size:clamp(20px,3.4vw,28px);text-align:center;margin:12px 0;line-height:1.35}
 .cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:12px 0}
 .card{padding:14px 16px;border-radius:14px;border:2px solid var(--grid);background:var(--bg)}
@@ -89,3 +89,16 @@ svg text{font-family:Nunito,system-ui,sans-serif;fill:var(--ink)}
 .mc button.r{border-color:var(--green);background:color-mix(in srgb,var(--green) 20%,var(--paper))}
 .mc button.w{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--paper))}
 .pfb{min-height:2.2em;margin:14px 0 6px;font-size:18px;line-height:1.5}
+
+/* Mobil: kein Doppeltipp-Zoom auf Knöpfen, große Regler, Scrollen über Bildern */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,input,select,label,summary,[role=tab],.card,.step{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:max(16px,1em)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;width:100%;margin:0;touch-action:manipulation}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--grid)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--blue);border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--grid)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--blue);border:3px solid var(--paper)}
+svg.geo,.fig{touch-action:pan-y pinch-zoom}
+[data-drag]{touch-action:none}
+button{min-height:44px}

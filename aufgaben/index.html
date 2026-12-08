@@ -21,6 +21,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 60px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Mobil: kein Doppeltipp-Zoom auf Knöpfen, große Regler, Scrollen über Bildern */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,input,select,label,summary,[role=tab],.card,.step{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:max(16px,1em)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;width:100%;margin:0;touch-action:manipulation}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--grid)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--blue);border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--grid)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--blue);border:3px solid var(--paper)}
+svg.geo,.fig{touch-action:pan-y pinch-zoom}
+[data-drag]{touch-action:none}
+button{min-height:44px}
 </style>
 </head>
 <body>
