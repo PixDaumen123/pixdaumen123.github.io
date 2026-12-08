@@ -1,0 +1,68 @@
+:root {
+  --papier: #fbf7ef; --tinte: #2b2a33; --blass: #6f6a75; --linie: #e6dfd0;
+  --akzent: #3d5a80; --akzent-hell: #e3eaf3; --gut: #2e7d4f; --warn: #b3412f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--tinte);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 24px 18px 60px; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.2; }
+h1 { font-size: 2rem; margin: 0 0 4px; }
+h2 { font-size: 1.35rem; margin: 0 0 12px; }
+.unter { color: var(--blass); margin: 0 0 24px; }
+.karte { background: #fff; border: 1px solid var(--linie); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+label { display: block; font-weight: 600; font-size: .9rem; margin: 10px 0 4px; }
+input, textarea, select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #cfc7b6;
+  border-radius: 10px; background: #fff; color: inherit; }
+textarea { min-height: 120px; resize: vertical; }
+textarea.gross { min-height: 320px; font-family: Georgia, serif; font-size: 1.08rem; line-height: 1.7;
+  background: repeating-linear-gradient(#fff, #fff 29px, #eef1f6 30px); }
+button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--akzent);
+  background: var(--akzent); color: #fff; cursor: pointer; }
+button.zweit { background: #fff; color: var(--akzent); }
+button.klein { padding: 5px 10px; font-size: .85rem; }
+button.gefahr { border-color: var(--warn); color: var(--warn); background: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.reihe { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.reihe > * { flex: 0 0 auto; }
+.hinweis { background: var(--akzent-hell); border-radius: 10px; padding: 10px 14px; font-size: .92rem; margin: 12px 0; }
+.fehler { color: var(--warn); font-weight: 600; min-height: 1.4em; }
+.ok { color: var(--gut); font-weight: 600; }
+.impuls { font-family: Georgia, serif; font-size: 1.2rem; font-style: italic; border-left: 4px solid var(--akzent);
+  padding: 4px 0 4px 14px; margin: 10px 0 16px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.tabs button { background: #fff; color: var(--tinte); border-color: var(--linie); }
+.tabs button.aktiv { background: var(--akzent); color: #fff; border-color: var(--akzent); }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linie); vertical-align: middle; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--blass); }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .08em; }
+.versteckt { display: none !important; }
+.eintrag { border-top: 1px solid var(--linie); padding: 14px 0; }
+.eintrag .datum { font-weight: 700; }
+.eintrag .text { white-space: pre-wrap; font-family: Georgia, serif; margin-top: 6px; }
+.eintrag .imp { color: var(--blass); font-style: italic; font-size: .92rem; }
+
+/* Druck: Tagebuch & Codekarten */
+#druck { display: none; }
+.buch { page-break-after: always; break-after: page; font-family: Georgia, serif; }
+.buch-titel { text-align: center; padding: 30vh 0 0; page-break-after: always; break-after: page; }
+.buch-titel h1 { font-size: 3rem; margin: 10px 0; }
+.buch-klein { color: #666; letter-spacing: .1em; text-transform: uppercase; font-size: .85rem; }
+.buch-vorwort { margin-top: 40px; font-style: italic; }
+.buch-eintrag { margin: 0 0 28px; page-break-inside: avoid; break-inside: avoid; }
+.buch-datum { font-weight: 700; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+.buch-impuls { font-style: italic; color: #555; margin-top: 6px; }
+.buch-text { white-space: pre-wrap; margin-top: 8px; line-height: 1.7; }
+.codekarten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.codekarte { border: 1px dashed #999; border-radius: 8px; padding: 14px; page-break-inside: avoid; break-inside: avoid; }
+.codekarte .code { font-size: 1.5rem; }
+
+@media print {
+  body { background: #fff; font-size: 12pt; }
+  .wrap { display: none; }
+  #druck { display: block; }
+}
+@media (max-width: 640px) {
+  .ausblenden-mobil { display: none; }
+}
