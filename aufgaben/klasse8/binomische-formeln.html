@@ -48,15 +48,15 @@ sup{font-size:.65em}
   <h2>Das Flächenmodell</h2>
   <div class="row"><button class="btn on" data-f="1">(a + b)²</button><button class="btn" data-f="2">(a − b)²</button><button class="btn" data-f="3">(a + b)(a − b)</button></div>
   <div class="ctl">
-    <label>a: <output for="a"></output><input type="range" id="a" min="2" max="9" value="6"></label>
-    <label>b: <output for="b"></output><input type="range" id="b" min="1" max="5" value="2"></label>
+    <label>a <output for="a"></output><input type="range" id="a" min="2" max="9" value="6"></label>
+    <label>b <output for="b"></output><input type="range" id="b" min="1" max="5" value="2"></label>
   </div>
-  <div class="row" id="r3" hidden><button class="btn pri" id="mv">Stück umlegen</button></div>
+  <div class="row" id="r3" hidden><button class="btn pri" id="mv">▶ Umlegen</button></div>
   <svg class="geo" id="s" viewBox="0 0 500 420" style="max-width:560px"></svg>
   <div class="out" id="o"></div>
 
   <h2 style="margin-top:30px">Das Pascalsche Dreieck</h2>
-  <div class="ctl"><label>Potenz n: <output for="n"></output><input type="range" id="n" min="1" max="9" value="4"></label></div>
+  <div class="ctl"><label>Potenz n <output for="n"></output><input type="range" id="n" min="1" max="9" value="4"></label></div>
   <div class="pas" id="pas"></div>
   <div class="out" id="po"></div>
   <p class="info">Tippe auf eine Zahl: Die beiden Zahlen darüber werden markiert. Zusammen ergeben sie die angetippte Zahl.</p>
@@ -95,8 +95,8 @@ function draw(){let a=L.val('a'),b=L.val('b');if(F>1&&b>=a){b=a-1;L.$('#b').valu
     s+=`<text x="${o[0]+(t>.5?(a+b)/2:a/2)*u}" y="${o[1]-12}" text-anchor="middle" font-weight="800">${t>.5?'a + b':'a'}</text>`;
     L.$('#o').innerHTML=t>.5?`Neues Rechteck: (a + b) · (a − b) = ${a+b} · ${k} = <b>${(a+b)*k}</b><br>Das ist dieselbe Fläche wie a² − b² = ${a*a} − ${b*b} = ${a*a-b*b}`:`Vom Quadrat a² = ${a*a} fehlt das Eck b² = ${b*b}. Rest: ${a*a-b*b}.<br><span class="info">Lege das grüne Stück um!</span>`}
   svg.innerHTML=s}
-L.$('#mv').onclick=()=>{const goal=t3<.5?1:0,st=t3,t0=performance.now();cancelAnimationFrame(anim);const go=n=>{const p=Math.min(1,(n-t0)/900);t3=st+(goal-st)*(p<.5?2*p*p:1-(-2*p+2)**2/2);draw();if(p<1)anim=requestAnimationFrame(go)};anim=requestAnimationFrame(go);L.$('#mv').textContent=goal?'Zurücklegen':'Stück umlegen'};
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=+b.dataset.f;t3=0;L.$('#mv').textContent='Stück umlegen';document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));L.$('#r3').hidden=F!==3;draw()});
+L.$('#mv').onclick=()=>{const goal=t3<.5?1:0,st=t3,t0=performance.now();cancelAnimationFrame(anim);const go=n=>{const p=Math.min(1,(n-t0)/900);t3=st+(goal-st)*(p<.5?2*p*p:1-(-2*p+2)**2/2);draw();if(p<1)anim=requestAnimationFrame(go)};anim=requestAnimationFrame(go);L.$('#mv').textContent=goal?'↺ Zurücklegen':'▶ Umlegen'};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=+b.dataset.f;t3=0;L.$('#mv').textContent='▶ Umlegen';document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));L.$('#r3').hidden=F!==3;draw()});
 L.bind(['a','b'],draw);
 
 /* Pascal */

@@ -32,8 +32,9 @@
     <li>Addiere oder subtrahiere die Zähler und <b>kürze</b> am Ende.</li>
   </ol>
   <div class="merke"><strong>Beispiel</strong>
-    <span class="f"><span class="fr"><b>1</b><b>4</b></span> + <span class="fr"><b>1</b><b>6</b></span></span>: Hauptnenner kgV(4, 6) = 12.
-    <span class="f"><span class="fr"><b>3</b><b>12</b></span> + <span class="fr"><b>2</b><b>12</b></span> = <span class="fr"><b>5</b><b>12</b></span></span>
+    <span class="f"><span class="fr"><b>1</b><b>4</b></span> + <span class="fr"><b>1</b><b>6</b></span></span>: Hauptnenner kgV(4, 6) = 12.<br>
+    Erweitern: <span data-chain="1/4 ·3 3/12"></span> &nbsp; <span data-chain="1/6 ·2 2/12"></span><br>
+    Addieren: <span class="f"><span class="fr"><b>3</b><b>12</b></span> + <span class="fr"><b>2</b><b>12</b></span> = <span class="fr"><b>5</b><b>12</b></span></span>
   </div>
   <div class="bsp"><strong>Gemischte Zahlen</strong>
     Wandle sie zuerst in unechte Brüche um: <span class="f">1 <span class="fr"><b>1</b><b>2</b></span> + <span class="fr"><b>3</b><b>4</b></span> = <span class="fr"><b>6</b><b>4</b></span> + <span class="fr"><b>3</b><b>4</b></span> = <span class="fr"><b>9</b><b>4</b></span> = 2 <span class="fr"><b>1</b><b>4</b></span></span>
@@ -43,10 +44,10 @@
 <section class="view sheet" id="simulation" data-tab="Simulation" hidden>
   <h2>Brüche zusammenlegen</h2>
   <div class="ctl">
-    <label>1. Bruch – Zähler: <output for="a"></output><input type="range" id="a" min="1" max="8" value="1"></label>
-    <label>1. Bruch – Nenner: <output for="b"></output><input type="range" id="b" min="2" max="8" value="4"></label>
-    <label>2. Bruch – Zähler: <output for="c"></output><input type="range" id="c" min="1" max="8" value="1"></label>
-    <label>2. Bruch – Nenner: <output for="d"></output><input type="range" id="d" min="2" max="8" value="6"></label>
+    <label>1. Bruch – Zähler <output for="a"></output><input type="range" id="a" min="1" max="8" value="1"></label>
+    <label>1. Bruch – Nenner <output for="b"></output><input type="range" id="b" min="2" max="8" value="4"></label>
+    <label>2. Bruch – Zähler <output for="c"></output><input type="range" id="c" min="1" max="8" value="1"></label>
+    <label>2. Bruch – Nenner <output for="d"></output><input type="range" id="d" min="2" max="8" value="6"></label>
   </div>
   <div class="row"><button class="btn on" id="plus">Plus +</button><button class="btn" id="minus">Minus −</button></div>
   <svg class="geo" id="s" viewBox="0 0 860 420"></svg>
@@ -82,7 +83,7 @@ function draw(){
   if(op<0&&R>=0)svg.querySelectorAll('rect.f-r').forEach((r,i)=>{if(i>=2)r.setAttribute('fill-opacity','.25')});
   const sym=op>0?'+':'−',g=L.gcd(Math.abs(R),h)||1;
   L.$('#o').innerHTML=`<span class="f">${L.fr(a,b)} ${sym} ${L.fr(c,d)} = ${b===d?'':`${L.fr(A,h)} ${sym} ${L.fr(C,h)} = `}${R<0?'−'+L.fr(-R,h):L.fr(R,h)}${g>1&&R?` = ${R<0?'−':''}${L.frs(Math.abs(R),h)}`:''}${Math.abs(R)>h&&R%h?` = ${L.mixed(R/g,h/g)}`:''}</span>
-   <br><span class="info">${b===d?'Gleiche Nenner: nur die Zähler rechnen.':`Hauptnenner: kgV(${b}, ${d}) = ${h}. ${L.fr(a,b)} wird mit ${h/b} erweitert, ${L.fr(c,d)} mit ${h/d}.`}</span>`}
+   <br><span class="info">${b===d?'Gleiche Nenner: nur die Zähler rechnen.':`Hauptnenner: kgV(${b}, ${d}) = ${h}. So wird erweitert:<br>${h===b?L.chain([[a,b]]):L.chain([[a,b],{m:'·',k:h/b},[A,h]])} &nbsp; ${h===d?L.chain([[c,d]]):L.chain([[c,d],{m:'·',k:h/d},[C,h]])}`}</span>`}
 L.bind(['a','b','c','d'],draw);
 L.$('#plus').onclick=()=>{op=1;L.$('#plus').classList.add('on');L.$('#minus').classList.remove('on');draw()};
 L.$('#minus').onclick=()=>{op=-1;L.$('#minus').classList.add('on');L.$('#plus').classList.remove('on');draw()};
@@ -93,9 +94,9 @@ L.practice('#pr',[
   ()=>{const n=L.rnd(3,12),a=L.rnd(1,n-1),c=L.rnd(1,n-1);return {q:`<span class="f">${L.fr(a,n)} + ${L.fr(c,n)} = ?</span>`,a:(a+c)/n,tip:'Schreibe den Bruch so: 5/7',sol:`Nenner bleibt: <span class="f">${L.fr(a+c,n)}${L.gcd(a+c,n)>1?' = '+red(a+c,n):''}</span>`}},
   ()=>{const n=L.rnd(3,12),a=L.rnd(2,n-1),c=L.rnd(1,a-1);return {q:`<span class="f">${L.fr(a,n)} − ${L.fr(c,n)} = ?</span>`,a:(a-c)/n,tip:'Schreibe den Bruch so: 2/9',sol:`<span class="f">${L.fr(a-c,n)}${L.gcd(a-c,n)>1?' = '+red(a-c,n):''}</span>`}},
   ()=>{let b,d;do{b=L.rnd(2,8);d=L.rnd(2,8)}while(b===d);const a=L.rnd(1,b-1),c=L.rnd(1,d-1),h=L.lcm(b,d),z=a*h/b+c*h/d;
-    return {q:`<span class="f">${L.fr(a,b)} + ${L.fr(c,d)} = ?</span>`,a:z/h,tip:'Hauptnenner suchen, dann Zähler addieren. Schreibe z. B. 5/12',sol:`Hauptnenner ${h}: <span class="f">${L.fr(a*h/b,h)} + ${L.fr(c*h/d,h)} = ${L.fr(z,h)}${L.gcd(z,h)>1?' = '+red(z,h):''}</span>`}},
+    return {q:`<span class="f">${L.fr(a,b)} + ${L.fr(c,d)} = ?</span>`,a:z/h,tip:'Hauptnenner suchen, dann Zähler addieren. Schreibe z. B. 5/12',sol:`Hauptnenner ${h}:<br>${h===b?'':L.chain([[a,b],{m:'·',k:h/b},[a*h/b,h]])} ${h===d?'':L.chain([[c,d],{m:'·',k:h/d},[c*h/d,h]])}<br><span class="f">${L.fr(a*h/b,h)} + ${L.fr(c*h/d,h)} = ${L.fr(z,h)}${L.gcd(z,h)>1?' = '+red(z,h):''}</span>`}},
   ()=>{let b,d,a,c,h,z;do{b=L.rnd(2,8);d=L.rnd(2,8);a=L.rnd(1,b-1);c=L.rnd(1,d-1);h=L.lcm(b,d);z=a*h/b-c*h/d}while(b===d||z<=0);
-    return {q:`<span class="f">${L.fr(a,b)} − ${L.fr(c,d)} = ?</span>`,a:z/h,tip:'Schreibe den Bruch so: 1/12',sol:`Hauptnenner ${h}: <span class="f">${L.fr(a*h/b,h)} − ${L.fr(c*h/d,h)} = ${L.fr(z,h)}${L.gcd(z,h)>1?' = '+red(z,h):''}</span>`}},
+    return {q:`<span class="f">${L.fr(a,b)} − ${L.fr(c,d)} = ?</span>`,a:z/h,tip:'Schreibe den Bruch so: 1/12',sol:`Hauptnenner ${h}:<br>${h===b?'':L.chain([[a,b],{m:'·',k:h/b},[a*h/b,h]])} ${h===d?'':L.chain([[c,d],{m:'·',k:h/d},[c*h/d,h]])}<br><span class="f">${L.fr(a*h/b,h)} − ${L.fr(c*h/d,h)} = ${L.fr(z,h)}${L.gcd(z,h)>1?' = '+red(z,h):''}</span>`}},
   ()=>{const n=L.rnd(3,9),a=L.rnd(1,n-1),c=L.rnd(1,n-1);return {q:`Lena rechnet: <span class="f">${L.fr(a,n)} + ${L.fr(c,n)} = ${L.fr(a+c,2*n)}</span>. Stimmt das?`,choices:['Ja','Nein'],a:1,sol:`Nein. Der Nenner bleibt ${n}: richtig ist ${L.fr(a+c,n)}.`}}
 ]);
 }

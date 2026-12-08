@@ -58,10 +58,10 @@
   <h3>Wofür braucht man das?</h3>
   <div class="two">
     <div class="bsp"><strong>ggT zum Kürzen</strong>
-      <span class="f"><span class="fr"><b>24</b><b>36</b></span></span>: Der ggT von 24 und 36 ist 12. Kürze durch 12: <span class="f"><span class="fr"><b>24</b><b>36</b></span> = <span class="fr"><b>2</b><b>3</b></span></span>
+      ggT(24, 36) = 12, also durch 12 kürzen:<br><span data-chain="24/36 :12 2/3"></span>
     </div>
     <div class="bsp"><strong>kgV als Hauptnenner</strong>
-      <span class="f"><span class="fr"><b>1</b><b>4</b></span> + <span class="fr"><b>1</b><b>6</b></span></span>: Das kgV von 4 und 6 ist 12. <span class="f">= <span class="fr"><b>3</b><b>12</b></span> + <span class="fr"><b>2</b><b>12</b></span> = <span class="fr"><b>5</b><b>12</b></span></span>
+      <span class="f"><span class="fr"><b>1</b><b>4</b></span> + <span class="fr"><b>1</b><b>6</b></span></span>: kgV(4, 6) = 12. Beide auf 12 erweitern:<br><span data-chain="1/4 ·3 3/12"></span> &nbsp; <span data-chain="1/6 ·2 2/12"></span><br><span class="f"><span class="fr"><b>3</b><b>12</b></span> + <span class="fr"><b>2</b><b>12</b></span> = <span class="fr"><b>5</b><b>12</b></span></span>
     </div>
   </div>
 
@@ -80,8 +80,8 @@
 <section class="view sheet" id="simulation" data-tab="Simulation" hidden>
   <h2>Wähle zwei Zahlen</h2>
   <div class="ctl">
-    <label>Zahl a: <output for="a"></output><input type="range" id="a" min="2" max="30" value="12"></label>
-    <label>Zahl b: <output for="b"></output><input type="range" id="b" min="2" max="30" value="18"></label>
+    <label>Zahl a <output for="a"></output><input type="range" id="a" min="2" max="30" value="12"></label>
+    <label>Zahl b <output for="b"></output><input type="range" id="b" min="2" max="30" value="18"></label>
   </div>
 
   <h3>ggT: gemeinsame Teiler suchen</h3>
@@ -100,7 +100,7 @@
 
   <h2 style="margin-top:30px">Primzahlen finden: Sieb des Eratosthenes</h2>
   <p>Die erste nicht gestrichene Zahl ist eine Primzahl. Dann werden alle ihre Vielfachen durchgestrichen. Was übrig bleibt, sind die Primzahlen bis 100.</p>
-  <div class="row"><button class="btn pri" id="sv">Nächste Primzahl sieben</button><button class="btn" id="sr">Neu starten</button></div>
+  <div class="row"><button class="btn pri" id="sv">Nächster Schritt →</button><button class="btn" id="sr">↺ Zurücksetzen</button></div>
   <div class="sieve" id="si"></div>
   <p class="out" id="so"></p>
 </section>

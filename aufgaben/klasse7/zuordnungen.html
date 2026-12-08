@@ -51,7 +51,7 @@
   <div class="row"><button class="btn on" id="mp">proportional</button><button class="btn" id="ma">antiproportional</button></div>
   <div class="ctl">
     <label id="lk"></label>
-    <label>x wählen: <output for="x"></output><input type="range" id="x" min="1" max="6" step="0.5" value="2"></label>
+    <label>x wählen <output for="x"></output><input type="range" id="x" min="1" max="6" step="0.5" value="2"></label>
   </div>
   <div class="fig" id="f"></div>
   <div class="out" id="o"></div>
@@ -68,7 +68,7 @@
 <script>
 {
 let prop=true,pl=null;
-const lab=()=>{L.$('#lk').innerHTML=prop?'Preis pro kg (€): <output for="k"></output><input type="range" id="k" min="0.5" max="5" step="0.5" value="3">':'Gewinn zum Teilen (€): <output for="k"></output><input type="range" id="k" min="12" max="48" step="12" value="24">';L.bind(['k'],()=>{if(pl){pl.draw();txt()}})};
+const lab=()=>{L.$('#lk').innerHTML=prop?'Preis pro kg (€) <output for="k"></output><input type="range" id="k" min="0.5" max="5" step="0.5" value="3">':'Gewinn zum Teilen (€) <output for="k"></output><input type="range" id="k" min="12" max="48" step="12" value="24">';L.bind(['k'],()=>{if(pl){pl.draw();txt()}})};
 lab();
 const f=x=>prop?L.val('k')*x:L.val('k')/x;
 pl=L.plot(L.$('#f'),()=>{const k=L.val('k'),x=L.val('x'),X2=2*x;

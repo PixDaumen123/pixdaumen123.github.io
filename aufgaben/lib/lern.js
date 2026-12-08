@@ -111,16 +111,33 @@ L.arc=(cx,cy,r,a1,a2)=>{/* Winkel in Grad, mathematisch positiv, y nach unten */
   const [x1,y1]=p(a1),[x2,y2]=p(a1+d);return `M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${d>180?1:0} 0 ${x2} ${y2}Z`};
 L.ang=(cx,cy,x,y)=>((Math.atan2(cy-y,x-cx)*180/Math.PI)+360)%360;
 
+/* Rechenweg mit Pfeilen: L.chain([[2,3],{m:'·',k:4},[8,12]])
+   Bögen über den Zählern und unter den Nennern zeigen, womit gerechnet wird. */
+L.chain=(parts,big)=>{
+  const arc=`<svg class="ch-ar" viewBox="0 0 84 20" aria-hidden="true"><path class="ch-p" d="M6 18Q42 -6 78 18"/><path class="ch-h" d="M78 18l-4.4 -8.9M78 18l-9.9 -.6"/></svg>`;
+  return `<span class="chain${big?' big':''}">`+parts.map(p=>{
+    if(Array.isArray(p))return `<span class="ch-fr">${L.fr(p[0],p[1])}</span>`;
+    const t=(p.m===':'?':':'·')+' '+p.k,c=p.m===':'?'kuerz':'erw';
+    return `<span class="ch-st ${c}" role="img" aria-label="Zähler und Nenner ${p.m===':'?'geteilt durch':'mal'} ${p.k}"><span class="ch-lb">${t}</span>${arc}<span class="ch-eq">=</span>${arc.replace('ch-ar','ch-ar dn')}<span class="ch-lb">${t}</span></span>`}).join('')+'</span>'};
+
+/* Schulnote aus dem Anteil richtiger Aufgaben (Grenzen in Prozent, hier anpassbar) */
+L.SCALE=[[90,1],[75,2],[60,3],[45,4],[20,5],[0,6]];
+L.note=(ok,tot)=>{if(!tot)return null;const p=ok/tot*100;return L.SCALE.find(([g])=>p>=g-1e-9)[1]};
+L.scoreHTML=(ok,tot)=>{const n=L.note(ok,tot),p=tot?Math.round(ok/tot*100):0;
+  return `<span class="sc-t">Richtig: <b>${ok}</b> von <b class="tot">${tot}</b>${tot?` <span class="pc">(${p} %)</span>`:''}</span>`+
+    `<span class="grade g${n||0}" title="Notenschlüssel: ${L.SCALE.slice(0,-1).map(([g,x])=>`${x} ab ${g} %`).join(', ')}, sonst 6">Note <b>${n||'–'}</b></span>`+
+    `<span class="pbar" aria-hidden="true"><i style="width:${p}%"></i></span>`};
+
 /* Übungsbereich mit zufälligen Aufgaben */
 L.practice=(sel,gens)=>{
   const box=typeof sel==='string'?L.$(sel):sel;const list=[].concat(gens);let ok=0,tot=0,cur,done=false,last=-1;
-  box.innerHTML=`<div class="ptop"><span class="info">Jede Aufgabe wird neu ausgewürfelt.</span><span class="score">Richtig: <b>0</b> von <span>0</span></span></div>
+  box.innerHTML=`<div class="ptop"><span class="info">Jede Aufgabe wird neu ausgewürfelt.</span><span class="score" aria-live="polite">${L.scoreHTML(0,0)}</span></div>
   <div class="pq"></div><div class="pa"></div><div class="pfb" aria-live="polite"></div>
   <div class="row"><button class="btn pri pnext" type="button">Nächste Aufgabe →</button></div>`;
   const q=L.$('.pq',box),a=L.$('.pa',box),fb=L.$('.pfb',box),sc=L.$('.score',box),nx=L.$('.pnext',box);
   const finish=(right,extra)=>{done=true;tot++;if(right)ok++;
-    sc.innerHTML=`Richtig: <b>${ok}</b> von <span>${tot}</span>`;
-    fb.innerHTML=(right?'<span class="ok">Richtig, super!</span> ':'<span class="no">Leider nicht.</span> ')+(extra||'')+(cur.sol?` <span>${right?'':'Lösung: '}${cur.sol}</span>`:'');
+    sc.innerHTML=L.scoreHTML(ok,tot);
+    fb.innerHTML=(right?'<span class="ok">Richtig, super!</span> ':'<span class="no">Leider nicht.</span> ')+(extra||'')+(cur.sol?` <div class="psol">${right?'':'<b>Lösung:</b> '}${cur.sol}</div>`:'');
     nx.focus({preventScroll:true})};
   const next=focus=>{let i;do i=Math.floor(Math.random()*list.length);while(list.length>1&&i===last&&Math.random()<.7);last=i;
     cur=list[i]();box._cur=cur;done=false;q.innerHTML=cur.q;fb.innerHTML='';
@@ -142,5 +159,10 @@ L.practice=(sel,gens)=>{
   nx.onclick=()=>next(true);next(false);
 };
 
-document.readyState==='loading'?document.addEventListener('DOMContentLoaded',L.tabs):L.tabs();
+/* <span data-chain="2/3 ·4 8/12"> im HTML automatisch als Pfeil-Rechenweg zeichnen */
+L.chains=(r=document)=>L.$$('[data-chain]',r).forEach(el=>{
+  const parts=el.dataset.chain.trim().split(/\s+/).map(t=>{const m=t.match(/^(\d+)\/(\d+)$/);return m?[m[1],m[2]]:{m:t[0]===':'?':':'·',k:t.slice(1)}});
+  el.outerHTML=L.chain(parts,el.hasAttribute('data-big'))});
+const init=()=>{L.chains();L.tabs()};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
 })();

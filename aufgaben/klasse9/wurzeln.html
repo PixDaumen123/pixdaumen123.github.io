@@ -36,14 +36,14 @@
 
 <section class="view sheet" id="simulation" data-tab="Simulation" hidden>
   <h2>1. Vom Quadrat zur Seitenlänge</h2>
-  <div class="ctl"><label>Flächeninhalt A: <output for="A"></output><input type="range" id="A" min="1" max="100" value="20"></label></div>
+  <div class="ctl"><label>Flächeninhalt A <output for="A"></output><input type="range" id="A" min="1" max="100" value="20"></label></div>
   <div class="fig" id="f1"></div>
   <div class="out" id="o1"></div>
 
   <h2 style="margin-top:30px">2. Das Heron-Verfahren</h2>
   <p>Starte mit einem Rechteck, das die Fläche a hat. Mach es Schritt für Schritt quadratischer: Die neue Seite ist der Mittelwert der beiden alten Seiten. So kommt man sehr schnell an √a heran.</p>
-  <div class="ctl"><label>Zahl a: <output for="h"></output><input type="range" id="h" min="2" max="60" value="10"></label></div>
-  <div class="row"><button class="btn pri" id="hs">Nächster Schritt</button><button class="btn" id="hr">Neu starten</button></div>
+  <div class="ctl"><label>Zahl a <output for="h"></output><input type="range" id="h" min="2" max="60" value="10"></label></div>
+  <div class="row"><button class="btn pri" id="hs">Nächster Schritt →</button><button class="btn" id="hr">↺ Zurücksetzen</button></div>
   <div class="fig s" id="f2"></div>
   <div class="scroll"><table class="t" id="ht"></table></div>
 </section>

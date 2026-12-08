@@ -51,8 +51,8 @@
 <section class="view sheet" id="simulation" data-tab="Simulation" hidden>
   <h2>1. Die Quadrate über den Seiten</h2>
   <div class="ctl">
-    <label>Kathete a: <output for="a"></output><input type="range" id="a" min="1" max="7" value="3"></label>
-    <label>Kathete b: <output for="b"></output><input type="range" id="b" min="1" max="7" value="4"></label>
+    <label>Kathete a <output for="a"></output><input type="range" id="a" min="1" max="7" value="3"></label>
+    <label>Kathete b <output for="b"></output><input type="range" id="b" min="1" max="7" value="4"></label>
   </div>
   <div class="out" id="o"></div>
   <svg class="geo" id="s" viewBox="0 0 640 640" style="max-width:520px"></svg>
@@ -60,7 +60,7 @@
 
   <h2 style="margin-top:30px">2. Ein Beweis zum Zuschauen</h2>
   <p>Zwei gleich große Quadrate mit der Seite a + b. In beiden liegen dieselben vier Dreiecke. Links bleibt c² frei, nach dem Umlegen bleiben a² und b² frei. Also muss a² + b² = c² sein.</p>
-  <div class="row"><button class="btn pri" id="mv">Dreiecke umlegen</button></div>
+  <div class="row"><button class="btn pri" id="mv">▶ Umlegen</button></div>
   <svg class="geo" id="s2" viewBox="0 0 420 420" style="max-width:440px"></svg>
   <div class="out" id="o2"></div>
 </section>
@@ -110,7 +110,7 @@ function draw2(){const a=L.val('a'),b=L.val('b'),s=a+b,k=380/s,o=20,Q=([x,y])=>`
   L.$('#o2').innerHTML=t<.5?'Freie Fläche: <b class="c-g">c²</b>':'Freie Fläche: <b class="c-b">a²</b> + <b class="c-r">b²</b>'}
 L.$('#mv').onclick=()=>{const goal=t<.5?1:0,st=t,t0=performance.now();cancelAnimationFrame(an);
   const go=n=>{const p=Math.min(1,(n-t0)/1400),e=p<.5?2*p*p:1-(-2*p+2)**2/2;t=st+(goal-st)*e;draw2();if(p<1)an=requestAnimationFrame(go)};an=requestAnimationFrame(go);
-  L.$('#mv').textContent=goal?'Zurücklegen':'Dreiecke umlegen'};
+  L.$('#mv').textContent=goal?'↺ Zurücklegen':'▶ Umlegen'};
 L.bind(['a','b'],draw);
 
 const TR=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];

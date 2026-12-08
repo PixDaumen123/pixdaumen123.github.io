@@ -58,7 +58,7 @@ function draw(){let s=grid();
 svg.addEventListener('pointerdown',e=>{const q=L.pt(svg,e),x=Math.round((q.x-ox)/u),y=Math.round((oy-q.y)/u);if(x<0||x>10||y<0||y>10)return;
   if(!game){pts.push([x,y]);if(pts.length>8)pts.shift();L.$('#o').innerHTML=`P(<span class="c-b">${x}</span>|<span class="c-r">${y}</span>): ${x} nach rechts, ${y} nach oben`}
   else{tries++;const ok=x===target[0]&&y===target[1];if(ok)score++;pts=[[x,y,ok?'s-g':'s-r']];
-    L.$('#o').innerHTML=(ok?'<span class="ok">Richtig!</span>':`<span class="no">Das ist (${x}|${y}).</span> Gesucht war (${target[0]}|${target[1]}).`)+` &nbsp; ${score} von ${tries} &nbsp;<button class="btn pri" id="nz">Nächster Punkt</button>`;
+    L.$('#o').innerHTML=(ok?'<span class="ok">Richtig!</span>':`<span class="no">Das ist (${x}|${y}).</span> Gesucht war (${target[0]}|${target[1]}).`)+`<div class="score" style="justify-content:center;margin:8px 0">${L.scoreHTML(score,tries)}</div><button class="btn pri" id="nz">Nächste Aufgabe →</button>`;
     L.$('#nz').onclick=newT}
   draw()});
 function newT(){target=[L.rnd(0,10),L.rnd(0,10)];pts=[];L.$('#o').innerHTML=`Tippe auf den Punkt <b>P(${target[0]}|${target[1]})</b>`;draw()}

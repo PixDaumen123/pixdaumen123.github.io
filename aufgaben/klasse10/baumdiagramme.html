@@ -38,15 +38,15 @@
 <section class="view sheet" id="simulation" data-tab="Simulation" hidden>
   <h2>Zweimal aus der Urne ziehen</h2>
   <div class="ctl">
-    <label>rote Kugeln: <output for="r"></output><input type="range" id="r" min="1" max="8" value="3"></label>
-    <label>blaue Kugeln: <output for="b"></output><input type="range" id="b" min="1" max="8" value="2"></label>
+    <label>rote Kugeln <output for="r"></output><input type="range" id="r" min="1" max="8" value="3"></label>
+    <label>blaue Kugeln <output for="b"></output><input type="range" id="b" min="1" max="8" value="2"></label>
     <label>Ereignis
       <select id="ev"><option value="gl">zwei gleiche Farben</option><option value="rr">zweimal rot</option><option value="m1">mindestens einmal rot</option><option value="vs">zwei verschiedene Farben</option></select></label>
   </div>
   <div class="row"><button class="btn on" id="oz">ohne Zurücklegen</button><button class="btn" id="mz">mit Zurücklegen</button></div>
   <div class="fig t" id="f"></div>
   <div class="out" id="o"></div>
-  <div class="row"><button class="btn pri" id="sim">1000-mal ziehen (Simulation)</button></div>
+  <div class="row"><button class="btn pri" id="sim">▶ 1000-mal ziehen</button></div>
   <div class="out" id="so"></div>
 </section>
 
