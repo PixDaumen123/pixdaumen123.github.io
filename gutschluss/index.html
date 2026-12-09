@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gutschluss – Verträge, die Gutes tun</title>
-<meta name="description" content="Schließe Versicherungen und Verträge über Gutschluss ab: Ein fester Teil unserer Provision geht als Spende an die Organisation, die du auswählst. Für dich kostet es keinen Cent mehr.">
+<title>Gutschluss</title>
+<meta name="description" content="Gutschluss: Sammle für deine Moschee, deinen Verein oder deine Klasse. Unterstützer schließen Verträge ab, die sie ohnehin brauchen, und ein Teil der Provision geht an die Sammlung. Niemand zahlt mehr.">
 <meta name="theme-color" content="#1F4D3A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231F4D3A'/><text x='32' y='45' font-size='38' text-anchor='middle' fill='%23F5F1E8' font-family='Georgia,serif' font-weight='700'>G</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --green:#1F4D3A; --green-2:#2B6A50; --green-l:#E3EDE6;
@@ -32,10 +32,26 @@
   header.top .wrap{display:flex;align-items:center;gap:12px;height:58px}
   .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:"Fraunces",serif;font-weight:700;font-size:21px}
   .logo i{width:32px;height:32px;border-radius:9px;background:var(--paper);color:var(--green);display:grid;place-items:center;font-style:normal;font-size:20px}
-  header.top nav{margin-left:auto;display:flex;gap:4px}
+  header.top nav{margin-inline-start:auto;display:flex;gap:4px;align-items:center}
   header.top nav a{white-space:nowrap;color:#fff;text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px}
   header.top nav a:hover{background:var(--green-2)}
-  @media (max-width:560px){ header.top nav a.opt{display:none} }
+  @media (max-width:560px){ header.top nav a.opt{display:none} header.top nav a{padding:8px 6px} }
+  .lang{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:9px;overflow:hidden;margin-inline-start:6px}
+  .lang button{background:none;border:0;color:#fff;font:600 12.5px/1 inherit;font-family:inherit;padding:8px 8px;cursor:pointer}
+  .lang button.on{background:var(--paper);color:var(--green)}
+  .prog{height:12px;border-radius:7px;background:var(--line);overflow:hidden;margin:12px 0 8px}
+  .prog div{height:100%;background:var(--green);border-radius:7px}
+  .scard{display:block;text-decoration:none;color:inherit}
+  .scard:hover{border-color:var(--green-2)}
+  .scard .cat{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+  [dir=rtl] .track li{padding:0 40px 20px 0}
+  [dir=rtl] .track li:before{left:auto;right:11px}
+  [dir=rtl] .track .c{left:auto;right:0}
+  [dir=rtl] .dot{margin-right:0;margin-left:8px}
+  [dir=rtl] .row b,[dir=rtl] .item-h .amt{text-align:left}
+  [dir=rtl] .kicker,[dir=rtl] .scard .cat,[dir=rtl] .card .cat{letter-spacing:0;text-transform:none}
+  [lang=ar] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+  [lang=ar] h1,[lang=ar] h2,[lang=ar] h3,[lang=ar] .stats b,[lang=ar] .card .give b{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:700;letter-spacing:0}
 
   section{padding:44px 0}
   .hero{padding:48px 0 40px;background:linear-gradient(180deg,var(--green) 0,var(--green) 62%,var(--paper) 62%)}
@@ -194,30 +210,21 @@
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#/"><i>G</i>Gutschluss</a>
-    <nav>
-      <a class="opt" href="#/" data-go="so-gehts">So geht's</a>
-      <a href="#/" data-go="angebote">Angebote</a>
-      <a href="#/status">Meine Spende</a>
-    </nav>
+    <nav id="nav"></nav>
   </div>
 </header>
 
 <main id="app"><div class="spin"></div></main>
 
-<footer>
-  <div class="wrap">
-    <p><b>Gutschluss</b>, Verträge, die Gutes tun.</p>
-    <p>Hinweis: Die Links zu den Anbietern sind Affiliate-Links (Werbung). Schließt du darüber einen Vertrag ab, erhalten wir vom Anbieter eine Provision. Dein Preis ändert sich dadurch nicht. Wir beraten nicht und vermitteln keine Verträge; Vertragspartner ist allein der jeweilige Anbieter.</p>
-    <p>Wir arbeiten nicht im Auftrag der genannten Organisationen. Wir spenden an sie wie jeder andere Spender auch.</p>
-    <p><a href="#/status">Spendenstatus prüfen</a>, <a href="#/admin">Verwaltung</a></p>
-  </div>
-</footer>
+<footer><div class="wrap" id="foot"></div></footer>
 
+<script src="texte.js?v=3"></script>
 <script>
 /* ===== Konfiguration ===== */
 const SUPABASE_URL = "https://ikjcmqlafpynogzirndz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy";
 const STANDARD_ANTEIL = 40; // Prozent der Nettoprovision, Vorgabe für neue Angebote
+const KONTAKT_EMAIL = "";   // Kontaktadresse für Passwort vergessen usw. (leer = nicht anzeigen)
 
 /* ===== Helfer ===== */
 const $ = s => document.querySelector(s);
@@ -231,6 +238,42 @@ const store = {
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
   del(k){try{localStorage.removeItem(k)}catch{}}
 };
+
+/* ===== Sprache ===== */
+let LANG = store.get("gs_lang", null) || (/^(tr|ar)/.exec((navigator.language||"").toLowerCase())||["de"])[0];
+if(!TEXTE[LANG]) LANG = "de";
+function t(k, v){
+  let s = (TEXTE[LANG] && TEXTE[LANG][k] !== undefined) ? TEXTE[LANG][k] : TEXTE.de[k];
+  if(typeof s === "string" && v) s = s.replace(/\{(\w+)\}/g,(m,x)=> v[x] !== undefined ? v[x] : m);
+  return s ?? k;
+}
+function setLang(l){
+  LANG = TEXTE[l] ? l : "de"; store.set("gs_lang", LANG);
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  chrome(); route();
+}
+function chrome(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  $("#nav").innerHTML = `
+    <a class="opt" href="#/" data-go="sammlungen">${t("nav_sammlungen")}</a>
+    <a href="#/konto">${t("nav_konto")}</a>
+    <div class="lang" role="group" aria-label="Sprache">${Object.keys(SPRACHEN).map(k=>`<button type="button" data-lang="${k}" class="${k===LANG?"on":""}" title="${SPRACHEN[k]}">${k.toUpperCase()}</button>`).join("")}</div>`;
+  $("#foot").innerHTML = `
+    <p><b>Gutschluss</b>, ${esc(t("slogan"))}</p>
+    <p>${esc(t("footer_hinweis"))}</p>
+    <p>${esc(t("footer_orgs"))}</p>
+    <p><a href="#/status">${t("nav_status")}</a>, <a href="#/konto">${t("nav_konto")}</a>, <a href="#/admin">${t("verwaltung")}</a></p>`;
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest("[data-lang]"); if(l){ setLang(l.dataset.lang); return }
+  const a = e.target.closest("[data-go]"); if(!a) return;
+  e.preventDefault();
+  if(document.getElementById(a.dataset.go)) goTo(a.dataset.go);
+  else { PENDING = a.dataset.go; location.hash = "#/"; }
+});
+
 async function rpc(fn,args){
   let res;
   try{
@@ -243,244 +286,254 @@ async function rpc(fn,args){
   return data;
 }
 const loading = () => app.innerHTML = '<div class="spin"></div>';
-const errText = e => /fetch|network/i.test(e.message||"") ? "Keine Verbindung zur Datenbank. Bitte Internetverbindung prüfen und neu laden." : (e.message||String(e));
-const fail = e => app.innerHTML = `<section><div class="wrap"><div class="panel"><h2>Das hat nicht geklappt</h2><p class="msg err">${esc(errText(e))}</p><p style="margin-top:16px"><a class="btn o" href="#/">Zur Startseite</a></p></div></div></section>`;
+function errText(e){
+  const m = (e && e.message) || String(e);
+  if(/fetch|network/i.test(m)) return t("err").network;
+  return (t("err")[m]) || m;
+}
+const fail = e => app.innerHTML = `<section><div class="wrap"><div class="panel"><h2>${t("fehler_h")}</h2><p class="msg err">${esc(errText(e))}</p><p style="margin-top:16px"><a class="btn o" href="#/">${t("zur_start")}</a></p></div></div></section>`;
 let PENDING = null;
-const fuerAktion = p => p.aktion_max!=null ? Math.min(Number(p.spende), Number(p.aktion_max)) : Number(p.spende);
-const ART = {klasse:"Schulklasse",verein:"Verein oder Gruppe",person:"Persönliches Anliegen",projekt:"Projekt"};
+function goTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:"smooth"}) }
+function busy(btn,on){ if(!btn) return; if(on){btn.dataset.t=btn.textContent;btn.textContent=t("warten");btn.disabled=true}else{btn.textContent=btn.dataset.t||btn.textContent;btn.disabled=false} }
+function copyBtns(root){ (root||app).querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{ const i=document.getElementById(b.dataset.copy); i.select(); try{navigator.clipboard.writeText(i.value)}catch{} b.textContent=t("kopiert") }) }
+
+const fuerSammlung = (p, s) => (s && s.begrenzt && p.aktion_max!=null) ? Math.min(Number(p.spende), Number(p.aktion_max)) : Number(p.spende);
 function fortschritt(a){
   const ist = Number(a.ausgezahlt)+Number(a.bestaetigt), z = Number(a.zielbetrag||0);
-  return `<div class="bar" style="background:var(--line);height:14px;margin:12px 0 8px"><div style="width:${z?Math.min(100,ist/z*100):0}%;background:var(--green)"></div></div>
-    <div class="hint" style="margin:0">${eur(ist)} gesammelt${z?` von ${eur(z)}`:""}${Number(a.offen)?`, ${eur(a.offen)} warten noch auf Bestätigung`:""}, ${a.unterstuetzer} Unterstützer</div>`;
+  const teile = [z ? t("fort_ziel",{ist:eur(ist),ziel:eur(z)}) : t("fort",{ist:eur(ist)})];
+  if(Number(a.offen)) teile.push(t("fort_offen",{betrag:eur(a.offen)}));
+  teile.push(t("fort_unt",{n:a.unterstuetzer}));
+  return `<div class="prog"><div style="width:${z?Math.min(100,ist/z*100):(ist?100:0)}%"></div></div><div class="hint" style="margin:0">${esc(teile.join(", "))}</div>`;
 }
-function goTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:"smooth"}) }
-document.addEventListener("click", e => {
-  const a = e.target.closest("[data-go]"); if(!a) return;
-  e.preventDefault();
-  if(document.getElementById(a.dataset.go)) goTo(a.dataset.go);
-  else { PENDING = a.dataset.go; location.hash = "#/"; }
-});
-function busy(btn,on,text){ if(!btn) return; if(on){btn.dataset.t=btn.textContent;btn.textContent=text||"Bitte warten ...";btn.disabled=true}else{btn.textContent=btn.dataset.t||btn.textContent;btn.disabled=false} }
+const teilLink = slug => baseUrl()+"#/s/"+slug;
+const waLink = a => "https://wa.me/?text="+encodeURIComponent(t("teilen_text",{titel:a.titel,link:teilLink(a.slug)}));
+function teilenBox(a, id){
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="${id}" readonly value="${esc(teilLink(a.slug))}" dir="ltr" style="flex:1;min-width:200px;font-size:13.5px"><button class="btn o s" type="button" data-copy="${id}">${t("link_kopieren")}</button></div>
+    <div class="actions"><a class="btn s" href="${waLink(a)}" target="_blank" rel="noopener">${t("teilen_wa")}</a></div>`;
+}
+function kartenSammlung(a){
+  return `<a class="org scard" href="#/s/${esc(a.slug)}">
+    <div class="cat">${esc(t("art")[a.art]||"")}${a.ort?`, ${esc(a.ort)}`:""}</div>
+    <h3 dir="auto">${esc(a.titel)}</h3>
+    <div class="hint" style="margin:2px 0 0">${esc(t("von",{name:a.ersteller}))}</div>
+    ${fortschritt(a)}</a>`;
+}
 
 /* ===== Router ===== */
-const routes = {"":home,"angebot":offerPage,"code":codePage,"status":statusPage,"admin":adminPage,"aktion-neu":aktionNeu,"a":aktionPage,"verwalten":verwaltenPage};
+const routes = {"":home,"s":sammlungPage,"angebot":offerPage,"code":codePage,"status":statusPage,"konto":kontoPage,"admin":adminPage};
 let START = null;
 function route(){
   const [name,...args] = location.hash.replace(/^#\/?/,"").split("/");
-  loading(); window.scrollTo(0,0);
+  loading(); window.scrollTo(0,0); document.title = "Gutschluss";
   (routes[name]||home)(...args.map(decodeURIComponent)).catch(fail);
 }
-addEventListener("hashchange",route); route();
 
 /* ===== Startseite ===== */
 async function home(){
   START = await rpc("gs_start");
-  const P = START.produkte, O = START.organisationen;
+  const P = START.produkte, S = START.sammlungen || [];
   const beispiel = 50, anteil = STANDARD_ANTEIL, spende = beispiel*anteil/100, rest = beispiel-spende;
   app.innerHTML = `
   <div class="hero"><div class="wrap"><div class="hero-box">
-    <div class="kicker">Abschließen und Gutes tun</div>
-    <h1>Dein Vertrag kostet gleich viel.<br>Aber er hilft jemandem.</h1>
-    <p class="lead">Für viele Verträge zahlen Anbieter eine Provision an die Webseite, über die du gekommen bist. Normalerweise behalten Vergleichsportale und Werbeseiten dieses Geld. Bei Gutschluss geht ein fester Teil davon als Spende an die Organisation, die <b>du</b> auswählst. Und am Ende bekommst du einen Nachweis.</p>
+    <div class="kicker">${t("hero_kicker")}</div>
+    <h1>${esc(t("hero_h1"))}</h1>
+    <p class="lead">${esc(t("hero_lead"))}</p>
     <div class="hero-actions">
-      <a class="btn" href="#/" data-go="angebote">Zu den Angeboten</a>
-      <a class="btn o" href="#/" data-go="so-gehts">So funktioniert es</a>
+      <a class="btn" href="#/konto/neu">${t("hero_btn1")}</a>
+      <a class="btn o" href="#/" data-go="sammlungen">${t("hero_btn2")}</a>
     </div>
     <div class="stats">
-      <div><b>${eur(START.gespendet)}</b><span>bisher gespendet</span></div>
-      <div><b>${START.anzahl}</b><span>Spenden überwiesen</span></div>
-      <div><b>${O.length}</b><span>Organisationen zur Wahl</span></div>
+      <div><b>${eur(START.gespendet)}</b><span>${t("st_gesammelt")}</span></div>
+      <div><b>${START.anzahl_sammlungen||0}</b><span>${t("st_sammlungen")}</span></div>
+      <div><b>${START.anzahl}</b><span>${t("st_abschluesse")}</span></div>
     </div>
   </div></div></div>
 
   <section id="so-gehts"><div class="wrap">
-    <h2>So funktioniert es</h2>
-    <p>Vier Schritte. Du brauchst kein Konto und zahlst nichts extra.</p>
+    <h2>${t("how_h")}</h2>
+    <p>${t("how_p")}</p>
     <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Angebot wählen</h3><p>Such dir unten ein Angebot aus, zum Beispiel eine Rechtsschutzversicherung. Bei jedem Angebot steht, wie viel wir spenden.</p></div>
-      <div class="step"><div class="n">2</div><h3>Organisation aussuchen</h3><p>Du entscheidest, wer die Spende bekommt. Dazu gibst du deine E-Mail-Adresse an und erhältst einen persönlichen Spendencode.</p></div>
-      <div class="step"><div class="n">3</div><h3>Beim Anbieter abschließen</h3><p>Du wirst direkt zum Anbieter weitergeleitet und schließt dort ganz normal ab. Preis und Bedingungen sind dieselben wie ohne uns.</p></div>
-      <div class="step"><div class="n">4</div><h3>Spende und Nachweis</h3><p>Sobald der Anbieter uns die Provision auszahlt, überweisen wir die Spende. Mit deinem Code siehst du jederzeit den Stand und am Ende den Nachweis.</p></div>
+      <div class="step"><div class="n">1</div><h3>${t("how1_h")}</h3><p>${t("how1_p")}</p></div>
+      <div class="step"><div class="n">2</div><h3>${t("how2_h")}</h3><p>${t("how2_p")}</p></div>
+      <div class="step"><div class="n">3</div><h3>${t("how3_h")}</h3><p>${t("how3_p")}</p></div>
     </div>
+    <div class="callout" style="margin-top:16px"><b>${t("bsp_h")}</b><br>${esc(t("bsp_p"))}</div>
+    <div class="hero-actions"><a class="btn" href="#/konto/neu">${t("hero_btn1")}</a></div>
+  </div></section>
+
+  <section id="sammlungen" style="padding-top:10px"><div class="wrap">
+    <h2>${t("liste_h")}</h2>
+    <p>${t("liste_p")}</p>
+    ${S.length ? `<input id="such" placeholder="${esc(t("suche"))}" style="margin-top:14px">
+      <div class="orgs" id="sl"></div>` : `<div class="empty" style="margin-top:16px">${t("liste_leer")}<div class="hero-actions" style="justify-content:center"><a class="btn" href="#/konto/neu">${t("hero_btn1")}</a></div></div>`}
   </div></section>
 
   <section style="padding-top:10px"><div class="wrap split">
     <div>
-      <h2>Wird der Vertrag dadurch teurer?</h2>
-      <p><b>Nein.</b> Die Provision zahlt der Anbieter aus seinem Werbebudget. Sie ist im Preis immer schon enthalten, egal ob du über uns, über ein Vergleichsportal oder über irgendeine andere Webseite kommst.</p>
-      <p>Der Unterschied ist nur, wer das Geld am Ende bekommt. Bei uns geht ein fester Anteil an einen guten Zweck. Der Rest deckt Steuern, Kosten und das Risiko, dass ein Vertrag wieder storniert wird.</p>
-      <div class="callout"><b>Warum nicht alles spenden?</b><br>Auf die Provision zahlen wir Umsatz- und Einkommensteuer. Dazu kommen Gebühren der Partnernetzwerke, Kosten für Technik und Buchhaltung und Provisionen, die zurückgefordert werden, wenn ein Vertrag storniert wird. Würden wir mehr spenden, könnten wir die Seite nicht dauerhaft betreiben.</div>
+      <h2>${t("teuer_h")}</h2>
+      <p>${t("teuer_p1")}</p>
+      <p>${t("teuer_p2")}</p>
+      <div class="callout"><b>${t("warum_h")}</b><br>${t("warum_p")}</div>
     </div>
     <div class="calc">
-      <h3>Beispiel: Rechtsschutzversicherung</h3>
-      <p class="note" style="margin-top:4px">Wir erhalten ${eur(beispiel)} Nettoprovision (ohne Umsatzsteuer).</p>
+      <h3>${t("calc_h")}</h3>
+      <p class="note" style="margin-top:4px">${t("calc_sub",{betrag:eur(beispiel)})}</p>
       <div class="bar">
-        <div style="width:${anteil}%;background:var(--green)">Spende</div>
-        <div style="width:${100-anteil}%;background:var(--gold)">Steuern und Kosten</div>
+        <div style="width:${anteil}%;background:var(--green)">${t("calc_bar1")}</div>
+        <div style="width:${100-anteil}%;background:var(--gold)">${t("calc_bar2")}</div>
       </div>
-      <div class="row"><span><i class="dot" style="background:var(--green)"></i>Spende an deine Organisation</span><b>${eur(spende)}</b></div>
-      <div class="row"><span><i class="dot" style="background:var(--gold)"></i>Einkommensteuer, Netzwerkgebühren, Stornorisiko, Betrieb</span><b>${eur(rest)}</b></div>
-      <div class="row"><span>Mehrkosten für dich</span><b>0,00 €</b></div>
-      <p class="note">Wir spenden ${anteil} % der Nettoprovision. Nach Steuern ist das ungefähr die Hälfte dessen, was bei uns tatsächlich ankommt. Die genaue Spende steht bei jedem Angebot in Euro.</p>
+      <div class="row"><span><i class="dot" style="background:var(--green)"></i>${t("calc_spende")}</span><b>${eur(spende)}</b></div>
+      <div class="row"><span><i class="dot" style="background:var(--gold)"></i>${t("calc_rest")}</span><b>${eur(rest)}</b></div>
+      <div class="row"><span>${t("calc_mehr")}</span><b>${eur(0)}</b></div>
+      <p class="note">${t("calc_note",{anteil})}</p>
     </div>
   </div></section>
 
-  <section id="angebote" style="padding-top:20px"><div class="wrap">
-    <h2>Angebote</h2>
-    <p>Wähle ein Angebot. Im nächsten Schritt suchst du die Organisation aus.</p>
+  <section id="angebote" style="padding-top:10px"><div class="wrap">
+    <h2>${t("ohne_h")}</h2>
+    <p>${t("ohne_p")}</p>
     ${P.length ? `<div class="grid">${P.map(p=>`
       <div class="card">
-        <div class="cat">${esc(p.kategorie||"Angebot")}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
-        <h3>${esc(p.name)}</h3>
-        ${p.beschreibung?`<p>${esc(p.beschreibung)}</p>`:""}
+        <div class="cat">${esc(p.kategorie)}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
+        <h3 dir="auto">${esc(p.name)}</h3>
+        ${p.beschreibung?`<p dir="auto">${esc(p.beschreibung)}</p>`:""}
         <div class="give">
-          <div><small>Wir spenden</small><b>${eur(p.spende)}</b><small>${Number(p.anteil).toLocaleString("de-DE")} % von ${eur(p.provision)} Provision</small></div>
-          <a class="btn s" href="#/angebot/${p.id}">Auswählen</a>
+          <div><small>${t("wir_geben")}</small><b>${eur(p.spende)}</b><small>${t("von_prov",{anteil:Number(p.anteil).toLocaleString("de-DE"),prov:eur(p.provision)})}</small></div>
+          <a class="btn s" href="#/angebot/${p.id}">${t("auswaehlen")}</a>
         </div>
       </div>`).join("")}</div>`
-    : `<div class="empty" style="margin-top:18px">Die ersten Angebote werden gerade eingerichtet. Schau bald wieder vorbei.</div>`}
+    : `<div class="empty" style="margin-top:18px">${t("angebote_leer")}</div>`}
   </div></section>
 
   <section style="padding-top:10px"><div class="wrap">
-    <h2>Diese Organisationen kannst du wählen</h2>
-    <p>Alle sind gemeinnützig. Die Summen zeigen, was wir bisher an sie überwiesen haben.</p>
-    <div class="orgs">${O.map(o=>`
-      <div class="org"><h3>${esc(o.name)}</h3><p>${esc(o.beschreibung)}</p>
-      <div class="sum">Bisher: ${eur(o.summe)}${o.webseite?`, <a href="${esc(o.webseite)}" target="_blank" rel="noopener">Webseite</a>`:""}</div></div>`).join("")}
-    </div>
-  </div></section>
-
-  <section style="padding-top:10px"><div class="wrap split">
-    <div>
-      <h2>Selbst sammeln: eine eigene Aktion starten</h2>
-      <p>Eure Klasse braucht Geld für die Klassenkasse, der Verein für neue Trikots, oder du sammelst für ein eigenes Anliegen? Lege eine Aktion an und teile den Link. Wer über deinen Link einen Vertrag abschließt, unterstützt damit deine Aktion statt einer Organisation.</p>
-      <p>Jede Aktion prüfen wir, bevor sie freigeschaltet wird. Ausgezahlt wird an den Ersteller der Aktion, sobald die Provisionen bei uns eingegangen sind.</p>
-      <div class="hero-actions"><a class="btn" href="#/aktion-neu">Aktion anlegen</a></div>
-    </div>
-    <div>${(START.aktionen||[]).length ? `<h3>Laufende Aktionen</h3>${START.aktionen.slice(0,6).map(a=>`
-      <a class="org" href="#/a/${esc(a.slug)}" style="display:block;text-decoration:none;color:inherit;margin-top:10px">
-        <div class="cat" style="font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px">${esc(ART[a.art]||"Aktion")}</div>
-        <h3>${esc(a.titel)}</h3>${fortschritt(a)}</a>`).join("")}`
-      : `<div class="calc"><h3>Beispiel: Klasse 7b</h3><p class="note" style="margin-top:6px">Die Klassenlehrerin legt die Aktion „Klassenfahrt 7b“ an und schickt den Link an die Eltern. Eine Tante schließt darüber eine Hausratversicherung ab, ein Nachbar wechselt seinen Stromtarif. Die Provisionen fließen anteilig in die Klassenkasse, ohne dass jemand mehr bezahlt.</p></div>`}
-    </div>
-  </div></section>
-
-  <section style="padding-top:10px"><div class="wrap">
-    <h2>Häufige Fragen</h2>
-    <details class="faq"><summary>Was ist eine Provision?</summary><div>Anbieter bezahlen Webseiten dafür, dass sie Kunden vermitteln. Kommt über einen Link ein Vertrag zustande, erhält die Webseite eine Provision. Das ist ein normaler Teil des Werbebudgets und im Preis bereits eingerechnet.</div></details>
-    <details class="faq"><summary>Woher weiß Gutschluss, dass ich abgeschlossen habe?</summary><div>Dein Spendencode wird beim Weiterleiten an den Anbieter mitgegeben. Meldet uns der Anbieter einen Abschluss mit diesem Code, ordnen wir die Provision dir zu. Persönliche Vertragsdaten erhalten wir dabei nicht.</div></details>
-    <details class="faq"><summary>Wann wird gespendet?</summary><div>Erst wenn der Anbieter die Provision an uns ausgezahlt hat. Das dauert je nach Anbieter einige Wochen bis wenige Monate, weil zuerst die Widerrufsfrist abläuft. Wir überweisen die gesammelten Spenden regelmäßig, mindestens einmal im Quartal.</div></details>
-    <details class="faq"><summary>Was ist, wenn ich den Vertrag widerrufe?</summary><div>Dann zahlt der Anbieter keine Provision und es fällt leider auch keine Spende an. Für dich entstehen keine Nachteile.</div></details>
-    <details class="faq"><summary>Kann ich die Spende von der Steuer absetzen?</summary><div>Nein. Spender im steuerlichen Sinn sind wir, weil die Spende aus unserer Provision stammt. Du erhältst deshalb einen Nachweis über die Spende, aber keine Zuwendungsbestätigung für das Finanzamt.</div></details>
-    <details class="faq"><summary>Was passiert mit meiner E-Mail-Adresse?</summary><div>Wir nutzen sie nur, um dir den Stand und den Nachweis deiner Spende mitzuteilen. Wir geben sie nicht weiter und schicken keine Werbung.</div></details>
-    <details class="faq"><summary>Warum ist bei Aktionen der Betrag manchmal kleiner?</summary><div>Bei Versicherungen darf ein Teil der Provision nur in geringer Höhe an Privatpersonen weitergegeben werden. Für diese Angebote ist der Betrag für private Aktionen deshalb begrenzt. Spenden an gemeinnützige Organisationen sind davon nicht betroffen.</div></details>
-    <details class="faq"><summary>Kann ich für meine eigene Aktion selbst abschließen?</summary><div>Nein. Aktionen leben davon, dass andere unterstützen. Abschlüsse mit der E-Mail-Adresse des Erstellers nehmen wir nicht an.</div></details>
-    <details class="faq"><summary>Werde ich beraten?</summary><div>Nein. Wir zeigen nur Angebote und leiten dich zum Anbieter weiter. Ob ein Vertrag zu dir passt, entscheidest du selbst. Bei Fragen zum Vertrag ist der Anbieter dein Ansprechpartner.</div></details>
+    <h2>${t("faq_h")}</h2>
+    ${t("faq").map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join("")}
   </div></section>
 
   <section style="padding-top:10px"><div class="wrap">
     <div class="panel">
-      <h2>Stand deiner Spende prüfen</h2>
-      <p>Gib deinen Spendencode ein, zum Beispiel GS-7K3P9Q.</p>
+      <h2>${t("status_h")}</h2>
+      <p>${t("status_p")}</p>
       <form id="sf" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <input name="c" placeholder="GS-......" autocomplete="off" style="flex:1;min-width:180px;text-transform:uppercase" required>
-        <button class="btn">Prüfen</button>
+        <input name="c" placeholder="GS-......" autocomplete="off" dir="ltr" style="flex:1;min-width:180px;text-transform:uppercase" required>
+        <button class="btn">${t("pruefen")}</button>
       </form>
     </div>
   </div></section>`;
   $("#sf").onsubmit = e => { e.preventDefault(); location.hash = "#/status/"+encodeURIComponent(e.target.c.value.trim().toUpperCase()) };
+  if(S.length){
+    const draw = q => {
+      q = (q||"").toLowerCase().trim();
+      const L = S.filter(a => !q || q.split(/\s+/).every(w => [a.titel,a.ort,a.ersteller,a.empfaenger,t("art")[a.art]].join(" ").toLowerCase().includes(w)));
+      $("#sl").innerHTML = L.length ? L.map(kartenSammlung).join("") : `<div class="empty">${t("liste_keine")}</div>`;
+    };
+    draw(""); $("#such").oninput = e => draw(e.target.value);
+  }
   if(PENDING){ const id = PENDING; PENDING = null; setTimeout(()=>goTo(id),50) }
 }
 
-/* ===== Angebot: Organisation wählen ===== */
+/* ===== Sammlungsseite ===== */
+async function sammlungPage(slug){
+  const [a, st] = await Promise.all([rpc("gs_sammlung",{p_slug:slug}), START ? Promise.resolve(START) : rpc("gs_start")]);
+  START = st;
+  const P = st.produkte, aktiv = a.status==="aktiv";
+  document.title = a.titel+" - Gutschluss";
+  app.innerHTML = `<section><div class="wrap"><div class="panel wide">
+    <div class="kicker">${esc(t("art")[a.art]||"")}${a.ort?`, ${esc(a.ort)}`:""}${a.gemeinnuetzig?`, ${t("gemeinnuetzig")}`:""}</div>
+    <h2 dir="auto">${esc(a.titel)}</h2>
+    <p class="hint" style="margin:0 0 10px">${esc(t("von",{name:a.ersteller}))}${a.empfaenger?`. ${esc(t("empfaenger",{name:a.empfaenger}))}`:""}</p>
+    <p dir="auto" style="white-space:pre-line">${esc(a.beschreibung)}</p>
+    ${fortschritt(a)}
+    ${aktiv?`<h3 style="margin-top:22px">${t("s_teilen_h")}</h3>${teilenBox(a,"tl")}`:`<p class="msg err">${t("s_beendet")}</p>`}
+  </div></div></section>
+  ${aktiv?`<section style="padding-top:0"><div class="wrap">
+    <h2>${t("s_unterst_h")}</h2>
+    <p>${t("s_unterst_p")}</p>
+    ${P.length?`<div class="grid">${P.map(p=>`
+      <div class="card">
+        <div class="cat">${esc(p.kategorie)}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
+        <h3 dir="auto">${esc(p.name)}</h3>
+        ${p.beschreibung?`<p dir="auto">${esc(p.beschreibung)}</p>`:""}
+        <div class="give"><div><small>${t("fuer_sammlung")}</small><b>${eur(fuerSammlung(p,a))}</b></div>
+        <a class="btn s" href="#/angebot/${p.id}/${esc(a.slug)}">${t("auswaehlen")}</a></div>
+      </div>`).join("")}</div>`:`<div class="empty" style="margin-top:16px">${t("angebote_leer")}</div>`}
+    <p class="hint" style="margin-top:16px">${t("s_haftung")}</p>
+  </div></section>`:""}`;
+  copyBtns();
+}
+
+/* ===== Angebot ===== */
 async function offerPage(id, slug){
   if(!START) START = await rpc("gs_start");
   const p = START.produkte.find(x=>x.id===id);
-  if(!p) throw new Error("Dieses Angebot gibt es nicht mehr.");
+  if(!p) throw new Error("ANGEBOT_WEG");
   const O = START.organisationen;
   const last = store.get("gs_last",{});
-  const ak = slug ? await rpc("gs_aktion",{p_slug:slug}) : null;
-  if(ak && ak.status!=="aktiv") throw new Error("Diese Aktion ist beendet und nimmt keine Unterstützung mehr an.");
-  app.innerHTML = ak ? `<section><div class="wrap"><div class="panel">
-    <a class="back" href="#/a/${esc(ak.slug)}">Zurück zur Aktion</a>
-    <div class="kicker">${esc(p.kategorie||"Angebot")}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
-    <h2>${esc(p.name)}</h2>
-    ${p.beschreibung?`<p>${esc(p.beschreibung)}</p>`:""}
-    <div class="preview">Für einen Abschluss gehen <b>${eur(fuerAktion(p))}</b> an die Aktion <b>${esc(ak.titel)}</b> von ${esc(ak.ersteller)}.</div>
+  const sm = slug ? await rpc("gs_sammlung",{p_slug:slug}) : null;
+  if(sm && sm.status!=="aktiv") throw new Error("SAMMLUNG_ZU");
+  app.innerHTML = `<section><div class="wrap"><div class="panel">
+    <a class="back" href="${sm?`#/s/${esc(sm.slug)}`:"#/"}">${t("o_zurueck")}</a>
+    <div class="kicker">${esc(p.kategorie)}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
+    <h2 dir="auto">${esc(p.name)}</h2>
+    ${p.beschreibung?`<p dir="auto">${esc(p.beschreibung)}</p>`:""}
+    <div class="preview">${sm ? t("o_preview_s",{betrag:eur(fuerSammlung(p,sm)),titel:esc(sm.titel)}) : t("o_preview_org",{betrag:eur(p.spende)})}</div>
     <form id="f">
-      <label for="em">Deine E-Mail-Adresse</label>
-      <input id="em" name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(last.email||"")}">
-      <div class="hint">Nur für den Stand und den Nachweis. Die Aktion sieht deine E-Mail-Adresse nicht.</div>
-      <label for="nm">Dein Name (freiwillig)</label>
-      <input id="nm" name="name" autocomplete="name" maxlength="80" value="${esc(last.name||"")}">
-      <div class="hint">Wird dem Ersteller der Aktion als Unterstützer angezeigt.</div>
-      <label class="check" style="margin-top:18px"><input type="checkbox" name="ok2" required><span>Ich bin nicht selbst Ersteller oder Empfänger dieser Aktion.</span></label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" name="ok" required><span>Ich bin einverstanden, dass Gutschluss meine Angaben speichert, um den Betrag zuzuordnen und mir den Nachweis zu schicken. Mir ist bewusst, dass nur etwas ausgezahlt wird, wenn der Vertrag zustande kommt und nicht widerrufen wird.</span></label>
-      <button class="btn full" style="margin-top:20px">Code erhalten und weiter</button>
-      <div id="m"></div>
-    </form>
-  </div></div></section>` : `<section><div class="wrap"><div class="panel">
-    <a class="back" href="#/">Zurück zur Übersicht</a>
-    <div class="kicker">${esc(p.kategorie||"Angebot")}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
-    <h2>${esc(p.name)}</h2>
-    ${p.beschreibung?`<p>${esc(p.beschreibung)}</p>`:""}
-    <div class="preview">Für einen Abschluss spenden wir <b>${eur(p.spende)}</b> an die Organisation deiner Wahl.</div>
-    <form id="f">
-      <label>Wer soll die Spende bekommen?</label>
+      ${sm?"":`<label>${t("o_wer")}</label>
       <div class="choice">${O.map((o,i)=>`
         <label><input type="radio" name="org" value="${o.id}" ${o.id===last.org||(!last.org&&i===0)?"checked":""}><div><b>${esc(o.name)}</b><span>${esc(o.beschreibung)}</span></div></label>`).join("")}
-      </div>
-      <label for="em">Deine E-Mail-Adresse</label>
-      <input id="em" name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(last.email||"")}">
-      <div class="hint">Nur für den Stand und den Nachweis deiner Spende.</div>
-      <label for="nm">Dein Name (freiwillig)</label>
+      </div>`}
+      <label for="em">${t("o_email")}</label>
+      <input id="em" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required value="${esc(last.email||"")}">
+      <div class="hint">${t("o_email_hint")}</div>
+      <label for="nm">${t("o_name")}</label>
       <input id="nm" name="name" autocomplete="name" maxlength="80" value="${esc(last.name||"")}">
-      <div class="hint">Erscheint auf deinem Spendennachweis.</div>
-      <label class="check" style="margin-top:18px"><input type="checkbox" name="ok" required><span>Ich bin einverstanden, dass Gutschluss meine Angaben speichert, um die Spende zuzuordnen und mir den Nachweis zu schicken. Mir ist bewusst, dass eine Spende nur entsteht, wenn der Vertrag zustande kommt und nicht widerrufen wird.</span></label>
-      <button class="btn full" style="margin-top:20px">Spendencode erhalten und weiter</button>
+      <div class="hint">${t("o_name_hint")}</div>
+      ${sm?`<label class="check" style="margin-top:18px"><input type="checkbox" required><span>${t("o_nicht_selbst")}</span></label>`:""}
+      <label class="check" style="margin-top:${sm?10:18}px"><input type="checkbox" required><span>${t("o_ok")}</span></label>
+      <button class="btn full" style="margin-top:20px">${t("o_btn")}</button>
       <div id="m"></div>
     </form>
   </div></div></section>`;
   $("#f").onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(e.target), btn = e.target.querySelector("button");
+    const f = new FormData(e.target), btn = e.target.querySelector("button.btn");
     busy(btn,true);
     try{
-      const r = await rpc("gs_zusage", ak ? {p_produkt:id,p_aktion:ak.slug,p_email:f.get("email"),p_name:f.get("name")||""}
-                                          : {p_produkt:id,p_org:f.get("org"),p_email:f.get("email"),p_name:f.get("name")||""});
-      store.set("gs_last",{org:ak?last.org:f.get("org"),email:f.get("email"),name:f.get("name")});
+      const r = await rpc("gs_unterstuetzen", {p_produkt:id, p_email:f.get("email"), p_name:f.get("name")||"",
+        p_org: sm ? null : f.get("org"), p_sammlung: sm ? sm.slug : null, p_sprache: LANG});
+      store.set("gs_last",{org: sm ? last.org : f.get("org"), email:f.get("email"), name:f.get("name")});
       const meine = store.get("gs_meine",[]);
       meine.unshift({code:r.code,produkt:p.name,datum:new Date().toISOString()});
       store.set("gs_meine",meine.slice(0,30));
-      sessionStorage.setItem("gs_link_"+r.code, r.link);
+      try{ sessionStorage.setItem("gs_link_"+r.code, r.link) }catch{}
       location.hash = "#/code/"+r.code;
     }catch(err){ busy(btn,false); $("#m").innerHTML = `<p class="msg err">${esc(errText(err))}</p>` }
   };
 }
 
-/* ===== Code anzeigen, weiter zum Anbieter ===== */
+/* ===== Code ===== */
 async function codePage(code){
   let link = null; try{ link = sessionStorage.getItem("gs_link_"+code) }catch{}
   const s = await rpc("gs_status",{p_code:code});
   const statusUrl = baseUrl()+"#/status/"+s.code;
+  const v = {empf:esc(s.organisation),produkt:esc(s.produkt),betrag:eur(s.spende_geplant)};
   app.innerHTML = `<section><div class="wrap"><div class="panel">
-    <div class="kicker">Fast geschafft</div>
-    <h2>Dein Spendencode</h2>
-    <div class="code">${esc(s.code)}</div>
-    <p>${s.aktion?"Für die Aktion":"Spende an"} <b>${esc(s.organisation)}</b> für <b>${esc(s.produkt)}</b>: <b>${eur(s.spende_geplant)}</b></p>
-    <p>Bitte speichere diesen Code oder den Link unten. Damit siehst du jederzeit, wie weit deine Spende ist.</p>
+    <div class="kicker">${t("c_kicker")}</div>
+    <h2>${t("c_h")}</h2>
+    <div class="code" dir="ltr">${esc(s.code)}</div>
+    <p>${s.sammlung ? t("c_fuer_s",v) : t("c_fuer_org",v)}</p>
+    <p>${t("c_speichern")}</p>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <input id="su" readonly value="${esc(statusUrl)}" style="flex:1;min-width:200px;font-size:14px">
-      <button class="btn o" type="button" id="cp">Link kopieren</button>
+      <input id="su" readonly dir="ltr" value="${esc(statusUrl)}" style="flex:1;min-width:200px;font-size:14px">
+      <button class="btn o" type="button" data-copy="su">${t("link_kopieren")}</button>
     </div>
-    ${link ? `
-      <h3 style="margin-top:26px">Jetzt beim Anbieter abschließen</h3>
-      <p style="margin-top:6px">Der Anbieter öffnet sich in einem neuen Fenster. Schließe den Vertrag dort ab, ohne zwischendurch auf andere Werbelinks zu klicken, sonst kann die Provision nicht zugeordnet werden.</p>
-      <a class="btn g full" style="margin-top:14px" href="${esc(link)}" target="_blank" rel="noopener sponsored">Weiter zum Anbieter</a>`
-    : `<p class="msg ok">Du hast den Code schon erstellt. Möchtest du erneut zum Anbieter, wähle das Angebot auf der Startseite noch einmal aus.</p>`}
-    <p style="margin-top:20px"><a href="#/status/${esc(s.code)}">Stand der Spende ansehen</a></p>
+    ${link ? `<h3 style="margin-top:26px">${t("c_weiter_h")}</h3>
+      <p style="margin-top:6px">${t("c_weiter_p")}</p>
+      <a class="btn g full" style="margin-top:14px" href="${esc(link)}" target="_blank" rel="noopener sponsored">${t("c_weiter_btn")}</a>`
+    : `<p class="msg ok">${t("c_schon")}</p>`}
+    <p style="margin-top:20px"><a href="#/status/${esc(s.code)}">${t("c_stand")}</a></p>
   </div></div></section>`;
-  $("#cp").onclick = () => { $("#su").select(); try{navigator.clipboard.writeText(statusUrl)}catch{} ; $("#cp").textContent="Kopiert" };
+  copyBtns();
 }
 
 /* ===== Status und Nachweis ===== */
@@ -488,175 +541,178 @@ async function statusPage(code){
   if(!code){
     const meine = store.get("gs_meine",[]);
     app.innerHTML = `<section><div class="wrap"><div class="panel">
-      <h2>Meine Spende</h2>
-      <p>Gib deinen Spendencode ein. Du findest ihn auf der Seite nach der Auswahl und im Link, den du gespeichert hast.</p>
+      <h2>${t("m_h")}</h2>
+      <p>${t("m_p")}</p>
       <form id="sf" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <input name="c" placeholder="GS-......" autocomplete="off" style="flex:1;min-width:180px;text-transform:uppercase" required>
-        <button class="btn">Prüfen</button>
+        <input name="c" placeholder="GS-......" autocomplete="off" dir="ltr" style="flex:1;min-width:180px;text-transform:uppercase" required>
+        <button class="btn">${t("pruefen")}</button>
       </form>
-      ${meine.length?`<h3 style="margin-top:24px">Auf diesem Gerät gespeichert</h3>
-        <div style="margin-top:8px">${meine.map(m=>`<div class="row"><a href="#/status/${esc(m.code)}">${esc(m.code)}</a><span>${esc(m.produkt)}, ${datum(m.datum)}</span></div>`).join("")}</div>`:""}
+      ${meine.length?`<h3 style="margin-top:24px">${t("m_geraet")}</h3>
+        <div style="margin-top:8px">${meine.map(m=>`<div class="row"><a href="#/status/${esc(m.code)}" dir="ltr">${esc(m.code)}</a><span>${esc(m.produkt)}, ${datum(m.datum)}</span></div>`).join("")}</div>`:""}
     </div></div></section>`;
     $("#sf").onsubmit = e => { e.preventDefault(); location.hash = "#/status/"+encodeURIComponent(e.target.c.value.trim().toUpperCase()) };
     return;
   }
   const s = await rpc("gs_status",{p_code:code});
-  const st = s.status;
-  const step = (cls,t,d) => `<li class="${cls}"><i class="c"></i><b>${t}</b><span>${d}</span></li>`;
+  const st = s.status, isS = !!s.sammlung;
+  const step = (cls,ti,d) => `<li class="${cls}"><i class="c"></i><b>${ti}</b><span>${d}</span></li>`;
   const done = k => ({offen:0,bestaetigt:1,gespendet:2})[st] >= k;
+  const v = {empf:esc(s.organisation)};
   app.innerHTML = `<section><div class="wrap"><div class="panel">
-    <a class="back noprint" href="#/status">Anderen Code prüfen</a>
-    <div class="kicker">Spendencode ${esc(s.code)}</div>
-    <h2>${st==="gespendet"?(s.aktion?"Der Betrag ist ausgezahlt":"Deine Spende ist angekommen"):st==="storniert"?"Kein Betrag für diesen Abschluss":"Stand deiner Unterstützung"}</h2>
-    <p>${esc(s.produkt)}, ${s.aktion?`für die Aktion <a href="#/a/${esc(s.aktion)}"><b>${esc(s.organisation)}</b></a>`:`Spende an <b>${esc(s.organisation)}</b>`}</p>
-    ${st==="storniert" ? `<p class="msg err">Für diesen Code hat der Anbieter keine Provision gezahlt, zum Beispiel weil der Vertrag nicht zustande kam oder widerrufen wurde. Deshalb konnten wir leider nicht spenden.</p>` : `
+    <a class="back noprint" href="#/status">${t("m_anderer")}</a>
+    <div class="kicker" dir="auto">${t("m_kicker",{code:esc(s.code)})}</div>
+    <h2>${st==="gespendet"?(isS?t("m_h_fertig_s"):t("m_h_fertig_org")):st==="storniert"?t("m_h_storno"):t("m_h_lauf")}</h2>
+    <p>${esc(s.produkt)}, ${isS?`<a href="#/s/${esc(s.sammlung)}"><b>${t("m_fuer_s",v)}</b></a>`:t("m_fuer_org",v)}</p>
+    ${st==="storniert" ? `<p class="msg err">${t("m_storno")}</p>` : `
     <ul class="track noprint">
-      ${step("done","Code erstellt",datum(s.erstellt))}
-      ${step(done(1)?"done":"now","Vertrag vom Anbieter bestätigt", done(1)?datum(s.bestaetigt_am):"Wir warten auf die Meldung des Anbieters. Das kann einige Wochen dauern.")}
-      ${step(done(2)?"done":(done(1)?"now":""),s.aktion?"An die Aktion ausgezahlt":"Spende überwiesen", done(2)?datum(s.gespendet_am):(done(1)?"Die Spende wird mit der nächsten Sammelüberweisung ausgezahlt.":"Folgt nach der Bestätigung."))}
+      ${step("done",t("m_s1"),datum(s.erstellt))}
+      ${step(done(1)?"done":"now",t("m_s2"), done(1)?datum(s.bestaetigt_am):t("m_s2_warte"))}
+      ${step(done(2)?"done":(done(1)?"now":""), isS?t("m_s3_s"):t("m_s3_org"), done(2)?datum(s.gespendet_am):(done(1)?t("m_s3_bald"):t("m_s3_spaeter")))}
     </ul>`}
     ${st==="gespendet" ? `
-      <div class="cert" id="cert">
+      <div class="cert">
         <div class="kicker" style="text-align:center">Gutschluss</div>
-        <h2>${s.aktion?"Nachweis der Auszahlung":"Spendennachweis"}</h2>
+        <h2>${isS?t("m_cert_s"):t("m_cert_org")}</h2>
         <div class="amount">${eur(s.spende_betrag)}</div>
-        <div class="row"><span>Empfänger</span><b>${esc(s.organisation)}</b></div>
-        <div class="row"><span>Überwiesen am</span><b>${datum(s.gespendet_am)}</b></div>
-        ${s.beleg?`<div class="row"><span>Überweisungsreferenz</span><b>${esc(s.beleg)}</b></div>`:""}
-        <div class="row"><span>Anlass</span><b>${esc(s.produkt)}</b></div>
-        ${s.name?`<div class="row"><span>Auf Wunsch von</span><b>${esc(s.name)}</b></div>`:""}
-        <div class="row"><span>Spendencode</span><b>${esc(s.code)}</b></div>
-        <p class="small">Gutschluss hat diesen Betrag aus der Provision für deinen Vertragsabschluss an ${s.aktion?"die von dir unterstützte Aktion":"die von dir gewählte Organisation"} überwiesen. Dieser Nachweis ist keine Zuwendungsbestätigung im Sinne des Einkommensteuergesetzes. Prüfen kannst du ihn jederzeit unter ${esc(baseUrl())}#/status/${esc(s.code)}</p>
+        <div class="row"><span>${t("m_c_empf")}</span><b>${esc(s.organisation)}</b></div>
+        <div class="row"><span>${t("m_c_datum")}</span><b>${datum(s.gespendet_am)}</b></div>
+        ${s.beleg?`<div class="row"><span>${t("m_c_ref")}</span><b>${esc(s.beleg)}</b></div>`:""}
+        <div class="row"><span>${t("m_c_anlass")}</span><b>${esc(s.produkt)}</b></div>
+        ${s.name?`<div class="row"><span>${t("m_c_wunsch")}</span><b>${esc(s.name)}</b></div>`:""}
+        <div class="row"><span>${t("m_c_code")}</span><b dir="ltr">${esc(s.code)}</b></div>
+        <p class="small">${esc(t("m_c_text",{url:baseUrl()+"#/status/"+s.code}))}</p>
       </div>
-      <div class="actions noprint"><button class="btn" onclick="print()">Nachweis drucken oder als PDF sichern</button>
-      ${s.org_webseite?`<a class="btn o" href="${esc(s.org_webseite)}" target="_blank" rel="noopener">Zur Organisation</a>`:""}</div>`
-    : st!=="storniert" ? `<div class="preview">${s.aktion?"Geplanter Betrag":"Geplante Spende"}: <b>${eur(s.spende_betrag ?? s.spende_geplant)}</b></div>` : ""}
-    <p class="hint" style="margin-top:16px">Benachrichtigungen gehen an ${esc(s.email)}.</p>
+      <div class="actions noprint"><button class="btn" onclick="print()">${t("m_drucken")}</button>
+      ${isS?`<a class="btn o" href="#/s/${esc(s.sammlung)}">${t("m_zur_s")}</a>`:s.org_webseite?`<a class="btn o" href="${esc(s.org_webseite)}" target="_blank" rel="noopener">${t("m_zur_org")}</a>`:""}</div>`
+    : st!=="storniert" ? `<div class="preview">${t("m_geplant")}: <b>${eur(s.spende_betrag ?? s.spende_geplant)}</b></div>` : ""}
+    <p class="hint" style="margin-top:16px">${esc(t("m_mail",{email:s.email}))}</p>
   </div></div></section>`;
 }
 
-/* ===== Aktionen ===== */
-async function aktionNeu(){
+/* ===== Konto für Sammler ===== */
+const ktoken = () => store.get("gs_ktoken",null);
+async function kontoPage(sub, slug){
+  if(!ktoken()) return kontoLogin(sub);
+  let K;
+  try{ K = await rpc("gs_k_daten",{p_token:ktoken()}) }
+  catch(e){ if(/SITZUNG/.test(e.message)){ store.del("gs_ktoken"); return kontoLogin(sub) } throw e }
+  if(sub==="neu") return sammlungForm(null);
+  if(sub==="bearbeiten") return sammlungForm(K.sammlungen.find(s=>s.slug===slug));
+  const KS = t("k_status"), ks = t("ks");
+  const PILL = {pruefung:"bestaetigt",aktiv:"gespendet",beendet:"aus",abgelehnt:"storniert"};
+  app.innerHTML = `<section><div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <h2 style="margin:0">${esc(t("k_hallo",{name:K.name}))}</h2>
+      <a class="btn" href="#/konto/neu">${t("k_neu")}</a>
+    </div>
+    ${K.sammlungen.length ? K.sammlungen.map((a,i)=>`
+      <div class="panel wide" style="margin-top:16px">
+        <div class="kicker">${esc(t("art")[a.art]||"")}${a.ort?`, ${esc(a.ort)}`:""}</div>
+        <h3 dir="auto" style="font-size:22px">${esc(a.titel)}</h3>
+        <span class="pill ${PILL[a.status]}">${KS[a.status]}</span>${a.gemeinnuetzig?` <span class="pill gespendet">${t("gemeinnuetzig")}</span>`:""}
+        ${a.status==="pruefung"?`<p class="note">${t("k_pruefung")}</p>`:""}
+        ${a.status==="aktiv"?teilenBox(a,"tl"+i):""}
+        <div style="margin-top:14px">${fortschritt(a)}</div>
+        <div class="row" style="margin-top:8px"><span>${t("k_ausgezahlt")}</span><b>${eur(a.ausgezahlt)}</b></div>
+        <div class="row"><span>${t("k_bestaetigt")}</span><b>${eur(a.bestaetigt)}</b></div>
+        <div class="row"><span>${t("k_offen")}</span><b>${eur(a.offen)}</b></div>
+        <p class="note">${t("k_auszahlung")}</p>
+        <details class="faq" style="margin-top:12px"><summary>${t("k_unterst")} (${a.beitraege.length})</summary><div>
+          ${a.beitraege.length?a.beitraege.map(b=>`<div class="row"><span>${esc(b.name||t("k_anonym"))}, ${esc(b.produkt)}, ${datum(b.erstellt)} <span class="pill ${b.status}">${ks[b.status]||b.status}</span></span><b>${eur(b.betrag)}</b></div>`).join(""):t("k_noch_keine")}
+        </div></details>
+        <div class="actions">
+          ${a.status==="aktiv"?`<a class="btn o s" href="#/s/${esc(a.slug)}">${t("k_ansehen")}</a>`:""}
+          ${["aktiv","pruefung"].includes(a.status)?`<a class="btn o s" href="#/konto/bearbeiten/${esc(a.slug)}">${t("k_bearbeiten")}</a><button class="btn r s" data-end="${esc(a.slug)}">${t("k_beenden")}</button>`:""}
+        </div>
+      </div>`).join("") : `<div class="empty" style="margin-top:16px">${t("k_keine")}<div class="hero-actions" style="justify-content:center"><a class="btn" href="#/konto/neu">${t("k_neu")}</a></div></div>`}
+    <div class="panel" style="margin-top:24px">
+      <h3>${t("k_pw_h")}</h3>
+      <form id="fp">
+        <label>${t("k_pw_alt")}</label><input name="a" type="password" autocomplete="current-password" required>
+        <label>${t("k_pw_neu")}</label><input name="n" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="actions"><button class="btn o">${t("k_pw_btn")}</button><button type="button" class="btn r" id="out">${t("k_abmelden")}</button></div>
+        <div id="mp"></div>
+      </form>
+    </div>
+  </div></section>`;
+  copyBtns();
+  app.querySelectorAll("[data-end]").forEach(b=>b.onclick=async()=>{
+    if(!confirm(t("k_beenden_frage"))) return;
+    try{ await rpc("gs_k_sammlung_beenden",{p_token:ktoken(),p_slug:b.dataset.end}); route() }catch(err){ alert(errText(err)) }
+  });
+  $("#fp").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button"); busy(btn,true);
+    try{ await rpc("gs_k_passwort",{p_token:ktoken(),p_alt:f.get("a"),p_neu:f.get("n")}); busy(btn,false); e.target.reset(); $("#mp").innerHTML=`<p class="msg ok">${t("k_pw_ok")}</p>` }
+    catch(err){ busy(btn,false); $("#mp").innerHTML=`<p class="msg err">${esc(errText(err))}</p>` }
+  };
+  $("#out").onclick = async () => { try{await rpc("gs_k_abmelden",{p_token:ktoken()})}catch{} store.del("gs_ktoken"); location.hash="#/" };
+}
+
+function kontoLogin(sub){
+  let mode = sub==="neu" ? "reg" : "login";
+  const draw = () => {
+    const reg = mode==="reg";
+    app.innerHTML = `<section><div class="wrap"><div class="panel">
+      <h2>${reg?t("k_h_reg"):t("k_h_login")}</h2>
+      <p>${t("k_p")}</p>
+      <div class="tabs" style="margin-top:14px"><a href="#" data-m="login" class="${reg?"":"on"}">${t("k_tab_login")}</a><a href="#" data-m="reg" class="${reg?"on":""}">${t("k_tab_reg")}</a></div>
+      <form id="f">
+        ${reg?`<label>${t("k_name")}</label><input name="name" required maxlength="80" autocomplete="name"><div class="hint">${t("k_name_hint")}</div>`:""}
+        <label>${t("k_email")}</label><input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required>
+        <label>${t("k_pw")}</label><input name="pw" type="password" autocomplete="${reg?"new-password":"current-password"}" ${reg?'minlength="8"':""} required>
+        ${reg?`<div class="hint">${t("k_pw_hint")}</div>`:""}
+        <button class="btn full" style="margin-top:20px">${reg?t("k_btn_reg"):t("k_btn_login")}</button>
+        <div id="m"></div>
+      </form>
+      ${reg?"":`<p class="hint" style="margin-top:16px">${t("k_vergessen")}${KONTAKT_EMAIL?` <a href="mailto:${esc(KONTAKT_EMAIL)}">${esc(KONTAKT_EMAIL)}</a>`:""}</p>`}
+    </div></div></section>`;
+    app.querySelectorAll("[data-m]").forEach(a=>a.onclick=e=>{e.preventDefault();mode=a.dataset.m;draw()});
+    $("#f").onsubmit = async e => {
+      e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button"); busy(btn,true);
+      try{
+        const r = reg ? await rpc("gs_k_registrieren",{p_email:f.get("email"),p_passwort:f.get("pw"),p_name:f.get("name"),p_sprache:LANG})
+                      : await rpc("gs_k_anmelden",{p_email:f.get("email"),p_passwort:f.get("pw")});
+        store.set("gs_ktoken",r.token);
+        if(reg && location.hash!=="#/konto/neu") location.hash = "#/konto/neu"; else route();
+      }catch(err){ busy(btn,false); $("#m").innerHTML=`<p class="msg err">${esc(errText(err))}</p>` }
+    };
+  };
+  draw();
+}
+
+function sammlungForm(a){
+  const neu = !a; a = a || {art:"moschee",oeffentlich:true};
   app.innerHTML = `<section><div class="wrap"><div class="panel">
-    <a class="back" href="#/">Zurück zur Startseite</a>
-    <div class="kicker">Eigene Aktion</div>
-    <h2>Aktion anlegen</h2>
-    <p>Beschreibe, wofür du sammelst. Wir prüfen die Aktion und schalten sie frei. Danach kannst du den Link mit Freunden, Familie oder Eltern teilen.</p>
+    <a class="back" href="#/konto">${t("o_zurueck")}</a>
+    <h2>${neu?t("f_h_neu"):t("f_h_edit")}</h2>
     <form id="f">
-      <label>Worum geht es?</label>
-      <div class="choice">${Object.entries(ART).map(([k,v],i)=>`<label><input type="radio" name="art" value="${k}" ${i===0?"checked":""}><div><b>${v}</b></div></label>`).join("")}</div>
-      <label for="t">Titel der Aktion</label>
-      <input id="t" name="titel" required minlength="4" maxlength="80" placeholder="z. B. Klassenfahrt der 7b nach Berlin">
-      <label for="b">Beschreibung</label>
-      <textarea id="b" name="beschreibung" required minlength="20" maxlength="2000" placeholder="Wofür wird das Geld gebraucht? Wer steht dahinter?"></textarea>
-      <label for="z">Ziel in Euro (freiwillig)</label>
-      <input id="z" name="zielbetrag" inputmode="decimal" placeholder="z. B. 500">
-      <label for="n">Dein Name</label>
-      <input id="n" name="ersteller" required maxlength="80" autocomplete="name" placeholder="wird auf der Aktionsseite angezeigt">
-      <label for="e">Deine E-Mail-Adresse</label>
-      <input id="e" name="email" type="email" inputmode="email" autocomplete="email" required>
-      <div class="hint">Wird nicht angezeigt. Wir melden uns darüber zur Freigabe und zur Auszahlung.</div>
-      <label class="check" style="margin-top:18px"><input type="checkbox" name="oeffentlich"><span>Aktion auch auf der Startseite von Gutschluss zeigen. Sonst ist sie nur über deinen Link erreichbar.</span></label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" required><span>Die Angaben sind wahr. Ich verwende das Geld für den beschriebenen Zweck. Mir ist bewusst, dass Gutschluss Aktionen ablehnen oder beenden kann und dass Auszahlungen an Privatpersonen keine steuerlich absetzbaren Spenden sind.</span></label>
-      <button class="btn full" style="margin-top:20px">Aktion zur Prüfung einreichen</button>
+      ${neu?`<label>${t("f_art")}</label>
+      <div class="choice">${Object.entries(t("art")).map(([k,v])=>`<label><input type="radio" name="art" value="${k}" ${a.art===k?"checked":""}><div><b>${v}</b></div></label>`).join("")}</div>`:""}
+      <label>${t("f_titel")}</label><input name="titel" required minlength="4" maxlength="80" value="${esc(a.titel)}" placeholder="${esc(t("f_titel_ph"))}">
+      <label>${t("f_empf")}</label><input name="empfaenger" maxlength="120" value="${esc(a.empfaenger)}" placeholder="${esc(t("f_empf_ph"))}">
+      <div class="hint">${t("f_empf_hint")}</div>
+      <label>${t("f_ort")}</label><input name="ort" maxlength="80" value="${esc(a.ort)}" placeholder="${esc(t("f_ort_ph"))}">
+      <label>${t("f_beschr")}</label><textarea name="beschreibung" required minlength="20" maxlength="3000" placeholder="${esc(t("f_beschr_ph"))}">${esc(a.beschreibung)}</textarea>
+      <label>${t("f_ziel")}</label><input name="zielbetrag" inputmode="decimal" value="${a.zielbetrag??""}" placeholder="${esc(t("f_ziel_ph"))}">
+      ${neu?`<label class="check" style="margin-top:18px"><input type="checkbox" name="gemeinnuetzig_angabe"><span>${t("f_gemein")}</span></label>`:""}
+      <label class="check" style="margin-top:12px"><input type="checkbox" name="oeffentlich" ${a.oeffentlich?"checked":""}><span>${t("f_oeff")}</span></label>
+      ${neu?`<label class="check" style="margin-top:12px"><input type="checkbox" required><span>${t("f_ok")}</span></label>`:""}
+      <button class="btn full" style="margin-top:20px">${neu?t("f_btn_neu"):t("f_btn_edit")}</button>
       <div id="m"></div>
     </form>
   </div></div></section>`;
   $("#f").onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(e.target), btn = e.target.querySelector("button");
-    const d = Object.fromEntries(f); d.oeffentlich = f.get("oeffentlich")==="on";
+    const f = new FormData(e.target), btn = e.target.querySelector("button.btn");
+    const d = Object.fromEntries(f);
+    d.oeffentlich = f.get("oeffentlich")==="on"; d.gemeinnuetzig_angabe = f.get("gemeinnuetzig_angabe")==="on";
+    if(!neu) d.slug = a.slug;
     busy(btn,true);
-    try{
-      const r = await rpc("gs_aktion_anlegen",{p:d});
-      const mine = store.get("gs_aktionen",{}); mine[r.slug] = r.key; store.set("gs_aktionen",mine);
-      location.hash = `#/verwalten/${r.slug}/${r.key}/neu`;
-    }catch(err){ busy(btn,false); $("#m").innerHTML = `<p class="msg err">${esc(errText(err))}</p>` }
+    try{ await rpc("gs_k_sammlung_speichern",{p_token:ktoken(),p:d}); location.hash = "#/konto" }
+    catch(err){ busy(btn,false); $("#m").innerHTML = `<p class="msg err">${esc(errText(err))}</p>` }
   };
 }
 
-async function aktionPage(slug){
-  const [a, st] = await Promise.all([rpc("gs_aktion",{p_slug:slug}), START ? Promise.resolve(START) : rpc("gs_start")]);
-  START = st;
-  const P = st.produkte, aktiv = a.status==="aktiv";
-  document.title = a.titel+" - Gutschluss";
-  app.innerHTML = `<section><div class="wrap"><div class="panel wide">
-    <div class="kicker">${esc(ART[a.art]||"Aktion")}, von ${esc(a.ersteller)}</div>
-    <h2>${esc(a.titel)}</h2>
-    <p style="white-space:pre-line">${esc(a.beschreibung)}</p>
-    ${fortschritt(a)}
-    ${aktiv?"":`<p class="msg err">Diese Aktion ist beendet und nimmt keine Unterstützung mehr an.</p>`}
-  </div></div></section>
-  ${aktiv?`<section style="padding-top:0"><div class="wrap">
-    <h2>So kannst du unterstützen</h2>
-    <p>Schließe einen Vertrag ab, den du ohnehin brauchst. Ein Teil unserer Provision geht an diese Aktion. Für dich ändert sich am Preis nichts.</p>
-    ${P.length?`<div class="grid">${P.map(p=>`
-      <div class="card">
-        <div class="cat">${esc(p.kategorie||"Angebot")}${p.anbieter?`, ${esc(p.anbieter)}`:""}</div>
-        <h3>${esc(p.name)}</h3>
-        ${p.beschreibung?`<p>${esc(p.beschreibung)}</p>`:""}
-        <div class="give"><div><small>Für die Aktion</small><b>${eur(fuerAktion(p))}</b></div>
-        <a class="btn s" href="#/angebot/${p.id}/${esc(a.slug)}">Auswählen</a></div>
-      </div>`).join("")}</div>`:`<div class="empty" style="margin-top:16px">Zurzeit gibt es keine Angebote.</div>`}
-    <p class="hint" style="margin-top:16px">Gutschluss prüft Aktionen vor der Freischaltung, übernimmt aber keine Gewähr für die Verwendung des Geldes durch den Ersteller.</p>
-  </div></section>`:""}`;
-}
-
-async function verwaltenPage(slug, key, neu){
-  const a = await rpc("gs_aktion_verwalten",{p_slug:slug,p_key:key});
-  const mine = store.get("gs_aktionen",{}); mine[slug] = key; store.set("gs_aktionen",mine);
-  const link = baseUrl()+"#/a/"+a.slug, vlink = baseUrl()+`#/verwalten/${a.slug}/${key}`;
-  const shareText = `Unterstütze unsere Aktion „${a.titel}“: Wenn du einen Vertrag über diesen Link abschließt, fließt ein Teil der Provision an uns. Für dich wird nichts teurer. ${link}`;
-  const STXT = {pruefung:"wird geprüft",aktiv:"freigeschaltet",beendet:"beendet",abgelehnt:"abgelehnt"};
-  const PILL = {pruefung:"bestaetigt",aktiv:"gespendet",beendet:"aus",abgelehnt:"storniert"};
-  app.innerHTML = `<section><div class="wrap"><div class="panel">
-    <div class="kicker">Verwaltung deiner Aktion</div>
-    <h2>${esc(a.titel)}</h2>
-    <span class="pill ${PILL[a.status]}">${STXT[a.status]}</span>
-    ${neu?`<div class="msg ok" style="margin-top:16px"><b>Deine Aktion ist eingereicht.</b> Speichere diesen Verwaltungslink, zum Beispiel als Lesezeichen. Nur damit kommst du wieder hierher.</div>`:""}
-    <label>Dein Verwaltungslink (geheim halten)</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="vl" readonly value="${esc(vlink)}" style="flex:1;min-width:200px;font-size:13.5px"><button class="btn o s" type="button" data-copy="vl">Kopieren</button></div>
-    ${a.status==="pruefung"?`<p class="note">Sobald wir die Aktion freigeschaltet haben, bekommst du eine E-Mail an ${esc(a.email)}. Danach kannst du den Link unten teilen.</p>`:""}
-    <label>Link zum Teilen</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sl" readonly value="${esc(link)}" style="flex:1;min-width:200px;font-size:13.5px"><button class="btn o s" type="button" data-copy="sl">Kopieren</button></div>
-    ${a.status==="aktiv"?`<div class="actions">
-      <a class="btn s" href="https://wa.me/?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener">Per WhatsApp teilen</a>
-      <a class="btn o s" href="mailto:?subject=${encodeURIComponent("Unterstütze: "+a.titel)}&body=${encodeURIComponent(shareText)}">Per E-Mail teilen</a>
-      <a class="btn o s" href="#/a/${esc(a.slug)}">Aktionsseite ansehen</a></div>`:""}
-
-    <h3 style="margin-top:28px">Stand</h3>
-    ${fortschritt(a)}
-    <div class="row" style="margin-top:10px"><span>Bereits an dich ausgezahlt</span><b>${eur(a.ausgezahlt)}</b></div>
-    <div class="row"><span>Bestätigt, Auszahlung folgt</span><b>${eur(a.bestaetigt)}</b></div>
-    <div class="row"><span>Wartet auf Bestätigung durch den Anbieter</span><b>${eur(a.offen)}</b></div>
-    <p class="note">Zur Auszahlung melden wir uns per E-Mail und fragen deine Bankverbindung ab.</p>
-
-    <h3 style="margin-top:28px">Unterstützer</h3>
-    ${a.beitraege.length?a.beitraege.map(b=>`<div class="row"><span>${esc(b.name||"Anonym")}, ${esc(b.produkt)}, ${datum(b.erstellt)}<br><span class="pill ${b.status}">${STATUS_TXT[b.status]==="gespendet"?"ausgezahlt":STATUS_TXT[b.status]}</span></span><b>${eur(b.betrag)}</b></div>`).join(""):`<p class="hint">Noch keine. Teile deinen Link!</p>`}
-
-    ${["aktiv","pruefung"].includes(a.status)?`
-    <h3 style="margin-top:28px">Aktion bearbeiten</h3>
-    <form id="f">
-      <label>Beschreibung</label><textarea name="beschreibung" required minlength="20" maxlength="2000">${esc(a.beschreibung)}</textarea>
-      <label>Ziel in Euro (freiwillig)</label><input name="zielbetrag" inputmode="decimal" value="${a.zielbetrag??""}">
-      <label class="check" style="margin-top:14px"><input type="checkbox" name="oeffentlich" ${a.oeffentlich?"checked":""}><span>Auf der Startseite zeigen</span></label>
-      <div class="actions"><button class="btn">Speichern</button><button class="btn r" type="button" id="end">Aktion beenden</button></div>
-      <div id="m"></div>
-    </form>`:""}
-  </div></div></section>`;
-  app.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{ const i=$("#"+b.dataset.copy); i.select(); try{navigator.clipboard.writeText(i.value)}catch{} b.textContent="Kopiert" });
-  if($("#f")){
-    $("#f").onsubmit = async e => {
-      e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button"); busy(btn,true);
-      try{ await rpc("gs_aktion_aendern",{p_slug:slug,p_key:key,p:{beschreibung:f.get("beschreibung"),zielbetrag:f.get("zielbetrag"),oeffentlich:f.get("oeffentlich")==="on"}}); busy(btn,false); $("#m").innerHTML=`<p class="msg ok">Gespeichert.</p>` }
-      catch(err){ busy(btn,false); $("#m").innerHTML=`<p class="msg err">${esc(errText(err))}</p>` }
-    };
-    $("#end").onclick = async () => {
-      if(!confirm("Aktion beenden? Danach kann niemand mehr über den Link unterstützen. Bereits bestätigte Beträge werden trotzdem ausgezahlt.")) return;
-      try{ await rpc("gs_aktion_aendern",{p_slug:slug,p_key:key,p:{beenden:true}}); location.hash = `#/verwalten/${slug}/${key}` }catch(err){alert(errText(err))}
-    };
-  }
-}
 
 /* ===================================================== */
 /* ===== Verwaltung ===================================== */
@@ -669,13 +725,13 @@ async function adminPage(tab="zusagen", sub){
   if(!token()) return loginPage();
   try{ A = await rpc("gs_admin_daten",{p_token:token()}) }
   catch(e){ if(/Sitzung/.test(e.message)){ store.del("gs_token"); return loginPage() } throw e }
-  const T = {zusagen:"Zusagen",spenden:"Auszahlungen fällig",aktionen:"Aktionen"+(A.aktionen.some(a=>a.status==="pruefung")?" (neu)":""),angebote:"Angebote",organisationen:"Organisationen",konto:"Konto"};
+  const T = {zusagen:"Zusagen",spenden:"Auszahlungen fällig",sammlungen:"Sammlungen"+(A.sammlungen.some(a=>a.status==="pruefung")?" (neu)":""),angebote:"Angebote",organisationen:"Organisationen",konto:"Konto"};
   app.innerHTML = `<section style="padding-top:24px"><div class="wrap">
     <h2>Verwaltung</h2>
     <div class="tabs">${Object.entries(T).map(([k,v])=>`<a href="#/admin/${k}" class="${k===tab?"on":""}">${v}</a>`).join("")}</div>
     <div id="pane"></div>
   </div></section>`;
-  ({zusagen:adminZusagen,spenden:adminSpenden,aktionen:adminAktionen,angebote:adminAngebote,organisationen:adminOrgs,konto:adminKonto}[tab]||adminZusagen)(sub);
+  ({zusagen:adminZusagen,spenden:adminSpenden,sammlungen:adminSammlungen,angebote:adminAngebote,organisationen:adminOrgs,konto:adminKonto}[tab]||adminZusagen)(sub);
 }
 
 async function loginPage(){
@@ -757,7 +813,7 @@ function adminZusagen(){
           <input type="checkbox" ${sel.has(z.id)?"checked":""}>
           <div class="main">
             <b>${esc(z.code)}</b>, ${esc(z.produkt_name)}
-            <div>${z.aktion_id?"Aktion: ":""}${esc(z.org_name)}, ${esc(z.email)}${z.name?` (${esc(z.name)})`:""}, ${datum(z.erstellt)}</div>
+            <div>${z.sammlung_id?"Sammlung: ":""}${esc(z.org_name)}, ${esc(z.email)}${z.name?` (${esc(z.name)})`:""}, ${datum(z.erstellt)}</div>
             <span class="pill ${z.status}">${STATUS_TXT[z.status]}</span>
           </div>
           <div class="amt">${eur(z.spende_betrag ?? z.spende_geplant)}</div>
@@ -814,31 +870,12 @@ function adminZusagen(){
   };
 }
 function mailto(z){
-  const url = baseUrl()+"#/status/"+z.code, b = eur(z.spende_betrag ?? z.spende_geplant);
-  if(z.aktion_id){
-    const anr = z.name ? `Hallo ${z.name},` : "Hallo,";
-    const t = {gespendet:[`Deine Unterstützung für „${z.org_name}“ ist ausgezahlt (${z.code})`,`${anr}\n\nvielen Dank für deinen Abschluss (${z.produkt_name}) über Gutschluss. Wir haben am ${datum(z.gespendet_am)} ${b} an die Aktion „${z.org_name}“ ausgezahlt.\n\nNachweis:\n${url}\n\nViele Grüße\nGutschluss`],
-      bestaetigt:[`Dein Abschluss ist bestätigt (${z.code})`,`${anr}\n\nder Anbieter hat deinen Abschluss (${z.produkt_name}) bestätigt. ${b} gehen mit der nächsten Auszahlung an die Aktion „${z.org_name}“.\n\nStand:\n${url}\n\nViele Grüße\nGutschluss`],
-      storniert:[`Zu deinem Code ${z.code}`,`${anr}\n\nleider hat uns der Anbieter für deinen Abschluss (${z.produkt_name}) keine Provision gezahlt. Deshalb kann hierfür nichts an die Aktion „${z.org_name}“ ausgezahlt werden.\n\nViele Grüße\nGutschluss`],
-      offen:[`Dein Code ${z.code}`,`${anr}\n\ndein Code lautet ${z.code}. Sobald der Anbieter deinen Abschluss bestätigt, gehen ${b} an die Aktion „${z.org_name}“.\n\nStand:\n${url}\n\nViele Grüße\nGutschluss`]}[z.status];
-    return `mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(t[0])}&body=${encodeURIComponent(t[1])}`;
-  }
-  const anrede = z.name ? `Hallo ${z.name},` : "Hallo,";
-  let betreff, text;
-  if(z.status==="gespendet"){
-    betreff = `Deine Spende an ${z.org_name} ist überwiesen (${z.code})`;
-    text = `${anrede}\n\nvielen Dank, dass du deinen Vertrag (${z.produkt_name}) über Gutschluss abgeschlossen hast.\n\nWir haben am ${datum(z.gespendet_am)} ${b} an ${z.org_name} überwiesen.\n\nDeinen Spendennachweis kannst du hier ansehen und ausdrucken:\n${url}\n\nViele Grüße\nGutschluss`;
-  } else if(z.status==="bestaetigt"){
-    betreff = `Dein Abschluss ist bestätigt (${z.code})`;
-    text = `${anrede}\n\nder Anbieter hat deinen Abschluss (${z.produkt_name}) bestätigt. Wir überweisen ${b} mit der nächsten Sammelüberweisung an ${z.org_name}.\n\nDen Stand siehst du jederzeit hier:\n${url}\n\nViele Grüße\nGutschluss`;
-  } else if(z.status==="storniert"){
-    betreff = `Zu deinem Spendencode ${z.code}`;
-    text = `${anrede}\n\nleider hat uns der Anbieter für deinen Abschluss (${z.produkt_name}) keine Provision gezahlt, zum Beispiel weil der Vertrag nicht zustande kam oder widerrufen wurde. Deshalb können wir hierfür leider nicht spenden.\n\nViele Grüße\nGutschluss`;
-  } else {
-    betreff = `Dein Spendencode ${z.code}`;
-    text = `${anrede}\n\ndein Spendencode lautet ${z.code}. Sobald der Anbieter deinen Abschluss bestätigt, spenden wir ${b} an ${z.org_name}.\n\nDen Stand siehst du hier:\n${url}\n\nViele Grüße\nGutschluss`;
-  }
-  return `mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
+  const M = (TEXTE[z.sprache]||TEXTE.de).mail, url = baseUrl()+"#/status/"+z.code;
+  const fill = s => s.replace(/\{(\w+)\}/g,(m,k)=>({code:z.code,produkt:z.produkt_name,betrag:eur(z.spende_betrag ?? z.spende_geplant),datum:datum(z.gespendet_am),url,
+    empf:(z.sammlung_id?M.empf_s:M.empf_org).replace("{name}",z.org_name)})[k] ?? m);
+  const [betreff, text] = M[z.status];
+  const body = (z.name ? M.anrede.replace("{name}",z.name) : M.anrede0) + "\n\n" + fill(text) + "\n\n" + M.gruss;
+  return `mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(fill(betreff))}&body=${encodeURIComponent(body)}`;
 }
 function csvExport(rows){
   const cols = ["code","erstellt","status","produkt_name","org_name","email","name","spende_geplant","provision_ist","spende_betrag","bestaetigt_am","gespendet_am","beleg","notiz"];
@@ -851,14 +888,14 @@ function csvExport(rows){
 
 /* --- Spenden fällig je Organisation --- */
 function adminSpenden(){
-  const best = A.zusagen.filter(z=>z.status==="bestaetigt" && !z.aktion_id);
-  const bestA = A.zusagen.filter(z=>z.status==="bestaetigt" && z.aktion_id);
+  const best = A.zusagen.filter(z=>z.status==="bestaetigt" && !z.sammlung_id);
+  const bestA = A.zusagen.filter(z=>z.status==="bestaetigt" && z.sammlung_id);
   const byA = {};
-  bestA.forEach(z=>{ (byA[z.aktion_id] ||= {n:0,s:0}); byA[z.aktion_id].n++; byA[z.aktion_id].s += Number(z.spende_betrag ?? z.spende_geplant) });
+  bestA.forEach(z=>{ (byA[z.sammlung_id] ||= {n:0,s:0}); byA[z.sammlung_id].n++; byA[z.sammlung_id].s += Number(z.spende_betrag ?? z.spende_geplant) });
   const by = {};
   best.forEach(z=>{ (by[z.org_name] ||= {n:0,s:0}); by[z.org_name].n++; by[z.org_name].s += Number(z.spende_betrag ?? z.spende_geplant) });
   const ges = {};
-  A.zusagen.filter(z=>z.status==="gespendet" && !z.aktion_id).forEach(z=>{ ges[z.org_name] = (ges[z.org_name]||0) + Number(z.spende_betrag||0) });
+  A.zusagen.filter(z=>z.status==="gespendet" && !z.sammlung_id).forEach(z=>{ ges[z.org_name] = (ges[z.org_name]||0) + Number(z.spende_betrag||0) });
   const orgW = n => (A.organisationen.find(o=>o.name===n)||{}).webseite;
   $("#pane").innerHTML = `<div class="panel wide">
     <h3>Fällige Spenden (bestätigt, noch nicht überwiesen)</h3>
@@ -867,11 +904,11 @@ function adminSpenden(){
       ${Object.entries(by).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<tr><td>${esc(k)}${orgW(k)?` <a href="${esc(orgW(k))}" target="_blank" rel="noopener">Spendenseite</a>`:""}</td><td class="r">${v.n}</td><td class="r"><b>${eur(v.s)}</b></td></tr>`).join("")}
       <tr><td><b>Summe</b></td><td class="r">${best.length}</td><td class="r"><b>${eur(Object.values(by).reduce((a,v)=>a+v.s,0))}</b></td></tr></table>`
       : `<div class="empty" style="margin-top:12px">Zurzeit ist keine Spende fällig.</div>`}
-    <h3 style="margin-top:28px">Fällige Auszahlungen an Aktionen</h3>
-    <p class="hint">Diese Beträge gehen an die Ersteller der Aktionen. Frage die Bankverbindung per E-Mail ab und überweise. Danach die Einträge im Reiter „Zusagen“ auf „gespendet“ setzen.</p>
-    ${Object.keys(byA).length ? `<table style="margin-top:12px"><tr><th>Aktion</th><th class="r">Anzahl</th><th class="r">Betrag</th></tr>
-      ${Object.entries(byA).map(([id,v])=>{ const a = A.aktionen.find(x=>x.id===id)||{titel:"(gelöscht)",email:""}; return `<tr><td>${esc(a.titel)}<br><span class="hint">${esc(a.ersteller||"")}, ${esc(a.email)}</span><br>${a.email?`<a href="${auszahlMail(a,v.s)}">Bankverbindung anfragen</a>`:""}</td><td class="r">${v.n}</td><td class="r"><b>${eur(v.s)}</b></td></tr>`}).join("")}</table>`
-      : `<div class="empty" style="margin-top:12px">Zurzeit ist keine Auszahlung an Aktionen fällig.</div>`}
+    <h3 style="margin-top:28px">Fällige Auszahlungen an Sammlungen</h3>
+    <p class="hint">Diese Beträge gehen an die Empfänger der Sammlungen. Frage die Bankverbindung per E-Mail ab und überweise. Danach die Einträge im Reiter „Zusagen“ auf „gespendet“ setzen.</p>
+    ${Object.keys(byA).length ? `<table style="margin-top:12px"><tr><th>Sammlung</th><th class="r">Anzahl</th><th class="r">Betrag</th></tr>
+      ${Object.entries(byA).map(([id,v])=>{ const a = A.sammlungen.find(x=>x.id===id)||{titel:"(gelöscht)",email:""}; return `<tr><td>${esc(a.titel)}<br><span class="hint">${esc(a.empfaenger||a.konto_name||"")}, ${esc(a.email)}</span><br>${a.email?`<a href="${auszahlMail(a,v.s)}">Bankverbindung anfragen</a>`:""}</td><td class="r">${v.n}</td><td class="r"><b>${eur(v.s)}</b></td></tr>`}).join("")}</table>`
+      : `<div class="empty" style="margin-top:12px">Zurzeit ist keine Auszahlung an Sammlungen fällig.</div>`}
     <h3 style="margin-top:28px">Bisher gespendet</h3>
     ${Object.keys(ges).length ? `<table style="margin-top:8px">${Object.entries(ges).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`).join("")}</table>` : `<p class="hint">Noch nichts.</p>`}
     <p class="hint" style="margin-top:20px">Tipp: Bewahre die Spendenquittungen der Organisationen auf. Sie sind dein steuerlicher Beleg.</p>
@@ -879,40 +916,44 @@ function adminSpenden(){
 }
 
 function auszahlMail(a,summe){
-  const t = `Hallo ${a.ersteller},\n\nfür deine Aktion „${a.titel}“ sind bei Gutschluss ${eur(summe)} zur Auszahlung bereit.\n\nBitte schick uns als Antwort auf diese E-Mail den Namen des Kontoinhabers und die IBAN, auf die wir überweisen sollen.\n\nViele Grüße\nGutschluss`;
-  return `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent("Auszahlung für deine Aktion: "+a.titel)}&body=${encodeURIComponent(t)}`;
+  const t = `Hallo ${a.konto_name},\n\nfür eure Sammlung „${a.titel}“ sind bei Gutschluss ${eur(summe)} zur Auszahlung bereit.\n\nBitte schickt uns als Antwort auf diese E-Mail den Kontoinhaber (${a.empfaenger||"Empfänger"}) und die IBAN, auf die wir überweisen sollen.\n\nViele Grüße\nGutschluss`;
+  return `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent("Auszahlung für eure Sammlung: "+a.titel)}&body=${encodeURIComponent(t)}`;
 }
-function adminAktionen(){
-  const L = A.aktionen;
+function adminSammlungen(){
+  const L = A.sammlungen, ARTDE = TEXTE.de.art;
   const STXT = {pruefung:"wird geprüft",aktiv:"freigeschaltet",beendet:"beendet",abgelehnt:"abgelehnt"};
   const PILL = {pruefung:"bestaetigt",aktiv:"gespendet",beendet:"aus",abgelehnt:"storniert"};
-  const freigabeMail = a => `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent("Deine Aktion ist freigeschaltet: "+a.titel)}&body=${encodeURIComponent(`Hallo ${a.ersteller},\n\ndeine Aktion „${a.titel}“ ist jetzt freigeschaltet. Teile diesen Link:\n${baseUrl()}#/a/${a.slug}\n\nDeinen Verwaltungslink findest du in der Bestätigung nach dem Anlegen.\n\nViele Grüße\nGutschluss`)}`;
-  $("#pane").innerHTML = `<p class="hint" style="margin-bottom:12px">Neue Aktionen erscheinen hier zur Prüfung. Erst nach der Freischaltung können andere über den Link unterstützen.</p>
+  const freigabeMail = a => `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent("Freigeschaltet: "+a.titel)}&body=${encodeURIComponent(`Hallo ${a.konto_name},\n\neure Sammlung „${a.titel}“ ist jetzt freigeschaltet. Teilt diesen Link:\n${baseUrl()}#/s/${a.slug}\n\nViele Grüße\nGutschluss`)}`;
+  $("#pane").innerHTML = `<p class="hint" style="margin-bottom:12px">Neue Sammlungen erscheinen hier zur Prüfung. Erst nach der Freischaltung können andere über den Link unterstützen. „Gemeinnützig bestätigt“ hebt den Höchstbetrag für Versicherungen auf. Setze es nur, wenn dir ein Freistellungsbescheid vorliegt.</p>
     ${L.length ? L.map(a=>`<div class="item" data-id="${a.id}">
       <div class="item-h"><div class="main">
-        <b>${esc(a.titel)}</b> <span class="pill ${PILL[a.status]}">${STXT[a.status]}</span>${a.oeffentlich?` <span class="pill offen">auf Startseite</span>`:""}
-        <div>${esc(ART[a.art]||a.art)}, ${esc(a.ersteller)}, ${esc(a.email)}, ${datum(a.erstellt)}</div>
+        <b>${esc(a.titel)}</b> <span class="pill ${PILL[a.status]}">${STXT[a.status]}</span>${a.gemeinnuetzig?` <span class="pill gespendet">gemeinnützig bestätigt</span>`:a.gemeinnuetzig_angabe?` <span class="pill bestaetigt">gibt gemeinnützig an</span>`:""}
+        <div>${esc(ARTDE[a.art]||a.art)}, ${esc(a.ort||"")}, ${esc(a.konto_name)}, ${esc(a.email)}, ${datum(a.erstellt)}</div>
       </div><div class="amt">${eur(Number(a.ausgezahlt)+Number(a.bestaetigt))}</div></div>
       <div class="item-b">
-        <p style="white-space:pre-line;margin-top:10px;font-size:14.5px">${esc(a.beschreibung)}</p>
+        <p style="margin-top:10px;font-size:14.5px"><b>Empfänger:</b> ${esc(a.empfaenger||"nicht angegeben")}</p>
+        <p style="white-space:pre-line;margin-top:6px;font-size:14.5px">${esc(a.beschreibung)}</p>
         ${a.zielbetrag?`<p class="hint">Ziel: ${eur(a.zielbetrag)}</p>`:""}
-        <p class="hint">Ausgezahlt ${eur(a.ausgezahlt)}, bestätigt ${eur(a.bestaetigt)}, offen ${eur(a.offen)}, ${a.unterstuetzer} Unterstützer</p>
+        <p class="hint">Ausgezahlt ${eur(a.ausgezahlt)}, bestätigt ${eur(a.bestaetigt)}, offen ${eur(a.offen)}, ${a.unterstuetzer} Unterstützer, ${a.oeffentlich?"in der öffentlichen Liste":"nur über Link"}</p>
         <label>Interne Notiz</label><input data-k="notiz" value="${esc(a.admin_notiz)}">
         <div class="actions">
           ${a.status!=="aktiv"?`<button class="btn s" data-s="aktiv">Freischalten</button>`:""}
           ${a.status==="pruefung"?`<button class="btn r s" data-s="abgelehnt">Ablehnen</button>`:""}
           ${a.status==="aktiv"?`<button class="btn o s" data-s="beendet">Beenden</button>`:""}
+          <button class="btn o s" data-g="${a.gemeinnuetzig?"false":"true"}">${a.gemeinnuetzig?"Gemeinnützig aufheben":"Gemeinnützig bestätigen"}</button>
           <a class="btn o s" href="${freigabeMail(a)}">Freigabe-Mail schreiben</a>
-          <a class="btn o s" href="#/a/${esc(a.slug)}" target="_blank" rel="noopener">Aktionsseite</a>
+          <a class="btn o s" href="#/s/${esc(a.slug)}" target="_blank" rel="noopener">Seite ansehen</a>
         </div>
-      </div></div>`).join("") : `<div class="empty">Noch keine Aktionen.</div>`}`;
+      </div></div>`).join("") : `<div class="empty">Noch keine Sammlungen.</div>`}`;
   $("#pane").onclick = async e => {
     const it = e.target.closest(".item"); if(!it) return;
     if(e.target.closest(".main")){ it.classList.toggle("open"); return }
-    const s = e.target.dataset.s; if(!s) return;
-    if(s==="abgelehnt" && !confirm("Aktion ablehnen?")) return;
+    const s = e.target.dataset.s, g = e.target.dataset.g; if(!s && !g) return;
+    if(s==="abgelehnt" && !confirm("Sammlung ablehnen?")) return;
+    const p = {notiz: it.querySelector("[data-k=notiz]").value};
+    if(s) p.status = s; if(g) p.gemeinnuetzig = g==="true";
     busy(e.target,true);
-    try{ await rpc("gs_aktion_status",{p_token:token(),p_id:it.dataset.id,p_status:s,p_notiz:it.querySelector("[data-k=notiz]").value}); route() }
+    try{ await rpc("gs_sammlung_admin",{p_token:token(),p_id:it.dataset.id,p}); route() }
     catch(err){ busy(e.target,false); alert(errText(err)) }
   };
 }
@@ -943,7 +984,7 @@ function adminAngebote(editId){
           <div><label>Sichtbarkeit</label><select name="aktiv"><option value="true" ${p.aktiv!==false?"selected":""}>sichtbar</option><option value="false" ${p.aktiv===false?"selected":""}>ausgeblendet</option></select></div>
         </div>
         <label>Höchstbetrag für private Aktionen (€)</label><input name="aktion_max" inputmode="decimal" value="${p.aktion_max??""}" placeholder="leer = kein Höchstbetrag">
-        <div class="hint">Gilt nur, wenn ein Kunde über eine private Aktion (Klasse, Verein, Person) abschließt. Bei Versicherungen 15 € eintragen: Höhere Weitergaben von Provision können unter das Provisionsabgabeverbot (§ 48b VAG) fallen. Spenden an gemeinnützige Organisationen sind nicht begrenzt.</div>
+        <div class="hint">Gilt für Sammlungen, die nicht als gemeinnützig bestätigt sind. Bei Versicherungen 15 € eintragen: Höhere Weitergaben von Provision können unter das Provisionsabgabeverbot (§ 48b VAG) fallen. Organisationen und als gemeinnützig bestätigte Sammlungen sind nicht begrenzt.</div>
         <div class="preview" id="pv"></div>
         <div class="actions"><button class="btn">Speichern</button>${p.id?`<button type="button" class="btn r" id="del">Löschen</button>`:""}</div>
         <div id="m"></div>
@@ -955,7 +996,7 @@ function adminAngebote(editId){
       let link = f.link.value.trim(), ex = "GS-ABC123";
       link = link.includes("{code}") ? link.replace("{code}",ex) : (f.subid_param.value.trim() && link ? link+(link.includes("?")?"&":"?")+f.subid_param.value.trim()+"="+ex : link);
       const mx = parseFloat((f.aktion_max.value||"").replace(",","."));
-      $("#pv").innerHTML = `Spende je Abschluss: <b>${eur(sp)}</b>${!isNaN(mx)&&mx<sp?`, bei privaten Aktionen ${eur(mx)}`:""}<br>Bleibt vor Steuern: ${eur(rest)}, nach ca. 30 % Steuern etwa <b>${eur(rest-steuer)}</b> für Kosten und Stornorisiko.${an>50?`<br><b>Achtung:</b> Bei mehr als 50 % bleibt nach Steuern wenig für Kosten übrig.`:""}
+      $("#pv").innerHTML = `Spende je Abschluss: <b>${eur(sp)}</b>${!isNaN(mx)&&mx<sp?`, bei nicht gemeinnützigen Sammlungen ${eur(mx)}`:""}<br>Bleibt vor Steuern: ${eur(rest)}, nach ca. 30 % Steuern etwa <b>${eur(rest-steuer)}</b> für Kosten und Stornorisiko.${an>50?`<br><b>Achtung:</b> Bei mehr als 50 % bleibt nach Steuern wenig für Kosten übrig.`:""}
         ${link?`<br><br>So sieht der Link für einen Kunden aus:<br><span style="font-size:12.5px;overflow-wrap:anywhere">${esc(link)}</span>`:""}`;
     };
     f.oninput = pv; pv();
@@ -1028,6 +1069,14 @@ function adminKonto(){
       <div class="actions"><button class="btn">Ändern</button></div>
       <div id="m"></div>
     </form>
+    <h3 style="margin-top:28px">Passwort eines Nutzerkontos zurücksetzen</h3>
+    <p class="hint">Wenn ein Sammler sein Passwort vergessen hat: neues Passwort hier setzen und ihm mitteilen. Er kann es danach selbst ändern.</p>
+    <form id="fr">
+      <label>E-Mail-Adresse des Kontos</label><input name="e" type="email" required>
+      <label>Neues Passwort</label><input name="n" minlength="8" required autocomplete="off">
+      <div class="actions"><button class="btn o">Zurücksetzen</button></div>
+      <div id="mr"></div>
+    </form>
     <h3 style="margin-top:28px">Abmelden</h3>
     <div class="actions"><button class="btn o" id="out">Abmelden</button></div>
   </div>`;
@@ -1036,8 +1085,17 @@ function adminKonto(){
     try{ await rpc("gs_passwort",{p_token:token(),p_alt:f.get("a"),p_neu:f.get("n")}); busy(btn,false); e.target.reset(); $("#m").innerHTML=`<p class="msg ok">Passwort geändert.</p>` }
     catch(err){ busy(btn,false); $("#m").innerHTML=`<p class="msg err">${esc(errText(err))}</p>` }
   };
+  $("#fr").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector("button"); busy(btn,true);
+    try{ await rpc("gs_konto_passwort_admin",{p_token:token(),p_email:f.get("e"),p_neu:f.get("n")}); busy(btn,false); $("#mr").innerHTML=`<p class="msg ok">Passwort gesetzt. Alle Sitzungen des Kontos wurden beendet.</p>` }
+    catch(err){ busy(btn,false); $("#mr").innerHTML=`<p class="msg err">${esc(errText(err))}</p>` }
+  };
   $("#out").onclick = async () => { try{await rpc("gs_abmelden",{p_token:token()})}catch{} store.del("gs_token"); location.hash="#/" };
 }
+
+/* ===== Start ===== */
+chrome();
+addEventListener("hashchange",route); route();
 </script>
 </body>
 </html>
