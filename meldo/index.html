@@ -13,13 +13,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=5">
+<link rel="stylesheet" href="stil.css?v=6">
 <style>
   .kurs-kopf{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
   .kurs-kopf .wachs{flex:1;min-width:0}
   .zurueck{display:inline-block;font-size:.9rem;font-weight:700;text-decoration:none;color:var(--muted);margin-bottom:6px}
   .live-gitter{display:grid;gap:16px;align-items:start}
   .spalte{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .frage-box:empty,#melden:empty{display:none}
   @media (min-width:900px){ .live-gitter{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)} }
 
   /* Melden */
@@ -97,8 +98,8 @@
   .vbalken{display:grid;grid-template-columns:72px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:.88rem}
   .vbalken .bar{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
   .vbalken .bar div{height:100%;border-radius:99px;transition:width .5s}
-  .vbalken .ich div{background:var(--hand)}
-  .vbalken .kl div{background:#b9c1d9}
+  .vbalken.ich .bar div{background:var(--hand)}
+  .vbalken.kl .bar div{background:#b9c1d9}
   .vbalken b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
   .urteil{margin-top:8px;font-weight:700;font-size:.92rem;color:var(--ink)}
   .kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:14px}
@@ -174,14 +175,14 @@
     <div class="live-gitter">
       <div class="spalte">
         <div id="melden"></div>
-        <div id="frage"></div>
+        <div id="frage" class="frage-box"></div>
       </div>
       <div class="spalte">
         <div class="chat versteckt" id="chat">
           <div class="chat-kopf"><h2 id="chat-titel">💬 Chat mit deiner Lehrkraft</h2><span class="chip grau">🔒 privat</span></div>
           <div class="blasen" id="blasen"></div>
           <form class="eingabe" id="senden">
-            <textarea id="nachricht" rows="1" maxlength="1000" placeholder="Deine Antwort oder Meldung …"></textarea>
+            <textarea id="nachricht" rows="1" maxlength="1000" placeholder="Schreib hier …"></textarea>
             <button type="submit" class="gelb" aria-label="Senden">Senden</button>
           </form>
         </div>
@@ -191,7 +192,7 @@
   </section>
 </main>
 
-<script src="gemeinsam.js?v=5"></script>
+<script src="gemeinsam.js?v=6"></script>
 <script>
 let token = localStorage.getItem('dm_s_token') || '';
 const params = new URLSearchParams(location.search);
@@ -482,7 +483,7 @@ function lobText(p, g) { return p === 2 ? '⭐⭐ Superstern' : p === 1 ? '⭐ S
 function renderChat(d) {
   $('#chat').classList.toggle('versteckt', !d.stunde);
   if (!d.stunde) return;
-  $('#chat-titel').textContent = '💬 Chat mit ' + d.lehrkraft;
+  $('#chat-titel').textContent = '💬 Chat · ' + d.lehrkraft;
   const liste = d.nachrichten || [];
   for (let i = wartend.length - 1; i >= 0; i--) if (wartend[i].id && liste.some(n => n.id === wartend[i].id)) wartend.splice(i, 1);
   const sig = JSON.stringify(liste.map(n => [n.id, n.plus || 0, n.g ? 1 : 0])) + '|' + wartend.map(w => w.t).join('|');

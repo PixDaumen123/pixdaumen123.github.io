@@ -536,7 +536,9 @@ function msgHtml(b, opt = {}) {
   </div>`;
 }
 function anAlleHtml(n, anzahl) {
-  return `<div class="an-alle-zeile"><div class="aa-kopf">📣 Du an alle · ${uhrzeit(n.e)}${anzahl != null ? ` · <button class="linkbtn klein" data-akt="filter" data-v="bc:${n.id}">${anzahl} ${anzahl === 1 ? 'Antwort' : 'Antworten'}</button>` : ''}</div>${esc(n.t)}</div>`;
+  const txt = anzahl == null ? '' : `${anzahl} ${anzahl === 1 ? 'Antwort' : 'Antworten'}`;
+  const zahlTeil = anzahl == null ? '' : S.protokoll ? ` · ${txt}` : ` · <button class="linkbtn klein" data-akt="filter" data-v="bc:${n.id}">${txt}</button>`;
+  return `<div class="an-alle-zeile"><div class="aa-kopf">📣 Du an alle · ${uhrzeit(n.e)}${zahlTeil}</div>${esc(n.t)}</div>`;
 }
 // Antworten auf eine Nachricht an alle = Text-Beiträge zwischen dieser und der nächsten Nachricht an alle
 function antwortenAufAlle(alle) {
