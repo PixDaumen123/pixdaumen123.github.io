@@ -40,7 +40,7 @@ header p{margin:10px 0 0;color:var(--muted);font-weight:600;max-width:62ch}
 </style>
 <header>
   <h1>Aufgaben von Herrn Yilmaz</h1>
-  <p>Wähle zuerst dein Fach, dann deine Klassenstufe, und klicke auf ein Thema. Jedes Thema hat eine Erklärung, eine Simulation zum Ausprobieren und Übungsaufgaben.</p>
+  <p>Wähle zuerst dein Fach, dann die Klassenstufe (Mathematik) oder das Themengebiet (Physik), und klicke auf ein Thema. Jedes Thema hat eine Erklärung, eine Simulation zum Ausprobieren und Übungsaufgaben.</p>
 </header>
 
 <style>
@@ -55,7 +55,8 @@ header p{margin:10px 0 0;color:var(--muted);font-weight:600;max-width:62ch}
 .tabs button{min-height:52px;min-width:64px;padding:0 16px;border:3px solid var(--grid);border-bottom:0;border-radius:16px 16px 0 0;background:var(--bg);font-family:Fredoka,sans-serif;font-size:19px;font-weight:500;color:var(--muted)}
 .tabs button .n{display:inline-block;min-width:1.6em;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--grid);font-size:14px;color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--paper);border-color:var(--acc);color:var(--acc)}
-.tabs button[aria-selected=true] .n{background:var(--acc);color:var(--paper)}
+.tabs button{white-space:nowrap}.tabs button[aria-selected=true] .n{background:var(--acc);color:var(--paper)}
+body[data-fach=ph] .tabs{flex-wrap:wrap!important}body[data-fach=ph] .tabs button .n{display:inline-block!important}body[data-fach=ph] .tabs button{flex:0 1 auto!important;font-size:17px!important;padding:0 12px!important}
 @media(max-width:600px){.tabs{gap:5px;flex-wrap:nowrap}.tabs button{flex:1 1 0;min-width:0;padding:0 4px;font-size:21px}.tabs .w,.tabs .n{display:none}}
 .sheet{background:var(--paper);border:3px solid var(--acc);border-radius:0 22px 22px 22px;box-shadow:0 14px 40px -18px rgba(20,33,61,.35);padding:clamp(18px,3vw,34px);min-height:260px}
 .sheet h2{font-size:clamp(24px,4vw,32px);margin-bottom:12px}
@@ -78,7 +79,7 @@ header p{margin:10px 0 0;color:var(--muted);font-weight:600;max-width:62ch}
 </style>
 <nav class="fach" role="tablist" aria-label="Fach" id="fach">
   <button role="tab" data-s="ma">Mathematik<small>Klasse 5 bis 10</small></button>
-  <button role="tab" data-s="ph">Physik<small>Realschule bis Klasse 10</small></button>
+  <button role="tab" data-s="ph">Physik<small>Mechanik, Elektrizität, Optik ...</small></button>
 </nav>
 <nav class="tabs" role="tablist" aria-label="Klassenstufe" id="tabs"></nav>
 <section class="sheet" id="sheet" role="tabpanel"></section>
@@ -91,9 +92,9 @@ const FAECHER={
   ma:{name:'Mathematik',slug:'mathe',klassen:[5,6,7,8,9,10],start:6,
     feld:{zahl:'Zahl',messen:'Messen',raum:'Raum und Form',funk:'Funktionaler Zusammenhang',daten:'Daten und Zufall'},
     note:'Die Themen folgen dem hessischen Lehrplan und Kerncurriculum Mathematik (Gymnasium, Sekundarstufe I). Die genaue Reihenfolge im Unterricht kann an deiner Schule abweichen.'},
-  ph:{name:'Physik',slug:'physik',klassen:[6,7,8,9,10],start:7,label:{6:'5/6'},
+  ph:{name:'Physik',slug:'physik',gruppen:true,klassen:['mech1','mech2','mech3','el1','el2','optik','akustik','waerme','kern'],start:'mech1',label:{mech1:'Mechanik 1',mech2:'Mechanik 2',mech3:'Mechanik 3',el1:'Elektrizität 1',el2:'Elektrizität 2',optik:'Optik',akustik:'Akustik',waerme:'Wärmelehre',kern:'Radioaktivität'},sub:{mech1:'Bewegungen und die newtonschen Gesetze',mech2:'Kräfte und Kraftwandler',mech3:'Dichte, Druck und Energie',el1:'Stromkreis, Widerstand und Magnetismus',el2:'Elektromagnetismus, Induktion und Energieübertragung',optik:'Licht, Schatten, Spiegel und Linsen',akustik:'Schall und Schwingungen',waerme:'Temperatur und Teilchenmodell',kern:'Atomkerne, Strahlung und Halbwertszeit'},
     feld:{mech:'Bewegung und Kräfte',opt:'Licht und Schall',el:'Elektrizität und Magnetismus',waerme:'Wärme und Druck',en:'Energie',kern:'Radioaktivität'},
-    note:'Die Physik-Themen folgen dem Kerncurriculum Physik für die Realschule in Hessen (Sekundarstufe I) mit seinen Inhaltsfeldern, zum Beispiel „Fortbewegung und Mobilität“, „Elektrizität im Alltag“ oder „Erweiterung der Sinne“. Das Kerncurriculum legt nur zwei Stufen fest (etwa zur Hälfte der Physikstunden und am Ende von Klasse 10). Die Zuordnung zu den Klassen ist deshalb ein Vorschlag und kann an deiner Schule abweichen.'}
+    note:'Die Physik-Themen folgen dem Kerncurriculum Physik für die Realschule in Hessen (Sekundarstufe I) mit seinen Inhaltsfeldern, zum Beispiel „Fortbewegung und Mobilität“, „Elektrizität im Alltag“ oder „Erweiterung der Sinne“. Das Kerncurriculum legt nur zwei Stufen fest (etwa zur Hälfte der Physikstunden und am Ende von Klasse 10). Deshalb sind die Themen hier nach Gebieten sortiert. Die Klassenangabe auf jeder Karte ist ein Vorschlag.'}
 };
 const AUFGABEN=[
   {s:'ma',k:5,f:'zahl',t:'Große Zahlen und Stellenwerte',x:'Stellenwerttafel mit Plättchen, Bündeln und Runden am Zahlenstrahl.',h:'klasse5/stellenwerte.html'},
@@ -139,28 +140,28 @@ const AUFGABEN=[
   {s:'ma',k:10,f:'raum',t:'Trigonometrie',x:'Sinus, Kosinus, Tangens im Dreieck und am Einheitskreis mit Sinuskurve.',h:'klasse10/trigonometrie.html'},
   {s:'ma',k:10,f:'daten',t:'Baumdiagramme und Pfadregeln',x:'Zweimal aus der Urne ziehen, mit und ohne Zurücklegen.',h:'klasse10/baumdiagramme.html'},
 
-  {s:'ph',k:6,f:'opt',t:'Licht und Schatten',x:'Lampen verschieben: Kernschatten, Halbschatten und die Mondphasen.',h:'physik/licht-schatten.html'},
-  {s:'ph',k:6,f:'el',t:'Der elektrische Stromkreis',x:'Schalter umlegen, Leiter und Nichtleiter testen, Reihen- und Parallelschaltung.',h:'physik/stromkreis.html'},
-  {s:'ph',k:6,f:'el',t:'Magnete und Magnetfeld',x:'Kompassnadeln zeigen das Feld. Gleiche Pole stoßen sich ab, ungleiche ziehen sich an.',h:'physik/magnetismus.html'},
-  {s:'ph',k:6,f:'waerme',t:'Temperatur und Teilchenmodell',x:'Teilchen erwärmen: fest, flüssig, gasförmig. Dazu die Anomalie des Wassers.',h:'physik/teilchenmodell.html'},
+  {s:'ph',k:'optik',kl:6,f:'opt',t:'Licht und Schatten',x:'Lampen verschieben: Kernschatten, Halbschatten und die Mondphasen.',h:'physik/licht-schatten.html'},
+  {s:'ph',k:'el1',kl:6,f:'el',t:'Der elektrische Stromkreis',x:'Schalter umlegen, Leiter und Nichtleiter testen, Reihen- und Parallelschaltung.',h:'physik/stromkreis.html'},
+  {s:'ph',k:'el1',kl:6,f:'el',t:'Magnete und Magnetfeld',x:'Kompassnadeln zeigen das Feld. Gleiche Pole stoßen sich ab, ungleiche ziehen sich an.',h:'physik/magnetismus.html'},
+  {s:'ph',k:'waerme',kl:6,f:'waerme',t:'Temperatur und Teilchenmodell',x:'Teilchen erwärmen: fest, flüssig, gasförmig. Dazu die Anomalie des Wassers.',h:'physik/teilchenmodell.html'},
 
-  {s:'ph',k:7,f:'mech',t:'Mechanik 1: Bewegung und Geschwindigkeit',x:'Zwei Fahrzeuge im Rennen, Weg-Zeit-Diagramm und v = s : t.',h:'physik/mechanik1-bewegung.html'},
-  {s:'ph',k:7,f:'opt',t:'Schall: Tonhöhe und Lautstärke',x:'Schwingungen sehen und hören: Frequenz, Amplitude und Echo.',h:'physik/schall.html'},
-  {s:'ph',k:7,f:'opt',t:'Reflexion und Brechung',x:'Lichtstrahl am Spiegel und beim Übergang von Luft in Wasser oder Glas.',h:'physik/reflexion-brechung.html'},
+  {s:'ph',k:'mech1',kl:7,f:'mech',t:'Mechanik 1: Bewegung und Geschwindigkeit',x:'Zwei Fahrzeuge im Rennen, Weg-Zeit-Diagramm und v = s : t.',h:'physik/mechanik1-bewegung.html'},
+  {s:'ph',k:'akustik',kl:7,f:'opt',t:'Schall: Tonhöhe und Lautstärke',x:'Schwingungen sehen und hören: Frequenz, Amplitude und Echo.',h:'physik/schall.html'},
+  {s:'ph',k:'optik',kl:7,f:'opt',t:'Reflexion und Brechung',x:'Lichtstrahl am Spiegel und beim Übergang von Luft in Wasser oder Glas.',h:'physik/reflexion-brechung.html'},
 
-  {s:'ph',k:8,f:'mech',t:'Mechanik 2: Kräfte und ihre Wirkungen',x:'Kraftpfeile, Gewichtskraft auf anderen Himmelskörpern und der Federkraftmesser.',h:'physik/mechanik2-kraefte.html'},
-  {s:'ph',k:8,f:'mech',t:'Dichte und Auftrieb',x:'Körper ins Wasser tauchen: schwimmen, schweben oder sinken?',h:'physik/dichte-auftrieb.html'},
-  {s:'ph',k:8,f:'waerme',t:'Druck in Flüssigkeiten und Gasen',x:'Tauchen und Druck messen, die hydraulische Presse und der Luftdruck.',h:'physik/druck.html'},
-  {s:'ph',k:8,f:'el',t:'Widerstand und ohmsches Gesetz',x:'Spannung und Widerstand ändern, Stromstärke messen und das I-U-Diagramm zeichnen.',h:'physik/ohmsches-gesetz.html'},
+  {s:'ph',k:'mech2',kl:8,f:'mech',t:'Mechanik 2: Kräfte und ihre Wirkungen',x:'Kraftpfeile, Gewichtskraft auf anderen Himmelskörpern und der Federkraftmesser.',h:'physik/mechanik2-kraefte.html'},
+  {s:'ph',k:'mech3',kl:8,f:'mech',t:'Dichte und Auftrieb',x:'Körper ins Wasser tauchen: schwimmen, schweben oder sinken?',h:'physik/dichte-auftrieb.html'},
+  {s:'ph',k:'mech3',kl:8,f:'waerme',t:'Druck in Flüssigkeiten und Gasen',x:'Tauchen und Druck messen, die hydraulische Presse und der Luftdruck.',h:'physik/druck.html'},
+  {s:'ph',k:'el1',kl:8,f:'el',t:'Widerstand und ohmsches Gesetz',x:'Spannung und Widerstand ändern, Stromstärke messen und das I-U-Diagramm zeichnen.',h:'physik/ohmsches-gesetz.html'},
 
-  {s:'ph',k:9,f:'mech',t:'Die newtonschen Gesetze',x:'Trägheit, F = m · a und actio gleich reactio in drei Simulationen.',h:'physik/newton.html'},
-  {s:'ph',k:9,f:'mech',t:'Hebel und Flaschenzug',x:'Gewichte am Hebel verschieben und mit Rollen Kraft sparen.',h:'physik/hebel-flaschenzug.html'},
-  {s:'ph',k:9,f:'en',t:'Energie: Umwandlung und Erhaltung',x:'Skater in der Halfpipe: Lageenergie wird Bewegungsenergie. Dazu Arbeit und Leistung.',h:'physik/energie.html'},
-  {s:'ph',k:9,f:'opt',t:'Linsen und optische Abbildung',x:'Kerze verschieben und das Bild hinter der Sammellinse finden.',h:'physik/linsen.html'},
+  {s:'ph',k:'mech1',kl:9,f:'mech',t:'Die newtonschen Gesetze',x:'Trägheit, F = m · a und actio gleich reactio in drei Simulationen.',h:'physik/newton.html'},
+  {s:'ph',k:'mech2',kl:9,f:'mech',t:'Hebel und Flaschenzug',x:'Gewichte am Hebel verschieben und mit Rollen Kraft sparen.',h:'physik/hebel-flaschenzug.html'},
+  {s:'ph',k:'mech3',kl:9,f:'en',t:'Energie: Umwandlung und Erhaltung',x:'Skater in der Halfpipe: Lageenergie wird Bewegungsenergie. Dazu Arbeit und Leistung.',h:'physik/energie.html'},
+  {s:'ph',k:'optik',kl:9,f:'opt',t:'Linsen und optische Abbildung',x:'Kerze verschieben und das Bild hinter der Sammellinse finden.',h:'physik/linsen.html'},
 
-  {s:'ph',k:10,f:'el',t:'Elektromagnetismus und Induktion',x:'Strom erzeugt ein Magnetfeld, ein bewegter Magnet erzeugt Spannung: der Generator.',h:'physik/induktion.html'},
-  {s:'ph',k:10,f:'en',t:'Transformator und Energieübertragung',x:'Windungszahlen einstellen und sehen, warum Strom mit Hochspannung übertragen wird.',h:'physik/transformator.html'},
-  {s:'ph',k:10,f:'kern',t:'Radioaktivität und Halbwertszeit',x:'Atomkerne zerfallen zufällig. Halbwertszeit und Abschirmung von Alpha-, Beta- und Gammastrahlung.',h:'physik/radioaktivitaet.html'}
+  {s:'ph',k:'el2',kl:10,f:'el',t:'Elektromagnetismus und Induktion',x:'Strom erzeugt ein Magnetfeld, ein bewegter Magnet erzeugt Spannung: der Generator.',h:'physik/induktion.html'},
+  {s:'ph',k:'el2',kl:10,f:'en',t:'Transformator und Energieübertragung',x:'Windungszahlen einstellen und sehen, warum Strom mit Hochspannung übertragen wird.',h:'physik/transformator.html'},
+  {s:'ph',k:'kern',kl:10,f:'kern',t:'Radioaktivität und Halbwertszeit',x:'Atomkerne zerfallen zufällig. Halbwertszeit und Abschirmung von Alpha-, Beta- und Gammastrahlung.',h:'physik/radioaktivitaet.html'}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,15 +169,15 @@ const lab=(F,k)=>(F.label&&F.label[k])||String(k);
 let fach='ma',feld='';
 function show(s,k){
   if(!FAECHER[s])s='ma';fach=s;const F=FAECHER[s];
-  if(!F.klassen.includes(k))k=F.start;
+  if(!F.klassen.includes(k))k=F.start;const T=kk=>F.gruppen?lab(F,kk):'Klasse '+lab(F,kk);
   document.body.dataset.fach=s;
   document.querySelectorAll('#fach button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));
   const count=kk=>AUFGABEN.filter(a=>a.s===s&&a.k===kk).length;
-  $('tabs').innerHTML=F.klassen.map(kk=>`<button role="tab" data-k="${kk}" aria-selected="${kk===k}" aria-label="${F.name}, Klasse ${lab(F,kk)}"><span class="w">Klasse </span>${lab(F,kk)}<span class="n">${count(kk)}</span></button>`).join('');
+  $('tabs').innerHTML=F.klassen.map(kk=>`<button role="tab" data-k="${kk}" aria-selected="${kk===k}" aria-label="${F.name}, ${T(kk)}">${F.gruppen?lab(F,kk):'<span class="w">Klasse </span>'+lab(F,kk)}<span class="n">${count(kk)}</span></button>`).join('');
   const all=AUFGABEN.filter(a=>a.s===s&&a.k===k),felder=[...new Set(all.map(a=>a.f))],list=all.filter(a=>!feld||a.f===feld);
-  $('sheet').setAttribute('aria-label',`${F.name}, Klasse ${lab(F,k)}`);
-  $('sheet').innerHTML=`<h2>${F.name} · Klasse ${lab(F,k)}</h2>`+(felder.length>1?`<div class="filt" id="filt"><button data-f="" aria-pressed="${!feld}">Alle Themen</button>${felder.map(f=>`<button data-f="${f}" aria-pressed="${feld===f}" class="f-${f}">${F.feld[f]}</button>`).join('')}</div>`:'')+
-    (list.length?`<div class="cards">${list.map(a=>`<a class="card" href="${esc(a.h)}"><span class="feld f-${a.f}">${esc(F.feld[a.f])}</span><h3>${esc(a.t)}</h3><p>${esc(a.x)}</p>${a.neu?'<span class="neu">Neu</span>':''}<span class="go">Jetzt lernen →</span></a>`).join('')}</div>`
+  $('sheet').setAttribute('aria-label',`${F.name}, ${T(k)}`);
+  $('sheet').innerHTML=`<h2>${F.name} · ${T(k)}${F.sub?`<small>${F.sub[k]}</small>`:''}</h2>`+(felder.length>1&&!F.gruppen?`<div class="filt" id="filt"><button data-f="" aria-pressed="${!feld}">Alle Themen</button>${felder.map(f=>`<button data-f="${f}" aria-pressed="${feld===f}" class="f-${f}">${F.feld[f]}</button>`).join('')}</div>`:'')+
+    (list.length?`<div class="cards">${list.map(a=>`<a class="card" href="${esc(a.h)}"><span class="feld f-${a.f}">${a.kl?'Klasse '+(a.kl===6?'5/6':a.kl):esc(F.feld[a.f])}</span><h3>${esc(a.t)}</h3><p>${esc(a.x)}</p>${a.neu?'<span class="neu">Neu</span>':''}<span class="go">Jetzt lernen →</span></a>`).join('')}</div>`
       :`<div class="empty">Hier gibt es noch keine Themen.</div>`);
   $('note').textContent=F.note;
   const fl=$('filt');if(fl)fl.onclick=e=>{const b=e.target.closest('button');if(!b)return;feld=b.dataset.f;show(s,k)};
@@ -184,14 +185,15 @@ function show(s,k){
 }
 /* #mathe-klasse-8, #physik-klasse-9; alte Links #klasse-8 gehören zu Mathematik */
 function fromHash(){
-  const m=location.hash.match(/^#(?:(mathe|physik)-)?klasse-(\d+)$/);
-  if(m)return [m[1]==='physik'?'ph':'ma',+m[2]];
+  const p=location.hash.match(/^#physik-(\w+)$/);if(p)return ['ph',p[1]];
+  const m=location.hash.match(/^#(?:mathe-)?klasse-(\d+)$/);
+  if(m)return ['ma',+m[1]];
   let s='ma';try{s=localStorage.getItem('aufgaben-fach')||'ma'}catch(_){}
   return [s,NaN];
 }
-const go=(s,k)=>{feld='';history.replaceState(null,'',`#${FAECHER[s].slug}-klasse-${k}`);show(s,k)};
+const go=(s,k)=>{feld='';history.replaceState(null,'',s==='ph'?`#physik-${k}`:`#mathe-klasse-${k}`);show(s,k)};
 $('fach').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.s===fach)return;go(b.dataset.s,FAECHER[b.dataset.s].start)};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(fach,+b.dataset.k)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(fach,fach==='ph'?b.dataset.k:+b.dataset.k)};
 addEventListener('hashchange',()=>{feld='';show(...fromHash())});
 show(...fromHash());
 }
