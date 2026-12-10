@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=4">
+<link rel="stylesheet" href="stil.css?v=5">
 <style>
   @media (max-width:560px){ .nur-breit{display:none} }
 
@@ -229,6 +229,44 @@
   .schnitt-zeile td.name{background:#f7f5f0}
   .vgl{font-size:.75rem}.vgl.hoch{color:var(--ok)}.vgl.tief{color:var(--muted)}
   .linkbtn.klein{font-size:.86rem}
+
+  /* ---------- Meldo v4: Klassen, Fächer, Protokoll, Rückmeldung ---------- */
+  .fach-liste{display:flex;flex-direction:column;gap:8px}
+  .fach-zeile{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 8px 8px 12px}
+  .fach-link{text-decoration:none;color:var(--ink);min-width:0}
+  .fach-link b{font-size:1.02rem}
+  .fach-link .sub{display:block;font-size:.8rem;color:var(--muted)}
+  .stunden-zeile{gap:14px}
+  .datum-block{width:50px;flex-shrink:0;text-align:center;background:var(--soft);border-radius:12px;padding:6px 0;line-height:1.1}
+  .datum-block b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;color:var(--ink)}
+  .datum-block span{font-size:.75rem;color:var(--muted);text-transform:uppercase}
+  .rk{display:flex;gap:4px;flex-shrink:0}
+  .rkb{min-width:40px;height:40px;min-height:40px;padding:0 8px;border-radius:11px;background:#fff;border:1.5px solid var(--line);font-size:1rem;font-weight:800;color:var(--muted)}
+  .rkb.ok{color:var(--ok)}
+  .rkb.ok.an{background:var(--ok);border-color:var(--ok);color:#fff}
+  .rkb.stern{filter:grayscale(1);opacity:.55}
+  .rkb.stern.an{filter:none;opacity:1;background:#fff4d1;border-color:#e8a400}
+  .rkb.stern:hover{filter:none;opacity:1}
+  .bw{width:auto;padding:0 10px;font-size:.8rem}
+  .lehrer-antwort{margin-top:6px;background:#eef1fb;border-radius:10px;padding:6px 10px;font-size:.9rem;color:var(--ink)}
+  .lehrer-antwort time{color:var(--muted);font-size:.75rem}
+  .an-alle-zeile{background:#fff4d1;border:1px solid #f3dfa1;border-radius:14px;padding:10px 12px;white-space:pre-wrap;color:#4a3700}
+  .aa-kopf{font-size:.8rem;font-weight:800;margin-bottom:3px;white-space:normal}
+  .aa-form{display:flex;gap:8px;align-items:flex-end}
+  .aa-form textarea{min-height:56px}
+  .aa-form button{flex-shrink:0;min-height:56px}
+  .aa-eintrag{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin-top:8px;background:#fffdf5}
+  .aa-eintrag:hover{border-color:var(--ink-3)}
+  .aa-eintrag .wachs{min-width:0}
+  .aa-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:var(--ink)}
+  .aa-eintrag .sub{font-size:.78rem;color:var(--muted)}
+  .filter-info{display:flex;flex-direction:column;gap:4px;padding:0 12px 8px}
+  .zitat-box{background:var(--soft);border-left:4px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;white-space:pre-wrap}
+  .protokoll{display:flex;flex-direction:column;gap:8px}
+  .pr-frage{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#f7f8fd}
+  .pr-frage summary{cursor:pointer;color:var(--ink)}
+  table.daten tr.gewaehlt td{background:#fff8e1}
+  @media print{ .rk,.linkbtn{display:none!important} .pr-frage{break-inside:avoid} details.pr-frage[open] summary ~ *{display:block} }
 </style>
 </head>
 <body>
@@ -243,7 +281,7 @@
     <div class="held">
       <div class="hand-gross">✋</div>
       <h1>Meldo</h1>
-      <p>Bereich für Lehrkräfte: Meldungen sehen, mit einem Klick Pluspunkte geben – Meldo zählt und wertet alles automatisch aus.</p>
+      <p>Bereich für Lehrkräfte: Alle melden sich und schreiben gleichzeitig – du siehst alles, gibst mit einem Klick ✓ oder ⭐, und jede Stunde bleibt mit Datum gespeichert.</p>
     </div>
     <div class="karte">
       <div class="segment" style="margin-bottom:6px">
@@ -272,8 +310,8 @@
   <section id="v-verlauf" class="wrap versteckt"></section>
 </main>
 
-<script src="qrcode.js?v=4"></script>
-<script src="gemeinsam.js?v=4"></script>
-<script src="lehrer.js?v=4"></script>
+<script src="qrcode.js?v=5"></script>
+<script src="gemeinsam.js?v=5"></script>
+<script src="lehrer.js?v=5"></script>
 </body>
 </html>

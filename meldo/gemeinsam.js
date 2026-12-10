@@ -115,21 +115,23 @@ function notenFarbe(wert, s) {
 }
 
 // ---------- Auswertung (gleiche Logik wie meldung.stunden_stat in der Datenbank) ----------
-// Kurzschlüssel je Person: da = anwesend, me = Meldungen (zählend), p = Pluspunkte (+ = 1, ★ = 2),
-// pn = Anzahl +, sn = Anzahl ★, fp = Fragenpunkte, fb = bewertetes Fragengewicht der Antworten, fa = Antworten
+// Kurzschlüssel je Person: da = anwesend, me = Meldungen (zählend, 20-s-Regel), ei = Einträge (Hand + Text),
+// p = Sternpunkte (⭐ = 1, ⭐⭐ = 2), pn = Anzahl ⭐, sn = Anzahl ⭐⭐, gn = nur ✓ gesehen, oh = ohne Rückmeldung,
+// fp = Fragenpunkte, fb = bewertetes Fragengewicht der Antworten, fa = Antworten
 function bewertbar(f) { return f.typ === 'auswahl' ? (f.richtig || []).length > 0 : (f.loesungen || []).length > 0; }
+function leerAgg() { return { da: false, me: 0, ei: 0, p: 0, pn: 0, sn: 0, gn: 0, oh: 0, fp: 0, fb: 0, fa: 0, eigene: 0 }; }
 function aggregiere(D, beitraege) {
   const gestellt = D.fragen.filter(f => f.status !== 'geplant');
   const fMap = new Map(D.fragen.map(f => [f.id, f]));
   const L = { fn: gestellt.length, fg: gestellt.filter(bewertbar).reduce((s, f) => s + Number(f.gewicht), 0), pv: false, pro: {} };
-  const leer = () => ({ da: false, me: 0, p: 0, pn: 0, sn: 0, fp: 0, fb: 0, fa: 0, eigene: 0 });
-  for (const a of D.anwesenheit) { L.pro[a.id] = L.pro[a.id] || leer(); L.pro[a.id].da = true; }
+  for (const a of D.anwesenheit) { L.pro[a.id] = L.pro[a.id] || leerAgg(); L.pro[a.id].da = true; }
   for (const b of beitraege) {
-    const a = L.pro[b.l] = L.pro[b.l] || leer();
+    const a = L.pro[b.l] = L.pro[b.l] || leerAgg();
     if (b.art !== 'lehrer') { a.eigene++; a.da = true; }
     if (b.z) a.me++;
     const p = Number(b.p || 0);
     if (p > 0) { L.pv = true; a.p += p; if (p === 1) a.pn++; else a.sn++; }
+    if (b.art === 'text' || b.art === 'hand') { a.ei++; if (!p) { if (b.g) a.gn++; else a.oh++; } }
     if (b.f) {
       a.fa++;
       const f = fMap.get(b.f);
@@ -140,7 +142,7 @@ function aggregiere(D, beitraege) {
 }
 // F = Fragen-Quote, M = Mitarbeit (Pluspunkte ÷ Ziel), S = Gesamt
 function wertung(a, L, kurs) {
-  a = a || { da: false, me: 0, p: 0, pn: 0, sn: 0, fp: 0, fb: 0, fa: 0 };
+  a = a || leerAgg();
   const fm = kurs.unbeantwortet_falsch && a.da ? Number(L.fg) : Number(a.fb);
   const F = fm > 0 ? a.fp / fm : null;
   const M = L.pv ? Math.min(1, a.p / Number(kurs.plus_ziel || 2)) : null;
@@ -173,6 +175,7 @@ function dialog({ titel, text = '', html = '', felder = [], ok = 'OK', abbrechen
       ${felder.map((f, i) => `<label for="df${i}">${esc(f.label)}</label>
         ${f.typ === 'select'
           ? `<select id="df${i}">${f.optionen.map(o => `<option value="${esc(o.wert)}" ${o.wert === f.wert ? 'selected' : ''}>${esc(o.text)}</option>`).join('')}</select>`
+          : f.typ === 'textarea' ? `<textarea id="df${i}" maxlength="${f.max || 2000}" placeholder="${esc(f.platzhalter || '')}">${esc(f.wert || '')}</textarea>`
           : `<input id="df${i}" type="${f.typ || 'text'}" value="${esc(f.wert || '')}" placeholder="${esc(f.platzhalter || '')}"
              ${f.code ? 'class="code" autocapitalize="characters" autocomplete="off" maxlength="6"' : ''} ${f.attr || ''}>`}
         ${f.hinweis ? `<div class="hinweis">${f.hinweis}</div>` : ''}`).join('')}
@@ -193,7 +196,7 @@ function dialog({ titel, text = '', html = '', felder = [], ok = 'OK', abbrechen
     });
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.appendChild(hg);
-    const erstes = hg.querySelector('input,select'); if (erstes) setTimeout(() => erstes.focus(), 60);
+    const erstes = hg.querySelector('input,select,textarea'); if (erstes) setTimeout(() => erstes.focus(), 60);
   });
 }
 // Kleines Auswahlmenü: eintraege = [{k, text, gefahr}] → liefert k oder null

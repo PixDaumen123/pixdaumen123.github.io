@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=4">
+<link rel="stylesheet" href="stil.css?v=5">
 <style>
   .kurs-kopf{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
   .kurs-kopf .wachs{flex:1;min-width:0}
@@ -75,6 +75,14 @@
   .blase.wartet{opacity:.55}
   .blase.hand{background:#fff4d1;color:#5c4300}
   .blase .lob{display:inline-block;margin-top:6px;background:var(--hand);color:var(--ink);font-weight:800;font-size:.8rem;padding:2px 9px;border-radius:99px}
+  .blase.von{align-self:flex-start;background:#eef1fb;color:var(--ink);border-radius:16px 16px 16px 4px}
+  .blase.von.alle{background:#fff4d1;color:#4a3700}
+  .blase .von-kopf{display:block;font-size:.75rem;font-weight:800;opacity:.75;margin-bottom:3px}
+  .blase .zitat{display:block;font-size:.8rem;opacity:.7;border-left:3px solid currentColor;padding-left:6px;margin-bottom:4px}
+  .blase .gesehen{display:inline-block;margin-top:6px;font-size:.78rem;opacity:.8}
+  .fach-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .fach-chips button{min-height:32px;padding:5px 12px;font-size:.85rem;border-radius:99px;background:var(--soft);color:var(--ink)}
+  .fach-chips button.aktiv{background:var(--ink);color:#fff}
   .lob-zeile{align-self:center;background:#fff4d1;color:#5c4300;border-radius:99px;padding:6px 14px;font-weight:700;font-size:.88rem}
   .blasen .leer-text{color:var(--muted);text-align:center;margin:auto 0;font-size:.92rem;padding:10px}
   .eingabe{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff;align-items:flex-end}
@@ -122,7 +130,7 @@
         <button id="t-neu">Neues Konto</button>
       </div>
       <div id="neu-felder" class="versteckt">
-        <label for="f-code">Kurscode</label>
+        <label for="f-code">Klassencode</label>
         <input id="f-code" class="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="z. B. K7P2QX">
         <div class="hinweis">Steht an der Tafel oder beim Beamer. Du kannst ihn auch später eingeben.</div>
         <label for="f-name">Dein Name</label>
@@ -145,9 +153,9 @@
     <h1 id="hallo" style="margin:6px 0 16px"></h1>
     <div id="kurs-liste" class="liste kurs-liste" style="margin-bottom:16px"></div>
     <div class="karte">
-      <h2>Kurs beitreten</h2>
+      <h2>Klasse beitreten</h2>
       <div class="reihe">
-        <input id="b-code" class="code wachs" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="KURSCODE" style="flex:1 1 160px">
+        <input id="b-code" class="code wachs" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="KLASSENCODE" style="flex:1 1 160px">
         <button id="b-los" class="gelb">Beitreten</button>
       </div>
     </div>
@@ -157,7 +165,7 @@
   <section id="v-live" class="versteckt">
     <div class="kurs-kopf">
       <div class="wachs">
-        <a class="zurueck" href="#/">← Meine Kurse</a>
+        <a class="zurueck" href="#/">← Meine Klassen</a>
         <h1 id="lk-kurs"></h1>
         <div class="blass" id="lk-lehr"></div>
       </div>
@@ -170,10 +178,10 @@
       </div>
       <div class="spalte">
         <div class="chat versteckt" id="chat">
-          <div class="chat-kopf"><h2>💬 Schreiben</h2><span class="chip grau">🔒 nur Lehrkraft</span></div>
+          <div class="chat-kopf"><h2 id="chat-titel">💬 Chat mit deiner Lehrkraft</h2><span class="chip grau">🔒 privat</span></div>
           <div class="blasen" id="blasen"></div>
           <form class="eingabe" id="senden">
-            <textarea id="nachricht" rows="1" maxlength="500" placeholder="Deine Meldung …"></textarea>
+            <textarea id="nachricht" rows="1" maxlength="1000" placeholder="Deine Antwort oder Meldung …"></textarea>
             <button type="submit" class="gelb" aria-label="Senden">Senden</button>
           </form>
         </div>
@@ -183,13 +191,13 @@
   </section>
 </main>
 
-<script src="gemeinsam.js?v=4"></script>
+<script src="gemeinsam.js?v=5"></script>
 <script>
 let token = localStorage.getItem('dm_s_token') || '';
 const params = new URLSearchParams(location.search);
 let urlCode = (params.get('kurs') || '').toUpperCase().slice(0, 6);
 if (urlCode) history.replaceState(null, '', location.pathname + location.hash);
-let ich = null, aktKurs = null, letzteDaten = null, stat = null;
+let ich = null, aktKlasse = null, aktFach = null, statFach = null, letzteDaten = null, stat = null;
 let frageSig = '', chatSig = '', meldeSig = '', statSig = '', letzteFrageId = null, textAendern = false, ersterAufruf = true;
 let handLokal = null; // optimistischer Zustand des Melde-Knopfs
 let letzteDran = 0;
@@ -258,7 +266,7 @@ async function losAuth() {
     }
     token = r.token; localStorage.setItem('dm_s_token', token);
     $('#f-pw').value = '';
-    if (r.kurs) location.hash = '#/k/' + r.kurs;
+    if (r.klasse) location.hash = '#/k/' + r.klasse;
     await route();
   } catch (e) { $('#f-fehler').textContent = e.message; }
   finally { $('#f-los').disabled = false; }
@@ -270,12 +278,12 @@ $('#f-pw').onkeydown = e => { if (e.key === 'Enter') losAuth(); };
 function zeigeKurse() {
   zeige('v-kurse');
   $('#hallo').textContent = 'Hallo, ' + ich.name.split(' ')[0] + '!';
-  $('#kurs-liste').innerHTML = ich.kurse.length ? ich.kurse.map(k => `
+  $('#kurs-liste').innerHTML = ich.klassen.length ? ich.klassen.map(k => `
     <a class="zeile" href="#/k/${k.id}">
       <span class="ava" style="background:${farbe(k.id)}">${esc(initialen(k.name))}</span>
-      <div class="wachs"><div class="titel">${esc(k.name)}</div><div class="sub">${esc(k.lehrkraft)}</div></div>
-      ${k.laeuft ? '<span class="chip live">läuft</span>' : ''}<span class="blass">›</span>
-    </a>`).join('') : `<div class="karte leer"><div class="gross">🔑</div><b>Noch kein Kurs</b><br>Gib unten den Kurscode ein, den deine Lehrkraft zeigt.</div>`;
+      <div class="wachs"><div class="titel">${esc(k.name)}</div><div class="sub">${esc(k.lehrkraft)}${k.faecher.length ? ' · ' + k.faecher.map(f => esc(f.name)).join(', ') : ''}</div></div>
+      ${k.laeuft ? `<span class="chip live">${esc(k.laeuft)} läuft</span>` : ''}<span class="blass">›</span>
+    </a>`).join('') : `<div class="karte leer"><div class="gross">🔑</div><b>Noch keine Klasse</b><br>Gib unten den Klassencode ein, den deine Lehrkraft zeigt.</div>`;
 }
 async function beitreten(code) {
   const r = await rpc('dm_s_beitreten', { p_token: token, p_code: code });
@@ -305,8 +313,8 @@ async function route() {
     try { await beitreten(c); return; } catch (e) { toast(e.message, true); }
   }
   const m = location.hash.match(/^#\/k\/([0-9a-f-]{36})/);
-  if (m && ich.kurse.some(k => k.id === m[1])) { ersterAufruf = false; return oeffneKurs(m[1]); }
-  if (ersterAufruf && !location.hash && ich.kurse.length === 1) { ersterAufruf = false; location.replace('#/k/' + ich.kurse[0].id); return; }
+  if (m && ich.klassen.some(k => k.id === m[1])) { ersterAufruf = false; return oeffneKurs(m[1]); }
+  if (ersterAufruf && !location.hash && ich.klassen.length === 1) { ersterAufruf = false; location.replace('#/k/' + ich.klassen[0].id); return; }
   ersterAufruf = false;
   zeigeKurse();
 }
@@ -314,9 +322,10 @@ window.addEventListener('hashchange', route);
 
 // ---------- Live ----------
 function oeffneKurs(id) {
-  if (aktKurs !== id) { frageSig = ''; chatSig = ''; meldeSig = ''; statSig = ''; stat = null; letzteFrageId = null; textAendern = false; wartend.length = 0; handLokal = null; }
-  aktKurs = id;
-  const k = ich.kurse.find(x => x.id === id);
+  if (aktKlasse !== id) { frageSig = ''; chatSig = ''; meldeSig = ''; statSig = ''; stat = null; letzteFrageId = null; textAendern = false; wartend.length = 0; handLokal = null; aktFach = null; statFach = null; }
+  aktKlasse = id;
+  const k = ich.klassen.find(x => x.id === id);
+  if (!statFach && k.faecher.length) statFach = k.faecher[0].id;
   $('#lk-kurs').textContent = k.name; $('#lk-lehr').textContent = k.lehrkraft;
   $('#statistik').innerHTML = '<div class="blass">Statistik wird geladen …</div>';
   zeige('v-live');
@@ -324,9 +333,9 @@ function oeffneKurs(id) {
 }
 
 async function liveTick() {
-  if (!aktKurs) return;
+  if (!aktKlasse) return;
   let d;
-  try { d = await rpc('dm_s_live', { p_token: token, p_kurs: aktKurs }); }
+  try { d = await rpc('dm_s_klasse_live', { p_token: token, p_klasse: aktKlasse }); }
   catch (e) {
     if (e.abgemeldet) { abmeldenLokal(); route(); return; }
     if (/nicht \(mehr\)/.test(e.message)) { toast(e.message, true); location.hash = '#/'; }
@@ -335,7 +344,9 @@ async function liveTick() {
   const vorher = letzteDaten;
   letzteDaten = d;
   P.tempo(d.stunde ? 2500 : 6000);
-  $('#lk-kurs').textContent = d.kurs; $('#lk-lehr').textContent = d.lehrkraft;
+  if (d.kurs_id && d.kurs_id !== aktFach) { aktFach = d.kurs_id; statFach = d.kurs_id; statSig = ''; PS.jetzt(); }
+  if (!d.stunde) aktFach = null;
+  $('#lk-kurs').textContent = d.klasse + (d.fach ? ' · ' + d.fach : ''); $('#lk-lehr').textContent = d.lehrkraft;
   const st = $('#lk-status');
   st.className = 'chip ' + (d.stunde ? 'live' : 'grau');
   st.textContent = d.stunde ? 'Stunde läuft' : 'keine Stunde';
@@ -344,8 +355,8 @@ async function liveTick() {
   if (vorher && !!vorher.stunde !== !!d.stunde) PS.jetzt();
 }
 async function statTick() {
-  if (!aktKurs) return;
-  try { stat = await rpc('dm_s_statistik', { p_token: token, p_kurs: aktKurs }); renderStat(); } catch (e) {}
+  if (!aktKlasse || !statFach) { renderStat(); return; }
+  try { stat = await rpc('dm_s_statistik', { p_token: token, p_kurs: statFach }); renderStat(); } catch (e) {}
 }
 
 function leer(symbol, titel, text) {
@@ -376,7 +387,7 @@ function renderMelden(d) {
 async function melden(hoch) {
   handLokal = { hoch, bis: Date.now() + 4000 };
   meldeSig = ''; renderMelden(letzteDaten);
-  try { await rpc('dm_s_melden', { p_token: token, p_kurs: aktKurs, p_hoch: hoch }); if (hoch) toast('✋ Du meldest dich'); }
+  try { await rpc('dm_s_melden', { p_token: token, p_kurs: aktFach, p_hoch: hoch }); if (hoch) toast('✋ Du meldest dich'); }
   catch (e) { toast(e.message, true); handLokal = null; meldeSig = ''; }
   P.jetzt();
 }
@@ -391,7 +402,7 @@ function renderFrage(d) {
   frageSig = sig;
   const box = $('#frage');
   if (!d.stunde) {
-    box.innerHTML = leer('😴', 'Gerade läuft keine Stunde', 'Sobald ' + esc(d.lehrkraft) + ' die Stunde startet, kannst du dich hier melden.');
+    box.innerHTML = leer('😴', 'Gerade läuft keine Stunde', 'Sobald ' + esc(d.lehrkraft) + ' eine Stunde startet, kannst du dich hier melden und schreiben.');
     return;
   }
   if (!f) { box.innerHTML = ''; return; }
@@ -417,7 +428,7 @@ function renderFrage(d) {
         <div class="reihe luft">${meine ? '<button class="zweit" id="t-abbr">Abbrechen</button>' : ''}<button class="gelb wachs" id="t-senden">Antwort senden</button></div>`;
     } else if (meine) {
       inhalt = `<div class="blass klein" style="margin-bottom:6px">Deine Antwort:</div><div class="meine-antwort">${esc(meine.text)}</div>
-        ${meine.plus ? `<div class="luft"><span class="chip" style="background:var(--hand)">${meine.plus === 2 ? '★ Superplus' : '+ Pluspunkt'}</span></div>` : ''}
+        ${meine.plus || meine.gesehen ? `<div class="luft"><span class="chip" style="background:var(--hand)">${lobText(meine.plus, meine.gesehen)}</span></div>` : ''}
         ${offen ? '<div class="reihe luft"><button class="rand klein" id="t-aendern">✎ Ändern</button></div>' : ''}`;
     }
   }
@@ -467,25 +478,33 @@ async function antworten(f, wahl, text) {
 }
 
 // ---------- Chat ----------
-function lobText(p) { return p === 2 ? '★ Superplus' : p === 1 ? '+ Pluspunkt' : ''; }
+function lobText(p, g) { return p === 2 ? '⭐⭐ Superstern' : p === 1 ? '⭐ Stern' : g ? '✓ gesehen' : ''; }
 function renderChat(d) {
   $('#chat').classList.toggle('versteckt', !d.stunde);
   if (!d.stunde) return;
+  $('#chat-titel').textContent = '💬 Chat mit ' + d.lehrkraft;
   const liste = d.nachrichten || [];
   for (let i = wartend.length - 1; i >= 0; i--) if (wartend[i].id && liste.some(n => n.id === wartend[i].id)) wartend.splice(i, 1);
-  const sig = JSON.stringify(liste.map(n => [n.id, n.plus])) + '|' + wartend.map(w => w.t).join('|');
+  const sig = JSON.stringify(liste.map(n => [n.id, n.plus || 0, n.g ? 1 : 0])) + '|' + wartend.map(w => w.t).join('|');
   if (sig === chatSig) return;
-  const neuesLob = chatSig && liste.some(n => n.plus > 0 && !chatSig.includes(n.id + '",' + n.plus));
+  const alt = chatSig;
   chatSig = sig;
+  const neuesLob = alt && liste.some(n => n.plus > 0 && !alt.includes('"' + n.id + '",' + n.plus));
+  const neueNachricht = alt && liste.some(n => (n.art === 'an_alle' || n.art === 'an_dich') && !alt.includes('"' + n.id + '"'));
   const box = $('#blasen');
+  const eigene = new Map(liste.filter(n => n.art === 'text').map(n => [n.id, n.t]));
   const html = liste.map(n => {
-    if (n.art === 'lehrer') return `<div class="lob-zeile">${n.plus === 2 ? '★ Superplus' : '+ Pluspunkt'} für deinen Beitrag · ${uhrzeit(n.e)}</div>`;
-    if (n.art === 'hand') return `<div class="blase hand">✋ Deine Meldung<time>${uhrzeit(n.e)}</time>${n.plus ? `<span class="lob">${lobText(n.plus)}</span>` : ''}</div>`;
-    return `<div class="blase">${esc(n.t)}<time>${uhrzeit(n.e)}</time>${n.plus ? `<span class="lob">${lobText(n.plus)}</span>` : ''}</div>`;
+    if (n.art === 'an_alle') return `<div class="blase von alle"><span class="von-kopf">📣 ${esc(d.lehrkraft)} an alle</span>${esc(n.t)}<time>${uhrzeit(n.e)}</time></div>`;
+    if (n.art === 'an_dich') return `<div class="blase von"><span class="von-kopf">↩︎ ${esc(d.lehrkraft)} – nur an dich</span>${n.bezug && eigene.get(n.bezug) ? `<span class="zitat">${esc(eigene.get(n.bezug).slice(0, 80))}</span>` : ''}${esc(n.t)}<time>${uhrzeit(n.e)}</time></div>`;
+    if (n.art === 'lehrer') return `<div class="lob-zeile">${n.plus === 2 ? '⭐⭐ Superstern' : '⭐ Stern'} für deinen mündlichen Beitrag · ${uhrzeit(n.e)}</div>`;
+    const lob = lobText(n.plus, n.g);
+    if (n.art === 'hand') return `<div class="blase hand">✋ Deine Meldung<time>${uhrzeit(n.e)}</time>${lob ? `<span class="lob">${lob}</span>` : ''}</div>`;
+    return `<div class="blase">${esc(n.t)}<time>${uhrzeit(n.e)}</time>${n.plus ? `<span class="lob">${lob}</span>` : n.g ? `<span class="gesehen">✓ gesehen</span>` : ''}</div>`;
   }).join('') + wartend.map(w => `<div class="blase wartet">${esc(w.t)}<time>wird gesendet …</time></div>`).join('');
   box.innerHTML = html || `<div class="leer-text">Schreib hier deine Antwort, Frage oder Idee. Nur ${esc(d.lehrkraft)} sieht sie – nicht die Klasse.</div>`;
   box.scrollTop = box.scrollHeight;
-  if (neuesLob) { toast('⭐ Du hast einen Pluspunkt bekommen!'); PS.jetzt(); }
+  if (neuesLob) { toast('⭐ Du hast einen Stern bekommen!'); PS.jetzt(); }
+  else if (neueNachricht) { toast('📣 Neue Nachricht von ' + d.lehrkraft); if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} }
 }
 
 const feld = $('#nachricht');
@@ -493,11 +512,11 @@ feld.addEventListener('input', () => { feld.style.height = 'auto'; feld.style.he
 feld.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#senden').requestSubmit(); } });
 $('#senden').onsubmit = async e => {
   e.preventDefault();
-  const t = feld.value.trim(); if (!t || !aktKurs) return;
+  const t = feld.value.trim(); if (!t || !aktFach) return;
   const w = { t }; wartend.push(w);
   feld.value = ''; feld.style.height = 'auto';
   chatSig = ''; if (letzteDaten) renderChat(letzteDaten);
-  try { const r = await rpc('dm_s_nachricht', { p_token: token, p_kurs: aktKurs, p_text: t }); w.id = r.id; }
+  try { const r = await rpc('dm_s_nachricht', { p_token: token, p_kurs: aktFach, p_text: t }); w.id = r.id; }
   catch (err) {
     wartend.splice(wartend.indexOf(w), 1); feld.value = t; toast(err.message, true);
     chatSig = ''; if (letzteDaten) renderChat(letzteDaten);
@@ -520,25 +539,30 @@ function vergleich(titel, ich_, kl) {
 }
 function renderStat() {
   const d = letzteDaten;
-  const sig = JSON.stringify([stat, d && d.heute, d && !!d.stunde]);
-  if (sig === statSig || (!stat && !(d && d.heute))) return;
+  const kl = ich && ich.klassen.find(x => x.id === aktKlasse);
+  const sig = JSON.stringify([stat, d && d.heute, d && !!d.stunde, statFach]);
+  if (sig === statSig) return;
   statSig = sig;
-  const sichtbar = d ? d.plus_sichtbar : true;
+  const sichtbar = d && d.plus_sichtbar != null ? d.plus_sichtbar : true;
   let html = '<h2>📊 Deine Mitarbeit</h2>';
+  if (!kl || !kl.faecher.length) { $('#statistik').innerHTML = html + '<div class="blass">Noch keine Fächer in dieser Klasse.</div>'; return; }
+  if (kl.faecher.length > 1) html += `<div class="fach-chips">${kl.faecher.map(f => `<button data-fach="${f.id}" class="${f.id === statFach ? 'aktiv' : ''}">${esc(f.name)}</button>`).join('')}</div>`;
   if (d && d.stunde && d.heute) {
-    html += vergleich('Heute: Meldungen', d.heute.meldungen, Number(d.heute.schnitt));
-    if (sichtbar && d.heute.plus != null) html += `<div class="klein blass" style="margin-top:6px">Pluspunkte heute: <b style="color:var(--ink)">${d.heute.plus}</b></div>`;
+    html += vergleich('Heute' + (d.fach ? ' in ' + esc(d.fach) : '') + ': Meldungen', d.heute.meldungen, Number(d.heute.schnitt));
+    if (sichtbar && d.heute.plus != null) html += `<div class="klein blass" style="margin-top:6px">Sterne heute: <b style="color:var(--ink)">${d.heute.plus}</b></div>`;
   }
   if (stat) {
-    html += vergleich('Insgesamt in diesem Kurs: Meldungen', stat.meldungen, Number(stat.schnitt));
+    html += vergleich('Insgesamt in ' + esc(stat.fach) + ': Meldungen', stat.meldungen, Number(stat.schnitt));
     html += `<div class="kacheln">
       <div class="kachel"><b>${stat.dabei}</b><span>von ${stat.stunden} Stunden dabei</span></div>
-      ${sichtbar && stat.plus != null ? `<div class="kachel"><b>${stat.plus}</b><span>Pluspunkte${stat.superplus ? ` (davon ${stat.superplus} ★)` : ''}</span></div>` : ''}
+      ${sichtbar && stat.plus != null ? `<div class="kachel"><b>${stat.plus}</b><span>Sternpunkte${stat.superplus ? ` (${stat.superplus}× ⭐⭐)` : ''}</span></div>` : ''}
+      ${sichtbar && stat.gesehen ? `<div class="kachel"><b>${stat.gesehen}</b><span>✓ gesehen</span></div>` : ''}
       ${stat.beantwortet > 0 ? `<div class="kachel"><b>${zahl(stat.richtig)}/${stat.beantwortet}</b><span>Fragen richtig</span></div>` : ''}
     </div>
     <div class="hinweis">Eine Meldung = Hand heben oder Nachricht schreiben. Mehrere Meldungen innerhalb von 20 Sekunden zählen als eine.</div>`;
   }
   $('#statistik').innerHTML = html;
+  $$('[data-fach]', $('#statistik')).forEach(b => b.onclick = () => { statFach = b.dataset.fach; stat = null; statSig = ''; renderStat(); PS.jetzt(); });
 }
 
 route();
