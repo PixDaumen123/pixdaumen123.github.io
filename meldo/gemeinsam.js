@@ -119,7 +119,7 @@ function notenFarbe(wert, s) {
 // p = Sternpunkte (⭐ = 1, ⭐⭐ = 2), pn = Anzahl ⭐, sn = Anzahl ⭐⭐, gn = nur ✓ gesehen, oh = ohne Rückmeldung,
 // fp = Fragenpunkte, fb = bewertetes Fragengewicht der Antworten, fa = Antworten
 function bewertbar(f) { return f.typ === 'auswahl' ? (f.richtig || []).length > 0 : (f.loesungen || []).length > 0; }
-function leerAgg() { return { da: false, me: 0, ei: 0, p: 0, pn: 0, sn: 0, gn: 0, oh: 0, fp: 0, fb: 0, fa: 0, eigene: 0 }; }
+function leerAgg() { return { da: false, me: 0, ei: 0, p: 0, pn: 0, sn: 0, gn: 0, oh: 0, mi: 0, fp: 0, fb: 0, fa: 0, eigene: 0 }; }
 function aggregiere(D, beitraege) {
   const gestellt = D.fragen.filter(f => f.status !== 'geplant');
   const fMap = new Map(D.fragen.map(f => [f.id, f]));
@@ -129,6 +129,7 @@ function aggregiere(D, beitraege) {
     const a = L.pro[b.l] = L.pro[b.l] || leerAgg();
     if (b.art !== 'lehrer') { a.eigene++; a.da = true; }
     if (b.z) a.me++;
+    if (b.mi) a.mi += Number(b.mi);
     const p = Number(b.p || 0);
     if (p > 0) { L.pv = true; a.p += p; if (p === 1) a.pn++; else a.sn++; }
     if (b.art === 'text' || b.art === 'hand') { a.ei++; if (!p) { if (b.g) a.gn++; else a.oh++; } }
@@ -139,6 +140,23 @@ function aggregiere(D, beitraege) {
     }
   }
   return L;
+}
+// Vorläufiger Notenvorschlag: alle starten mit der Grundnote des Fachs (Standard 4).
+// Jeder Sternpunkt (⭐ = 1, ⭐⭐ = 2) verbessert um eine halbe Note, jeder Minuspunkt verschlechtert um eine halbe Note.
+// Automatisch nie schlechter als die vorletzte Stufe (z. B. 5) und nie über die beste Stufe hinaus.
+function vorschlagNote(a, kurs) {
+  if (!a || !a.da) return null;
+  const s = sortiert(kurs.notenschluessel);
+  if (!s.length) return null;
+  const beste = s[0], schlechteste = s[s.length - 1];
+  const hoch = beste.wert > schlechteste.wert;        // Punkte: höher = besser
+  const schritt = Math.abs(beste.wert - schlechteste.wert) / 10;
+  const basis = s.find(r => r.note === kurs.grundnote) || s[Math.floor(s.length / 2)];
+  const delta = (Number(a.p || 0) - Number(a.mi || 0)) * schritt;
+  let w = Number(basis.wert) + (hoch ? delta : -delta);
+  const grenze = s.length > 1 ? s[s.length - 2].wert : schlechteste.wert;
+  w = hoch ? Math.min(Math.max(w, grenze), beste.wert) : Math.max(Math.min(w, grenze), beste.wert);
+  return noteNachWert(w, s);
 }
 // F = Fragen-Quote, M = Mitarbeit (Pluspunkte ÷ Ziel), S = Gesamt
 function wertung(a, L, kurs) {

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=6">
+<link rel="stylesheet" href="stil.css?v=7">
 <style>
   @media (max-width:560px){ .nur-breit{display:none} }
 
@@ -266,6 +266,10 @@
   .pr-frage{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#f7f8fd}
   .pr-frage summary{cursor:pointer;color:var(--ink)}
   table.daten tr.gewaehlt td{background:#fff8e1}
+  .rkb.minus{color:var(--bad);font-size:1.3rem}
+  .rkb.minus:hover{background:var(--bad-soft);border-color:var(--bad)}
+  .minus-text{color:var(--bad);font-weight:700}
+  .msg.minus{background:#fff5f5;border-color:#f5c6c6}
   @media print{ .rk,.linkbtn{display:none!important} .pr-frage{break-inside:avoid} details.pr-frage[open] summary ~ *{display:block} }
 </style>
 </head>
@@ -310,8 +314,8 @@
   <section id="v-verlauf" class="wrap versteckt"></section>
 </main>
 
-<script src="qrcode.js?v=6"></script>
-<script src="gemeinsam.js?v=6"></script>
-<script src="lehrer.js?v=6"></script>
+<script src="qrcode.js?v=7"></script>
+<script src="gemeinsam.js?v=7"></script>
+<script src="lehrer.js?v=7"></script>
 </body>
 </html>

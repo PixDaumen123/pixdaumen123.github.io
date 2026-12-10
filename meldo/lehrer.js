@@ -158,7 +158,7 @@ async function ansichtKlassen() {
         <li><b>Klasse anlegen</b> (z. B. 10b) mit ihren <b>Fächern</b> (Englisch, Ethik …). „Beitritt zeigen“ an den Beamer – die Lernenden scannen den QR-Code. Einmal pro Klasse, gilt für alle Fächer.</li>
         <li>Beim Fach <b>▶ Starten</b>. Die Lernenden <b>melden sich per Knopf</b> oder <b>schreiben dir</b> – nur du siehst es.</li>
         <li><b>📣 An alle</b>: Aufgabe oder Frage in den Chat – jede:r sieht sie einzeln, alle Antworten landen bei dir.</li>
-        <li>Rückmeldung mit einem Klick: <b>✓</b> gesehen, <b>⭐</b> gut, <b>⭐⭐</b> herausragend. Auch keine Rückmeldung wird festgehalten.</li>
+        <li>Rückmeldung mit einem Klick: <b>✓</b> gesehen, <b>⭐</b> gut, <b>⭐⭐</b> herausragend, <b>−</b> Minuspunkt (z. B. Störung). Auch keine Rückmeldung wird festgehalten.</li>
         <li>Alles wird gespeichert: Beim Fach findest du jede Stunde mit Datum – mit dem ganzen Chat und der Statistik, auch zu Hause.</li>
       </ol>
     </details>`;
@@ -301,7 +301,7 @@ async function ansichtFach(id) {
     return `<a class="zeile stunden-zeile" href="${ziel}">
       <div class="datum-block"><b>${new Date(s.datum + 'T12:00').getDate()}</b><span>${new Date(s.datum + 'T12:00').toLocaleDateString('de-DE', { month: 'short' })}</span></div>
       <div class="wachs"><div class="titel">${esc(datumLang(s.datum))}${s.titel ? ' · ' + esc(s.titel) : ''}</div>
-        <div class="sub">${pro.length} da · ✋ ${sum('me')} Meldungen · ⭐ ${sum('pn') + sum('sn')} · ✓ ${sum('gn')} · ${sum('oh')} ohne Rückmeldung${s.stat.fn ? ' · ❓ ' + s.stat.fn : ''}${s.nachrichten ? ' · 📣 ' + s.nachrichten : ''}</div></div>
+        <div class="sub">${pro.length} da · ✋ ${sum('me')} Meldungen · ⭐ ${sum('pn') + sum('sn')} · ✓ ${sum('gn')} · ${sum('oh')} ohne Rückmeldung${sum('mi') ? ' · − ' + sum('mi') : ''}${s.stat.fn ? ' · ❓ ' + s.stat.fn : ''}${s.nachrichten ? ' · 📣 ' + s.nachrichten : ''}</div></div>
       ${s.status === 'offen' ? (s.datum === d.heute ? '<span class="chip live">läuft</span>' : s.datum > d.heute ? '<span class="chip blau">vorbereitet</span>' : '<span class="chip half">offen</span>') : '<span class="chip ok">gespeichert</span>'}
       <span class="blass">›</span></a>`;
   }).join('');
@@ -349,8 +349,6 @@ async function ansichtEinstellungen(id) {
   ichName = d.lehrkraft; kopf();
   const k = d.kurs;
   let ns = sortiert(k.notenschluessel).map(r => ({ ...r }));
-  let gewF = Number(k.gewicht_fragen);
-  const ziel = Number(k.plus_ziel);
   setPfad(pfadFach(k, 'Einstellungen'));
   zeige('v-kurs');
   const v = $('#v-kurs');
@@ -358,27 +356,20 @@ async function ansichtEinstellungen(id) {
     <a href="#/fach/${k.id}" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← ${esc(k.name)}</a>
     <h1 style="margin:6px 0 16px">Einstellungen · ${esc(k.name)} ${esc(k.klasse)}</h1>
     <div class="karte">
-      <h2>So entsteht der Notenvorschlag</h2>
-      <p class="blass klein">Meldo zählt alles selbst. Pro Stunde ergibt sich ein Wert aus zwei Teilen:</p>
-      <div class="zwei-teile">
-        <div><b>❓ Fragen</b><span>Anteil richtiger Antworten bei A–D, Ja/Nein und Freitext mit Musterlösung</span></div>
-        <div><b>⭐ Mitarbeit</b><span>Deine Sterne: ⭐ = 1 Punkt, ⭐⭐ = 2 Punkte. ✓ „gesehen“ und keine Rückmeldung werden festgehalten, zählen aber nicht.</span></div>
-      </div>
-      <label>Gewichtung</label>
-      <div class="segment" id="k-gew">${[[1, 'nur Fragen'], [0.75, '75 / 25'], [0.5, '50 / 50'], [0.25, '25 / 75'], [0, 'nur Mitarbeit']].map(([w, t]) =>
-        `<button data-w="${w}" class="${gewF === w ? 'aktiv' : ''}">${t}</button>`).join('')}</div>
-      <div class="hinweis" id="k-gew-txt"></div>
-      <label for="k-ziel">Sternpunkte für volle Mitarbeit in einer Stunde</label>
-      <select id="k-ziel" style="max-width:200px">${[1, 2, 3, 4, 5, 6].map(n => `<option ${ziel === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <div class="hinweis">Gab es in einer Stunde gar keine Sterne, zählen nur die Fragen – und umgekehrt.</div>
-      <label class="schalter"><input type="checkbox" id="k-unb" ${k.unbeantwortet_falsch ? 'checked' : ''}>
-        <span><b>Nicht beantwortete Fragen zählen als falsch</b><br><span class="blass klein">Nur für Anwesende. Wer fehlt, bekommt keine Tagesnote.</span></span></label>
+      <h2>Erfassung</h2>
+      <p class="blass klein">Meldo zählt automatisch: Meldungen (✋ und Nachrichten), deine Rückmeldungen ✓ / ⭐ / ⭐⭐, Einträge ohne Rückmeldung, Minuspunkte und die Antworten auf Fragen. Die Zahlen findest du in jedem Stundenprotokoll und unter „Statistik &amp; Noten“.</p>
       <label class="schalter"><input type="checkbox" id="k-sicht" ${k.plus_sichtbar ? 'checked' : ''}>
-        <span><b>Lernende sehen deine Rückmeldungen (✓ / ⭐)</b><br><span class="blass klein">Motiviert und zeigt: „Meine Meldung ist angekommen.“ Noten sehen sie nie.</span></span></label>
+        <span><b>Lernende sehen deine Rückmeldungen (✓ / ⭐)</b><br><span class="blass klein">Zeigt: „Meine Meldung ist angekommen.“ Minuspunkte und Noten sehen sie nie.</span></span></label>
+    </div>
+    <div class="karte">
+      <h2>Grundnote (vorläufiger Vorschlag)</h2>
+      <p class="blass klein">Jede:r startet in jeder Stunde mit dieser Note. Jeder ⭐-Punkt (⭐⭐ = 2) macht eine halbe Note besser, jeder Minuspunkt eine halbe Note schlechter – automatisch nie schlechter als 5. Wer nichts sagt, bleibt bei der Grundnote. Die endgültige Bewertung entscheidest du.</p>
+      <label for="k-grund">Grundnote</label>
+      <select id="k-grund" style="max-width:200px"></select>
     </div>
     <div class="karte">
       <h2>Notenschlüssel</h2>
-      <div class="hinweis" style="margin-top:0">Ab welchem Wert welche Note vorgeschlagen wird. Jede Note kannst du später noch anpassen.</div>
+      <div class="hinweis" style="margin-top:0">Welche Noten es gibt (z. B. mit Tendenz oder Punkte 0–15). Die Prozentwerte werden erst in einer späteren Bewertungsphase wichtig.</div>
       <div class="segment luft" id="ns-vorlagen">${Object.entries(VORLAGEN).map(([id, v]) => `<button data-v="${id}">${esc(v.name)}</button>`).join('')}</div>
       <div class="ns-kopf luft"><span></span><span>ab</span><span></span><span>Note</span><span class="wert-zelle">Wert ⓘ</span><span></span></div>
       <div class="ns-tabelle" id="ns"></div>
@@ -395,9 +386,12 @@ async function ansichtEinstellungen(id) {
       <p class="blass klein">Löscht das Fach mit allen Stunden, Chats und Noten. Die Klasse bleibt bestehen.</p>
       <button class="rot luft" data-akt="loeschen">Fach endgültig löschen</button>
     </div>`;
-  const gewText = () => { $('#k-gew-txt').textContent = `Fragen ${Math.round(gewF * 100)} % · Mitarbeit ${Math.round((1 - gewF) * 100)} %`; };
-  gewText();
-  $('#k-gew').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; gewF = Number(b.dataset.w); $$('#k-gew button').forEach(x => x.classList.toggle('aktiv', x === b)); gewText(); };
+  let grund = k.grundnote || '4';
+  function zeichneGrund() {
+    const noten = sortiert(ns.map(r => ({ ...r, ab: Number(r.ab) }))).map(r => String(r.note).trim()).filter(Boolean);
+    if (!noten.includes(grund)) grund = noten.includes('4') ? '4' : noten[Math.floor(noten.length / 2)] || '';
+    $('#k-grund').innerHTML = noten.map(n => `<option ${n === grund ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  }
   function zeichneNs() {
     $('#ns').innerHTML = ns.map((r, i) => `
       <div class="ns-zeile">
@@ -414,8 +408,10 @@ async function ansichtEinstellungen(id) {
     const ok = ns.length && ns.some(r => Number(r.ab) === 0);
     $('#ns-bsp').textContent = ok ? 'Beispiel: ' + [90, 70, 50, 30].map(p => p + ' % → ' + (noteFuer(p, ns.map(r => ({ ...r, ab: Number(r.ab) })))?.note ?? '?')).join(' · ')
       : '⚠︎ Eine Stufe muss bei 0 % beginnen.';
+    zeichneGrund();
   }
   zeichneNs();
+  $('#k-grund').onchange = e => { grund = e.target.value; };
   $('#ns').oninput = e => {
     const i = e.target.dataset.i; if (i == null) return;
     const f = e.target.dataset.f;
@@ -430,9 +426,8 @@ async function ansichtEinstellungen(id) {
     const schluessel = ns.map(r => ({ ab: Number(r.ab), note: String(r.note).trim(), wert: Number(r.wert) }));
     if (schluessel.some(r => isNaN(r.ab) || isNaN(r.wert))) return toast('Bitte alle Zahlen im Notenschlüssel ausfüllen.', true);
     try {
-      const r = await rpc('dm_l_kurs_speichern', { p_token: token, p_kurs: k.id, p_name: $('#k-name').value,
-        p_notenschluessel: schluessel, p_unbeantwortet_falsch: $('#k-unb').checked,
-        p_plus_ziel: Number($('#k-ziel').value), p_gewicht_fragen: gewF, p_plus_sichtbar: $('#k-sicht').checked });
+      const r = await rpc('dm_l_fach_speichern', { p_token: token, p_kurs: k.id, p_name: $('#k-name').value,
+        p_notenschluessel: schluessel, p_grundnote: $('#k-grund').value, p_plus_sichtbar: $('#k-sicht').checked });
       ns = sortiert(r.notenschluessel); zeichneNs(); toast('Gespeichert ✓');
     } catch (e) { toast(e.message, true); }
   };
@@ -455,17 +450,17 @@ function zeilenFuer(D, beitraege) {
   return D.lernende.map(l => {
     const a = L.pro[l.id] || leerAgg();
     const w = wertung(a, L, D.kurs);
-    const v = w.S == null ? null : noteFuer(w.S * 100, s);
-    return { id: l.id, name: l.name, ...a, online: !!online.get(l.id), ...w, L,
-      vorschlag: a.da && v ? v.note : '', vorschlagWert: a.da && v ? v.wert : null };
+    const v = vorschlagNote(a, D.kurs);
+    return { id: l.id, name: l.name, ...a, online: !!online.get(l.id), F: w.F, fm: w.fm, L,
+      vorschlag: v ? v.note : '', vorschlagWert: v ? v.wert : null };
   }).sort((x, y) => x.name.localeCompare(y.name, 'de'));
 }
 function notenZeile(r, kurs) {
   const note = r.note !== undefined ? r.note : r.vorschlag;
   return { id: r.id, anwesend: r.da, beantwortet: r.fa, punkte: r.fp, moeglich: r.fm || 0,
-    quote: r.da ? r.S : null, vorschlag: r.da ? r.vorschlag : null, note: r.da ? note : null,
+    quote: null, vorschlag: r.da ? r.vorschlag : null, note: r.da ? note : null,
     wert: r.da && note ? wertVon(note, kurs.notenschluessel) : null, bemerkung: r.bemerkung || '',
-    meldungen: r.me, plus: r.pn, superplus: r.sn, fragen_quote: r.F, mitarbeit: r.M };
+    meldungen: r.me, plus: r.pn, superplus: r.sn, fragen_quote: r.F, mitarbeit: null, minus: r.mi || 0 };
 }
 function frageStat(f, beitraege) {
   const ant = beitraege.filter(b => b.f === f.id);
@@ -487,6 +482,7 @@ function ava(id) { return `<span class="ava" style="background:${anonym ? '#b9b4
 
 function rueckKnoepfe(b) {
   const w = rueckWert(b);
+  if (b.art === 'lehrer' && Number(b.mi)) return `<div class="rk"><button class="rkb" data-akt="rueck" data-b="${b.id}" data-v="0" title="Minuspunkt entfernen">✕</button></div>`;
   if (b.art === 'lehrer') return `<div class="rk">
     <button class="rkb stern ${w === 2 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="2" title="Stern">⭐</button>
     <button class="rkb stern ${w === 3 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="3" title="Superstern">⭐⭐</button></div>`;
@@ -504,7 +500,7 @@ function msgHtml(b, opt = {}) {
     inhalt = `✋ hat sich gemeldet ${st}`;
     rechts = (b.h === 'oben' && !opt.protokoll ? `<button class="gelb klein" data-akt="dran" data-b="${b.id}">🎤 Dran</button>` : '') + rueckKnoepfe(b);
   } else if (b.art === 'lehrer') {
-    inhalt = `<span class="blass">Stern von dir für mündlichen Beitrag</span>`;
+    inhalt = Number(b.mi) ? `<span class="minus-text">➖ Minuspunkt (z. B. Störung)</span>` : `<span class="blass">Stern von dir für mündlichen Beitrag</span>`;
     rechts = rueckKnoepfe(b);
   } else if (b.art === 'antwort') {
     badge = f ? `<span class="chip blau">F${f.nr}</span>` : '';
@@ -528,7 +524,7 @@ function msgHtml(b, opt = {}) {
   const neu = !S.erstesMal && !S.gesehen.has(b.id + ':' + b.a + ':' + b.h);
   const antw = antwortenAuf(b).map(n => `<div class="lehrer-antwort">↩︎ Du: ${esc(n.t)} <time>${uhrzeit(n.e)}</time></div>`).join('');
   const ohne = !opt.protokoll ? '' : (b.art === 'text' || b.art === 'hand') && rueckWert(b) === 0 ? '<span class="chip grau">ohne Rückmeldung</span>' : '';
-  return `<div class="msg ${neu ? 'frisch' : ''} ${b.art === 'lehrer' ? 'lehrer' : ''}">
+  return `<div class="msg ${neu ? 'frisch' : ''} ${b.art === 'lehrer' ? (Number(b.mi) ? 'minus' : 'lehrer') : ''}">
     ${ava(b.l)}
     <div class="wachs"><div class="msg-kopf"><b>${nm(name(b.l))}</b><time>${uhrzeit(b.e)}</time>${badge}${b.a > 0 ? '<span class="blass">· geändert</span>' : ''}${ohne}</div>
       <div class="msg-text">${inhalt}</div>${antw}${antwortBtn ? `<div>${antwortBtn}</div>` : ''}</div>
@@ -556,7 +552,7 @@ async function gemeinsameAktion(a, b) {
   if (a === 'rueck') {
     const bt = S.beitraege.get(b.dataset.b); if (!bt) return true;
     const v = Number(b.dataset.v);
-    const neu = rueckWert(bt) === v ? 0 : v;
+    const neu = Number(bt.mi) ? 0 : rueckWert(bt) === v ? 0 : v;
     bt.g = neu > 0; bt.p = Math.max(neu - 1, 0);
     S.chatSig = ''; S.sig = ''; S.meldeSig = '';
     await rpc('dm_l_rueckmeldung', { p_token: token, p_beitrag: bt.id, p_wert: neu });
@@ -686,8 +682,8 @@ function baueLive() {
       <div class="panel" id="p-klasse">
         <div class="box">
           <div class="box-kopf"><h3>👥 Klasse heute</h3>
-            <div class="segment" style="padding:3px"><button data-akt="sort" data-v="name">A–Z</button><button data-akt="sort" data-v="meldungen">✋</button><button data-akt="sort" data-v="sterne">⭐</button></div></div>
-          <div class="hinweis" style="margin:-4px 0 8px">⭐ / ⭐⭐ hier = Stern für einen mündlichen Beitrag ohne Meldung (z. B. wenn du jemanden aufrufst).</div>
+            <div class="segment" style="padding:3px"><button data-akt="sort" data-v="name">A–Z</button><button data-akt="sort" data-v="meldungen">✋</button><button data-akt="sort" data-v="sterne">⭐</button><button data-akt="sort" data-v="minus">−</button></div></div>
+          <div class="hinweis" style="margin:-4px 0 8px">⭐ / ⭐⭐ = Stern für einen mündlichen Beitrag ohne Meldung · − = Minuspunkt (z. B. Störung). Jeder Klick lässt sich rückgängig machen.</div>
           <div id="klasse"></div>
         </div>
       </div>
@@ -902,6 +898,7 @@ function zeichneKlasse(zeilen, f) {
     if (a.da !== b.da) return a.da ? -1 : 1;
     if (S.sort === 'meldungen') return b.me - a.me || b.p - a.p || a.name.localeCompare(b.name, 'de');
     if (S.sort === 'sterne') return b.p - a.p || b.me - a.me || a.name.localeCompare(b.name, 'de');
+    if (S.sort === 'minus') return (b.mi || 0) - (a.mi || 0) || a.name.localeCompare(b.name, 'de');
     return a.name.localeCompare(b.name, 'de');
   });
   const anw = zeilen.filter(r => r.da);
@@ -917,9 +914,9 @@ function zeichneKlasse(zeilen, f) {
       return `<div class="kz ${r.da ? '' : 'fehlt'}">
         <span class="punkt ${r.online ? 'on' : ''}"></span>
         <div class="wachs"><b>${nm(r.name)}</b>${r.da && r.me === 0 ? ' <span class="chip grau">still</span>' : ''}
-          <div class="sub">${r.da ? `✋ ${r.me}${r.pn || r.sn ? ` · ⭐ ${r.pn + r.sn}` : ''}${r.gn ? ` · ✓ ${r.gn}` : ''}${r.oh ? ` · ${r.oh} ohne Rückm.` : ''}${r.fa ? ` · Fragen ${r.fm ? zahl(r.fp) + '/' + zahl(r.fm) : r.fa}` : ''}` : 'nicht da'}</div></div>
+          <div class="sub">${r.da ? `✋ ${r.me}${r.pn || r.sn ? ` · ⭐ ${r.pn + r.sn}` : ''}${r.gn ? ` · ✓ ${r.gn}` : ''}${r.oh ? ` · ${r.oh} ohne Rückm.` : ''}${r.mi ? ` · <span class="minus-text">− ${r.mi}</span>` : ''}${r.fa ? ` · Fragen ${r.fm ? zahl(r.fp) + '/' + zahl(r.fm) : r.fa}` : ''}` : 'nicht da'}</div></div>
         ${akt ? `<span class="kz-akt" title="aktuelle Frage">${akt}</span>` : ''}
-        ${r.da && !gespeichert() ? `<div class="rk"><button class="rkb stern" data-akt="sterndirekt" data-l="${r.id}" data-v="1" title="Stern für mündlichen Beitrag">⭐</button><button class="rkb stern" data-akt="sterndirekt" data-l="${r.id}" data-v="2" title="Superstern">⭐⭐</button></div>` : ''}
+        ${r.da && !gespeichert() ? `<div class="rk"><button class="rkb stern" data-akt="sterndirekt" data-l="${r.id}" data-v="1" title="Stern für mündlichen Beitrag">⭐</button><button class="rkb stern" data-akt="sterndirekt" data-l="${r.id}" data-v="2" title="Superstern">⭐⭐</button><button class="rkb minus" data-akt="minus" data-l="${r.id}" title="Minuspunkt (z. B. Störung)">−</button></div>` : ''}
       </div>`;
     }).join('') : '<div class="blass">Noch keine Lernenden in der Klasse.</div>');
 }
@@ -977,6 +974,13 @@ async function liveKlick(e) {
       const r = await rpc('dm_l_plus_direkt', { p_token: token, p_stunde: S.id, p_lernender: lid, p_plus: v });
       toastRueck(`${v === 2 ? '⭐⭐ Superstern' : '⭐ Stern'} für ${anonym ? 'diese Person' : name(lid)}`, async () => {
         try { await rpc('dm_l_rueckmeldung', { p_token: token, p_beitrag: r.id, p_wert: 0 }); S.beitraege.delete(r.id); await liveTick(); } catch (err) { toast(err.message, true); }
+      });
+    }
+    if (a === 'minus') {
+      const lid = b.dataset.l;
+      const r = await rpc('dm_l_minus', { p_token: token, p_stunde: S.id, p_lernender: lid });
+      toastRueck(`− Minuspunkt für ${anonym ? 'diese Person' : name(lid)}`, async () => {
+        try { await rpc('dm_l_rueckmeldung', { p_token: token, p_beitrag: r.id, p_wert: 0 }); S.beitraege.delete(r.id); S.sig = ''; await liveTick(); } catch (err) { toast(err.message, true); }
       });
     }
     if (a === 'schnell') {
@@ -1131,16 +1135,18 @@ function zeichneProtokoll(behalten) {
       <div class="kpi"><b>${sum('pn') + sum('sn')}</b><span>⭐ Sterne (${sum('sn')}× ⭐⭐)</span></div>
       <div class="kpi"><b>${sum('gn')}</b><span>✓ gesehen</span></div>
       <div class="kpi"><b>${sum('oh')}</b><span>ohne Rückmeldung</span></div>
+      <div class="kpi"><b>${sum('mi')}</b><span>− Minuspunkte</span></div>
     </div>
     <div class="tab-wrap">
       <table class="daten karten">
-        <thead><tr><th class="name">Name</th><th>Da</th><th>✋ Meldungen</th><th>⭐</th><th>⭐⭐</th><th>✓</th><th>ohne Rückm.</th><th>❓ Fragen</th><th>Tagesnote</th></tr></thead>
+        <thead><tr><th class="name">Name</th><th>Da</th><th>✋ Meldungen</th><th>⭐</th><th>⭐⭐</th><th>✓</th><th>ohne Rückm.</th><th>−</th><th>❓ Fragen</th><th>Tagesnote</th></tr></thead>
         <tbody>${zeilen.map(r => `<tr class="${r.da ? '' : 'aus'} ${p === r.id ? 'gewaehlt' : ''}">
           <td class="name"><button class="linkbtn" data-akt="person" data-l="${r.id}">${esc(r.name)}</button></td>
           <td data-l="Anwesend">${r.da ? '✓' : '–'}</td>
           <td class="zahl" data-l="Meldungen">${r.me}${r.ei > r.me ? ` <span class="blass klein">(${r.ei} Einträge)</span>` : ''}</td>
           <td class="zahl" data-l="⭐">${r.pn || ''}</td><td class="zahl" data-l="⭐⭐">${r.sn || ''}</td>
           <td class="zahl" data-l="✓ gesehen">${r.gn || ''}</td><td class="zahl" data-l="ohne Rückmeldung">${r.oh || ''}</td>
+          <td class="zahl" data-l="Minuspunkte">${r.mi || ''}</td>
           <td class="zahl" data-l="Fragen">${r.F == null ? '–' : `${zahl(r.fp)}/${zahl(r.fm)}`}</td>
           <td data-l="Tagesnote">${noten.get(r.id) && noten.get(r.id).note ? `<span class="nb">${esc(noten.get(r.id).note)}</span>` : '<span class="blass">–</span>'}</td>
         </tr>`).join('')}</tbody>
@@ -1177,9 +1183,7 @@ function zeichneProtokoll(behalten) {
 
 // ================= Tagesnoten einer Stunde =================
 function formelText(kurs) {
-  const g = Number(kurs.gewicht_fragen);
-  const teile = g === 1 ? 'nur Fragen' : g === 0 ? 'nur Mitarbeit' : `${Math.round(g * 100)} % Fragen + ${Math.round((1 - g) * 100)} % Mitarbeit`;
-  return `Wert = ${teile}. Mitarbeit: ${zahl(kurs.plus_ziel)} Sternpunkte = 100 % (⭐⭐ zählt doppelt). ✓ und Meldungen ohne Rückmeldung werden festgehalten, zählen aber nicht. ${kurs.unbeantwortet_falsch ? 'Unbeantwortete Fragen zählen als falsch.' : ''}`;
+  return `Vorläufiger Vorschlag: Alle starten mit der Grundnote <b>${esc(kurs.grundnote || '4')}</b>. Jeder ⭐-Punkt (⭐⭐ = 2) macht eine halbe Note besser, jeder Minuspunkt eine halbe Note schlechter – automatisch nie schlechter als 5. Wer nichts sagt, bleibt bei der Grundnote. Die eigentliche Bewertung entscheidest du.`;
 }
 async function ansichtAuswertung(id) {
   const d = await rpc('dm_l_stunde', { p_token: token, p_stunde: id, p_seit: 0 });
@@ -1211,12 +1215,13 @@ async function ansichtAuswertung(id) {
       <div class="kpi"><b>${sum('me')}</b><span>Meldungen (Ø ${zahl(anw.length ? sum('me') / anw.length : 0)})</span></div>
       <div class="kpi"><b>${sum('pn') + sum('sn')}</b><span>⭐ vergeben (${sum('sn')}× ⭐⭐)</span></div>
       <div class="kpi"><b>${sum('oh')}</b><span>ohne Rückmeldung</span></div>
+      <div class="kpi"><b>${sum('mi')}</b><span>− Minuspunkte</span></div>
     </div>
     ${ohneLoesung.length ? `<div class="info">Umfragen ohne richtige Antwort (zählen nicht): ${ohneLoesung.map(f => 'F' + f.nr).join(', ')}.</div>` : ''}
     <div class="hinweis" style="margin:10px 0 12px">${formelText(d.kurs)} <a href="#/kurs/${d.kurs.id}">Einstellungen</a></div>
     <div class="tab-wrap">
       <table class="daten karten" id="at">
-        <thead><tr><th class="name">Name</th><th>Da</th><th>✋</th><th>⭐</th><th>✓ / ohne</th><th>❓ Fragen</th><th>Mitarbeit</th><th>Wert</th><th>Vorschlag</th><th>Tagesnote</th><th>Bemerkung</th></tr></thead>
+        <thead><tr><th class="name">Name</th><th>Da</th><th>✋</th><th>⭐</th><th>✓ / ohne</th><th>−</th><th>❓ Fragen</th><th>Vorschlag</th><th>Tagesnote</th><th>Bemerkung</th></tr></thead>
         <tbody>${R.map((r, i) => `
           <tr class="${r.da ? '' : 'aus'}" data-i="${i}">
             <td class="name">${esc(r.name)}</td>
@@ -1224,9 +1229,8 @@ async function ansichtAuswertung(id) {
             <td class="zahl" data-l="Meldungen">${r.me}</td>
             <td class="zahl" data-l="Sterne">${r.pn || r.sn ? `${r.pn ? r.pn + '× ⭐' : ''}${r.pn && r.sn ? ' ' : ''}${r.sn ? r.sn + '× ⭐⭐' : ''}` : '–'}</td>
             <td class="zahl" data-l="✓ / ohne">${r.gn} / ${r.oh}</td>
+            <td class="zahl" data-l="Minuspunkte">${r.mi || '–'}</td>
             <td class="zahl" data-l="Fragen">${r.F == null ? '–' : `${zahl(r.fp)}/${zahl(r.fm)} <span class="blass">(${pz(r.F)})</span>`}</td>
-            <td class="zahl" data-l="Mitarbeit">${r.M == null ? '–' : pz(r.M)}</td>
-            <td class="zahl" data-l="Wert"><b>${r.da ? pz(r.S) : '–'}</b></td>
             <td data-l="Vorschlag"><span class="nb ${notenFarbe(r.vorschlagWert, s)}">${esc(r.vorschlag || '–')}</span></td>
             <td data-l="Tagesnote"><select data-f="note" ${r.da ? '' : 'disabled'}>${notenOpts(r.note)}</select></td>
             <td data-l="Bemerkung"><input type="text" data-f="bem" maxlength="300" value="${esc(r.bemerkung)}" placeholder="optional"></td>
@@ -1245,7 +1249,7 @@ async function ansichtAuswertung(id) {
       if (r.da === e.target.checked) return;
       r.da = e.target.checked; tr.classList.toggle('aus', !r.da);
       const sel = $('select', tr); sel.disabled = !r.da;
-      if (r.da && !r.vorschlag) { const w = wertung(r, L, d.kurs); Object.assign(r, w); const vv = w.S == null ? null : noteFuer(w.S * 100, s); r.vorschlag = vv ? vv.note : ''; }
+      if (r.da && !r.vorschlag) { const vv = vorschlagNote({ ...r, da: true }, d.kurs); r.vorschlag = vv ? vv.note : ''; r.vorschlagWert = vv ? vv.wert : null; }
       r.note = r.da ? r.vorschlag : ''; sel.value = r.note;
     }
     if (e.target.dataset.f === 'note') r.note = e.target.value;
@@ -1271,21 +1275,19 @@ async function ansichtVerlauf(kid) {
   const tage = stunden.filter(x => x.status === 'gespeichert');
   const offen = stunden.filter(x => x.status === 'offen');
   const R = V.lernende.map(l => {
-    let me = 0, ei = 0, pn = 0, sn = 0, gn = 0, oh = 0, p = 0, fp = 0, fm = 0, da = 0, sumS = 0, nS = 0, sumW = 0, nW = 0;
+    let me = 0, ei = 0, pn = 0, sn = 0, gn = 0, oh = 0, mi = 0, p = 0, fp = 0, fm = 0, da = 0, sumW = 0, nW = 0;
     for (const st of stunden) {
       const a = st.stat.pro[l.id];
       if (!a || !a.da) continue;
-      da++; me += a.me; ei += a.ei; pn += a.pn; sn += a.sn; gn += a.gn; oh += a.oh; p += a.p;
+      da++; me += a.me; ei += a.ei; pn += a.pn; sn += a.sn; gn += a.gn; oh += a.oh; p += a.p; mi += Number(a.mi || 0);
       const w = wertung(a, st.stat, kurs);
       fp += a.fp; fm += w.fm;
-      if (w.S != null) { sumS += w.S; nS++; }
     }
     for (const t of tage) { const n = t.noten[l.id]; if (n && n.a && n.w != null) { sumW += Number(n.w); nW++; } }
     const schnitt = nW ? sumW / nW : null;
-    const wert = nS ? sumS / nS : null;
-    const vs = schnitt != null ? noteNachWert(schnitt, s) : wert != null ? noteFuer(wert * 100, s) : null;
+    const vs = schnitt != null ? noteNachWert(schnitt, s) : da ? vorschlagNote({ da: true, p: p / da, mi: mi / da }, kurs) : null;
     const e = V.endnoten[l.id];
-    return { ...l, me, ei, pn, sn, gn, oh, p, fp, fm, da, schnitt, wert, proStunde: da ? me / da : null,
+    return { ...l, me, ei, pn, sn, gn, oh, mi, p, fp, fm, da, schnitt, proStunde: da ? me / da : null,
       vorschlag: vs ? vs.note : '', vorschlagWert: vs ? vs.wert : null,
       note: e ? (e.n || '') : (vs ? vs.note : ''), bemerkung: e ? (e.x || '') : '', gespeichert: !!e };
   });
@@ -1310,7 +1312,7 @@ async function ansichtVerlauf(kid) {
       <table class="daten" id="vt">
         <thead><tr><th class="name">Name</th>
           ${tage.map(t => `<th class="zelle-note" title="${esc(t.titel || '')}"><a href="#/protokoll/${t.id}" style="color:inherit">${esc(datumKurz(t.datum))}</a></th>`).join('')}
-          <th title="gezählte Meldungen">✋ Meldungen</th><th>pro Std.</th><th title="Meldungen mit Stern">⭐</th><th title="Superstern">⭐⭐</th><th title="nur gesehen">✓</th><th title="ohne Rückmeldung">ohne</th><th>❓ Fragen</th>
+          <th title="gezählte Meldungen">✋ Meldungen</th><th>pro Std.</th><th title="Meldungen mit Stern">⭐</th><th title="Superstern">⭐⭐</th><th title="nur gesehen">✓</th><th title="ohne Rückmeldung">ohne</th><th title="Minuspunkte">−</th><th>❓ Fragen</th>
           <th>Ø Tagesnote</th><th>Vorschlag</th><th>Mündliche Note</th><th>Bemerkung</th></tr></thead>
         <tbody>${R.map((r, i) => `
           <tr data-i="${i}">
@@ -1321,7 +1323,7 @@ async function ansichtVerlauf(kid) {
               return `<td class="zelle-note" title="Wert ${pz(n.q)}${n.x ? ' · ' + esc(n.x) : ''}"><span class="nb ${notenFarbe(n.w, s)}">${esc(n.n || '–')}</span></td>`; }).join('')}
             <td class="zahl"><b>${r.me}</b> ${r.da ? `<span class="vgl ${r.me >= avg('me') ? 'hoch' : 'tief'}">${r.me >= avg('me') ? '▲' : '▼'}</span>` : ''}</td>
             <td class="zahl">${r.proStunde == null ? '–' : zahl(r.proStunde)}</td>
-            <td class="zahl">${r.pn || ''}</td><td class="zahl">${r.sn || ''}</td><td class="zahl">${r.gn || ''}</td><td class="zahl">${r.oh || ''}</td>
+            <td class="zahl">${r.pn || ''}</td><td class="zahl">${r.sn || ''}</td><td class="zahl">${r.gn || ''}</td><td class="zahl">${r.oh || ''}</td><td class="zahl">${r.mi || ''}</td>
             <td class="zahl">${r.fm ? pz(r.fp / r.fm) : '–'}</td>
             <td class="zahl">${r.schnitt == null ? '–' : zahl(r.schnitt, 2)}</td>
             <td><span class="nb ${notenFarbe(r.vorschlagWert, s)}">${esc(r.vorschlag || '–')}</span></td>
@@ -1329,13 +1331,13 @@ async function ansichtVerlauf(kid) {
             <td><input type="text" data-f="bem" maxlength="300" value="${esc(r.bemerkung)}" placeholder="optional"></td>
           </tr>`).join('')}
           ${aktiv.length ? `<tr class="schnitt-zeile"><td class="name">Ø Klasse</td>${tage.map(() => '<td></td>').join('')}
-            <td class="zahl">${zahl(avg('me'))}</td><td class="zahl">${zahl(avg('proStunde'))}</td><td class="zahl">${zahl(avg('pn'))}</td><td class="zahl">${zahl(avg('sn'))}</td><td class="zahl">${zahl(avg('gn'))}</td><td class="zahl">${zahl(avg('oh'))}</td><td></td><td></td><td></td><td></td><td></td></tr>` : ''}
+            <td class="zahl">${zahl(avg('me'))}</td><td class="zahl">${zahl(avg('proStunde'))}</td><td class="zahl">${zahl(avg('pn'))}</td><td class="zahl">${zahl(avg('sn'))}</td><td class="zahl">${zahl(avg('gn'))}</td><td class="zahl">${zahl(avg('oh'))}</td><td class="zahl">${zahl(avg('mi'))}</td><td></td><td></td><td></td><td></td><td></td></tr>` : ''}
         </tbody>
       </table>
     </div>
     ${R.length ? '' : '<div class="karte leer luft">Noch keine Lernenden.</div>'}
     <div class="reihe zw luft nodruck">
-      <span class="blass klein" style="max-width:560px">✋ = gezählte Meldungen · ⭐/⭐⭐ = deine Sterne · ✓ = nur gesehen · ohne = keine Rückmeldung. Vorschlag = Ø der Tagesnoten, ohne Tagesnoten aus dem Ø-Wert aller Stunden. ▲/▼ = über/unter dem Klassen-Ø.</span>
+      <span class="blass klein" style="max-width:560px">✋ = gezählte Meldungen · ⭐/⭐⭐ = deine Sterne · ✓ = nur gesehen · ohne = keine Rückmeldung · − = Minuspunkte. Vorschlag (vorläufig) = Ø der Tagesnoten, sonst Grundnote ± Sterne/Minuspunkte. ▲/▼ = über/unter dem Klassen-Ø.</span>
       <button class="gelb gross" id="v-speichern">💾 Mündliche Noten speichern</button>
     </div>`;
   const handler = e => {
@@ -1356,9 +1358,9 @@ async function ansichtVerlauf(kid) {
   $('#v-csv').onclick = () => {
     const zelle = x => '"' + String(x ?? '').replace(/"/g, '""') + '"';
     const kopfz = ['Name', ...tage.map(t => datumZahl(t.datum) + (t.titel ? ' ' + t.titel : '')), 'Meldungen', 'Meldungen pro Stunde',
-      'Stern', 'Superstern', 'gesehen', 'ohne Rückmeldung', 'Fragen richtig', 'Ø Tagesnote', 'Vorschlag', 'Mündliche Note', 'Bemerkung'];
+      'Stern', 'Superstern', 'gesehen', 'ohne Rückmeldung', 'Minuspunkte', 'Fragen richtig', 'Ø Tagesnote', 'Vorschlag', 'Mündliche Note', 'Bemerkung'];
     const zeilen = R.map(r => [r.name, ...tage.map(t => { const n = t.noten[r.id]; return !n ? '' : !n.a ? 'fehlt' : (n.n || ''); }),
-      r.me, r.proStunde == null ? '' : zahl(r.proStunde), r.pn, r.sn, r.gn, r.oh, r.fm ? Math.round(r.fp / r.fm * 100) + ' %' : '',
+      r.me, r.proStunde == null ? '' : zahl(r.proStunde), r.pn, r.sn, r.gn, r.oh, r.mi, r.fm ? Math.round(r.fp / r.fm * 100) + ' %' : '',
       r.schnitt == null ? '' : zahl(r.schnitt, 2), r.vorschlag, r.note, r.bemerkung]);
     const csv = '﻿' + [kopfz, ...zeilen].map(z => z.map(zelle).join(';')).join('\r\n');
     const a = document.createElement('a');
