@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meldo">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23ffc53d'/><text x='32' y='46' font-size='38' text-anchor='middle'>✋</text></svg>">
+<title>Meldo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css?v=4">
+<style>
+  .kurs-kopf{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .kurs-kopf .wachs{flex:1;min-width:0}
+  .zurueck{display:inline-block;font-size:.9rem;font-weight:700;text-decoration:none;color:var(--muted);margin-bottom:6px}
+  .live-gitter{display:grid;gap:16px;align-items:start}
+  .spalte{display:flex;flex-direction:column;gap:16px;min-width:0}
+  @media (min-width:900px){ .live-gitter{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)} }
+
+  /* Melden */
+  .melde-karte{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  .melde-btn{width:100%;min-height:84px;border-radius:18px;background:var(--hand);color:var(--ink);font-size:1.45rem;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12);gap:12px}
+  .melde-btn .h{font-size:2rem;display:inline-block}
+  .melde-btn.oben{background:var(--ink);color:#fff}
+  .melde-btn.oben .h{animation:winken 1.2s ease-in-out infinite;transform-origin:70% 90%}
+  @keyframes winken{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
+  .melde-info{text-align:center;color:var(--muted);font-size:.9rem;margin-top:10px}
+  .melde-info b{color:var(--ink)}
+  .dran{background:#1f9d74;color:#fff;border-radius:18px;padding:18px;text-align:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.5rem;animation:dran 1s ease-out}
+  .dran small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700;font-size:.95rem;opacity:.9;margin-top:4px}
+  @keyframes dran{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+
+  /* Frage */
+  .frage-karte{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .frage-karte.neu{animation:neu 1.2s ease-out}
+  @keyframes neu{0%{box-shadow:0 0 0 0 rgba(255,197,61,.9)}100%{box-shadow:0 0 0 22px rgba(255,197,61,0)}}
+  .frage-kopf{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .frage-nr{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.05rem;color:var(--ink)}
+  .frage-text{font-size:1.3rem;font-weight:700;color:var(--ink);line-height:1.3;margin:4px 0 14px;white-space:pre-wrap}
+  .frage-muendlich{color:var(--muted);margin:2px 0 14px;font-size:1.02rem}
+  .optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+  .opt{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:96px;padding:14px;border-radius:16px;background:var(--o);color:#fff;text-align:left;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}
+  .opt .buchst{font-family:"Bricolage Grotesque",sans-serif;font-size:1.9rem;font-weight:800;line-height:1}
+  .opt .ot{font-size:1rem;font-weight:700;margin-top:6px;line-height:1.25;word-break:break-word}
+  .opt.o2{color:#3a2b00}
+  .optionen.hat-wahl .opt:not(.gewaehlt){opacity:.5}
+  .opt.gewaehlt{opacity:1;outline:4px solid var(--ink);outline-offset:3px}
+  .opt .haken{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:17px;font-weight:800}
+  .opt:disabled{opacity:.45;cursor:default}
+  .opt:disabled.gewaehlt{opacity:.9}
+  .opt.richtig{opacity:1!important;outline:4px solid var(--ok);outline-offset:3px}
+  .opt.richtig::after{content:"✓ richtig";position:absolute;top:10px;right:10px;background:#fff;color:var(--ok);font-size:.78rem;font-weight:800;padding:3px 8px;border-radius:99px}
+  .opt.richtig.gewaehlt .haken{display:none}
+  .status-zeile{margin-top:14px;font-weight:700;color:var(--muted);font-size:.95rem}
+  .status-zeile.ok{color:var(--ok)}
+  .ergebnis{margin-top:14px;padding:14px 16px;border-radius:14px;font-weight:800;font-size:1.15rem}
+  .ergebnis.ok{background:var(--ok-soft);color:#0d6b4d}
+  .ergebnis.bad{background:var(--bad-soft);color:#a11}
+  .ergebnis.neutral{background:var(--soft);color:var(--ink)}
+  .ergebnis small{display:block;font-weight:700;font-size:.9rem;opacity:.85}
+  .meine-antwort{background:var(--blue-soft);border-radius:14px;padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+
+  /* Chat */
+  .chat{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+  .chat-kopf{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  .chat-kopf h2{margin:0;font-size:1.05rem}
+  .blasen{padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-height:40vh;max-height:40dvh;min-height:100px;overflow-y:auto;background:linear-gradient(180deg,#fbfaf7,#fff)}
+  .blase{align-self:flex-end;max-width:85%;background:var(--ink);color:#fff;padding:9px 13px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;word-break:break-word}
+  .blase time{display:block;font-size:.72rem;opacity:.65;margin-top:3px;text-align:right}
+  .blase.wartet{opacity:.55}
+  .blase.hand{background:#fff4d1;color:#5c4300}
+  .blase .lob{display:inline-block;margin-top:6px;background:var(--hand);color:var(--ink);font-weight:800;font-size:.8rem;padding:2px 9px;border-radius:99px}
+  .lob-zeile{align-self:center;background:#fff4d1;color:#5c4300;border-radius:99px;padding:6px 14px;font-weight:700;font-size:.88rem}
+  .blasen .leer-text{color:var(--muted);text-align:center;margin:auto 0;font-size:.92rem;padding:10px}
+  .eingabe{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff;align-items:flex-end}
+  .eingabe textarea{min-height:46px;max-height:140px;resize:none;border-radius:14px}
+  .eingabe button{flex-shrink:0;min-height:46px;border-radius:14px}
+
+  /* Statistik */
+  .stat-karte{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .stat-karte h2{display:flex;align-items:center;gap:8px}
+  .vergleich{margin-top:12px}
+  .vergleich .titel{font-weight:700;color:var(--ink);font-size:.95rem;margin-bottom:6px}
+  .vbalken{display:grid;grid-template-columns:72px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:.88rem}
+  .vbalken .bar{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+  .vbalken .bar div{height:100%;border-radius:99px;transition:width .5s}
+  .vbalken .ich div{background:var(--hand)}
+  .vbalken .kl div{background:#b9c1d9}
+  .vbalken b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .urteil{margin-top:8px;font-weight:700;font-size:.92rem;color:var(--ink)}
+  .kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:14px}
+  .kachel{background:var(--soft);border-radius:14px;padding:10px 12px}
+  .kachel b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.5rem;color:var(--ink);line-height:1.1}
+  .kachel span{font-size:.8rem;color:var(--muted)}
+  .kurs-liste .zeile{padding:16px}
+  .kurs-liste .ava{width:44px;height:44px;border-radius:13px;font-size:1.1rem}
+</style>
+</head>
+<body>
+<header class="leiste">
+  <a class="logo" href="#/"><span class="hand">✋</span><span>Meldo</span></a>
+  <div class="rechts"><button class="hell klein versteckt" id="ich-btn"></button></div>
+</header>
+
+<main class="wrap mittel" id="haupt">
+
+  <!-- Anmelden / Konto -->
+  <section id="v-start" class="versteckt" style="max-width:560px;margin:0 auto">
+    <div class="held">
+      <div class="hand-gross">✋</div>
+      <h1>Meldo</h1>
+      <p>Melden ohne Warten: Hand heben oder schreiben – deine Lehrkraft sieht es sofort, die Klasse nicht.</p>
+    </div>
+    <div class="karte">
+      <div class="segment" style="margin-bottom:6px">
+        <button id="t-an" class="aktiv">Anmelden</button>
+        <button id="t-neu">Neues Konto</button>
+      </div>
+      <div id="neu-felder" class="versteckt">
+        <label for="f-code">Kurscode</label>
+        <input id="f-code" class="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="z. B. K7P2QX">
+        <div class="hinweis">Steht an der Tafel oder beim Beamer. Du kannst ihn auch später eingeben.</div>
+        <label for="f-name">Dein Name</label>
+        <input id="f-name" maxlength="40" autocomplete="off" placeholder="Vorname + Anfangsbuchstabe, z. B. Mia K.">
+      </div>
+      <label for="f-benutzer">Benutzername</label>
+      <input id="f-benutzer" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" placeholder="z. B. mia.k27">
+      <label for="f-pw">Passwort</label>
+      <input id="f-pw" type="password" autocomplete="current-password">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:10px"><input type="checkbox" id="f-zeigen" style="width:auto"> Passwort anzeigen</label>
+      <div id="neu-hinweis" class="hinweis versteckt">Merk dir Benutzername und Passwort. Wenn du es vergisst, kann deine Lehrkraft das Passwort zurücksetzen. Du bleibst auf diesem Gerät angemeldet.</div>
+      <button class="gross voll luft" id="f-los">Anmelden</button>
+      <p class="fehler" id="f-fehler"></p>
+    </div>
+    <p class="mitte klein"><a href="lehrer.html" style="color:var(--muted)">Lehrkraft? Hier geht’s zum Lehrkraft-Bereich →</a></p>
+  </section>
+
+  <!-- Meine Kurse -->
+  <section id="v-kurse" class="versteckt" style="max-width:560px;margin:0 auto">
+    <h1 id="hallo" style="margin:6px 0 16px"></h1>
+    <div id="kurs-liste" class="liste kurs-liste" style="margin-bottom:16px"></div>
+    <div class="karte">
+      <h2>Kurs beitreten</h2>
+      <div class="reihe">
+        <input id="b-code" class="code wachs" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="KURSCODE" style="flex:1 1 160px">
+        <button id="b-los" class="gelb">Beitreten</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live -->
+  <section id="v-live" class="versteckt">
+    <div class="kurs-kopf">
+      <div class="wachs">
+        <a class="zurueck" href="#/">← Meine Kurse</a>
+        <h1 id="lk-kurs"></h1>
+        <div class="blass" id="lk-lehr"></div>
+      </div>
+      <span class="chip" id="lk-status" style="margin-top:28px"></span>
+    </div>
+    <div class="live-gitter">
+      <div class="spalte">
+        <div id="melden"></div>
+        <div id="frage"></div>
+      </div>
+      <div class="spalte">
+        <div class="chat versteckt" id="chat">
+          <div class="chat-kopf"><h2>💬 Schreiben</h2><span class="chip grau">🔒 nur Lehrkraft</span></div>
+          <div class="blasen" id="blasen"></div>
+          <form class="eingabe" id="senden">
+            <textarea id="nachricht" rows="1" maxlength="500" placeholder="Deine Meldung …"></textarea>
+            <button type="submit" class="gelb" aria-label="Senden">Senden</button>
+          </form>
+        </div>
+        <div class="stat-karte" id="statistik"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="gemeinsam.js?v=4"></script>
+<script>
+let token = localStorage.getItem('dm_s_token') || '';
+const params = new URLSearchParams(location.search);
+let urlCode = (params.get('kurs') || '').toUpperCase().slice(0, 6);
+if (urlCode) history.replaceState(null, '', location.pathname + location.hash);
+let ich = null, aktKurs = null, letzteDaten = null, stat = null;
+let frageSig = '', chatSig = '', meldeSig = '', statSig = '', letzteFrageId = null, textAendern = false, ersterAufruf = true;
+let handLokal = null; // optimistischer Zustand des Melde-Knopfs
+let letzteDran = 0;
+const entwurf = {};
+const wartend = [];
+const P = poller(liveTick, 2500);
+const PS = poller(statTick, 30000);
+
+function zeige(id) { ['v-start', 'v-kurse', 'v-live'].forEach(v => $('#' + v).classList.toggle('versteckt', v !== id)); }
+function abmeldenLokal() { token = ''; localStorage.removeItem('dm_s_token'); ich = null; }
+
+function kopf() {
+  const b = $('#ich-btn');
+  b.classList.toggle('versteckt', !ich);
+  if (ich) b.textContent = '👤 ' + ich.name;
+}
+$('#ich-btn').onclick = async () => {
+  const w = await menue(ich.name, [{ k: 'pw', text: '🔑 Passwort ändern' }, { k: 'ab', text: '↩︎ Abmelden', gefahr: true }],
+    'Benutzername: <b>' + esc(ich.benutzer) + '</b>');
+  if (w === 'ab') {
+    try { await rpc('dm_s_abmelden', { p_token: token }); } catch (e) {}
+    abmeldenLokal(); location.hash = '#/'; route();
+  } else if (w === 'pw') {
+    const r = await dialog({ titel: 'Passwort ändern', ok: 'Ändern', felder: [
+      { label: 'Altes Passwort', typ: 'password' }, { label: 'Neues Passwort (mind. 6 Zeichen)', typ: 'password' }] });
+    if (!r) return;
+    try { await rpc('dm_s_passwort', { p_token: token, p_alt: r[0], p_neu: r[1] }); toast('Passwort geändert ✓'); }
+    catch (e) { toast(e.message, true); }
+  }
+};
+
+// ---------- Anmelden / Registrieren ----------
+let neuModus = false, benutzerSelbst = false;
+function setModus(neu) {
+  neuModus = neu;
+  $('#t-an').classList.toggle('aktiv', !neu); $('#t-neu').classList.toggle('aktiv', neu);
+  $('#neu-felder').classList.toggle('versteckt', !neu); $('#neu-hinweis').classList.toggle('versteckt', !neu);
+  $('#f-los').textContent = neu ? 'Konto erstellen' : 'Anmelden';
+  $('#f-pw').autocomplete = neu ? 'new-password' : 'current-password';
+  $('#f-fehler').textContent = '';
+}
+$('#t-an').onclick = () => setModus(false);
+$('#t-neu').onclick = () => setModus(true);
+$('#f-zeigen').onchange = e => { $('#f-pw').type = e.target.checked ? 'text' : 'password'; };
+$('#f-benutzer').oninput = () => { benutzerSelbst = true; };
+const zufallsZahl = String(Math.floor(10 + Math.random() * 90));
+$('#f-name').oninput = () => {
+  if (benutzerSelbst) return;
+  const t = $('#f-name').value.trim().toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(Boolean);
+  const vor = (t[0] || '').replace(/[^a-z0-9]/g, '');
+  const nach = (t[1] || '').replace(/[^a-z0-9]/g, '').slice(0, 1);
+  $('#f-benutzer').value = vor ? (vor + (nach ? '.' + nach : '') + zufallsZahl).slice(0, 30) : '';
+};
+async function losAuth() {
+  $('#f-fehler').textContent = ''; $('#f-los').disabled = true;
+  try {
+    let r;
+    if (neuModus) {
+      r = await rpc('dm_s_registrieren', { p_benutzer: $('#f-benutzer').value, p_passwort: $('#f-pw').value,
+        p_name: $('#f-name').value, p_code: $('#f-code').value });
+      urlCode = '';
+    } else {
+      r = await rpc('dm_s_anmelden', { p_benutzer: $('#f-benutzer').value, p_passwort: $('#f-pw').value });
+    }
+    token = r.token; localStorage.setItem('dm_s_token', token);
+    $('#f-pw').value = '';
+    if (r.kurs) location.hash = '#/k/' + r.kurs;
+    await route();
+  } catch (e) { $('#f-fehler').textContent = e.message; }
+  finally { $('#f-los').disabled = false; }
+}
+$('#f-los').onclick = losAuth;
+$('#f-pw').onkeydown = e => { if (e.key === 'Enter') losAuth(); };
+
+// ---------- Kurse ----------
+function zeigeKurse() {
+  zeige('v-kurse');
+  $('#hallo').textContent = 'Hallo, ' + ich.name.split(' ')[0] + '!';
+  $('#kurs-liste').innerHTML = ich.kurse.length ? ich.kurse.map(k => `
+    <a class="zeile" href="#/k/${k.id}">
+      <span class="ava" style="background:${farbe(k.id)}">${esc(initialen(k.name))}</span>
+      <div class="wachs"><div class="titel">${esc(k.name)}</div><div class="sub">${esc(k.lehrkraft)}</div></div>
+      ${k.laeuft ? '<span class="chip live">läuft</span>' : ''}<span class="blass">›</span>
+    </a>`).join('') : `<div class="karte leer"><div class="gross">🔑</div><b>Noch kein Kurs</b><br>Gib unten den Kurscode ein, den deine Lehrkraft zeigt.</div>`;
+}
+async function beitreten(code) {
+  const r = await rpc('dm_s_beitreten', { p_token: token, p_code: code });
+  toast('Willkommen in ' + r.name + ' ✓');
+  location.hash = '#/k/' + r.id;
+}
+$('#b-los').onclick = async () => {
+  const c = $('#b-code').value.trim(); if (!c) return;
+  $('#b-los').disabled = true;
+  try { await beitreten(c); $('#b-code').value = ''; } catch (e) { toast(e.message, true); }
+  finally { $('#b-los').disabled = false; }
+};
+
+// ---------- Routing ----------
+async function route() {
+  P.stop(); PS.stop();
+  if (!token) {
+    ich = null; kopf(); zeige('v-start');
+    if (urlCode) { setModus(true); $('#f-code').value = urlCode; }
+    return;
+  }
+  try { ich = await rpc('dm_s_kurse', { p_token: token }); }
+  catch (e) { if (e.abgemeldet) { abmeldenLokal(); return route(); } toast(e.message, true); return; }
+  kopf();
+  if (urlCode) {
+    const c = urlCode; urlCode = '';
+    try { await beitreten(c); return; } catch (e) { toast(e.message, true); }
+  }
+  const m = location.hash.match(/^#\/k\/([0-9a-f-]{36})/);
+  if (m && ich.kurse.some(k => k.id === m[1])) { ersterAufruf = false; return oeffneKurs(m[1]); }
+  if (ersterAufruf && !location.hash && ich.kurse.length === 1) { ersterAufruf = false; location.replace('#/k/' + ich.kurse[0].id); return; }
+  ersterAufruf = false;
+  zeigeKurse();
+}
+window.addEventListener('hashchange', route);
+
+// ---------- Live ----------
+function oeffneKurs(id) {
+  if (aktKurs !== id) { frageSig = ''; chatSig = ''; meldeSig = ''; statSig = ''; stat = null; letzteFrageId = null; textAendern = false; wartend.length = 0; handLokal = null; }
+  aktKurs = id;
+  const k = ich.kurse.find(x => x.id === id);
+  $('#lk-kurs').textContent = k.name; $('#lk-lehr').textContent = k.lehrkraft;
+  $('#statistik').innerHTML = '<div class="blass">Statistik wird geladen …</div>';
+  zeige('v-live');
+  P.start(); PS.start();
+}
+
+async function liveTick() {
+  if (!aktKurs) return;
+  let d;
+  try { d = await rpc('dm_s_live', { p_token: token, p_kurs: aktKurs }); }
+  catch (e) {
+    if (e.abgemeldet) { abmeldenLokal(); route(); return; }
+    if (/nicht \(mehr\)/.test(e.message)) { toast(e.message, true); location.hash = '#/'; }
+    return;
+  }
+  const vorher = letzteDaten;
+  letzteDaten = d;
+  P.tempo(d.stunde ? 2500 : 6000);
+  $('#lk-kurs').textContent = d.kurs; $('#lk-lehr').textContent = d.lehrkraft;
+  const st = $('#lk-status');
+  st.className = 'chip ' + (d.stunde ? 'live' : 'grau');
+  st.textContent = d.stunde ? 'Stunde läuft' : 'keine Stunde';
+  if (handLokal && handLokal.bis < Date.now()) handLokal = null;
+  renderMelden(d); renderFrage(d); renderChat(d); renderStat();
+  if (vorher && !!vorher.stunde !== !!d.stunde) PS.jetzt();
+}
+async function statTick() {
+  if (!aktKurs) return;
+  try { stat = await rpc('dm_s_statistik', { p_token: token, p_kurs: aktKurs }); renderStat(); } catch (e) {}
+}
+
+function leer(symbol, titel, text) {
+  return `<div class="karte leer" style="margin:0"><div class="gross">${symbol}</div><h2 style="margin-bottom:4px">${esc(titel)}</h2><div>${text}</div></div>`;
+}
+
+// ---------- Melden (Hand heben) ----------
+function renderMelden(d) {
+  const box = $('#melden');
+  if (!d.stunde) { box.innerHTML = ''; meldeSig = ''; return; }
+  let h = d.hand;
+  if (handLokal) h = handLokal.hoch ? { status: 'oben', platz: h && h.status === 'oben' ? h.platz : null } : null;
+  const sig = JSON.stringify(h);
+  if (sig === meldeSig) return;
+  meldeSig = sig;
+  if (h && h.status === 'dran') {
+    if (Date.now() - letzteDran > 50000) { letzteDran = Date.now(); if (navigator.vibrate) try { navigator.vibrate([120, 80, 120]); } catch (e) {} }
+    box.innerHTML = `<div class="dran">🎤 Du bist dran!<small>Sag laut, was du sagen wolltest.</small></div>`;
+    return;
+  }
+  const oben = h && h.status === 'oben';
+  box.innerHTML = `<div class="melde-karte">
+    <button class="melde-btn ${oben ? 'oben' : ''}" id="melde-btn"><span class="h">✋</span>${oben ? 'Hand runter' : 'Melden'}</button>
+    <div class="melde-info">${oben ? `Du meldest dich${h.platz ? ` · <b>Platz ${h.platz}</b>` : ''} – warte, bis du drankommst.`
+      : 'Tippe, wenn du etwas sagen möchtest – wie Aufzeigen.'}</div></div>`;
+  $('#melde-btn').onclick = () => melden(!oben);
+}
+async function melden(hoch) {
+  handLokal = { hoch, bis: Date.now() + 4000 };
+  meldeSig = ''; renderMelden(letzteDaten);
+  try { await rpc('dm_s_melden', { p_token: token, p_kurs: aktKurs, p_hoch: hoch }); if (hoch) toast('✋ Du meldest dich'); }
+  catch (e) { toast(e.message, true); handLokal = null; meldeSig = ''; }
+  P.jetzt();
+}
+
+// ---------- Frage ----------
+function renderFrage(d) {
+  const f = d.frage;
+  const alt = $('#antwort-text');
+  if (alt && alt.dataset.f) entwurf[alt.dataset.f] = alt.value;
+  const sig = JSON.stringify([d.stunde && d.stunde.id, f, textAendern]);
+  if (sig === frageSig) return;
+  frageSig = sig;
+  const box = $('#frage');
+  if (!d.stunde) {
+    box.innerHTML = leer('😴', 'Gerade läuft keine Stunde', 'Sobald ' + esc(d.lehrkraft) + ' die Stunde startet, kannst du dich hier melden.');
+    return;
+  }
+  if (!f) { box.innerHTML = ''; return; }
+  const offen = f.status === 'offen';
+  const neu = offen && f.id !== letzteFrageId;
+  if (neu) { textAendern = false; if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {} }
+  if (offen) letzteFrageId = f.id;
+  const erg = f.ergebnis;
+  const meine = f.meine;
+
+  let inhalt = '';
+  if (f.typ === 'auswahl') {
+    inhalt = `<div class="optionen ${meine ? 'hat-wahl' : ''}">` + f.optionen.map((o, i) => {
+      const gew = meine && meine.wahl === o.k;
+      const richtig = erg && (erg.richtig || []).includes(o.k);
+      return `<button class="opt o${i % 6} ${gew ? 'gewaehlt' : ''} ${richtig ? 'richtig' : ''}" data-k="${esc(o.k)}" ${offen ? '' : 'disabled'}>
+        <span class="buchst">${esc(o.k)}</span>${o.t ? `<span class="ot">${esc(o.t)}</span>` : ''}${gew ? '<span class="haken">✓</span>' : ''}</button>`;
+    }).join('') + '</div>';
+  } else {
+    if (offen && (!meine || textAendern)) {
+      const wert = entwurf[f.id] ?? (meine ? meine.text : '');
+      inhalt = `<textarea id="antwort-text" data-f="${f.id}" maxlength="500" placeholder="Deine Antwort …">${esc(wert)}</textarea>
+        <div class="reihe luft">${meine ? '<button class="zweit" id="t-abbr">Abbrechen</button>' : ''}<button class="gelb wachs" id="t-senden">Antwort senden</button></div>`;
+    } else if (meine) {
+      inhalt = `<div class="blass klein" style="margin-bottom:6px">Deine Antwort:</div><div class="meine-antwort">${esc(meine.text)}</div>
+        ${meine.plus ? `<div class="luft"><span class="chip" style="background:var(--hand)">${meine.plus === 2 ? '★ Superplus' : '+ Pluspunkt'}</span></div>` : ''}
+        ${offen ? '<div class="reihe luft"><button class="rand klein" id="t-aendern">✎ Ändern</button></div>' : ''}`;
+    }
+  }
+
+  let status = '';
+  if (offen) {
+    status = meine
+      ? `<div class="status-zeile ok">✓ Antwort gesendet – du kannst sie noch ändern, bis die Frage geschlossen wird.</div>`
+      : `<div class="status-zeile">${f.typ === 'auswahl' ? 'Tippe auf deine Antwort.' : 'Schreib deine Antwort und tippe auf „Antwort senden“.'}</div>`;
+  } else if (erg && erg.bewertbar) {
+    const b = erg.bewertung;
+    const loes = f.typ === 'auswahl' ? 'Richtig: ' + (erg.richtig || []).join(', ') : 'Musterlösung: ' + (erg.loesungen || []).join(' / ');
+    let art = 'neutral', txt = 'Noch nicht ausgewertet';
+    if (!meine) txt = 'Du hast nicht geantwortet.';
+    else if (b == 1) { art = 'ok'; txt = '✓ Richtig!'; }
+    else if (b == 0) { art = 'bad'; txt = '✗ Leider nicht richtig'; }
+    status = `<div class="ergebnis ${art}">${txt}<small>${esc(loes)}</small></div>`;
+  } else {
+    status = `<div class="status-zeile">Frage geschlossen.${meine ? '' : ' Du hast nicht geantwortet.'} Warte auf die nächste Frage …</div>`;
+  }
+
+  box.innerHTML = `<div class="frage-karte ${neu ? 'neu' : ''}">
+    <div class="frage-kopf"><span class="frage-nr">Frage ${f.nr}</span>
+      <span class="chip ${offen ? 'live' : 'grau'}">${offen ? 'jetzt antworten' : 'geschlossen'}</span></div>
+    ${f.text ? `<div class="frage-text">${esc(f.text)}</div>` : `<div class="frage-muendlich">🗣️ Hör gut zu – die Frage wird mündlich gestellt.</div>`}
+    ${inhalt}${status}</div>`;
+
+  $$('.opt', box).forEach(b => b.onclick = () => antworten(f, b.dataset.k, null));
+  const ts = $('#t-senden', box);
+  if (ts) ts.onclick = () => {
+    const t = $('#antwort-text').value.trim();
+    if (!t) return toast('Bitte zuerst etwas schreiben.', true);
+    antworten(f, null, t);
+  };
+  const ta = $('#t-aendern', box); if (ta) ta.onclick = () => { textAendern = true; entwurf[f.id] = f.meine.text; renderFrage(letzteDaten); };
+  const tb = $('#t-abbr', box); if (tb) tb.onclick = () => { textAendern = false; delete entwurf[f.id]; renderFrage(letzteDaten); };
+}
+
+async function antworten(f, wahl, text) {
+  const vorher = f.meine;
+  f.meine = wahl != null ? { wahl, text: null } : { wahl: null, text };
+  textAendern = false; delete entwurf[f.id];
+  frageSig = ''; renderFrage(letzteDaten);
+  try { await rpc('dm_s_antworten', { p_token: token, p_frage: f.id, p_wahl: wahl, p_text: text }); }
+  catch (e) { toast(e.message, true); f.meine = vorher; frageSig = ''; renderFrage(letzteDaten); }
+  P.jetzt();
+}
+
+// ---------- Chat ----------
+function lobText(p) { return p === 2 ? '★ Superplus' : p === 1 ? '+ Pluspunkt' : ''; }
+function renderChat(d) {
+  $('#chat').classList.toggle('versteckt', !d.stunde);
+  if (!d.stunde) return;
+  const liste = d.nachrichten || [];
+  for (let i = wartend.length - 1; i >= 0; i--) if (wartend[i].id && liste.some(n => n.id === wartend[i].id)) wartend.splice(i, 1);
+  const sig = JSON.stringify(liste.map(n => [n.id, n.plus])) + '|' + wartend.map(w => w.t).join('|');
+  if (sig === chatSig) return;
+  const neuesLob = chatSig && liste.some(n => n.plus > 0 && !chatSig.includes(n.id + '",' + n.plus));
+  chatSig = sig;
+  const box = $('#blasen');
+  const html = liste.map(n => {
+    if (n.art === 'lehrer') return `<div class="lob-zeile">${n.plus === 2 ? '★ Superplus' : '+ Pluspunkt'} für deinen Beitrag · ${uhrzeit(n.e)}</div>`;
+    if (n.art === 'hand') return `<div class="blase hand">✋ Deine Meldung<time>${uhrzeit(n.e)}</time>${n.plus ? `<span class="lob">${lobText(n.plus)}</span>` : ''}</div>`;
+    return `<div class="blase">${esc(n.t)}<time>${uhrzeit(n.e)}</time>${n.plus ? `<span class="lob">${lobText(n.plus)}</span>` : ''}</div>`;
+  }).join('') + wartend.map(w => `<div class="blase wartet">${esc(w.t)}<time>wird gesendet …</time></div>`).join('');
+  box.innerHTML = html || `<div class="leer-text">Schreib hier deine Antwort, Frage oder Idee. Nur ${esc(d.lehrkraft)} sieht sie – nicht die Klasse.</div>`;
+  box.scrollTop = box.scrollHeight;
+  if (neuesLob) { toast('⭐ Du hast einen Pluspunkt bekommen!'); PS.jetzt(); }
+}
+
+const feld = $('#nachricht');
+feld.addEventListener('input', () => { feld.style.height = 'auto'; feld.style.height = Math.min(feld.scrollHeight, 140) + 'px'; });
+feld.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#senden').requestSubmit(); } });
+$('#senden').onsubmit = async e => {
+  e.preventDefault();
+  const t = feld.value.trim(); if (!t || !aktKurs) return;
+  const w = { t }; wartend.push(w);
+  feld.value = ''; feld.style.height = 'auto';
+  chatSig = ''; if (letzteDaten) renderChat(letzteDaten);
+  try { const r = await rpc('dm_s_nachricht', { p_token: token, p_kurs: aktKurs, p_text: t }); w.id = r.id; }
+  catch (err) {
+    wartend.splice(wartend.indexOf(w), 1); feld.value = t; toast(err.message, true);
+    chatSig = ''; if (letzteDaten) renderChat(letzteDaten);
+  }
+  P.jetzt();
+};
+
+// ---------- Statistik ----------
+function vergleich(titel, ich_, kl) {
+  const max = Math.max(ich_, kl, 1);
+  let urteil;
+  if (kl <= 0 && ich_ <= 0) urteil = 'Noch keine Meldungen – du kannst die Erste oder der Erste sein ✋';
+  else if (ich_ >= kl * 1.2) urteil = '👍 Du liegst über dem Klassendurchschnitt.';
+  else if (ich_ >= kl * 0.8) urteil = '👌 Du liegst etwa im Klassendurchschnitt.';
+  else urteil = '💡 Du liegst unter dem Durchschnitt – trau dich, dich öfter zu melden!';
+  return `<div class="vergleich"><div class="titel">${titel}</div>
+    <div class="vbalken ich"><span>Du</span><div class="bar"><div style="width:${Math.round(ich_ / max * 100)}%"></div></div><b>${zahl(ich_)}</b></div>
+    <div class="vbalken kl"><span>Ø Klasse</span><div class="bar"><div style="width:${Math.round(kl / max * 100)}%"></div></div><b>${zahl(kl)}</b></div>
+    <div class="urteil">${urteil}</div></div>`;
+}
+function renderStat() {
+  const d = letzteDaten;
+  const sig = JSON.stringify([stat, d && d.heute, d && !!d.stunde]);
+  if (sig === statSig || (!stat && !(d && d.heute))) return;
+  statSig = sig;
+  const sichtbar = d ? d.plus_sichtbar : true;
+  let html = '<h2>📊 Deine Mitarbeit</h2>';
+  if (d && d.stunde && d.heute) {
+    html += vergleich('Heute: Meldungen', d.heute.meldungen, Number(d.heute.schnitt));
+    if (sichtbar && d.heute.plus != null) html += `<div class="klein blass" style="margin-top:6px">Pluspunkte heute: <b style="color:var(--ink)">${d.heute.plus}</b></div>`;
+  }
+  if (stat) {
+    html += vergleich('Insgesamt in diesem Kurs: Meldungen', stat.meldungen, Number(stat.schnitt));
+    html += `<div class="kacheln">
+      <div class="kachel"><b>${stat.dabei}</b><span>von ${stat.stunden} Stunden dabei</span></div>
+      ${sichtbar && stat.plus != null ? `<div class="kachel"><b>${stat.plus}</b><span>Pluspunkte${stat.superplus ? ` (davon ${stat.superplus} ★)` : ''}</span></div>` : ''}
+      ${stat.beantwortet > 0 ? `<div class="kachel"><b>${zahl(stat.richtig)}/${stat.beantwortet}</b><span>Fragen richtig</span></div>` : ''}
+    </div>
+    <div class="hinweis">Eine Meldung = Hand heben oder Nachricht schreiben. Mehrere Meldungen innerhalb von 20 Sekunden zählen als eine.</div>`;
+  }
+  $('#statistik').innerHTML = html;
+}
+
+route();
+</script>
+</body>
+</html>

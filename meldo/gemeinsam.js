@@ -1,7 +1,7 @@
-// Direkt-Meldung – gemeinsame Helfer (Supabase Projekt A, Zugriff nur über RPCs dm_*)
+// Meldo – gemeinsame Helfer (Supabase Projekt A, Zugriff nur über RPCs dm_*)
 const DM_URL = 'https://ikjcmqlafpynogzirndz.supabase.co';
 const DM_KEY = 'sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy';
-const DM_SEITE = 'https://pixdaumen123.github.io/direkt-meldung/';
+const DM_SEITE = 'https://pixdaumen123.github.io/meldo/';
 
 let _offline = false;
 async function rpc(name, args) {
@@ -112,6 +112,43 @@ function notenFarbe(wert, s) {
   let t = max === min ? 0.5 : (wert - min) / (max - min);
   if (!besserHoch) t = 1 - t; // t = 1 → beste Note
   if (t >= 0.8) return 'n-1'; if (t >= 0.6) return 'n-2'; if (t >= 0.4) return 'n-3'; if (t >= 0.2) return 'n-4'; return 'n-5';
+}
+
+// ---------- Auswertung (gleiche Logik wie meldung.stunden_stat in der Datenbank) ----------
+// Kurzschlüssel je Person: da = anwesend, me = Meldungen (zählend), p = Pluspunkte (+ = 1, ★ = 2),
+// pn = Anzahl +, sn = Anzahl ★, fp = Fragenpunkte, fb = bewertetes Fragengewicht der Antworten, fa = Antworten
+function bewertbar(f) { return f.typ === 'auswahl' ? (f.richtig || []).length > 0 : (f.loesungen || []).length > 0; }
+function aggregiere(D, beitraege) {
+  const gestellt = D.fragen.filter(f => f.status !== 'geplant');
+  const fMap = new Map(D.fragen.map(f => [f.id, f]));
+  const L = { fn: gestellt.length, fg: gestellt.filter(bewertbar).reduce((s, f) => s + Number(f.gewicht), 0), pv: false, pro: {} };
+  const leer = () => ({ da: false, me: 0, p: 0, pn: 0, sn: 0, fp: 0, fb: 0, fa: 0, eigene: 0 });
+  for (const a of D.anwesenheit) { L.pro[a.id] = L.pro[a.id] || leer(); L.pro[a.id].da = true; }
+  for (const b of beitraege) {
+    const a = L.pro[b.l] = L.pro[b.l] || leer();
+    if (b.art !== 'lehrer') { a.eigene++; a.da = true; }
+    if (b.z) a.me++;
+    const p = Number(b.p || 0);
+    if (p > 0) { L.pv = true; a.p += p; if (p === 1) a.pn++; else a.sn++; }
+    if (b.f) {
+      a.fa++;
+      const f = fMap.get(b.f);
+      if (f && f.status !== 'geplant' && bewertbar(f) && b.b != null) { a.fp += Number(b.b) * Number(f.gewicht); a.fb += Number(f.gewicht); }
+    }
+  }
+  return L;
+}
+// F = Fragen-Quote, M = Mitarbeit (Pluspunkte ÷ Ziel), S = Gesamt
+function wertung(a, L, kurs) {
+  a = a || { da: false, me: 0, p: 0, pn: 0, sn: 0, fp: 0, fb: 0, fa: 0 };
+  const fm = kurs.unbeantwortet_falsch && a.da ? Number(L.fg) : Number(a.fb);
+  const F = fm > 0 ? a.fp / fm : null;
+  const M = L.pv ? Math.min(1, a.p / Number(kurs.plus_ziel || 2)) : null;
+  const g = Number(kurs.gewicht_fragen ?? 0.5);
+  let S;
+  if (F != null && M != null) S = g * F + (1 - g) * M;
+  else S = F ?? M;
+  return { F, M, S, fm };
 }
 
 // ---------- Fragen ----------
