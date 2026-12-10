@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radioaktivität und Halbwertszeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 10 · Radioaktivität</div><h1>Radioaktivität und Halbwertszeit</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Wenn Atomkerne zerfallen</h2>
+  <div class="merke"><strong>Aufbau des Atoms</strong>
+    Ein Atom besteht aus einem winzigen <b>Kern</b> aus Protonen (positiv) und Neutronen (neutral) und einer <b>Hülle</b> aus Elektronen (negativ). Atome eines Elements mit verschieden vielen Neutronen heißen <b>Isotope</b>.
+  </div>
+  <div class="merke"><strong>Radioaktiver Zerfall</strong>
+    Manche Atomkerne sind instabil. Sie zerfallen von selbst und senden dabei Strahlung aus. Wann ein einzelner Kern zerfällt, ist <b>zufällig</b>. Für viele Kerne gilt aber: Nach der <b>Halbwertszeit</b> ist die Hälfte zerfallen, nach zwei Halbwertszeiten ist noch ein Viertel übrig, und so weiter.
+  </div>
+  <div class="scroll"><table class="t">
+    <tr><th>Strahlung</th><th>Was ist das?</th><th>Reichweite in Luft</th><th>wird abgeschirmt durch</th></tr>
+    <tr><td class="c-r"><b>Alpha (α)</b></td><td>Heliumkerne (2 Protonen, 2 Neutronen)</td><td>wenige cm</td><td>ein Blatt Papier, die Haut</td></tr>
+    <tr><td class="c-b"><b>Beta (β)</b></td><td>schnelle Elektronen</td><td>einige m</td><td>wenige mm Aluminium</td></tr>
+    <tr><td class="c-v"><b>Gamma (γ)</b></td><td>energiereiche elektromagnetische Strahlung</td><td>sehr weit</td><td>dicke Schichten Blei oder Beton (nur geschwächt)</td></tr>
+  </table></div>
+  <div class="scroll"><table class="t">
+    <tr><th>Stoff</th><th>Iod-131</th><th>Cäsium-137</th><th>Kohlenstoff-14</th><th>Uran-238</th></tr>
+    <tr><th>Halbwertszeit</th><td>8 Tage</td><td>30 Jahre</td><td>5730 Jahre</td><td>4,5 Milliarden Jahre</td></tr>
+  </table></div>
+  <div class="merke"><strong>Wirkung und Schutz</strong>
+    Radioaktive Strahlung kann Zellen schädigen und Krebs auslösen. Schutzregeln: <b>Abstand</b> halten, <b>Abschirmung</b> nutzen, <b>Aufenthaltsdauer</b> kurz halten, radioaktive Stoffe nicht <b>aufnehmen</b> (nicht essen, nicht einatmen).<br>
+    Die <b>Aktivität</b> gibt an, wie viele Kerne pro Sekunde zerfallen. Einheit: Becquerel (1 Bq = 1 Zerfall pro Sekunde).
+  </div>
+  <div class="merke"><strong>Nutzen und Verantwortung</strong>
+    Radioaktive Stoffe werden in der Medizin (Diagnose, Krebstherapie), zur Altersbestimmung (C-14-Methode) und in Kernkraftwerken (Kernspaltung) genutzt. Der radioaktive Abfall strahlt sehr lange und muss sicher gelagert werden. Auch natürliche Strahlung gibt es überall, zum Beispiel aus dem Gestein (Radon) und aus dem Weltall.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Zerfall" hidden>
+  <h2>400 Atomkerne zerfallen</h2>
+  <p>Jeder Kern zerfällt zufällig. Beobachte, wie viele nach jeder Halbwertszeit übrig sind.</p>
+  <div class="ctl">
+    <label>Halbwertszeit (in der Simulation) <output for="hw"></output><input type="range" id="hw" min="2" max="10" step="1" value="4"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="go">Start</button><button class="btn" id="reset">Neu</button></div>
+  <div class="two">
+    <div class="fig" id="grid"></div>
+    <div class="fig" id="plot"></div>
+  </div>
+  <div class="vals" id="vals"></div>
+  <p class="info" id="txt"></p>
+</section>
+
+<section class="view sheet" id="abschirmung" data-tab="Abschirmung" hidden>
+  <h2>Welche Strahlung kommt durch?</h2>
+  <p>Wähle die Strahlungsart und das Material zwischen Strahler und Zählrohr.</p>
+  <div class="row seg" id="typ"><button class="btn on" data-t="a">Alpha</button><button class="btn" data-t="b">Beta</button><button class="btn" data-t="g">Gamma</button></div>
+  <div class="row seg" id="abs"><button class="btn on" data-m="0">nichts (Luft)</button><button class="btn" data-m="1">Papier</button><button class="btn" data-m="2">5 mm Aluminium</button><button class="btn" data-m="3">5 cm Blei</button></div>
+  <div class="fig xs" id="af"></div>
+  <div class="out" id="ao"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,N0=400;
+const D={alive:new Array(N0).fill(true),t:0,n:N0,hist:[[0,N0]],on:false,flash:new Array(N0).fill(0)};
+const grid=L.fig(L.$('#grid'),(W,H)=>{const k=20,cs=Math.min((W-20)/k,(H-20)/k),ox=(W-cs*k)/2,oy=(H-cs*k)/2;let o='';
+  for(let i=0;i<N0;i++){const x=ox+(i%k+.5)*cs,y=oy+(Math.floor(i/k)+.5)*cs,a=D.alive[i];o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(cs*.38).toFixed(1)}" class="${a?'f-o':D.flash[i]>0?'f-r':'f-m'}" opacity="${a?1:D.flash[i]>0?1:.3}"/>`}
+  return o});
+const pl=L.plot(L.$('#plot'),()=>{const hw=L.val('hw'),tm=hw*5;return {x:[-tm*.15,tm],y:[-30,430],equal:false,sx:hw,sy:100,xn:'t in s',yn:'N',xl:v=>v<0?'':L.fmt(v,3),yl:v=>v<0?'':L.fmt(v,3),
+  extra:P=>{const th=[];for(let t=0;t<=tm;t+=tm/100)th.push([t,N0*Math.pow(.5,t/hw)]);let o=L.poly(P,th,'s-g dash',2);
+    for(let k=1;k<=4;k++){const x=P.X(k*hw),y=P.Y(N0/2**k);o+=`<line x1="${x}" y1="${P.Y(0)}" x2="${x}" y2="${y}" class="s-m dash" stroke-width="1"/><line x1="${P.X(0)}" y1="${y}" x2="${x}" y2="${y}" class="s-m dash" stroke-width="1"/>`}
+    return o+L.poly(P,D.hist,'s-o',3.5)}}});
+function info(){const hw=L.val('hw');
+  L.$('#vals').innerHTML=`<span>Zeit: <b>${F(D.t,1)} s</b></span><span>unzerfallen: <b class="c-o">${D.n}</b></span><span>zerfallen: <b>${N0-D.n}</b></span><span>Halbwertszeiten vergangen: <b>${F(D.t/hw,1)}</b></span>`;
+  L.$('#txt').innerHTML=`Nach 1 Halbwertszeit (${hw} s) erwartet man 200 Kerne, nach 2 noch 100, nach 3 noch 50. Die grüne Kurve zeigt diese Erwartung. Weil der Zerfall zufällig ist, weicht die orange Messkurve etwas ab. Welcher Kern als Nächstes zerfällt, kann niemand vorhersagen.`}
+const loop=L.loop(dt=>{const hw=L.val('hw'),p=1-Math.pow(.5,dt/hw);D.t+=dt;
+  for(let i=0;i<N0;i++){if(D.flash[i]>0)D.flash[i]-=dt;if(D.alive[i]&&Math.random()<p){D.alive[i]=false;D.n--;D.flash[i]=.35}}
+  D.hist.push([D.t,D.n]);grid.draw();pl.draw();info();if(D.t>=hw*5||D.n===0)return false});
+const reset=()=>{loop.stop();D.alive.fill(true);D.flash.fill(0);D.t=0;D.n=N0;D.hist=[[0,N0]];grid.draw();pl.draw();info()};
+L.$('#go').onclick=()=>{if(D.t>0)reset();loop.start()};
+L.$('#reset').onclick=reset;
+L.bind(['hw'],reset,{hw:v=>v+' s'});
+
+/* Abschirmung */
+let typ='a',mat=0,parts=[],cnt=[],acc=0;
+const MAT=[['Luft',''],['Papier','f-lt'],['Aluminium','f-m'],['Blei','f-i']];
+const passP=(t,m)=>({a:[1,0,0,0],b:[1,1,0,0],g:[1,1,.95,.25]})[t][m];
+const af=L.fig(L.$('#af'),(W,H)=>{const sx=40,dx=W-70,cy=H/2,mx=W*.5;let o='';
+  o+=`<rect x="${sx-26}" y="${cy-26}" width="34" height="52" rx="6" class="f-i"/><circle cx="${sx}" cy="${cy}" r="9" class="f-o"/><text x="${sx-9}" y="${cy+46}" text-anchor="middle" font-weight="800" font-size="13">Strahler</text>`;
+  o+=`<rect x="${dx}" y="${cy-30}" width="50" height="60" rx="10" class="f-m"/><rect x="${dx-8}" y="${cy-14}" width="10" height="28" class="f-i"/><text x="${dx+25}" y="${cy+46}" text-anchor="middle" font-weight="800" font-size="13">Zählrohr</text>`;
+  if(mat){const w=[0,4,10,30][mat];o+=`<rect x="${mx-w/2}" y="${cy-60}" width="${w}" height="120" class="${MAT[mat][1]} s-i" stroke-width="1.5"/><text x="${mx}" y="${cy-66}" text-anchor="middle" font-weight="800" font-size="13">${MAT[mat][0]}</text>`}
+  const col={a:'f-r',b:'f-b',g:'f-v'}[typ];
+  parts.forEach(p=>{if(typ==='g')o+=`<path d="M${p.x-10} ${p.y}q2.5 -5 5 0t5 0t5 0" class="f-n s-v" stroke-width="2.5"/>`;else o+=`<circle cx="${p.x}" cy="${p.y}" r="${typ==='a'?6:3.5}" class="${col}"/>`});
+  return o});
+const aLoop=L.loop(dt=>{const el=L.$('#af'),W=el.clientWidth,H=el.clientHeight;if(!W)return;const sx=40,dx=W-70,mx=W*.5,cy=H/2,sp=typ==='a'?160:typ==='b'?300:420;
+  acc+=dt*14;while(acc>1){acc--;const a=(Math.random()-.5)*.5;parts.push({x:sx+10,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,ok:Math.random()<passP(typ,mat),done:false})}
+  const now=performance.now();
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;const w=[0,4,10,30][mat]/2;if(mat&&!p.ok&&p.x>=mx-w){p.dead=true}
+    if(p.x>=dx-4){p.dead=true;if(Math.abs(p.y-cy)<34)cnt.push(now)}
+    if(p.y<0||p.y>H)p.dead=true});
+  parts=parts.filter(p=>!p.dead);cnt=cnt.filter(t=>now-t<2000);af.draw();
+  const rate=cnt.length/2;L.$('#ao').innerHTML=`Zählrate: ${F(rate,1)} Impulse pro Sekunde <span class="info">${aText()}</span>`});
+const aText=()=>{const n={a:'Alphastrahlung',b:'Betastrahlung',g:'Gammastrahlung'}[typ];
+  if(!mat)return `${n} erreicht das Zählrohr (es ist nah genug am Strahler). Alphastrahlung hätte in Luft aber nur wenige Zentimeter Reichweite.`;
+  const p=passP(typ,mat);return p===0?`<b>${MAT[mat][0]}</b> hält die ${n} vollständig auf.`:p===1?`Die ${n} geht durch ${MAT[mat][0]} fast ungehindert hindurch.`:`Die ${n} wird durch ${MAT[mat][0]} ${p<.5?'stark':'etwas'} geschwächt, aber nicht ganz aufgehalten.`};
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?aLoop.start():aLoop.stop())).observe(L.$('#af'));
+L.$('#typ').onclick=e=>{const b=e.target.closest('button');if(!b)return;typ=b.dataset.t;parts=[];cnt=[];L.$$('#typ button').forEach(x=>x.classList.toggle('on',x===b))};
+L.$('#abs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mat=+b.dataset.m;parts=[];cnt=[];L.$$('#abs button').forEach(x=>x.classList.toggle('on',x===b))};
+
+/* Üben */
+const T=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const n=L.pick([800,1000,1600,2000,4000,6400]),k=L.pick([1,2,3,4]);return {q:`Von ${n} radioaktiven Kernen: Wie viele sind nach ${k} Halbwertszeit${k>1?'en':''} noch nicht zerfallen?`,labels:['N ='],unit:'',a:n/2**k,rtol:.001,tip:T,sol:`${n}${' : 2'.repeat(k)} = ${F(n/2**k)}`}},
+  ()=>{const hw=L.pick([8,30,5730]),k=L.pick([2,3,4]),u=hw===8?'Tage':'Jahre';return {q:`Ein Stoff hat eine Halbwertszeit von ${F(hw)} ${u}. Nach wie vielen ${u}n ist nur noch ein ${['','','Viertel','Achtel','Sechzehntel'][k]} übrig?`.replace('Tagen','Tagen').replace('Jahren','Jahren'),labels:['t ='],unit:u,a:hw*k,rtol:.001,tip:T,sol:`Ein ${['','','Viertel','Achtel','Sechzehntel'][k]} = ${k} Halbwertszeiten: ${k} · ${F(hw)} ${u} = ${F(hw*k)} ${u}`}},
+  ()=>{const m=L.pick([80,100,120,200]),hw=L.pick([2,5,8]),k=L.pick([2,3]);return {q:`Von ${m} mg eines Stoffes mit der Halbwertszeit ${hw} Tage: Wie viel ist nach ${hw*k} Tagen noch übrig?`,labels:['m ='],unit:'mg',a:m/2**k,rtol:.01,tip:T,sol:`${hw*k} Tage = ${k} Halbwertszeiten: ${m} mg : ${2**k} = ${F(m/2**k)} mg`}},
+  ()=>({q:'Welche Strahlung wird schon von einem Blatt Papier aufgehalten?',choices:['Alphastrahlung','Betastrahlung','Gammastrahlung','keine'],a:0,sol:'Alphateilchen sind groß und schwer und geben ihre Energie schnell ab.'}),
+  ()=>({q:'Welche Strahlung kann auch Blei nur schwächen, aber nicht ganz aufhalten?',choices:['Gammastrahlung','Alphastrahlung','Betastrahlung','Schall'],a:0,sol:'Gammastrahlung ist sehr durchdringend.'}),
+  ()=>({q:'Woraus besteht Betastrahlung?',choices:['aus schnellen Elektronen','aus Heliumkernen','aus Licht','aus Neutronen'],a:0,sol:'Beim Beta-Zerfall verlässt ein Elektron den Kern.'}),
+  ()=>({q:'Was bedeutet Halbwertszeit?',choices:['Zeit, nach der die Hälfte der Kerne zerfallen ist','Zeit, bis alle Kerne zerfallen sind','die halbe Lebensdauer eines Menschen','Zeit, in der ein Kern halb zerfällt'],a:0,sol:'Nach einer Halbwertszeit ist noch die Hälfte der Kerne übrig.'}),
+  ()=>({q:'Welche Regel schützt NICHT vor Strahlung?',choices:['möglichst lange in der Nähe bleiben','Abstand halten','Abschirmung nutzen','radioaktive Stoffe nicht einatmen'],a:0,sol:'Die Aufenthaltsdauer soll möglichst kurz sein.'}),
+  ()=>({q:'Was gibt die Einheit Becquerel an?',choices:['Zerfälle pro Sekunde','Masse des Stoffes','Halbwertszeit in Jahren','Temperatur der Strahlung'],a:0,sol:'1 Bq = 1 Zerfall pro Sekunde.'})
+]);
+reset();
+}
+</script>
+</body>
+</html>

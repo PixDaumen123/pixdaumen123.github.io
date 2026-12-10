@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnete und Magnetfeld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 5/6 · Elektrizität und Magnetismus</div><h1>Magnete und Magnetfeld</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Was Magnete können</h2>
+  <div class="two">
+    <div class="merke"><strong>Magnetische Stoffe</strong>
+      Magnete ziehen <b>Eisen</b>, <b>Nickel</b> und <b>Cobalt</b> an. Diese Stoffe heißen ferromagnetisch.<br>
+      Kupfer, Aluminium, Gold, Holz, Glas und Kunststoff werden <b>nicht</b> angezogen.
+    </div>
+    <div class="merke"><strong>Pole</strong>
+      Jeder Magnet hat einen <b>Nordpol</b> (meist rot) und einen <b>Südpol</b> (meist grün). An den Polen ist die Kraft am stärksten.<br>
+      <b>Gleichnamige</b> Pole stoßen sich ab. <b>Ungleichnamige</b> Pole ziehen sich an.
+    </div>
+  </div>
+  <div class="merke"><strong>Magnetfeld</strong>
+    Um einen Magneten herum wirkt eine Kraft, auch durch Papier, Holz oder Luft hindurch. Diesen Raum nennt man <b>Magnetfeld</b>.<br>
+    Man macht es mit Eisenfeilspänen oder vielen kleinen Kompassnadeln sichtbar. Die <b>Feldlinien</b> verlaufen außen vom Nordpol zum Südpol.
+  </div>
+  <div class="merke"><strong>Der Kompass</strong>
+    Eine Kompassnadel ist ein kleiner, drehbarer Magnet. Ihr Nordpol zeigt zum geografischen Norden der Erde. Die Erde ist also selbst ein großer Magnet: Im geografischen Norden liegt ein <b>magnetischer Südpol</b>.
+  </div>
+  <div class="merke"><strong>Elementarmagnete</strong>
+    Man stellt sich vor, dass Eisen aus vielen winzigen <b>Elementarmagneten</b> besteht. Sind sie ungeordnet, ist das Eisen nicht magnetisch. Streicht man mit einem Magneten darüber, ordnen sie sich: Das Eisen wird selbst zum Magneten. Zerbricht man einen Magneten, entstehen zwei neue Magnete mit je einem Nord- und Südpol.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Magnetfeld" hidden>
+  <h2>Kompassnadeln im Magnetfeld</h2>
+  <p>Ziehe den Magneten. Die Kompassnadeln zeigen mit ihrem roten Nordpol in Richtung der Feldlinien. Hole einen zweiten Magneten dazu und beobachte, ob sich die Magnete anziehen oder abstoßen.</p>
+  <div class="ctl">
+    <label>Drehung des Magneten <output for="rot"></output><input type="range" id="rot" min="0" max="345" step="15" value="0"></label>
+  </div>
+  <div class="row"><button class="btn" id="two">Zweiter Magnet</button><button class="btn" id="flip2">Zweiten Magneten umdrehen</button><button class="btn" id="span">Eisenfeilspäne</button></div>
+  <svg class="geo" id="mf" viewBox="0 0 720 420" role="img" aria-label="Magnetfeld mit Kompassnadeln"></svg>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="stoffe" data-tab="Was wird angezogen?" hidden>
+  <h2>Was zieht der Magnet an?</h2>
+  <p>Tippe auf einen Gegenstand. Er wird zum Magneten gebracht.</p>
+  <div class="row seg" id="st"></div>
+  <div class="fig xs" id="sf"></div>
+  <div class="out" id="so"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const svg=L.$('#mf'),W=720,H=420,ML=150,MH=36;
+let m1={x:300,y:210},two=false,flip2=false,span=false,m2={x:560,y:210};
+const poles=(m,a)=>{const c=Math.cos(a),s=Math.sin(a),h=ML/2-8;return [[m.x+c*h,m.y-s*h,1],[m.x-c*h,m.y+s*h,-1]]};/* [x,y,q] Nordpol q=+1 */
+const allP=()=>{const a=L.val('rot')*Math.PI/180;let p=poles(m1,a);if(two)p=p.concat(poles(m2,flip2?Math.PI:0));return p};
+const field=(x,y,P)=>{let bx=0,by=0;P.forEach(([px,py,q])=>{const dx=x-px,dy=y-py,r2=dx*dx+dy*dy+60,r3=r2*Math.sqrt(r2);bx+=q*dx/r3;by+=q*dy/r3});return [bx,by]};
+const inMag=(x,y,m,a)=>{const c=Math.cos(a),s=Math.sin(a),dx=x-m.x,dy=y-m.y,u=dx*c-dy*s,v=dx*s+dy*c;return Math.abs(u)<ML/2+12&&Math.abs(v)<MH/2+12};
+const magnet=(m,a,id)=>{const deg=-a*180/Math.PI;return `<g transform="translate(${m.x} ${m.y}) rotate(${deg})" ${id?`data-drag="${id}" style="cursor:grab"`:''}><rect x="0" y="${-MH/2}" width="${ML/2}" height="${MH}" rx="6" fill="#d62839"/><rect x="${-ML/2}" y="${-MH/2}" width="${ML/2}" height="${MH}" rx="6" fill="#1f9d55"/><text x="${ML/4}" y="7" text-anchor="middle" font-weight="800" style="fill:#fff" transform="rotate(${-deg} ${ML/4} 0)">N</text><text x="${-ML/4}" y="7" text-anchor="middle" font-weight="800" style="fill:#fff" transform="rotate(${-deg} ${-ML/4} 0)">S</text></g>`};
+function draw(){const a=L.val('rot')*Math.PI/180,P=allP();let o='';
+  for(let y=24;y<H;y+=36)for(let x=24;x<W;x+=36){if(inMag(x,y,m1,a)||(two&&inMag(x,y,m2,flip2?Math.PI:0)))continue;
+    const [bx,by]=field(x,y,P),b=Math.hypot(bx,by);if(!b)continue;const ux=bx/b,uy=by/b,l=13;
+    if(span){const op=Math.min(1,b*9000);o+=`<line x1="${x-ux*9}" y1="${y-uy*9}" x2="${x+ux*9}" y2="${y+uy*9}" class="s-m" stroke-width="2.5" stroke-linecap="round" opacity="${.25+.75*op}"/>`}
+    else o+=`<circle cx="${x}" cy="${y}" r="15" class="f-p s-m" stroke-width="1"/><path d="M${x+ux*l} ${y+uy*l}L${x-uy*4} ${y+ux*4}L${x+uy*4} ${y-ux*4}Z" fill="#d62839"/><path d="M${x-ux*l} ${y-uy*l}L${x-uy*4} ${y+ux*4}L${x+uy*4} ${y-ux*4}Z" class="f-m"/>`}
+  o+=magnet(m1,a,'m1');if(two)o+=magnet(m2,flip2?Math.PI:0,'m2');
+  svg.innerHTML=o;
+  let t='Der rote Nordpol jeder Kompassnadel zeigt vom Nordpol des Magneten weg und zum Südpol hin. So verlaufen die Feldlinien.';
+  if(two){const p1=poles(m1,a),p2=poles(m2,flip2?Math.PI:0);let best=null;p1.forEach(A=>p2.forEach(B=>{const d=Math.hypot(A[0]-B[0],A[1]-B[1]);if(!best||d<best[0])best=[d,A[2],B[2]]}));
+    t=best[1]===best[2]?`<b class="c-r">Abstoßung:</b> Hier stehen sich zwei <b>gleichnamige</b> Pole gegenüber (${best[1]>0?'Nordpol und Nordpol':'Südpol und Südpol'}). Die Feldlinien weichen sich aus.`
+      :'<b class="c-g">Anziehung:</b> Hier stehen sich ein <b>Nordpol</b> und ein <b>Südpol</b> gegenüber. Die Feldlinien laufen von einem Magneten zum anderen.'}
+  L.$('#o').innerHTML=`<span class="info">${t}</span>`}
+L.drag(svg,(id,x,y)=>{const m=id==='m1'?m1:m2;m.x=Math.max(80,Math.min(W-80,x));m.y=Math.max(40,Math.min(H-40,y));draw()});
+L.$('#two').onclick=e=>{two=!two;e.target.classList.toggle('on',two);if(two&&Math.hypot(m1.x-m2.x,m1.y-m2.y)<170){m1.x=230}draw()};
+L.$('#flip2').onclick=()=>{if(!two){two=true;L.$('#two').classList.add('on')}flip2=!flip2;draw()};
+L.$('#span').onclick=e=>{span=!span;e.target.classList.toggle('on',span);e.target.textContent=span?'Kompassnadeln':'Eisenfeilspäne';draw()};
+L.bind(['rot'],draw,{rot:v=>v+'°'});
+
+/* Stoffe */
+const ST=[['Büroklammer (Eisen)',1,'f-m'],['Nickelmünze',1,'f-m'],['Kupfermünze',0,'f-o'],['Alufolie',0,'f-m'],['Holzklötzchen',0,'f-o'],['Glasmurmel',0,'f-b'],['Nagel (Eisen)',1,'f-m'],['Goldring',0,'f-o'],['Radiergummi',0,'f-r']];
+let sel=-1,pos=1;
+L.$('#st').innerHTML=ST.map((s,i)=>`<button class="btn" data-i="${i}">${s[0]}</button>`).join('');
+const sf=L.fig(L.$('#sf'),(W,H)=>{let o=`<g transform="translate(${W*.18} ${H/2})"><rect x="0" y="-22" width="80" height="44" rx="6" fill="#d62839"/><rect x="-80" y="-22" width="80" height="44" rx="6" fill="#1f9d55"/><text x="40" y="7" text-anchor="middle" style="fill:#fff" font-weight="800">N</text><text x="-40" y="7" text-anchor="middle" style="fill:#fff" font-weight="800">S</text></g>`;
+  if(sel>=0){const s=ST[sel],x0=W*.18+92,x1=W*.82,x=x0+(x1-x0)*pos;o+=`<rect x="${x}" y="${H/2-16}" width="42" height="32" rx="8" class="${s[2]} s-i" stroke-width="2"/><text x="${x+21}" y="${H/2+44}" text-anchor="middle" font-weight="800">${s[0]}</text>`}
+  return o});
+const anim=L.loop(dt=>{const s=ST[sel];if(s[1]){pos=Math.max(0,pos-dt*(0.4+(1-pos)*3));sf.draw();if(pos===0)return false}else{pos=Math.max(.55,pos-dt*.8);sf.draw();if(pos===.55)return false}});
+L.$('#st').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;pos=1;L.$$('#st button').forEach(x=>x.classList.toggle('on',x===b));
+  const s=ST[sel];L.$('#so').innerHTML=s[1]?`<span class="ok">Wird angezogen.</span> <span class="info">${s[0]} enthält Eisen oder Nickel.</span>`:`<span class="no">Wird nicht angezogen.</span> <span class="info">${s[0]} ist nicht magnetisch.</span>`;anim.stop();anim.start()};
+
+/* Üben */
+const Q=[
+  ['Welche Stoffe werden von einem Magneten angezogen?',['Eisen, Nickel und Cobalt','alle Metalle','Kupfer und Aluminium','Holz und Kunststoff'],0,'Nur Eisen, Nickel und Cobalt (und Stoffe, die sie enthalten) werden angezogen.'],
+  ['Zwei Nordpole werden zueinander gehalten. Was passiert?',['Sie stoßen sich ab.','Sie ziehen sich an.','Nichts passiert.','Sie werden zu Südpolen.'],0,'Gleichnamige Pole stoßen sich ab.'],
+  ['Ein Nordpol und ein Südpol werden zueinander gehalten. Was passiert?',['Sie ziehen sich an.','Sie stoßen sich ab.','Nichts passiert.','Sie verlieren ihren Magnetismus.'],0,'Ungleichnamige Pole ziehen sich an.'],
+  ['Wo ist die magnetische Kraft eines Stabmagneten am stärksten?',['an den Polen','in der Mitte','überall gleich','nirgends'],0,'An den Polen liegen die Feldlinien am dichtesten.'],
+  ['Ein Stabmagnet wird in der Mitte durchgebrochen. Was entsteht?',['zwei Magnete, jeder mit Nord- und Südpol','ein Nordpol und ein Südpol einzeln','zwei unmagnetische Stücke','nur Südpole'],0,'Die Elementarmagnete bleiben geordnet. Jedes Stück hat wieder zwei Pole.'],
+  ['Wohin zeigt der Nordpol einer Kompassnadel?',['zum geografischen Norden','zum geografischen Süden','immer zur Sonne','zum nächsten Metall'],0,'Dort liegt der magnetische Südpol der Erde, der den Nordpol der Nadel anzieht.'],
+  ['Wie verlaufen die Feldlinien außerhalb eines Stabmagneten?',['vom Nordpol zum Südpol','vom Südpol zum Nordpol','im Kreis um die Mitte','gar nicht'],0,'Man legt fest: Außen laufen die Feldlinien vom Nordpol zum Südpol.'],
+  ['Wirkt ein Magnet auch durch ein Blatt Papier hindurch?',['ja','nein','nur durch nasses Papier','nur bei Kälte'],0,'Das Magnetfeld durchdringt Papier, Holz, Glas und Luft.'],
+  ['Wie kann man einen Eisennagel magnetisieren?',['mehrmals in eine Richtung mit einem Magneten darüberstreichen','in Wasser legen','erhitzen','mit Kupfer reiben'],0,'Die Elementarmagnete im Eisen werden dadurch geordnet.']
+];
+L.practice('#pr',Q.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}));
+}
+</script>
+</body>
+</html>

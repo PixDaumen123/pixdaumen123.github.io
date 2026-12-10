@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schall: Tonhöhe und Lautstärke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 7 · Licht und Schall</div><h1>Schall: Tonhöhe und Lautstärke</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Schall entsteht durch Schwingungen</h2>
+  <div class="merke"><strong>Schallquelle, Ausbreitung, Empfänger</strong>
+    Eine <b>Schallquelle</b> (Lautsprecher, Gitarrensaite, Stimmbänder) schwingt hin und her. Sie stößt die Luftteilchen an, diese stoßen ihre Nachbarn an: Der Schall breitet sich als Welle aus. Unser Ohr ist der <b>Empfänger</b>.<br>
+    Schall braucht einen <b>Stoff</b> (Luft, Wasser, Holz). Im luftleeren Raum (Weltall) gibt es keinen Schall.
+  </div>
+  <div class="two">
+    <div class="merke"><strong>Tonhöhe und Frequenz</strong>
+      Die <b>Frequenz</b> f gibt an, wie viele Schwingungen pro Sekunde stattfinden. Einheit: <b>Hertz (Hz)</b>.<br>
+      Hohe Frequenz: <b>hoher</b> Ton. Niedrige Frequenz: <b>tiefer</b> Ton.
+    </div>
+    <div class="merke"><strong>Lautstärke und Amplitude</strong>
+      Die <b>Amplitude</b> ist die größte Auslenkung der Schwingung.<br>
+      Große Amplitude: <b>lauter</b> Ton. Kleine Amplitude: <b>leiser</b> Ton.<br>
+      Die Lautstärke misst man in Dezibel (dB).
+    </div>
+  </div>
+  <div class="merke"><strong>Hörbereich</strong>
+    Menschen hören etwa von <b>20 Hz bis 20 000 Hz</b>. Höhere Töne heißen <b>Ultraschall</b> (Fledermäuse, Hunde und Delfine hören ihn). Tiefere heißen <b>Infraschall</b> (Elefanten).
+  </div>
+  <div class="merke"><strong>Schallgeschwindigkeit und Echo</strong>
+    In Luft legt Schall etwa <b>340 m pro Sekunde</b> zurück. In Wasser ist er viel schneller (etwa 1500 m/s).<br>
+    Trifft Schall auf eine Wand, wird er zurückgeworfen: das <b>Echo</b>. Aus der Zeit bis zum Echo kann man die Entfernung berechnen: s = v · t : 2 (hin und zurück).
+  </div>
+  <div class="merke" style="border-color:var(--red)"><strong style="color:var(--red)">Lärm macht krank</strong>
+    Lauter Lärm über lange Zeit (ab etwa 85 dB) schädigt das Gehör dauerhaft. Kopfhörer nicht zu laut stellen!
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Schwingung sehen und hören</h2>
+  <p>Verändere Frequenz und Amplitude. Oben siehst du die Schwingung wie auf einem Oszilloskop, unten die Luftteilchen vor dem Lautsprecher. Mit „Ton abspielen“ hörst du den Ton (Lautstärke am Gerät vorher leise stellen).</p>
+  <div class="ctl">
+    <label>Frequenz <output for="f"></output><input type="range" id="f" min="100" max="1000" step="10" value="300"></label>
+    <label>Amplitude (Lautstärke) <output for="a"></output><input type="range" id="a" min="0.1" max="1" step="0.05" value="0.6"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="snd">Ton abspielen</button><button class="btn" id="slow">Zeitlupe</button></div>
+  <div class="fig xs" id="osc"></div>
+  <div class="fig xs" id="air"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="echo" data-tab="Echo" hidden>
+  <h2>Entfernung mit dem Echo messen</h2>
+  <p>Mia steht vor einer Felswand und klatscht. Der Schall läuft zur Wand und zurück. Stelle die Entfernung ein und miss die Zeit bis zum Echo.</p>
+  <div class="ctl">
+    <label>Entfernung zur Wand <output for="d"></output><input type="range" id="d" min="34" max="680" step="17" value="170"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="clap">Klatschen</button></div>
+  <div class="fig xs" id="ef"></div>
+  <div class="out" id="eo"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt;let t=0,slow=false;
+const osc=L.fig(L.$('#osc'),(W,H)=>{const f=L.val('f'),a=L.val('a'),cy=H/2,amp=(H/2-26)*a,win=.01;let o='',d='';
+  for(let i=0;i<=10;i++){const x=W*i/10;o+=`<line class="gl" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`}
+  for(let j=0;j<=4;j++){const y=H*j/4;o+=`<line class="gl" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`}
+  o+=`<line class="ax" x1="0" y1="${cy}" x2="${W}" y2="${cy}"/>`;
+  for(let px=0;px<=W;px+=2){const tt=px/W*win;d+=(px?'L':'M')+px+' '+(cy-amp*Math.sin(2*Math.PI*f*tt)).toFixed(1)}
+  o+=`<path d="${d}" class="f-n s-b" stroke-width="3"/>`;
+  const T=1/f,pw=T/win*W;if(pw<W-10)o+=`<path d="M0 ${cy-amp-12}h${pw}" class="s-r" stroke-width="2.5"/><path d="M0 ${cy-amp-18}v12M${pw} ${cy-amp-18}v12" class="s-r" stroke-width="2.5"/><text x="${pw/2}" y="${cy-amp-20}" text-anchor="middle" class="f-r" font-weight="800" font-size="13">1 Schwingung</text>`;
+  o+=`<path d="M${W-30} ${cy}V${cy-amp}" class="s-g" stroke-width="3"/><text x="${W-36}" y="${cy-amp/2+4}" text-anchor="end" class="f-g" font-weight="800" font-size="13">Amplitude</text>`;
+  o+=`<text x="${W-6}" y="${H-6}" text-anchor="end" class="tk">Zeitfenster: 10 ms</text>`;
+  return o});
+const air=L.fig(L.$('#air'),(W,H)=>{const f=L.val('f'),a=L.val('a'),lam=Math.max(40,W*(100/f)*.9),om=2*Math.PI*(slow?.5:1.5),sp=26*a;let o='';
+  const sx=40,cone=Math.sin(om*t)*sp*.35;
+  o+=`<rect x="4" y="${H/2-40}" width="24" height="80" rx="4" class="f-i"/><path d="M28 ${H/2-24}L${sx+cone} ${H/2-52}V${H/2+52}L28 ${H/2+24}Z" class="f-m"/>`;
+  for(let row=0;row<7;row++){const y=24+row*(H-48)/6;for(let x0=sx+16;x0<W-6;x0+=14){const dx=sp*.5*Math.sin(om*t-2*Math.PI*(x0-sx)/lam);o+=`<circle cx="${x0+dx}" cy="${y}" r="3.2" class="f-b"/>`}}
+  o+=`<text x="${W-6}" y="${H-4}" text-anchor="end" class="tk">Luftteilchen (verdichtet und verdünnt)</text>`;
+  return o});
+const loop=L.loop(dt=>{t+=dt;air.draw()});
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?loop.start():loop.stop())).observe(L.$('#air'));
+function info(){const f=L.val('f'),a=L.val('a');
+  L.$('#o').innerHTML=`f = ${f} Hz <span class="info">Die Membran schwingt ${f}-mal pro Sekunde. Eine Schwingung dauert ${F(1000/f,2)} ms. `+(f<250?'Das ist ein <b>tiefer</b> Ton.':f>600?'Das ist ein <b>hoher</b> Ton.':'Das ist ein mittlerer Ton.')+` Die Amplitude ist ${a<.35?'klein: <b>leise</b>':a>.75?'groß: <b>laut</b>':'mittel'}.</span>`}
+/* Ton mit Web Audio */
+let ac=null,osn=null,gn=null;
+const vol=()=>.12*L.val('a')**2;
+L.$('#snd').onclick=e=>{if(osn){gn.gain.setTargetAtTime(0,ac.currentTime,.03);const o=osn;setTimeout(()=>{try{o.stop()}catch(_){}},150);osn=null;e.target.textContent='Ton abspielen';e.target.classList.add('pri');return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();osn=ac.createOscillator();gn=ac.createGain();osn.type='sine';osn.frequency.value=L.val('f');gn.gain.value=0;gn.gain.setTargetAtTime(vol(),ac.currentTime,.03);osn.connect(gn).connect(ac.destination);osn.start();e.target.textContent='Ton stoppen';e.target.classList.remove('pri')}
+  catch(_){L.$('#o').innerHTML+='<span class="info">Dein Browser kann hier leider keinen Ton abspielen.</span>'}};
+L.$('#slow').onclick=e=>{slow=!slow;e.target.classList.toggle('on',slow)};
+L.bind(['f','a'],()=>{osc.draw();air.draw();info();if(osn){osn.frequency.setTargetAtTime(L.val('f'),ac.currentTime,.02);gn.gain.setTargetAtTime(vol(),ac.currentTime,.03)}},{f:v=>v+' Hz',a:v=>Math.round(v*100)+' %'});
+addEventListener('pagehide',()=>{if(osn)try{osn.stop()}catch(_){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&osn)L.$('#snd').click()});
+
+/* Echo */
+const E={x:0,phase:0,t:0,on:false};
+const ef=L.fig(L.$('#ef'),(W,H)=>{const d=L.val('d'),x0=60,x1=W-50,X=s=>x0+(x1-x0)*s/d,gy=H-30;let o='';
+  o+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" class="s-i" stroke-width="2"/><rect x="${x1}" y="20" width="40" height="${gy-20}" class="f-m"/>`;
+  o+=`<circle cx="${x0-20}" cy="${gy-72}" r="12" class="f-v"/><rect x="${x0-30}" y="${gy-58}" width="20" height="42" rx="8" class="f-v"/><line x1="${x0-25}" y1="${gy-16}" x2="${x0-25}" y2="${gy}" class="s-v" stroke-width="6"/><line x1="${x0-15}" y1="${gy-16}" x2="${x0-15}" y2="${gy}" class="s-v" stroke-width="6"/><text x="${x0-20}" y="${gy-92}" text-anchor="middle" class="f-v" font-weight="800">Mia</text>`;
+  if(E.on){const px=X(E.x),dir=E.phase?-1:1;for(let k=0;k<3;k++){const r=18+k*10;o+=`<path d="M${px-dir*r*.3} ${gy-60-r}A${r} ${r} 0 0 ${dir>0?1:0} ${px-dir*r*.3} ${gy-60+r}" class="f-n ${E.phase?'s-r':'s-o'}" stroke-width="3" opacity="${1-k*.25}"/>`}}
+  o+=`<line x1="${x0}" y1="${gy+14}" x2="${x1}" y2="${gy+14}" class="s-m" stroke-width="1.5"/><text x="${(x0+x1)/2}" y="${gy+26}" text-anchor="middle" class="tk">${d} m</text>`;
+  return o});
+const eLoop=L.loop(dt=>{const d=L.val('d'),v=340,sp=.25;E.t+=dt*sp;/* Zeitlupe: 1 s echte Zeit = 0,25 s Schallzeit */
+  const s=v*E.t;if(s<=d){E.x=s;E.phase=0}else if(s<=2*d){E.x=2*d-s;E.phase=1}else{E.on=false;ef.draw();
+    L.$('#eo').innerHTML=`Echo nach t = ${F(2*d/340,2)} s <span class="info">Der Schall hat hin und zurück 2 · ${d} m = ${2*d} m zurückgelegt. Entfernung: s = 340 m/s · ${F(2*d/340,2)} s : 2 = <b>${d} m</b>.</span>`;return false}
+  ef.draw();L.$('#eo').innerHTML=`Stoppuhr: ${F(E.t,2)} s <span class="info">${E.phase?'Das Echo kommt zurück ...':'Der Schall läuft zur Wand ...'} (in Zeitlupe)</span>`});
+L.$('#clap').onclick=()=>{Object.assign(E,{x:0,phase:0,t:0,on:true});eLoop.stop();eLoop.start()};
+L.bind(['d'],()=>{if(!eLoop.on){E.on=false;ef.draw();L.$('#eo').innerHTML='<span class="info">Klatsche und miss die Zeit bis zum Echo.</span>'}},{d:v=>v+' m'});
+
+/* Üben */
+const T=L.TIP_PH,MC=[
+  ['Ein Ton wird höher. Was ändert sich?',['Die Frequenz wird größer.','Die Amplitude wird größer.','Die Frequenz wird kleiner.','Die Schallgeschwindigkeit wird größer.'],0,'Höherer Ton bedeutet: mehr Schwingungen pro Sekunde.'],
+  ['Ein Ton wird lauter. Was ändert sich?',['Die Amplitude wird größer.','Die Frequenz wird größer.','Die Frequenz wird kleiner.','Nichts.'],0,'Lauter bedeutet: größere Auslenkung der Schwingung.'],
+  ['Warum hört man im Weltall keinen Schall?',['Es gibt dort keinen Stoff, der schwingen kann.','Es ist dort zu kalt.','Der Schall ist dort zu schnell.','Die Sonne ist zu laut.'],0,'Schall braucht Teilchen, die sich gegenseitig anstoßen.'],
+  ['Welche Frequenz kann ein Mensch nicht hören?',['40 000 Hz','440 Hz','1000 Hz','5000 Hz'],0,'Über 20 000 Hz beginnt der Ultraschall.'],
+  ['Wie heißt Schall über 20 000 Hz?',['Ultraschall','Infraschall','Überschall','Echo'],0,'Ultraschall nutzen zum Beispiel Fledermäuse und Ärzte.'],
+  ['Wie schnell ist Schall in Luft ungefähr?',['340 m/s','34 m/s','3400 km/s','300 000 km/s'],0,'Das sind etwa 1200 km/h. 300 000 km/s ist die Lichtgeschwindigkeit.']
+];
+L.practice('#pr',MC.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}).concat([
+  ()=>{const f=L.pick([2,5,10,50,100,440]),n=f*L.pick([2,3,5]),t=n/f;return {q:`Eine Saite schwingt in ${F(t)} s genau ${n}-mal. Wie groß ist die Frequenz?`,labels:['f ='],unit:'Hz',a:f,rtol:.01,tip:T,sol:`f = ${n} : ${F(t)} s = ${f} Hz`}},
+  ()=>{const t=L.pick([1,2,3,4,5]);return {q:`Nach einem Blitz hörst du den Donner ${t} s später. Wie weit ist das Gewitter entfernt? (Schall: 340 m/s)`,labels:['s ='],unit:'m',a:340*t,rtol:.01,tip:T,sol:`s = v · t = 340 m/s · ${t} s = ${340*t} m. Faustregel: Sekunden durch 3 ergibt etwa Kilometer.`}},
+  ()=>{const t=L.pick([.5,1,1.5,2,3]);return {q:`Ein Echo kommt nach ${F(t)} s zurück. Wie weit ist die Wand entfernt? (Schall: 340 m/s)`,labels:['s ='],unit:'m',a:340*t/2,rtol:.01,tip:T,sol:`Der Schall läuft hin und zurück: s = 340 m/s · ${F(t)} s : 2 = ${F(340*t/2)} m`}}
+]));
+}
+</script>
+</body>
+</html>

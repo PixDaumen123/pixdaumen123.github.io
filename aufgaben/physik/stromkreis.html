@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der elektrische Stromkreis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.wire{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.flow{fill:none;stroke:var(--blue);stroke-width:7;stroke-dasharray:0 24;stroke-linecap:round;animation:fl 1.1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+[data-sw],[data-lamp]{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 5/6 · Elektrizität und Magnetismus</div><h1>Der elektrische Stromkreis</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Wann leuchtet die Lampe?</h2>
+  <div class="merke"><strong>Geschlossener Stromkreis</strong>
+    Strom fließt nur, wenn ein <b>geschlossener</b> Kreis aus leitenden Teilen von einem Pol der Batterie zum anderen Pol führt. Ist der Kreis irgendwo unterbrochen (offener Schalter, Lampe herausgedreht, Nichtleiter), fließt kein Strom.
+  </div>
+  <div class="two">
+    <div class="merke"><strong>Teile des Stromkreises</strong>
+      <b>Elektrische Quelle</b>: Batterie oder Netzgerät mit Pluspol und Minuspol.<br>
+      <b>Leitungen</b>: Kabel aus Metall.<br>
+      <b>Schalter</b>: öffnet und schließt den Kreis.<br>
+      <b>Elektrisches Gerät</b>: zum Beispiel eine Lampe oder ein Motor.
+    </div>
+    <div class="merke"><strong>Leiter und Nichtleiter</strong>
+      <b>Leiter</b> lassen Strom durch: alle Metalle (Kupfer, Eisen, Aluminium), Graphit, Salzwasser, auch der menschliche Körper.<br>
+      <b>Nichtleiter</b> (Isolatoren) lassen keinen Strom durch: Kunststoff, Glas, Holz, Gummi, trockene Luft.
+    </div>
+  </div>
+  <div class="merke"><strong>Elektronen und Energie</strong>
+    In den Metallleitungen bewegen sich winzige Teilchen, die <b>Elektronen</b>, vom Minuspol durch den Kreis zum Pluspol. Sie transportieren Energie von der Batterie zur Lampe. Dort wird die Energie zu Licht und Wärme.
+  </div>
+  <div class="two">
+    <div class="merke"><strong>Reihenschaltung</strong>
+      Alle Geräte liegen hintereinander in <b>einem</b> Kreis. Fällt eine Lampe aus, gehen alle aus. Zwei Lampen leuchten schwächer als eine allein.
+    </div>
+    <div class="merke"><strong>Parallelschaltung</strong>
+      Jedes Gerät hat seinen <b>eigenen</b> Zweig. Die Geräte lassen sich einzeln schalten, und fällt eine Lampe aus, leuchtet die andere weiter. So sind die Steckdosen im Haus geschaltet.
+    </div>
+  </div>
+  <div class="merke" style="border-color:var(--red)"><strong style="color:var(--red)">Gefahr!</strong>
+    Experimentiere nie mit der Steckdose: 230 V sind lebensgefährlich. Für Versuche nur Batterien oder Schulnetzgeräte bis 24 V verwenden.<br>
+    Verbindet man die beiden Pole direkt mit einem Draht (<b>Kurzschluss</b>), wird der Draht sehr heiß. Es kann brennen. Sicherungen schützen davor.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Schalten und ausprobieren</h2>
+  <p>Wähle eine Schaltung. Tippe auf einen <b>Schalter</b>, um ihn zu öffnen oder zu schließen. Tippe auf eine <b>Lampe</b>, um sie heraus- oder hineinzudrehen. Die blauen Punkte zeigen die Elektronen.</p>
+  <div class="row seg" id="mode">
+    <button class="btn on" data-m="einfach">Leitertest</button>
+    <button class="btn" data-m="reihe">Reihenschaltung</button>
+    <button class="btn" data-m="parallel">Parallelschaltung</button>
+    <button class="btn" data-m="und">UND-Schaltung</button>
+    <button class="btn" data-m="oder">ODER-Schaltung</button>
+  </div>
+  <div class="ctl" id="matBox">
+    <label>Was wird in die Lücke geklemmt?<select id="mat"></select></label>
+  </div>
+  <svg class="geo" id="sc" viewBox="0 0 640 360" role="img" aria-label="Schaltplan"></svg>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const MAT=[['Kupferdraht',1,'f-o'],['Eisennagel',1,'f-m'],['Alufolie',1,'f-m'],['Bleistiftmine (Graphit)',1,'f-i'],['Salzwasser',1,'f-b'],['Holzstab',0,'f-o'],['Kunststofflineal',0,'f-v'],['Glasstab',0,'f-b'],['Radiergummi',0,'f-r'],['trockenes Papier',0,'f-p']];
+L.$('#mat').innerHTML=MAT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+let mode='einfach';const st={sw:[true,true],ok:[true,true]};
+const sw=(xa,xb,y,cl,id)=>{const tip=cl?[xa,y]:[xa+12,y-34];
+  return `<g data-sw="${id}"><rect x="${xa-14}" y="${y-48}" width="${xb-xa+28}" height="70" fill="transparent"/><circle cx="${xa}" cy="${y}" r="6" class="f-p s-i" stroke-width="3"/><circle cx="${xb}" cy="${y}" r="6" class="f-i"/><line x1="${xb}" y1="${y}" x2="${tip[0]}" y2="${tip[1]}" class="s-i" stroke-width="5" stroke-linecap="round"/><text x="${(xa+xb)/2}" y="${y+30}" text-anchor="middle" font-weight="800" font-size="15">S${id+1}</text></g>`};
+const lamp=(cx,cy,b,id,ok,lab=true)=>{let o=`<g data-lamp="${id}"><circle cx="${cx}" cy="${cy}" r="40" fill="transparent"/>`;
+  if(ok&&b>0)o+=`<circle cx="${cx}" cy="${cy}" r="${22+16*b}" class="f-o" opacity="${.15+.3*b}"/>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="20" class="${ok?'f-p':'f-s'} s-i" stroke-width="3" ${ok?'':'stroke-dasharray="5 4"'}/>`;
+  if(ok&&b>0)o+=`<circle cx="${cx}" cy="${cy}" r="20" class="f-o" opacity="${b}"/>`;
+  o+=`<path d="M${cx-14} ${cy-14}L${cx+14} ${cy+14}M${cx+14} ${cy-14}L${cx-14} ${cy+14}" class="s-i" stroke-width="3"/>`;
+  if(lab)o+=`<text x="${cx+(lab==='l'?-30:30)}" y="${cy+5}" text-anchor="${lab==='l'?'end':'start'}" font-weight="800" font-size="15">${ok?'L'+(id+1):'L'+(id+1)+' heraus'}</text>`;
+  return o+'</g>'};
+const bat=`<line x1="58" y1="172" x2="102" y2="172" class="s-i" stroke-width="3"/><rect x="69" y="184" width="22" height="8" class="f-i"/><text x="112" y="170" font-weight="800">+</text><text x="112" y="200" font-weight="800">−</text><text x="130" y="190" font-weight="800" font-size="14">Batterie</text>`;
+const C={
+  einfach:()=>{const m=MAT[+L.$('#mat').value],on=st.sw[0]&&st.ok[0]&&m[1];
+    return {segs:[['M80 192V300H280',on],['M400 300H560V200',on],['M560 160V60H300',on],['M300 60H220',on],['M220 60H80V172',on],['M280 300H400',on]],
+      wires:['M80 192V300H280','M400 300H560V200','M560 160V60H300','M220 60H80V172'],
+      parts:sw(220,300,60,st.sw[0],0)+lamp(560,180,on?1:0,0,st.ok[0],'l')+`<rect x="280" y="284" width="120" height="32" rx="8" class="${m[2]} s-i" stroke-width="2" opacity=".85"/><text x="340" y="340" text-anchor="middle" font-weight="800" font-size="15">${m[0]}</text>`,
+      txt:!st.sw[0]?'Der Schalter ist offen: Der Stromkreis ist unterbrochen.':!st.ok[0]?'Die Lampe ist herausgedreht: Der Stromkreis ist unterbrochen.':m[1]?`<span class="ok">${m[0]} ist ein Leiter.</span> Der Stromkreis ist geschlossen, die Lampe leuchtet.`:`<span class="no">${m[0]} ist ein Nichtleiter.</span> Er unterbricht den Stromkreis, die Lampe bleibt dunkel.`}},
+  reihe:()=>{const on=st.sw[0]&&st.ok[0]&&st.ok[1],b=on?.45:0;
+    return {segs:[['M80 192V300H560V200',on],['M560 160V60H380',on],['M340 60H240',on],['M240 60H160',on],['M160 60H80V172',on]],
+      wires:['M80 192V300H560V200','M560 160V60H380','M340 60H240','M160 60H80V172'],
+      parts:sw(160,240,60,st.sw[0],0)+lamp(360,60,b,0,st.ok[0],false)+`<text x="360" y="104" text-anchor="middle" font-weight="800" font-size="15">${st.ok[0]?'L1':'L1 heraus'}</text>`+lamp(560,180,b,1,st.ok[1],'l'),
+      txt:on?'Beide Lampen leuchten, aber nur <b>schwach</b>: Sie teilen sich die Spannung der Batterie.':!st.sw[0]?'Der Schalter ist offen: Keine Lampe leuchtet.':'Eine Lampe ist herausgedreht. In der Reihenschaltung ist damit der <b>ganze</b> Kreis unterbrochen: Auch die andere Lampe geht aus.'}},
+  parallel:()=>{const b1=st.sw[0]&&st.ok[0],b2=st.sw[1]&&st.ok[1],any=b1||b2;
+    return {segs:[['M80 192V300H520V180',any],['M520 180V60',b1],['M520 60H460',b1],['M420 60H300',b1],['M300 60H220',b1],['M220 60H200',b1],['M520 180H460',b2],['M420 180H300',b2],['M300 180H220',b2],['M220 180H200V60',b2],['M200 60H80V172',any]],
+      wires:['M80 192V300H520V60H460','M420 60H300','M220 60H80V172','M520 180H460','M420 180H300','M220 180H200V60'],
+      parts:sw(220,300,60,st.sw[0],0)+sw(220,300,180,st.sw[1],1)+lamp(440,60,b1?1:0,0,st.ok[0],false)+lamp(440,180,b2?1:0,1,st.ok[1],false)+`<text x="440" y="104" text-anchor="middle" font-weight="800" font-size="15">${st.ok[0]?'L1':'L1 heraus'}</text><text x="440" y="224" text-anchor="middle" font-weight="800" font-size="15">${st.ok[1]?'L2':'L2 heraus'}</text><circle cx="200" cy="60" r="5" class="f-i"/><circle cx="520" cy="180" r="5" class="f-i"/>`,
+      txt:b1&&b2?'Beide Lampen leuchten <b>hell</b>. Jede Lampe hat ihren eigenen Zweig.':b1||b2?`Nur L${b1?1:2} leuchtet. In der Parallelschaltung kann man jede Lampe <b>einzeln</b> schalten. Fällt eine aus, leuchtet die andere weiter.`:'Keine Lampe leuchtet: Beide Zweige sind unterbrochen.'}},
+  und:()=>{const on=st.sw[0]&&st.sw[1]&&st.ok[0];
+    return {segs:[['M80 192V300H560V200',on],['M560 160V60H380',on],['M380 60H300',on],['M300 60H220',on],['M220 60H140',on],['M140 60H80V172',on]],
+      wires:['M80 192V300H560V200','M560 160V60H380','M300 60H220','M140 60H80V172'],
+      parts:sw(140,220,60,st.sw[0],0)+sw(300,380,60,st.sw[1],1)+lamp(560,180,on?1:0,0,st.ok[0],'l'),
+      txt:on?'Schalter S1 <b>und</b> Schalter S2 sind geschlossen: Die Lampe leuchtet.':'Die Lampe leuchtet nur, wenn S1 <b>und</b> S2 geschlossen sind. Beispiel: Eine Maschine startet nur, wenn man beide Knöpfe gleichzeitig drückt.'}},
+  oder:()=>{const on=(st.sw[0]||st.sw[1])&&st.ok[0],b1=on&&st.sw[0],b2=on&&st.sw[1];
+    return {segs:[['M80 192V300H560V200',on],['M560 160V60H420',on],['M420 60H340',b1],['M340 60H260',b1],['M260 60H160',b1],['M420 60V140H340',b2],['M340 140H260',b2],['M260 140H160V60',b2],['M160 60H80V172',on]],
+      wires:['M80 192V300H560V200','M560 160V60H340','M260 60H80V172','M420 60V140H340','M260 140H160V60'],
+      parts:sw(260,340,60,st.sw[0],0)+sw(260,340,140,st.sw[1],1)+lamp(560,180,on?1:0,0,st.ok[0],'l')+`<circle cx="160" cy="60" r="5" class="f-i"/><circle cx="420" cy="60" r="5" class="f-i"/>`,
+      txt:on?`Die Lampe leuchtet, weil ${st.sw[0]&&st.sw[1]?'beide Schalter':'S'+(st.sw[0]?1:2)} geschlossen ${st.sw[0]&&st.sw[1]?'sind':'ist'}. Es reicht S1 <b>oder</b> S2.`:'Beide Schalter sind offen. Bei der ODER-Schaltung reicht ein geschlossener Schalter. Beispiel: Klingel an Haustür und Gartentor.'}}
+};
+function draw(){const c=C[mode]();let o=bat;
+  c.wires.forEach(d=>{o+=`<path d="${d}" class="wire"/>`});
+  c.segs.forEach(([d,on])=>{if(on)o+=`<path d="${d}" class="flow"/>`});
+  o+=c.parts;L.$('#sc').innerHTML=o;L.$('#o').innerHTML=`<span class="info">${c.txt}</span>`;
+  L.$('#matBox').hidden=mode!=='einfach'}
+L.$('#sc').addEventListener('click',e=>{const s=e.target.closest('[data-sw]'),l=e.target.closest('[data-lamp]');
+  if(s){st.sw[+s.dataset.sw]=!st.sw[+s.dataset.sw];draw()}else if(l){st.ok[+l.dataset.lamp]=!st.ok[+l.dataset.lamp];draw()}});
+L.$('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;L.$$('#mode button').forEach(x=>x.classList.toggle('on',x===b));
+  st.sw=mode==='und'||mode==='oder'?[false,false]:[true,true];st.ok=[true,true];draw()};
+L.$('#mat').onchange=draw;
+draw();
+
+/* Üben */
+const Q=[
+  ['Welcher Gegenstand ist ein elektrischer Leiter?',['Eisennagel','Holzlöffel','Glasflasche','Kunststofflineal'],0,'Alle Metalle sind Leiter.'],
+  ['Welcher Gegenstand ist ein Nichtleiter (Isolator)?',['Gummihandschuh','Kupferdraht','Alufolie','Bleistiftmine'],0,'Gummi lässt keinen Strom durch. Deshalb sind Kabel mit Kunststoff oder Gummi ummantelt.'],
+  ['Zwei Lampen sind in Reihe geschaltet. Eine Lampe wird herausgedreht. Was passiert?',['Beide Lampen sind aus.','Die andere Lampe leuchtet heller.','Die andere Lampe leuchtet normal weiter.','Nichts ändert sich.'],0,'In der Reihenschaltung gibt es nur einen Weg. Ist er unterbrochen, fließt nirgends Strom.'],
+  ['Zwei Lampen sind parallel geschaltet. Eine Lampe geht kaputt. Was passiert?',['Die andere Lampe leuchtet weiter.','Beide Lampen gehen aus.','Die Batterie wird sofort leer.','Es gibt einen Kurzschluss.'],0,'Jede Lampe hat ihren eigenen Zweig.'],
+  ['Wie sind die Steckdosen in einer Wohnung geschaltet?',['parallel','in Reihe','gar nicht','abwechselnd'],0,'Parallel: Jedes Gerät bekommt die volle Spannung und lässt sich einzeln einschalten.'],
+  ['Eine Lampe soll nur leuchten, wenn Schalter A und Schalter B gedrückt sind. Welche Schaltung brauchst du?',['UND-Schaltung (Schalter in Reihe)','ODER-Schaltung (Schalter parallel)','Kurzschluss','Wechselschaltung'],0,'Schalter in Reihe: Beide müssen geschlossen sein.'],
+  ['Eine Klingel soll an der Haustür und am Gartentor funktionieren. Welche Schaltung brauchst du?',['ODER-Schaltung (Schalter parallel)','UND-Schaltung (Schalter in Reihe)','Reihenschaltung von zwei Klingeln','keine'],0,'Schalter parallel: Ein Taster reicht.'],
+  ['Was ist ein Kurzschluss?',['Die Pole der Quelle werden direkt mit einem Leiter verbunden.','Ein Schalter ist offen.','Eine Lampe ist herausgedreht.','Das Kabel ist zu lang.'],0,'Ohne Gerät dazwischen fließt ein sehr großer Strom. Der Draht wird heiß.'],
+  ['Warum darf man nie mit der Steckdose experimentieren?',['230 V sind lebensgefährlich.','Die Steckdose könnte leer werden.','Der Strom ist dort zu schwach.','Steckdosen sind Nichtleiter.'],0,'Schon ab etwa 50 V kann Strom durch den Körper tödlich sein.'],
+  ['In welche Richtung bewegen sich die Elektronen im Stromkreis?',['vom Minuspol zum Pluspol','vom Pluspol zum Minuspol','sie stehen still','hin und her durch die Batterie'],0,'Elektronen sind negativ geladen. Sie fließen außen vom Minuspol zum Pluspol.']
+];
+L.practice('#pr',Q.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}));
+}
+</script>
+</body>
+</html>

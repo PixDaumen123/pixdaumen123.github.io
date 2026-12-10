@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energie: Umwandlung und Erhaltung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 9 · Energie</div><h1>Energie: Umwandlung und Erhaltung</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Energie geht nicht verloren</h2>
+  <p>Energie steckt in allem, was sich bewegt, was hoch liegt, was warm ist oder leuchtet. Man misst sie in <b>Joule (J)</b>. Energie kann man nicht erzeugen und nicht vernichten, nur <b>umwandeln</b>.</p>
+  <div class="two">
+    <div class="merke"><strong>Lageenergie (potenzielle Energie)</strong>
+      Ein Körper, der hoch liegt, hat Lageenergie:
+      <p class="f" style="font-size:1.3em;margin:.3em 0">E<sub>pot</sub> = m · g · h</p>
+      m in kg, g = 9,81 N/kg, h in m.
+    </div>
+    <div class="merke"><strong>Bewegungsenergie (kinetische Energie)</strong>
+      Ein Körper, der sich bewegt, hat Bewegungsenergie:
+      <p class="f" style="font-size:1.3em;margin:.3em 0">E<sub>kin</sub> = ½ · m · v²</p>
+      Doppelte Geschwindigkeit: vierfache Energie!
+    </div>
+  </div>
+  <div class="merke"><strong>Energieerhaltung</strong>
+    Fährt ein Skater in der Halfpipe nach unten, wird Lageenergie zu Bewegungsenergie. Fährt er wieder hoch, wird Bewegungsenergie zu Lageenergie. Die <b>Gesamtenergie bleibt gleich</b>.<br>
+    Durch Reibung wird ein Teil in <b>Wärme</b> umgewandelt. Die geht nicht verloren, ist aber für die Bewegung nicht mehr nutzbar (Energieentwertung).
+  </div>
+  <div class="merke"><strong>Arbeit und Leistung</strong>
+    Wer einen Körper hochhebt, verrichtet <b>Arbeit</b>: W = F · s. Die Arbeit ist die übertragene Energie (1 J = 1 N · m).<br>
+    Die <b>Leistung</b> sagt, wie schnell Energie umgewandelt wird: <span class="f">P = <span class="fr"><b>E</b><b>t</b></span></span> &nbsp; Einheit: Watt (W). 1 W = 1 J/s.
+  </div>
+  <div class="merke"><strong>Wirkungsgrad</strong>
+    Kein Gerät wandelt die zugeführte Energie vollständig in die gewünschte Form um. Der Wirkungsgrad gibt den nutzbaren Anteil an: η = E<sub>nutz</sub> : E<sub>zu</sub>. Eine LED hat einen viel besseren Wirkungsgrad als eine Glühlampe.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Halfpipe" hidden>
+  <h2>Der Skater in der Halfpipe</h2>
+  <p>Wähle Starthöhe und Masse und lass den Skater fahren. Beobachte die Energiebalken.</p>
+  <div class="ctl">
+    <label>Starthöhe <output for="h0"></output><input type="range" id="h0" min="1" max="5" step="0.5" value="4"></label>
+    <label>Masse <output for="m"></output><input type="range" id="m" min="20" max="80" step="5" value="50"></label>
+    <label class="chk"><input type="checkbox" id="fr"> mit Reibung</label>
+  </div>
+  <div class="row"><button class="btn pri" id="go">Losfahren</button><button class="btn" id="stop">Anhalten</button></div>
+  <div class="fig" id="hp"></div>
+  <div class="fig xs" id="bars"></div>
+  <p class="info" id="txt"></p>
+</section>
+
+<section class="view sheet" id="leistung" data-tab="Leistung" hidden>
+  <h2>Wie viel Watt hast du auf der Treppe?</h2>
+  <p>Beim Treppensteigen hebst du deinen Körper an. Wer schneller oben ist, hat eine größere Leistung.</p>
+  <div class="ctl">
+    <label>Deine Masse <output for="lm"></output><input type="range" id="lm" min="30" max="100" step="5" value="55"></label>
+    <label>Stockwerke (je 3 m) <output for="lf"></output><input type="range" id="lf" min="1" max="10" step="1" value="3"></label>
+    <label>Zeit <output for="lt"></output><input type="range" id="lt" min="5" max="90" step="1" value="20"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="run">Hochlaufen</button></div>
+  <div class="two"><div class="fig" id="stairs"></div><div class="fig" id="cmp"></div></div>
+  <div class="out" id="lo"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,g=9.81,XM=5;
+const Hx=x=>5*(x/XM)**2,dH=x=>2*5*x/(XM*XM);
+const S={x:-XM*Math.sqrt(.8),v:0,eth:0,e0:0,on:false};
+const m=()=>L.val('m');
+function reset(){loop.stop();S.x=-XM*Math.sqrt(L.val('h0')/5);S.v=0;S.eth=0;S.e0=m()*g*L.val('h0');draw()}
+const hp=L.fig(L.$('#hp'),(W,H)=>{const s=Math.min((W-90)/(2*XM),(H-40)/5.6),cx=W/2+22,by=H-20,X=x=>cx+x*s,Y=h=>by-h*s;let o='',d='';
+  for(let i=0;i<=80;i++){const x=-XM+2*XM*i/80;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(Hx(x)).toFixed(1)}
+  o+=`<path d="${d}V${by+10}H${X(-XM)}Z" class="f-s"/><path d="${d}" class="f-n s-i" stroke-width="4"/>`;
+  for(let h=1;h<=5;h++)o+=`<line x1="${X(-XM)-8}" y1="${Y(h)}" x2="${X(XM)+8}" y2="${Y(h)}" class="gl"/><text x="${X(-XM)-12}" y="${Y(h)+4}" text-anchor="end" class="tk">${h} m</text>`;
+  o+=`<line x1="${X(-XM)}" y1="${Y(L.val('h0'))}" x2="${X(XM)}" y2="${Y(L.val('h0'))}" class="s-g dash" stroke-width="2"/>`;
+  const x=S.x,h=Hx(x),sl=dH(x),a=Math.atan(sl),nx=-Math.sin(a),ny=Math.cos(a),px=X(x),py=Y(h),k=.7+m()/160;
+  const bx=px+(-nx)*0,by2=py;/* Brett auf der Bahn */
+  o+=`<g transform="translate(${px} ${py}) rotate(${-a*180/Math.PI})"><rect x="${-20*k}" y="-8" width="${40*k}" height="5" rx="2" class="f-i"/><circle cx="${-13*k}" cy="-2" r="3" class="f-m"/><circle cx="${13*k}" cy="-2" r="3" class="f-m"/>`+
+    `<rect x="${-7*k}" y="${-8-36*k}" width="${14*k}" height="${34*k}" rx="${6*k}" class="f-v"/><circle cx="0" cy="${-8-44*k}" r="${8*k}" class="f-v"/></g>`;
+  return o});
+const bars=L.fig(L.$('#bars'),(W,H)=>{const e0=S.e0||1,ep=m()*g*Hx(S.x),ek=.5*m()*S.v*S.v,eth=S.eth,rows=[['Lageenergie',ep,'f-b'],['Bewegungsenergie',ek,'f-r'],['Wärme (Reibung)',eth,'f-o'],['Gesamt',ep+ek+eth,'f-g']];
+  const lw=Math.min(170,W*.4),bw=W-lw-74,rh=(H-16)/4,fs=W<520?12:14;let o='';
+  rows.forEach(([n,v,c],i)=>{const y=8+i*rh;o+=`<text x="${lw-8}" y="${y+rh/2+5}" text-anchor="end" font-weight="800" font-size="${fs}">${n}</text><rect x="${lw}" y="${y+5}" width="${bw}" height="${rh-12}" rx="5" class="f-s"/><rect x="${lw}" y="${y+5}" width="${Math.max(0,bw*v/e0)}" height="${rh-12}" rx="5" class="${c}"/><text x="${lw+bw+6}" y="${y+rh/2+5}" font-weight="800" font-size="${fs}">${F(v,0)} J</text>`});
+  return o});
+function draw(){hp.draw();bars.draw();const ep=m()*g*Hx(S.x),ek=.5*m()*S.v*S.v;
+  L.$('#txt').innerHTML=`Höhe ${F(Hx(S.x),2)} m, Geschwindigkeit ${F(Math.abs(S.v),2)} m/s (${F(Math.abs(S.v)*3.6,1)} km/h). E<sub>pot</sub> = ${F(m())} kg · 9,81 N/kg · ${F(Hx(S.x),2)} m = ${F(ep,0)} J, E<sub>kin</sub> = ½ · ${F(m())} kg · (${F(Math.abs(S.v),2)} m/s)² = ${F(ek,0)} J. `+
+   (L.$('#fr').checked?'Mit Reibung wird ein Teil der Energie zu Wärme: Der Skater kommt nicht mehr ganz so hoch.':'Ohne Reibung erreicht der Skater auf der anderen Seite wieder genau die Starthöhe (grüne Linie).')}
+const loop=L.loop(dt=>{const fr=L.$('#fr').checked,mu=.04,n=20,h=dt/n,M=m();
+  for(let i=0;i<n;i++){const sl=dH(S.x),c=1/Math.sqrt(1+sl*sl),sn=sl*c;
+    let a=-g*sn;if(fr&&S.v!==0)a-=mu*g*c*Math.sign(S.v);
+    S.v+=a*h;const dx=S.v*c*h;S.x+=dx;if(fr)S.eth+=mu*M*g*c*Math.abs(S.v)*h;
+    const em=S.e0-S.eth,v2=2*(em/M-g*Hx(S.x));
+    if(v2<=0){S.x-=dx;S.v=0}else S.v=Math.sign(S.v||-S.x)*Math.sqrt(v2);
+    S.x=Math.max(-XM,Math.min(XM,S.x))}
+  draw();if(fr&&S.e0-S.eth<S.e0*.004){S.v=0;S.x=0;S.eth=S.e0;draw();return false}});
+L.$('#go').onclick=()=>{reset();loop.start()};
+L.$('#stop').onclick=()=>loop.on?loop.stop():loop.start();
+L.$('#fr').onchange=()=>{if(!loop.on)reset()};
+L.bind(['h0','m'],()=>{if(!loop.on)reset();else{bars.draw()}},{h0:v=>F(v,1)+' m',m:v=>v+' kg'});
+
+/* Leistung */
+let prog=0;
+const P=()=>{const mm=L.val('lm'),h=L.val('lf')*3,t=L.val('lt');return {mm,h,t,E:mm*g*h,P:mm*g*h/t}};
+const st=L.fig(L.$('#stairs'),(W,H)=>{const {h}=P(),fl=L.val('lf'),steps=fl*4,sw=(W-40)/steps,sh=(H-50)/steps;let o='',d=`M20 ${H-10}`;
+  for(let i=0;i<steps;i++)d+=`v${-sh}h${sw}`;o+=`<path d="${d}V${H-10}Z" class="f-s s-m" stroke-width="2"/>`;
+  for(let f=1;f<=fl;f++){const y=H-10-f*4*sh;o+=`<text x="${20+f*4*sw-4}" y="${y-6}" text-anchor="end" class="tk">${f*3} m</text>`}
+  const k=Math.min(steps-1,Math.floor(prog*steps)),px=20+(prog*steps)*sw,py=H-10-(k+1)*sh;
+  o+=`<circle cx="${px}" cy="${py-36}" r="8" class="f-v"/><rect x="${px-6}" y="${py-28}" width="12" height="28" rx="5" class="f-v"/>`;
+  return o});
+const DEV=[['LED-Lampe',8],['Laptop',50],['Mensch, Dauerleistung',100],['Mensch, kurz',1000],['Föhn',2000]];
+const cmp=L.fig(L.$('#cmp'),(W,H)=>{const p=P().P,rows=DEV.concat([['Du',p]]).sort((a,b)=>a[1]-b[1]),lw=Math.min(170,W*.46),rh=(H-10)/rows.length,lg=v=>Math.log10(Math.max(1,v))/Math.log10(3000);let o='';
+  rows.forEach(([n,v],i)=>{const y=5+i*rh,me=n==='Du';o+=`<text x="${lw-6}" y="${y+rh/2+5}" text-anchor="end" font-weight="800" font-size="13" ${me?'class="f-r"':''}>${n}</text><rect x="${lw}" y="${y+4}" width="${Math.max(2,(W-lw-70)*lg(v))}" height="${rh-8}" rx="4" class="${me?'f-r':'f-b'}" opacity="${me?1:.6}"/><text x="${lw+Math.max(2,(W-lw-70)*lg(v))+6}" y="${y+rh/2+5}" font-size="13" font-weight="800">${F(v,0)} W</text>`});
+  return o});
+function lInfo(){const {mm,h,t,E,P:p}=P();
+  L.$('#lo').innerHTML=`P = ${F(p,0)} W <span class="info">Energie: E = m · g · h = ${mm} kg · 9,81 N/kg · ${h} m = ${F(E,0)} J. Leistung: P = E : t = ${F(E,0)} J : ${t} s = <b>${F(p,0)} W</b>. Je schneller, desto größer die Leistung, die Energie bleibt gleich. (Balken: logarithmische Skala)</span>`}
+const lLoop=L.loop(dt=>{prog=Math.min(1,prog+dt/Math.min(4,L.val('lt')/5));st.draw();if(prog>=1)return false});
+L.$('#run').onclick=()=>{prog=0;lLoop.stop();lLoop.start()};
+L.bind(['lm','lf','lt'],()=>{st.draw();cmp.draw();lInfo()},{lm:v=>v+' kg',lf:v=>v+' ('+v*3+' m)',lt:v=>v+' s'});
+
+/* Üben */
+const T=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const mm=L.pick([2,5,10,50,60]),h=L.pick([1,2,3,5,10]);return {q:`Ein Körper (m = ${mm} kg) wird ${h} m hoch gehoben. Wie groß ist seine Lageenergie? (g = 9,81 N/kg)`,labels:['E<sub>pot</sub> ='],unit:'J',a:mm*g*h,rtol:.01,tip:T,sol:`E<sub>pot</sub> = m · g · h = ${mm} kg · 9,81 N/kg · ${h} m = ${F(mm*g*h,1)} J`}},
+  ()=>{const mm=L.pick([1,2,4,50,1000]),v=L.pick([2,3,4,5,10]);return {q:`Ein Körper (m = ${F(mm)} kg) bewegt sich mit ${v} m/s. Berechne die Bewegungsenergie.`,labels:['E<sub>kin</sub> ='],unit:'J',a:.5*mm*v*v,rtol:.01,tip:T,sol:`E<sub>kin</sub> = ½ · ${F(mm)} kg · (${v} m/s)² = ${F(.5*mm*v*v)} J`}},
+  ()=>{const h=L.pick([1.25,5,10,20]);return {q:`Ein Ball fällt aus ${F(h)} m Höhe (ohne Luftreibung, g = 10 N/kg). Wie schnell ist er unten? Tipp: E<sub>pot</sub> = E<sub>kin</sub>, also v = √(2 · g · h).`,labels:['v ='],unit:'m/s',a:Math.sqrt(2*10*h),rtol:.01,tip:T,sol:`v = √(2 · 10 · ${F(h)}) m/s = ${F(Math.sqrt(20*h),1)} m/s`}},
+  ()=>{const e=L.pick([600,1200,3000,6000]),t=L.pick([2,5,10,20]);return {q:`Ein Motor wandelt in ${t} s eine Energie von ${e} J um. Wie groß ist seine Leistung?`,labels:['P ='],unit:'W',a:e/t,rtol:.01,tip:T,sol:`P = E : t = ${e} J : ${t} s = ${F(e/t)} W`}},
+  ()=>{const mm=L.pick([50,60,70]),h=L.pick([6,9,12]),t=L.pick([10,12,15,20]);return {q:`Ein Schüler (${mm} kg) läuft in ${t} s eine ${h} m hohe Treppe hoch. Welche Leistung bringt er? (g = 10 N/kg)`,labels:['P ='],unit:'W',a:mm*10*h/t,rtol:.01,tip:T,sol:`E = ${mm} kg · 10 N/kg · ${h} m = ${mm*10*h} J; P = ${mm*10*h} J : ${t} s = ${F(mm*10*h/t)} W`}},
+  ()=>{const zu=L.pick([100,200,1000]),eta=L.pick([.1,.25,.4,.9]);return {q:`Ein Gerät bekommt ${zu} J und gibt ${F(zu*eta)} J nutzbare Energie ab. Wie groß ist der Wirkungsgrad in Prozent?`,labels:['η ='],unit:'%',a:eta*100,rtol:.01,tip:T,sol:`η = ${F(zu*eta)} J : ${zu} J = ${F(eta)} = ${F(eta*100)} %`}},
+  ()=>({q:'Ein Fahrrad fährt doppelt so schnell. Wie ändert sich seine Bewegungsenergie?',choices:['Sie wird viermal so groß.','Sie wird doppelt so groß.','Sie bleibt gleich.','Sie halbiert sich.'],a:0,sol:'E<sub>kin</sub> hängt von v² ab: 2² = 4.'}),
+  ()=>({q:'Welche Energieumwandlung findet beim Bremsen eines Fahrrads statt?',choices:['Bewegungsenergie wird zu Wärme.','Wärme wird zu Bewegungsenergie.','Lageenergie wird zu Licht.','Es wird keine Energie umgewandelt.'],a:0,sol:'Die Bremsen werden warm.'})
+]);
+reset();st.draw();cmp.draw();lInfo();
+}
+</script>
+</body>
+</html>

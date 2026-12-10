@@ -111,6 +111,19 @@ L.arc=(cx,cy,r,a1,a2)=>{/* Winkel in Grad, mathematisch positiv, y nach unten */
   const [x1,y1]=p(a1),[x2,y2]=p(a1+d);return `M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${d>180?1:0} 0 ${x2} ${y2}Z`};
 L.ang=(cx,cy,x,y)=>((Math.atan2(cy-y,x-cx)*180/Math.PI)+360)%360;
 
+/* Kraftpfeil in SVG: Linie mit Spitze, Farbe über s-Klasse (s-r, s-b, ...) */
+L.arrow=(x1,y1,x2,y2,cls='s-r',w=4)=>{const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy);if(l<2)return '';
+  const ux=dx/l,uy=dy/l,h=Math.min(12+w,l*.7),b=h*.5,bx=x2-ux*h,by=y2-uy*h;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" class="${cls}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx-uy*b} ${by+ux*b}L${bx+uy*b} ${by-ux*b}Z" class="${cls.replace('s-','f-')}"/>`};
+
+/* Animationsschleife: step(dt in Sekunden); gibt step false zurück, endet sie */
+L.loop=step=>{let id=0,last=0;
+  const f=t=>{const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;if(step(dt)===false){id=0;return}id=requestAnimationFrame(f)};
+  return {start(){if(id)return;last=performance.now();id=requestAnimationFrame(f)},stop(){cancelAnimationFrame(id);id=0},get on(){return !!id}}};
+/* Messreihe als Linie in L.plot (extra: P=>L.poly(P,[[t,v],...])) */
+L.poly=(P,pts,cls='s-b',w=3)=>pts.length<2?'':`<polyline points="${pts.map(p=>P.X(p[0]).toFixed(1)+','+P.Y(p[1]).toFixed(1)).join(' ')}" class="f-n ${cls}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+L.TIP_PH='Gib nur die Zahl ein. Komma ist erlaubt, runde sinnvoll.';
+
 /* Rechenweg mit Pfeilen: L.chain([[2,3],{m:'·',k:4},[8,12]])
    Bögen über den Zählern und unter den Nennern zeigen, womit gerechnet wird. */
 L.chain=(parts,big)=>{
@@ -152,7 +165,8 @@ L.practice=(sel,gens)=>{
         if(v.some(isNaN)){fb.innerHTML='<span class="no">Bitte gib eine Zahl ein.</span>';return}
         let r;if(cur.check)r=cur.check(v,raw);else{let A=[].concat(cur.a),V=[...v];const tol=cur.tol??1e-6;
           if(cur.unordered){A=[...A].sort((x,y)=>x-y);V.sort((x,y)=>x-y)}
-          r=A.every((x,i)=>Math.abs(V[i]-x)<=tol);
+          /* rtol: relative Toleranz (z. B. 0.02 = 2 %) für gerundete Messwerte */
+          r=A.every((x,i)=>Math.abs(V[i]-x)<=(cur.rtol?Math.max(Math.abs(x)*cur.rtol,cur.tol??0):tol));
           if(r&&cur.reduced&&!raw.every(L.isReducedFrac)){fb.innerHTML='<span class="no">Fast!</span> Der Wert stimmt, aber du kannst noch kürzen.';return}}
         finish(r)};
       if(focus)ins[0].focus({preventScroll:true})}};

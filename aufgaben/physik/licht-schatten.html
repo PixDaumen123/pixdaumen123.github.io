@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licht und Schatten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 5/6 · Licht und Schall</div><h1>Licht und Schatten</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Wie wir sehen</h2>
+  <div class="two">
+    <div class="merke"><strong>Lichtquellen</strong>
+      <b>Selbstleuchtende Körper</b> erzeugen Licht selbst: Sonne, Kerze, Lampe, Bildschirm.<br>
+      <b>Beleuchtete Körper</b> werfen nur Licht zurück, das auf sie fällt: Mond, Buch, Tisch, Menschen.
+    </div>
+    <div class="merke"><strong>Sender und Empfänger</strong>
+      Wir sehen einen Gegenstand nur, wenn Licht von ihm in unser Auge fällt. Die Lichtquelle ist der <b>Sender</b>, das Auge ist der <b>Empfänger</b>.
+    </div>
+  </div>
+  <div class="merke"><strong>Licht breitet sich geradlinig aus</strong>
+    Licht geht immer geradeaus, solange es nicht auf ein Hindernis trifft. Wir zeichnen es als <b>Lichtstrahl</b> (Linie mit Pfeil). Viele Lichtstrahlen zusammen bilden ein <b>Lichtbündel</b>.
+  </div>
+  <div class="merke"><strong>Schatten</strong>
+    Hinter einem undurchsichtigen Körper entsteht ein <b>Schatten</b>: ein Raum, in den kein Licht kommt.<br>
+    Je näher der Körper an der Lampe ist, desto größer ist sein Schatten.<br>
+    Bei <b>zwei</b> Lampen gibt es einen <b>Kernschatten</b> (kein Licht von beiden Lampen, ganz dunkel) und <b>Halbschatten</b> (Licht von nur einer Lampe).
+  </div>
+  <div class="merke"><strong>Sonne, Erde und Mond</strong>
+    Der Mond leuchtet nicht selbst. Die Sonne beleuchtet immer eine Hälfte des Mondes. Während der Mond in etwa 29,5 Tagen um die Erde läuft, sehen wir von dieser hellen Hälfte mal mehr, mal weniger: die <b>Mondphasen</b>.<br>
+    Steht der Mond genau zwischen Sonne und Erde, fällt sein Schatten auf die Erde: <b>Sonnenfinsternis</b>. Steht die Erde genau zwischen Sonne und Mond, fällt der Erdschatten auf den Mond: <b>Mondfinsternis</b>.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Schatten" hidden>
+  <h2>Schatten mit einer oder zwei Lampen</h2>
+  <p>Ziehe die Lampen und das Hindernis mit der Maus oder dem Finger. Beobachte den Schatten auf der Wand rechts.</p>
+  <div class="row"><button class="btn on" id="l1">Eine Lampe</button><button class="btn" id="l2">Zwei Lampen</button><button class="btn" id="rays">Randstrahlen zeigen</button></div>
+  <svg class="geo" id="sh" viewBox="0 0 720 400" role="img" aria-label="Lampen, Hindernis und Wand mit Schatten"></svg>
+  <div class="out" id="shOut"></div>
+</section>
+
+<section class="view sheet" id="mond" data-tab="Mondphasen" hidden>
+  <h2>Die Mondphasen</h2>
+  <p>Links siehst du Erde und Mond von oben, die Sonne scheint von rechts. Rechts siehst du, wie der Mond von der Erde aus aussieht.</p>
+  <div class="ctl">
+    <label>Tag im Mondmonat <output for="tag"></output><input type="range" id="tag" min="0" max="29.5" step="0.5" value="7.5"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="play">Abspielen</button></div>
+  <div class="two">
+    <div class="fig" id="orb"></div>
+    <div class="fig" id="ph"></div>
+  </div>
+  <div class="out" id="mOut"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+/* ---------- Schatten ---------- */
+const svg=L.$('#sh'),WALL=660,TOP=20,BOT=380;
+let two=false,showRays=false,lamps=[[110,140],[110,280]],ob={x:330,y1:170,y2:250};
+const hitWall=(l,p)=>{const t=(WALL-l[0])/(p[0]-l[0]);return l[1]+(p[1]-l[1])*t};
+function drawSh(){const act=two?lamps:[lamps[0]];let o='';
+  o+=`<rect x="0" y="0" width="720" height="400" class="f-lt"/>`;
+  /* Licht: helle Fläche, Schatten: dunkle Fläche (überlagert sich) */
+  act.forEach(l=>{const a=hitWall(l,[ob.x,ob.y1]),b=hitWall(l,[ob.x,ob.y2]);
+    o+=`<polygon points="${ob.x},${ob.y1} ${WALL},${a} ${WALL},${b} ${ob.x},${ob.y2}" class="f-sh" opacity="${two?.4:.7}"/>`});
+  if(showRays)act.forEach(l=>{[ob.y1,ob.y2].forEach(y=>{o+=`<line x1="${l[0]}" y1="${l[1]}" x2="${WALL}" y2="${hitWall(l,[ob.x,y])}" class="s-o" stroke-width="2"/>`})});
+  /* Wand mit Helligkeit */
+  const ivs=act.map(l=>{const a=hitWall(l,[ob.x,ob.y1]),b=hitWall(l,[ob.x,ob.y2]);return [Math.min(a,b),Math.max(a,b)]});
+  for(let y=TOP;y<BOT;y+=4){const lit=act.length-ivs.filter(([a,b])=>y+2>=a&&y+2<=b).length;
+    o+=`<rect x="${WALL}" y="${y}" width="30" height="4" class="${lit===act.length?'f-o':lit===0?'f-sh':'f-hs'}" opacity="${lit===act.length?.6:1}"/>`}
+  o+=`<rect x="${WALL}" y="${TOP}" width="30" height="${BOT-TOP}" class="f-n s-i" stroke-width="2"/><text x="${WALL+15}" y="${BOT+16}" text-anchor="middle" font-weight="800" font-size="14">Wand</text>`;
+  /* Hindernis */
+  o+=`<rect x="${ob.x-8}" y="${ob.y1}" width="16" height="${ob.y2-ob.y1}" rx="4" class="f-b" data-drag="ob" style="cursor:grab"/><rect x="${ob.x-24}" y="${ob.y1-10}" width="48" height="${ob.y2-ob.y1+20}" fill="transparent" data-drag="ob" style="cursor:grab"/>`;
+  /* Lampen */
+  act.forEach((l,i)=>{o+=`<circle cx="${l[0]}" cy="${l[1]}" r="26" class="f-o" opacity=".25"/><circle cx="${l[0]}" cy="${l[1]}" r="14" class="f-o s-i" stroke-width="2" data-drag="L${i}" style="cursor:grab"/><circle cx="${l[0]}" cy="${l[1]}" r="30" fill="transparent" data-drag="L${i}"/><text x="${l[0]}" y="${l[1]-34}" text-anchor="middle" font-weight="800" font-size="14">Lampe ${two?i+1:''}</text>`});
+  svg.innerHTML=o;
+  const kern=ivs.length===2?Math.max(0,Math.min(ivs[0][1],ivs[1][1])-Math.max(ivs[0][0],ivs[1][0])):0;
+  const size=ivs[0][1]-ivs[0][0];
+  L.$('#shOut').innerHTML=two?`<span class="info">${kern>0?'In der Mitte überlagern sich beide Schatten: Dort kommt von keiner Lampe Licht, das ist der <b>Kernschatten</b> (schwarz). Daneben liegen <b>Halbschatten</b> (grau): Dort leuchtet nur eine Lampe hin.':'Auf der Wand überlagern sich die beiden Schatten nicht. Dort gibt es zwei <b>Halbschatten</b> (grau), aber keinen Kernschatten. Ziehe das Hindernis näher an die Wand.'}</span>`
+    :`<span class="info">Schatten auf der Wand: <b>${L.fmt(size/(ob.y2-ob.y1),1)}-mal</b> so hoch wie das Hindernis. Ziehe das Hindernis näher an die Lampe: Der Schatten wird größer. Näher an die Wand: Der Schatten wird kleiner.</span>`}
+L.drag(svg,(id,x,y)=>{if(id==='ob'){ob.x=Math.max(220,Math.min(600,x));const h=ob.y2-ob.y1;ob.y1=Math.max(TOP+20,Math.min(BOT-20-h,y-h/2));ob.y2=ob.y1+h}
+  else{const i=+id[1];lamps[i]=[Math.max(30,Math.min(ob.x-40,x)),Math.max(TOP+20,Math.min(BOT-20,y))]}drawSh()});
+const seg=b=>{L.$$('#l1,#l2').forEach(x=>x.classList.toggle('on',x===b))};
+L.$('#l1').onclick=e=>{two=false;seg(e.target);drawSh()};
+L.$('#l2').onclick=e=>{two=true;seg(e.target);drawSh()};
+L.$('#rays').onclick=e=>{showRays=!showRays;e.target.classList.toggle('on',showRays);drawSh()};
+drawSh();
+
+/* ---------- Mondphasen ---------- */
+const MON=29.5;
+const NAMES=[[0,'Neumond'],[1.5,'zunehmende Sichel'],[6.4,'erstes Viertel (zunehmender Halbmond)'],[8.4,'zunehmender Mond'],[13.3,'Vollmond'],[16.2,'abnehmender Mond'],[21.1,'letztes Viertel (abnehmender Halbmond)'],[23.1,'abnehmende Sichel'],[28,'Neumond']];
+const phase=()=>{const d=L.val('tag');return NAMES.filter(n=>d>=n[0]).pop()[1]};
+const ang=()=>L.val('tag')/MON*2*Math.PI;
+const halfLit=(cx,cy,r,dirAng,cls)=>{/* helle Hälfte zur Sonne (dirAng: Richtung zur Sonne) */
+  const a1=dirAng-Math.PI/2,a2=dirAng+Math.PI/2,p=a=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];const [x1,y1]=p(a1),[x2,y2]=p(a2);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 0 0 ${x2} ${y2}Z" class="${cls}"/>`};
+const orb=L.fig(L.$('#orb'),(W,H)=>{const cx=W*.44,cy=H/2,R=Math.min(W*.33,H*.38),a=ang(),mx=cx+R*Math.cos(a),my=cy-R*Math.sin(a);let o='';
+  for(let i=0;i<5;i++){const y=cy-H*.36+i*H*.18;o+=L.arrow(W-6,y,W-46,y,'s-o',3)}
+  o+=`<text x="${W-8}" y="16" text-anchor="end" class="f-o" font-weight="800">Sonnenlicht</text>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="${R}" class="f-n s-m dash" stroke-width="1.5"/>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="22" class="f-sh"/>`+halfLit(cx,cy,22,0,'f-b')+`<text x="${cx}" y="${cy+40}" text-anchor="middle" font-weight="800">Erde</text>`;
+  o+=`<circle cx="${mx}" cy="${my}" r="12" class="f-sh"/>`+halfLit(mx,my,12,0,'f-o')+`<circle cx="${mx}" cy="${my}" r="12" class="f-n s-m" stroke-width="1"/>`;
+  o+=`<line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" class="s-g dash" stroke-width="1.5"/><text x="${mx}" y="${my+(my>cy?30:-18)}" text-anchor="middle" font-weight="800">Mond</text>`;
+  return o});
+const ph=L.fig(L.$('#ph'),(W,H)=>{const r=Math.min(W,H)*.34,cx=W/2,cy=H/2,a=ang(),k=Math.cos(a),wax=Math.sin(a)>=0;let o='';
+  o+=`<rect x="0" y="0" width="${W}" height="${H}" class="f-sky"/>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a3f55"/>`;
+  const rx=Math.abs(k)*r,outer=wax?1:0,term=k>0?(wax?0:1):(wax?1:0);
+  if(Math.abs(1-k)>1e-3)o+=`<path d="M${cx} ${cy-r}A${r} ${r} 0 0 ${outer} ${cx} ${cy+r}A${rx} ${r} 0 0 ${term} ${cx} ${cy-r}Z" fill="#f4e7b5"/>`;
+  o+=`<text x="${cx}" y="${H-14}" text-anchor="middle" fill="#ffffff" style="fill:#fff" font-weight="800">So sieht man den Mond von der Erde</text>`;
+  return o});
+function mInfo(){const d=L.val('tag'),p=phase(),lit=Math.round((1-Math.cos(ang()))/2*100);
+  L.$('#mOut').innerHTML=`${p} <span class="info">Tag ${L.fmt(d,1)} von 29,5. Von der Erde aus sieht man etwa ${lit} % der Mondscheibe hell. `+
+   (p==='Neumond'?'Der Mond steht zwischen Sonne und Erde. Wir sehen seine dunkle Seite. Steht er genau auf der Linie, gibt es eine <b>Sonnenfinsternis</b>.':p==='Vollmond'?'Die Erde steht zwischen Sonne und Mond. Wir sehen die ganze helle Seite. Steht der Mond genau im Erdschatten, gibt es eine <b>Mondfinsternis</b>.':'Die Sonne beleuchtet immer eine Hälfte des Mondes. Wir sehen nur einen Teil davon.')+'</span>'}
+L.bind(['tag'],()=>{orb.draw();ph.draw();mInfo()},{tag:v=>L.fmt(v,1)});
+const play=L.loop(dt=>{const el=L.$('#tag');let v=+el.value+dt*3;if(v>MON){v=0}el.value=v;L.$('output[for=tag]').textContent=L.fmt(Math.round(v*2)/2,1);orb.draw();ph.draw();mInfo()});
+L.$('#play').onclick=e=>{if(play.on){play.stop();e.target.textContent='Abspielen'}else{play.start();e.target.textContent='Anhalten'}};
+
+/* ---------- Üben ---------- */
+const Q=[
+  ['Welcher Körper ist selbstleuchtend?',['die Sonne','der Mond','ein Spiegel','ein weißes Blatt'],0,'Die Sonne erzeugt ihr Licht selbst. Der Mond wird nur von der Sonne beleuchtet.'],
+  ['Welcher Körper ist nur beleuchtet?',['der Mond','eine Kerzenflamme','ein Handy-Bildschirm','eine Glühlampe'],0,'Der Mond wirft das Sonnenlicht nur zurück.'],
+  ['Warum sehen wir ein Buch auf dem Tisch?',['Licht fällt vom Buch in unser Auge.','Unser Auge sendet Strahlen zum Buch.','Das Buch leuchtet selbst.','Luft trägt das Bild zum Auge.'],0,'Sender-Empfänger: Das Buch wirft Licht zurück, das Auge empfängt es.'],
+  ['Du gehst mit einem Gegenstand näher an die Lampe. Was passiert mit seinem Schatten an der Wand?',['Er wird größer.','Er wird kleiner.','Er bleibt gleich groß.','Er verschwindet.'],0,'Nah an der Lampe deckt der Körper ein größeres Lichtbündel ab.'],
+  ['Wie heißt der Bereich, in den von zwei Lampen kein Licht kommt?',['Kernschatten','Halbschatten','Schlagschatten','Lichtkegel'],0,'Kernschatten: von keiner Lampe Licht. Halbschatten: Licht von nur einer Lampe.'],
+  ['Wann kann eine Sonnenfinsternis entstehen?',['bei Neumond','bei Vollmond','bei Halbmond','an jedem Tag'],0,'Bei Neumond steht der Mond zwischen Sonne und Erde. Sein Schatten kann auf die Erde fallen.'],
+  ['Wann kann eine Mondfinsternis entstehen?',['bei Vollmond','bei Neumond','beim ersten Viertel','nur im Winter'],0,'Bei Vollmond steht die Erde zwischen Sonne und Mond. Der Erdschatten kann auf den Mond fallen.'],
+  ['Wie lange dauert es ungefähr von Vollmond zu Vollmond?',['etwa 29,5 Tage','7 Tage','365 Tage','24 Stunden'],0,'Ein Mondmonat dauert etwa 29,5 Tage.'],
+  ['Wie breitet sich Licht aus?',['geradlinig','in Wellenlinien um Ecken herum','nur nach unten','nur im Dunkeln'],0,'Licht breitet sich geradlinig aus. Deshalb entstehen Schatten.']
+];
+L.practice('#pr',Q.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}).concat([
+  ()=>{const h=L.pick([2,3,4,5]),k=L.pick([2,3,4]);return {q:`Ein ${h} cm hoher Gegenstand steht genau in der Mitte zwischen Lampe und Wand. Wie hoch ist sein Schatten? (Licht breitet sich geradlinig aus.)`,labels:[''],unit:'cm',a:h*2,tip:L.TIP_PH,sol:`Die Wand ist doppelt so weit von der Lampe entfernt wie der Gegenstand. Der Schatten ist deshalb doppelt so hoch: ${h*2} cm.`}}
+]));
+}
+</script>
+</body>
+</html>

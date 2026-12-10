@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanik 1: Bewegung und Geschwindigkeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 7 · Bewegung und Kräfte</div><h1>Mechanik 1: Bewegung und Geschwindigkeit</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Weg, Zeit und Geschwindigkeit</h2>
+  <p>Wer schneller ist, legt in der gleichen Zeit einen längeren Weg zurück. Die Geschwindigkeit sagt, welcher Weg in einer bestimmten Zeit geschafft wird.</p>
+  <div class="two">
+    <div class="merke"><strong>Geschwindigkeit</strong>
+      <span class="f" style="font-size:1.5em">v = <span class="fr"><b>s</b><b>t</b></span></span> &nbsp; Geschwindigkeit = Weg : Zeit<br>
+      s: Weg in Meter (m), t: Zeit in Sekunden (s), v: Geschwindigkeit in m/s.<br>
+      Umgestellt: s = v · t und t = s : v.
+    </div>
+    <div class="merke"><strong>Einheiten umrechnen</strong>
+      1 m/s = 3,6 km/h<br>
+      m/s in km/h: mal 3,6. &nbsp; km/h in m/s: durch 3,6.<br>
+      Beispiel: 36 km/h = 10 m/s, denn 36 : 3,6 = 10.
+    </div>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Lea läuft 100 m in 16 s. Ihre Geschwindigkeit ist v = 100 m : 16 s = 6,25 m/s. Das sind 6,25 · 3,6 = 22,5 km/h.
+  </div>
+  <div class="merke"><strong>Gleichförmige Bewegung</strong>
+    Bewegt sich ein Körper mit <b>gleichbleibender</b> Geschwindigkeit, legt er in gleichen Zeiten gleiche Wege zurück.<br>
+    Im <b>Weg-Zeit-Diagramm</b> (s-t-Diagramm) ist das eine <b>Gerade durch den Ursprung</b>. Je steiler die Gerade, desto größer die Geschwindigkeit. Eine waagerechte Linie bedeutet: Der Körper steht.
+  </div>
+  <div class="merke"><strong>Durchschnittsgeschwindigkeit</strong>
+    Meist ist man nicht immer gleich schnell, zum Beispiel auf dem Schulweg mit Ampeln. Dann gibt v = Gesamtweg : Gesamtzeit die <b>Durchschnittsgeschwindigkeit</b> an.
+  </div>
+  <p class="info">Im Reiter „Simulation“ fahren eine Radfahrerin und ein Tretroller um die Wette. Mit Lichtschranken misst du ihre Zeiten.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Das Wettrennen</h2>
+  <p>Stelle die Geschwindigkeiten ein. Der Tretroller kann einen Vorsprung bekommen. Wer ist zuerst nach 100 m im Ziel? Wo wird überholt?</p>
+  <div class="ctl">
+    <label><span class="c-b">Radfahrerin: v</span> <output for="vA"></output><input type="range" id="vA" min="1" max="15" step="0.5" value="6"></label>
+    <label><span class="c-r">Tretroller: v</span> <output for="vB"></output><input type="range" id="vB" min="1" max="15" step="0.5" value="4"></label>
+    <label><span class="c-r">Vorsprung des Tretrollers</span> <output for="d"></output><input type="range" id="d" min="0" max="50" step="5" value="20"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="go">Start</button><button class="btn" id="reset">Zurück an den Start</button></div>
+  <div class="fig xs" id="track"></div>
+  <div class="vals" id="vals"></div>
+  <div class="lg"><span><i style="background:var(--blue)"></i>Radfahrerin</span><span><i style="background:var(--red)"></i>Tretroller</span></div>
+  <div class="fig" id="plot"></div>
+  <p class="info" id="txt"></p>
+  <h3>Messtabelle der Lichtschranken</h3>
+  <div class="scroll"><table class="t" id="tab"></table></div>
+  <p class="info">Rechne nach: Teile den Weg durch die gemessene Zeit. Bei einer gleichförmigen Bewegung kommt immer dieselbe Geschwindigkeit heraus.</p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,LEN=100,GATES=[20,40,60,80,100];
+const S={t:0,on:false,A:{x:0,h:[[0,0]],g:{}},B:{x:0,h:[[0,0]],g:{}}};
+const P=()=>({vA:L.val('vA'),vB:L.val('vB'),d:L.val('d')});
+const kmh=v=>F(v*3.6,1)+' km/h';
+function reset(){loop.stop();const p=P();S.t=0;S.A={x:0,h:[[0,0]],g:{}};S.B={x:p.d,h:[[0,p.d]],g:{}};draw()}
+const meet=()=>{const p=P();if(p.vA<=p.vB||p.d===0)return null;const t=p.d/(p.vA-p.vB),s=p.vA*t;return s<=LEN?[t,s]:null};
+const tr=L.fig(L.$('#track'),(W,H)=>{const s=(W-60)/LEN,X=x=>30+x*s;let o='';
+  o+=`<rect x="${X(0)}" y="${H*.2}" width="${LEN*s}" height="${H*.56}" rx="8" class="f-s"/>`;
+  GATES.forEach(gx=>{o+=`<line x1="${X(gx)}" y1="${H*.14}" x2="${X(gx)}" y2="${H*.82}" class="${gx===LEN?'s-g':'s-o'}" stroke-width="${gx===LEN?4:2}" ${gx===LEN?'':'stroke-dasharray="5 5"'}/><text x="${X(gx)}" y="${H*.1}" text-anchor="middle" class="${gx===LEN?'f-g':'f-o'}" font-weight="800" font-size="13">${gx===LEN?'Ziel':gx+' m'}</text>`});
+  o+=`<line x1="${X(0)}" y1="${H*.14}" x2="${X(0)}" y2="${H*.82}" class="s-i" stroke-width="3"/><text x="${X(0)}" y="${H*.1}" text-anchor="middle" font-weight="800" font-size="13">Start</text>`;
+  for(let m=0;m<=LEN;m+=10)o+=`<text x="${X(m)}" y="${H-6}" text-anchor="middle" class="tk">${m}</text>`;
+  const bike=(x,y,c)=>{const px=X(x);return `<circle cx="${px-14}" cy="${y+8}" r="9" class="f-n s-${c}" stroke-width="3"/><circle cx="${px+6}" cy="${y+8}" r="9" class="f-n s-${c}" stroke-width="3"/><path d="M${px-14} ${y+8}L${px-4} ${y-6}L${px+6} ${y+8}M${px-4} ${y-6}L${px+2} ${y-10}" class="f-n s-${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${px-4}" cy="${y-20}" r="6" class="f-${c}"/><line x1="${px-4}" y1="${y-14}" x2="${px-4}" y2="${y-6}" class="s-${c}" stroke-width="4"/>`};
+  const mofa=(x,y,c)=>{const px=X(x);return `<rect x="${px-26}" y="${y-8}" width="34" height="12" rx="6" class="f-${c}"/><circle cx="${px-20}" cy="${y+8}" r="8" class="f-i"/><circle cx="${px+2}" cy="${y+8}" r="8" class="f-i"/><circle cx="${px-12}" cy="${y-22}" r="7" class="f-${c}"/><line x1="${px-12}" y1="${y-15}" x2="${px-12}" y2="${y-6}" class="s-${c}" stroke-width="5"/>`};
+  o+=bike(S.A.x,H*.38,'b')+mofa(S.B.x,H*.66,'r');
+  return o});
+const pl=L.plot(L.$('#plot'),()=>{const p=P();const tA=LEN/p.vA,tB=(LEN-p.d)/p.vB,tm=Math.max(tA,tB)*1.06;
+  return {x:[-tm*.13,tm],y:[-9,LEN*1.08],equal:false,xl:v=>v<0?'':L.fmt(v,3),yl:v=>v<0?'':L.fmt(v,3),xn:'t in s',yn:'s in m',
+    extra:Q=>{let o=L.poly(Q,S.A.h,'s-b',3.5)+L.poly(Q,S.B.h,'s-r',3.5);const m=meet();
+      if(m&&S.t>=m[0])o+=`<circle cx="${Q.X(m[0])}" cy="${Q.Y(m[1])}" r="8" class="f-g"/><text x="${Q.X(m[0])+12}" y="${Q.Y(m[1])+18}" class="f-g" font-weight="800">überholt bei ${F(m[1],1)} m</text>`;
+      return o}}});
+function table(){const row=(n,c,o)=>`<tr><th class="c-${c}">${n}</th>${GATES.map(gx=>`<td>${o.g[gx]!=null?F(o.g[gx],2)+' s':'–'}</td>`).join('')}</tr>`;
+  L.$('#tab').innerHTML=`<tr><th>Lichtschranke bei</th>${GATES.map(g=>`<th>${g} m</th>`).join('')}</tr>`+row('Radfahrerin','b',S.A)+row('Tretroller (Zeit ab Start)','r',S.B)}
+function draw(){const p=P();tr.draw();pl.draw();table();
+  L.$('#vals').innerHTML=`<span class="c-b">Radfahrerin: <b>${F(p.vA,1)} m/s</b> = ${kmh(p.vA)}</span><span class="c-r">Tretroller: <b>${F(p.vB,1)} m/s</b> = ${kmh(p.vB)}</span><span>Uhr: <b>${F(S.t,2)} s</b></span>`;
+  const tA=LEN/p.vA,tB=(LEN-p.d)/p.vB,m=meet();
+  L.$('#txt').innerHTML=`Die Radfahrerin braucht t = 100 m : ${F(p.vA,1)} m/s = <b>${F(tA,1)} s</b>. Der Tretroller braucht für ${LEN-p.d} m nur t = ${LEN-p.d} m : ${F(p.vB,1)} m/s = <b>${F(tB,1)} s</b>. `+
+    (Math.abs(tA-tB)<1e-9?'Beide kommen gleichzeitig an.':`Zuerst im Ziel: <b>${tA<tB?'Radfahrerin':'Tretroller'}</b>.`)+(m?` Die Radfahrerin überholt nach ${F(m[0],1)} s bei ${F(m[1],1)} m.`:'')+
+    ' Im Diagramm ist die Linie der schnelleren Person steiler.'}
+const loop=L.loop(dt=>{const p=P();const t0=S.t;S.t+=dt;let run=false;
+  [['A',p.vA,0],['B',p.vB,p.d]].forEach(([k,v,s0])=>{const o=S[k];if(o.x>=LEN)return;
+    o.x=Math.min(LEN,s0+v*S.t);GATES.forEach(gx=>{if(gx>s0&&o.g[gx]==null&&o.x>=gx)o.g[gx]=(gx-s0)/v});
+    o.h.push([o.x>=LEN?(LEN-s0)/v:S.t,o.x]);if(o.x<LEN)run=true});
+  draw();if(!run)return false});
+L.$('#go').onclick=()=>{reset();loop.start()};
+L.$('#reset').onclick=reset;
+L.bind(['vA','vB','d'],()=>{if(!loop.on)reset()},{vA:v=>F(v,1)+' m/s',vB:v=>F(v,1)+' m/s',d:v=>v+' m'});
+
+/* Üben */
+const T=L.TIP_PH;
+const mini=(vs)=>{const W=260,H=170,X=t=>34+t*20,Y=s=>H-22-s*1.3;let o=`<svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="34" y1="${H-22}" x2="${W-6}" y2="${H-22}"/><line class="ax" x1="34" y1="${H-22}" x2="34" y2="6"/><text x="${W-8}" y="${H-6}" text-anchor="end" class="tk">t in s</text><text x="38" y="14" class="tk">s in m</text>`;
+  const c=['s-b','s-r','s-g'];vs.forEach((v,i)=>{const t=Math.min(10,100/v);o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(t)}" y2="${Y(v*t)}" class="${c[i]}" stroke-width="3.5"/><text x="${X(t)+4}" y="${Y(v*t)+4}" class="${c[i].replace('s-','f-')}" font-weight="800">${'ABC'[i]}</text>`});return o+'</svg>'};
+L.practice('#pr',[
+  ()=>{const t=L.pick([4,5,8,10,12,20,25]),v=L.pick([2,2.5,3,4,5,6,8,10]),s=v*t;return {q:`Ein Läufer legt ${F(s)} m in ${t} s zurück. Wie groß ist seine Geschwindigkeit?`,labels:['v ='],unit:'m/s',a:v,rtol:.01,tip:T,sol:`v = s : t = ${F(s)} m : ${t} s = ${F(v)} m/s`}},
+  ()=>{const v=L.pick([1.5,4,5,12,15,20,25]),t=L.pick([3,6,10,20,30,60]);return {q:`Ein Körper bewegt sich gleichförmig mit ${F(v)} m/s. Welchen Weg legt er in ${t} s zurück?`,labels:['s ='],unit:'m',a:v*t,rtol:.01,tip:T,sol:`s = v · t = ${F(v)} m/s · ${t} s = ${F(v*t)} m`}},
+  ()=>{const v=L.pick([2,4,5,8,10,25]),t=L.pick([5,8,12,20,40]),s=v*t;return {q:`Wie lange braucht ein Radfahrer mit ${v} m/s für ${F(s)} m?`,labels:['t ='],unit:'s',a:t,rtol:.01,tip:T,sol:`t = s : v = ${F(s)} m : ${v} m/s = ${t} s`}},
+  ()=>{const v=L.pick([5,10,15,20,25,30,2.5]);return {q:`Rechne ${F(v)} m/s in km/h um.`,labels:[''],unit:'km/h',a:v*3.6,rtol:.005,tip:T,sol:`${F(v)} · 3,6 = ${F(v*3.6)} km/h`}},
+  ()=>{const k=L.pick([18,36,54,72,90,108,120,144]);return {q:`Rechne ${k} km/h in m/s um.`,labels:[''],unit:'m/s',a:k/3.6,rtol:.01,tip:T,sol:`${k} : 3,6 = ${F(k/3.6,2)} m/s`}},
+  ()=>{const s1=L.pick([2,3,4]),t1=L.pick([10,15,20]),t2=L.pick([5,10]),s=s1*1000;return {q:`Tom fährt ${s1} km mit dem Rad in ${t1} min, wartet dann ${t2} min an Ampeln. Wie groß ist seine Durchschnittsgeschwindigkeit für die ganze Strecke in m/s?`,labels:['v ='],unit:'m/s',a:s/((t1+t2)*60),rtol:.02,tip:T,sol:`Gesamtzeit: ${t1+t2} min = ${(t1+t2)*60} s; v = ${s} m : ${(t1+t2)*60} s = ${F(s/((t1+t2)*60),2)} m/s`}},
+  ()=>{const vs=L.shuffle([3,6,9]);const k=vs.indexOf(9);return {q:`Wer ist am schnellsten?${mini(vs)}`,choices:['A','B','C'],a:k,sol:`${'ABC'[k]}: Die Gerade ist am steilsten. In der gleichen Zeit wird der längste Weg zurückgelegt.`}},
+  ()=>{const ops=[['Die Linie ist waagerecht.','Der Körper steht still.'],['Die Linie ist eine steile Gerade.','Der Körper ist schnell und gleichförmig unterwegs.'],['Die Linie ist eine flache Gerade.','Der Körper ist langsam und gleichförmig unterwegs.'],['Die Linie wird immer steiler.','Der Körper wird schneller.']];const k=L.rnd(0,3);
+    return {q:`Weg-Zeit-Diagramm: ${ops[k][0]} Was bedeutet das?`,choices:ops.map(o=>o[1]),a:k,sol:ops[k][1]}}
+]);
+reset();
+}
+</script>
+</body>
+</html>

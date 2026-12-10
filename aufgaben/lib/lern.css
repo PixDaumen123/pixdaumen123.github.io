@@ -94,6 +94,8 @@ svg text{font-family:Nunito,system-ui,sans-serif;fill:var(--ink)}
 .drag{cursor:grab;touch-action:none}
 .drag:active{cursor:grabbing}
 .dash{stroke-dasharray:6 5}
+/* feste Szenenfarben, die in hell und dunkel funktionieren */
+.f-sh{fill:light-dark(#232838,#02040a)}.f-hs{fill:light-dark(#8e93a3,#3d465e)}.f-lt{fill:light-dark(#fff3c4,#3d3517)}.f-sky{fill:light-dark(#14213d,#02040a)}.f-wa{fill:light-dark(#bfdcff,#1e3a66)}.s-sh{stroke:light-dark(#232838,#02040a)}
 
 /* Üben */
 .ptop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;align-items:center}
@@ -118,6 +120,18 @@ svg text{font-family:Nunito,system-ui,sans-serif;fill:var(--ink)}
 .mc button.r{border-color:var(--green);background:color-mix(in srgb,var(--green) 20%,var(--paper))}
 .mc button.w{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--paper))}
 .pfb{min-height:2.2em;margin:14px 0 6px;font-size:18px;line-height:1.5}
+
+/* Physik: Messwerte, Häkchen, Legende */
+.vals{display:flex;flex-wrap:wrap;gap:8px 10px;margin:10px 0}
+.vals>span{padding:4px 12px;border-radius:99px;background:var(--soft);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.vals>span b{font-family:Fredoka,sans-serif;font-weight:600}
+.ctl label.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.ctl label.chk input{width:24px;height:24px;margin:0;accent-color:var(--blue)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:800;font-size:15px;margin:8px 0}
+.lg i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.fig.m{min-height:300px}.fig.xs{min-height:220px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+h3.sub{margin-top:26px}
 
 /* Mobil: kein Doppeltipp-Zoom auf Knöpfen, große Regler, Scrollen über Bildern */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}

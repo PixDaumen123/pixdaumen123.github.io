@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daten sammeln und darstellen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#mathe-klasse-5">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 5 · Daten und Zufall</div><h1>Daten sammeln und darstellen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Von der Umfrage zum Diagramm</h2>
+  <div class="merke"><strong>1. Daten sammeln: die Strichliste</strong>
+    Bei einer Umfrage macht man für jede Antwort einen Strich. Jeder fünfte Strich wird quer durch die vier vorherigen gezogen. So entstehen <b>Fünferbündel</b>, die man schnell zählen kann.
+  </div>
+  <div class="merke"><strong>2. Ordnen: die Häufigkeitstabelle</strong>
+    Man zählt die Striche und schreibt die Anzahl (die <b>Häufigkeit</b>) als Zahl in eine Tabelle.
+  </div>
+  <div class="merke"><strong>3. Darstellen: das Diagramm</strong>
+    Im <b>Säulendiagramm</b> zeigt die Höhe jeder Säule die Häufigkeit. Im <b>Balkendiagramm</b> liegen die Balken waagerecht.<br>
+    Achte auf die <b>Beschriftung</b>: Was zeigen die Achsen? In welchen Schritten ist die Achse eingeteilt?
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Lieblingssport der Klasse 5b: Fußball 9, Schwimmen 5, Tanzen 7, Basketball 4.<br>
+    Am beliebtesten ist Fußball. Insgesamt wurden 9 + 5 + 7 + 4 = 25 Kinder befragt. Tanzen mögen 3 Kinder mehr als Basketball.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Umfrage" hidden>
+  <h2>Umfrage: Was ist dein Lieblingssport?</h2>
+  <p>Tippe auf eine Sportart, um eine Stimme einzutragen. Oder befrage eine ganze Klasse auf einmal.</p>
+  <div class="row seg" id="opts"></div>
+  <div class="row"><button class="btn pri" id="klasse">Ganze Klasse befragen (25 Kinder)</button><button class="btn" id="clr">Neue Umfrage</button><button class="btn" id="art">Balkendiagramm</button></div>
+  <div class="two">
+    <div><h3 style="margin-top:0">Strichliste und Tabelle</h3><div class="scroll"><table class="t" id="tab"></table></div></div>
+    <div class="fig" id="dia"></div>
+  </div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const SP=['Fußball','Schwimmen','Tanzen','Basketball','Reiten'],COLS=['f-b','f-g','f-v','f-o','f-r'];
+let n=[0,0,0,0,0],bars=false;
+const tally=k=>{let o='';const W=Math.max(30,Math.ceil(k/5)*34),H=28;o+=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="vertical-align:middle">`;
+  for(let b=0;b*5<k;b++){const m=Math.min(5,k-b*5),x0=b*34+4;for(let i=0;i<Math.min(4,m);i++)o+=`<line x1="${x0+i*6}" y1="4" x2="${x0+i*6}" y2="24" class="s-i" stroke-width="2.5" stroke-linecap="round"/>`;
+    if(m===5)o+=`<line x1="${x0-3}" y1="20" x2="${x0+21}" y2="8" class="s-r" stroke-width="2.5" stroke-linecap="round"/>`}return o+'</svg>'};
+const dia=L.fig(L.$('#dia'),(W,H)=>{const mx=Math.max(5,...n),step=mx>20?5:mx>10?2:1,top=Math.ceil(mx/step)*step;let o='';
+  if(!bars){const l=40,b=H-46,t=20,cw=(W-l-10)/SP.length,Y=v=>b-(b-t)*v/top;
+    for(let v=0;v<=top;v+=step)o+=`<line x1="${l}" y1="${Y(v)}" x2="${W-6}" y2="${Y(v)}" class="gl"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" class="tk">${v}</text>`;
+    SP.forEach((s,i)=>{const x=l+i*cw+cw*.18,w=cw*.64;o+=`<rect x="${x}" y="${Y(n[i])}" width="${w}" height="${b-Y(n[i])}" rx="4" class="${COLS[i]}"/><text x="${x+w/2}" y="${b+18}" text-anchor="middle" font-size="13" font-weight="800">${s}</text>`;if(n[i])o+=`<text x="${x+w/2}" y="${Y(n[i])-6}" text-anchor="middle" font-weight="800">${n[i]}</text>`});
+    o+=`<line x1="${l}" y1="${b}" x2="${W-6}" y2="${b}" class="ax"/><line x1="${l}" y1="${t-8}" x2="${l}" y2="${b}" class="ax"/><text x="${l+6}" y="14" font-weight="800" font-size="13">Anzahl</text>`}
+  else{const l=96,r=W-30,t=14,rh=(H-44)/SP.length,X=v=>l+(r-l)*v/top;
+    for(let v=0;v<=top;v+=step)o+=`<line x1="${X(v)}" y1="${t}" x2="${X(v)}" y2="${H-30}" class="gl"/><text x="${X(v)}" y="${H-12}" text-anchor="middle" class="tk">${v}</text>`;
+    SP.forEach((s,i)=>{const y=t+i*rh+rh*.18,h=rh*.64;o+=`<text x="${l-8}" y="${y+h/2+5}" text-anchor="end" font-size="13" font-weight="800">${s}</text><rect x="${l}" y="${y}" width="${X(n[i])-l}" height="${h}" rx="4" class="${COLS[i]}"/>`;if(n[i])o+=`<text x="${X(n[i])+6}" y="${y+h/2+5}" font-weight="800">${n[i]}</text>`});
+    o+=`<line x1="${l}" y1="${t}" x2="${l}" y2="${H-30}" class="ax"/>`}
+  return o});
+function draw(){const sum=n.reduce((a,b)=>a+b,0);
+  L.$('#tab').innerHTML=`<tr><th>Sportart</th><th>Strichliste</th><th>Anzahl</th></tr>`+SP.map((s,i)=>`<tr><td>${s}</td><td style="text-align:left">${tally(n[i])}</td><td>${n[i]}</td></tr>`).join('')+`<tr><th>Summe</th><td></td><th>${sum}</th></tr>`;
+  dia.draw();const mx=Math.max(...n);
+  L.$('#o').innerHTML=sum?`<span class="info">Befragt: ${sum} Kinder. Am beliebtesten: <b>${SP.filter((_,i)=>n[i]===mx).join(' und ')}</b> mit ${mx} Stimmen.</span>`:'<span class="info">Noch keine Stimmen.</span>'}
+L.$('#opts').innerHTML=SP.map((s,i)=>`<button class="btn" data-i="${i}">${s}</button>`).join('');
+L.$('#opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;n[+b.dataset.i]++;draw()};
+L.$('#klasse').onclick=()=>{const w=[5,3,4,2,1];for(let k=0;k<25;k++){let r=Math.random()*15,i=0;while(r>w[i]){r-=w[i];i++}n[i]++}draw()};
+L.$('#clr').onclick=()=>{n=[0,0,0,0,0];draw()};
+L.$('#art').onclick=e=>{bars=!bars;e.target.textContent=bars?'Säulendiagramm':'Balkendiagramm';draw()};
+
+/* Üben */
+const chart=(vals,names,step)=>{const W=320,H=190,l=36,b=H-30,t=12,top=Math.ceil(Math.max(...vals)/step)*step,cw=(W-l-6)/vals.length,Y=v=>b-(b-t)*v/top;let o=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let v=0;v<=top;v+=step)o+=`<line x1="${l}" y1="${Y(v)}" x2="${W-4}" y2="${Y(v)}" class="gl"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" class="tk">${v}</text>`;
+  vals.forEach((v,i)=>{const x=l+i*cw+cw*.2;o+=`<rect x="${x}" y="${Y(v)}" width="${cw*.6}" height="${b-Y(v)}" class="${COLS[i]}"/><text x="${x+cw*.3}" y="${b+16}" text-anchor="middle" font-size="12" font-weight="800">${names[i]}</text>`});
+  return o+`<line x1="${l}" y1="${b}" x2="${W-4}" y2="${b}" class="ax"/></svg>`};
+const gen=()=>{const names=L.shuffle(['Hund','Katze','Hamster','Pferd','Vogel']).slice(0,4),step=L.pick([1,2,5]),vals=names.map(()=>L.rnd(1,8)*step);return {names,vals,step}};
+L.practice('#pr',[
+  ()=>{const {names,vals,step}=gen(),k=L.rnd(0,3);return {q:`Lieblingstiere einer Klasse. Wie viele Kinder mögen am liebsten ${names[k]}?${chart(vals,names,step)}`,labels:[''],a:vals[k],sol:`Die Säule bei ${names[k]} geht bis ${vals[k]}.`}},
+  ()=>{const {names,vals,step}=gen();return {q:`Wie viele Kinder wurden insgesamt befragt?${chart(vals,names,step)}`,labels:[''],a:vals.reduce((a,b)=>a+b,0),sol:`${vals.join(' + ')} = ${vals.reduce((a,b)=>a+b,0)}`}},
+  ()=>{let d;do d=gen();while(new Set(d.vals).size<4);const {names,vals,step}=d,i=vals.indexOf(Math.max(...vals)),j=vals.indexOf(Math.min(...vals));return {q:`Wie viele Kinder mögen ${names[i]} mehr als ${names[j]}?${chart(vals,names,step)}`,labels:[''],a:vals[i]-vals[j],sol:`${vals[i]} − ${vals[j]} = ${vals[i]-vals[j]}`}},
+  ()=>{let d;do d=gen();while(new Set(d.vals).size<4);const {names,vals,step}=d,i=vals.indexOf(Math.max(...vals));return {q:`Welches Tier ist am beliebtesten?${chart(vals,names,step)}`,choices:names,a:i,sol:`${names[i]} hat die höchste Säule (${vals[i]}).`}},
+  ()=>{const k=L.rnd(6,23);return {q:`Wie viele Striche zeigt diese Strichliste? ${tally(k)}`,labels:[''],a:k,sol:`${Math.floor(k/5)} Fünferbündel und ${k%5} einzelne Striche: ${Math.floor(k/5)} · 5 + ${k%5} = ${k}`}}
+]);
+draw();
+}
+</script>
+</body>
+</html>

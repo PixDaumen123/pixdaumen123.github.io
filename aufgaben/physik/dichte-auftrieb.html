@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dichte und Auftrieb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 8 · Bewegung und Kräfte</div><h1>Dichte und Auftrieb</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Schwimmen, schweben, sinken</h2>
+  <div class="merke"><strong>Dichte</strong>
+    Die Dichte sagt, wie viel Masse in einem bestimmten Volumen steckt:
+    <span class="f" style="font-size:1.4em">ρ = <span class="fr"><b>m</b><b>V</b></span></span> &nbsp; Einheit: g/cm³ (oder kg/dm³).<br>
+    1 cm³ Wasser hat die Masse 1 g. Wasser hat also die Dichte 1 g/cm³.
+  </div>
+  <div class="scroll"><table class="t">
+    <tr><th>Stoff</th><th>Styropor</th><th>Holz</th><th>Eis</th><th>Wasser</th><th>Aluminium</th><th>Eisen</th><th>Gold</th></tr>
+    <tr><th>Dichte in g/cm³</th><td>0,02</td><td>0,5</td><td>0,92</td><td>1,0</td><td>2,7</td><td>7,9</td><td>19,3</td></tr>
+  </table></div>
+  <div class="merke"><strong>Auftrieb</strong>
+    Taucht ein Körper in eine Flüssigkeit, drückt die Flüssigkeit ihn nach oben: die <b>Auftriebskraft</b> F<sub>A</sub>.<br>
+    <b>Gesetz des Archimedes:</b> Die Auftriebskraft ist so groß wie die Gewichtskraft der <b>verdrängten</b> Flüssigkeit.
+  </div>
+  <div class="cards3">
+    <div class="card"><h3 class="c-g">schwimmen</h3>Dichte des Körpers <b>kleiner</b> als die der Flüssigkeit. Er taucht nur teilweise ein.</div>
+    <div class="card"><h3 class="c-b">schweben</h3>Dichte des Körpers <b>gleich</b> der Dichte der Flüssigkeit. F<sub>A</sub> = F<sub>G</sub>.</div>
+    <div class="card"><h3 class="c-r">sinken</h3>Dichte des Körpers <b>größer</b> als die der Flüssigkeit. F<sub>G</sub> &gt; F<sub>A</sub>.</div>
+  </div>
+  <div class="bsp"><strong>Warum schwimmt ein Schiff aus Stahl?</strong>
+    Stahl ist viel dichter als Wasser. Ein Schiff ist aber innen hohl und verdrängt sehr viel Wasser. Die mittlere Dichte von Stahl und Luft zusammen ist kleiner als die von Wasser.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Ein Würfel im Wasser</h2>
+  <p>Der Würfel hat 10 cm Kantenlänge, also das Volumen V = 1000 cm³. Wähle Stoff und Flüssigkeit.</p>
+  <div class="ctl">
+    <label>Würfel aus
+      <select id="mat">
+        <option value="0.02">Styropor (0,02 g/cm³)</option><option value="0.5" selected>Holz (0,5 g/cm³)</option><option value="0.92">Eis (0,92 g/cm³)</option><option value="1">Kunststoff (1,0 g/cm³)</option>
+        <option value="2.7">Aluminium (2,7 g/cm³)</option><option value="7.9">Eisen (7,9 g/cm³)</option><option value="19.3">Gold (19,3 g/cm³)</option></select></label>
+    <label>Flüssigkeit
+      <select id="liq"><option value="1" selected>Wasser (1,0 g/cm³)</option><option value="1.2">Salzwasser (1,2 g/cm³)</option><option value="0.79">Spiritus (0,79 g/cm³)</option></select></label>
+  </div>
+  <div class="row seg"><button class="btn pri" id="drop">Loslassen</button><button class="btn" id="mB">Am Kraftmesser eintauchen</button></div>
+  <div class="ctl" id="depBox" hidden>
+    <label>Eintauchtiefe <output for="dep"></output><input type="range" id="dep" min="0" max="25" step="1" value="0"></label>
+  </div>
+  <div class="fig t" id="tank"></div>
+  <div class="vals" id="vals"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,g=9.81,A=10,DEPTH=35,ABOVE=22;/* cm */
+let mode='drop',y=-14,v=0,state='hold';/* y: Unterkante des Würfels unter der Oberfläche in cm */
+const rk=()=>+L.$('#mat').value,rf=()=>+L.$('#liq').value;
+const sub=()=>Math.max(0,Math.min(A,y)),FG=()=>rk()*1000*g/1000,FA=()=>rf()*A*A*sub()*g/1000;
+const tank=L.fig(L.$('#tank'),(W,H)=>{const s=(H-40)/(DEPTH+ABOVE),sx=W*.32,tw=Math.min(W*.5,s*44),surf=20+ABOVE*s,bot=surf+DEPTH*s;let o='';
+  /* Becken */
+  o+=`<rect x="${sx}" y="${surf}" width="${tw}" height="${DEPTH*s}" class="f-wa" opacity="${.35+.25*(rf()-.79)}"/><path d="M${sx} ${surf-30}V${bot}H${sx+tw}V${surf-30}" class="f-n s-i" stroke-width="3"/>`;
+  o+=`<line x1="${sx}" y1="${surf}" x2="${sx+tw}" y2="${surf}" class="s-b" stroke-width="2"/>`;
+  /* Überlauf: verdrängtes Volumen */
+  const vd=A*A*sub(),bx=sx+tw+24,bw=Math.min(90,W-bx-12),bh=70;
+  if(bw>40){o+=`<path d="M${sx+tw} ${surf}h14v10" class="f-n s-i" stroke-width="2"/><path d="M${bx} ${bot-bh}V${bot}H${bx+bw}V${bot-bh}" class="f-n s-i" stroke-width="2"/><rect x="${bx}" y="${bot-bh*vd/1000}" width="${bw}" height="${bh*vd/1000}" class="f-wa" opacity=".7"/><text x="${bx+bw/2}" y="${bot+16}" text-anchor="middle" font-size="13" font-weight="800">${F(vd)} cm³</text><text x="${bx+bw/2}" y="${bot-bh-8}" text-anchor="middle" font-size="12">verdrängt</text>`}
+  /* Würfel */
+  const cs=A*s,cx=sx+tw/2-cs/2,cy=surf+y*s-cs;
+  if(mode==='scale'){const top=10;o+=`<rect x="${cx+cs/2-12}" y="${top}" width="24" height="${Math.max(20,cy-top-40)}" rx="6" class="f-p s-i" stroke-width="2"/><line x1="${cx+cs/2}" y1="${Math.max(top+20,cy-40)}" x2="${cx+cs/2}" y2="${cy}" class="s-i" stroke-width="2"/>`;
+    o+=`<text x="${cx+cs/2+20}" y="${top+16}" font-weight="800">${F(FG()-FA(),2)} N</text>`}
+  o+=`<rect x="${cx}" y="${cy}" width="${cs}" height="${cs}" rx="3" class="${rk()<1?'f-o':rk()<3?'f-m':rk()<10?'f-i':'f-o'} s-i" stroke-width="2" opacity=".95"/>`;
+  const mx=cx+cs/2,my=cy+cs/2,k=5,fg=FG(),fa=FA();
+  o+=L.arrow(mx-10,my,mx-10,my+Math.min(140,fg*k),'s-r',5)+`<text x="${mx-18}" y="${my+Math.min(140,fg*k)+4}" text-anchor="end" class="f-r" font-weight="800">F<tspan dy="4" font-size="11">G</tspan></text>`;
+  if(fa>0)o+=L.arrow(mx+10,my,mx+10,my-Math.min(140,fa*k),'s-g',5)+`<text x="${mx+18}" y="${my-Math.min(140,fa*k)+12}" class="f-g" font-weight="800">F<tspan dy="4" font-size="11">A</tspan></text>`;
+  return o});
+function info(){const fg=FG(),fa=FA(),r=rk(),l=rf();
+  L.$('#vals').innerHTML=`<span>Masse: <b>${F(r*1000)} g</b></span><span>Gewichtskraft: <b class="c-r">${F(fg,2)} N</b></span><span>Auftriebskraft: <b class="c-g">${F(fa,2)} N</b></span><span>eingetaucht: <b>${F(sub()/A*100,0)} %</b></span>`+(mode==='scale'?`<span>Kraftmesser: <b>${F(fg-fa,2)} N</b></span>`:'');
+  let t='';
+  if(mode==='scale'&&fg-fa<0)t=`Die Auftriebskraft (${F(fa,2)} N) ist schon größer als die Gewichtskraft (${F(fg,2)} N). Der Würfel würde aufschwimmen: Man muss ihn mit ${F(fa-fg,2)} N nach unten drücken.`;
+  else if(mode==='scale')t=`Der Kraftmesser zeigt F<sub>G</sub> − F<sub>A</sub> = ${F(fg,2)} N − ${F(fa,2)} N = <b>${F(fg-fa,2)} N</b>. Der Würfel verdrängt ${F(A*A*sub())} cm³ Flüssigkeit mit der Masse ${F(A*A*sub()*l)} g. Deren Gewichtskraft ist genau die Auftriebskraft: <b>${F(fa,2)} N</b> (Archimedes).`;
+  else if(state==='done')t=r<l?`<span class="c-g">Der Würfel schwimmt.</span> Seine Dichte (${F(r,2)} g/cm³) ist kleiner als die der Flüssigkeit (${F(l,2)} g/cm³). Er taucht nur so weit ein, bis F<sub>A</sub> = F<sub>G</sub>: zu ${F(r/l*100,0)} %.`
+    :r===l?'<span class="c-b">Der Würfel schwebt.</span> Seine Dichte ist genauso groß wie die der Flüssigkeit. Auftriebskraft und Gewichtskraft sind gleich.'
+    :`<span class="c-r">Der Würfel sinkt.</span> Seine Dichte (${F(r,2)} g/cm³) ist größer als die der Flüssigkeit. Selbst ganz eingetaucht ist F<sub>A</sub> = ${F(fa,2)} N kleiner als F<sub>G</sub> = ${F(fg,2)} N.`;
+  else t=state==='hold'?'Drücke „Loslassen“.':'Der Würfel taucht ein ...';
+  L.$('#o').innerHTML=`<span class="info">${t}</span>`}
+const loop=L.loop(dt=>{for(let i=0;i<4;i++){const h=dt/4,m=rk()*1000/1000,fnet=FG()-FA(),damp=sub()>0?2.2:0;let a=fnet/m*100-damp*v*(1+1/Math.max(rk(),.1))*.6;/* cm/s² */
+    v+=a*h;y+=v*h;if(y>DEPTH){y=DEPTH;v=0}}
+  tank.draw();info();
+  if(y>=DEPTH||(sub()>0&&Math.abs(v)<.4&&Math.abs(FG()-FA())<.05*FG()+.02)){state='done';
+    if(rk()<rf()){y=Math.min(A,A*rk()/rf())}else if(rk()===rf()){} v=0;tank.draw();info();return false}});
+const reset=()=>{loop.stop();y=mode==='scale'?L.val('dep')-A:-14;v=0;state='hold';tank.draw();info()};
+L.$('#drop').onclick=()=>{mode='drop';L.$('#depBox').hidden=true;L.$('#drop').classList.add('pri');L.$('#mB').classList.remove('on');reset();state='fall';loop.start()};
+L.$('#mB').onclick=()=>{mode='scale';L.$('#depBox').hidden=false;L.$('#mB').classList.add('on');L.$('#drop').classList.remove('pri');reset()};
+L.bind(['dep'],()=>{if(mode==='scale'){y=L.val('dep')-A;tank.draw();info()}},{dep:v=>v+' cm'});
+L.$('#mat').onchange=L.$('#liq').onchange=()=>{if(mode==='scale'){tank.draw();info()}else reset()};
+reset();
+
+/* Üben */
+const T=L.TIP_PH,MAT=[['Holz',.5],['Aluminium',2.7],['Eisen',7.9],['Eis',.92],['Gold',19.3],['Kork',.24]];
+L.practice('#pr',[
+  ()=>{const [n,r]=L.pick(MAT),V=L.pick([10,20,50,100,200]);return {q:`Ein Körper aus ${n} hat das Volumen ${V} cm³ und die Masse ${F(r*V,1)} g. Berechne seine Dichte.`,labels:['ρ ='],unit:'g/cm³',a:r,rtol:.01,tip:T,sol:`ρ = m : V = ${F(r*V,1)} g : ${V} cm³ = ${F(r)} g/cm³`}},
+  ()=>{const [n,r]=L.pick(MAT),V=L.pick([10,20,50,100]);return {q:`Wie groß ist die Masse eines Körpers aus ${n} (ρ = ${F(r)} g/cm³) mit V = ${V} cm³?`,labels:['m ='],unit:'g',a:r*V,rtol:.01,tip:T,sol:`m = ρ · V = ${F(r)} g/cm³ · ${V} cm³ = ${F(r*V,1)} g`}},
+  ()=>{const V=L.pick([100,200,500,1000,2000]);return {q:`Ein Stein mit V = ${V} cm³ liegt ganz unter Wasser. Wie groß ist die Auftriebskraft? (1 cm³ Wasser hat 1 g; rechne mit g = 10 N/kg)`,labels:['F<sub>A</sub> ='],unit:'N',a:V/1000*10,rtol:.01,tip:T,sol:`verdrängtes Wasser: ${V} g = ${F(V/1000)} kg; F<sub>A</sub> = ${F(V/1000)} kg · 10 N/kg = ${F(V/100)} N`}},
+  ()=>{const fg=L.pick([5,8,12,20]),fa=L.pick([1,2,3,4]);return {q:`Ein Körper hängt an einem Kraftmesser. In Luft zeigt er ${fg} N, ganz in Wasser getaucht nur noch ${fg-fa} N. Wie groß ist die Auftriebskraft?`,labels:['F<sub>A</sub> ='],unit:'N',a:fa,tip:T,sol:`F<sub>A</sub> = ${fg} N − ${fg-fa} N = ${fa} N`}},
+  ()=>{const [n,r]=L.pick(MAT);const ch=['er schwimmt','er schwebt','er sinkt'];return {q:`Ein Körper aus ${n} (ρ = ${F(r)} g/cm³) wird in Wasser gelegt. Was passiert?`,choices:ch,a:r<1?0:2,sol:r<1?'Seine Dichte ist kleiner als 1 g/cm³: Er schwimmt.':'Seine Dichte ist größer als 1 g/cm³: Er sinkt.'}},
+  ()=>{const r=L.pick([.6,.8,.9,.5]);return {q:`Ein Holzklotz mit der Dichte ${F(r)} g/cm³ schwimmt im Wasser. Welcher Anteil seines Volumens taucht ein?`,labels:[''],unit:'%',a:r*100,tip:T,sol:`eingetauchter Anteil = Dichte Körper : Dichte Wasser = ${F(r)} : 1 = ${F(r*100)} %`}},
+  ()=>({q:'Warum kann ein Schiff aus Stahl schwimmen, obwohl Stahl dichter als Wasser ist?',choices:['Es ist hohl und verdrängt viel Wasser.','Stahl wird im Wasser leichter.','Der Motor hält es oben.','Salzwasser trägt alles.'],a:0,sol:'Die mittlere Dichte des Schiffs (Stahl und Luft) ist kleiner als die von Wasser.'})
+]);
+}
+</script>
+</body>
+</html>

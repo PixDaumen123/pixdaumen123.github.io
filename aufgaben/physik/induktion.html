@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektromagnetismus und Induktion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 10 · Elektrizität und Magnetismus</div><h1>Elektromagnetismus und Induktion</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Strom und Magnetfeld gehören zusammen</h2>
+  <div class="merke"><strong>Magnetfeld eines Stroms (Oersted)</strong>
+    Fließt Strom durch einen Draht, entsteht um den Draht ein Magnetfeld. Eine Kompassnadel daneben wird abgelenkt. Die Feldlinien sind Kreise um den Draht.
+  </div>
+  <div class="merke"><strong>Elektromagnet</strong>
+    Wickelt man den Draht zu einer <b>Spule</b>, verstärkt sich das Feld. Die Spule hat einen Nord- und einen Südpol wie ein Stabmagnet. Ein <b>Eisenkern</b> verstärkt das Feld sehr stark.<br>
+    Das Magnetfeld wird stärker mit: mehr <b>Windungen</b>, größerer <b>Stromstärke</b>, <b>Eisenkern</b>. Polt man den Strom um, tauschen Nord- und Südpol.<br>
+    Anwendungen: Lasthebemagnet, Klingel, Relais, Lautsprecher, Elektromotor.
+  </div>
+  <div class="merke"><strong>Elektromagnetische Induktion (Faraday)</strong>
+    Ändert sich das Magnetfeld in einer Spule, entsteht an ihren Enden eine <b>Spannung</b>: die Induktionsspannung.<br>
+    Das passiert, wenn man einen Magneten in die Spule hineinschiebt oder herauszieht. Ruht der Magnet, gibt es keine Spannung.<br>
+    Die Spannung ist größer, wenn sich das Feld <b>schneller</b> ändert, der Magnet <b>stärker</b> ist oder die Spule <b>mehr Windungen</b> hat.
+  </div>
+  <div class="merke"><strong>Der Generator</strong>
+    Dreht sich ein Magnet vor einer Spule (oder eine Spule im Magnetfeld), ändert sich das Feld ständig. Es entsteht eine <b>Wechselspannung</b>. So erzeugen Fahrraddynamo, Windrad und Kraftwerk elektrische Energie: Bewegungsenergie wird in elektrische Energie umgewandelt.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Elektromagnet" hidden>
+  <h2>Ein Elektromagnet hebt Büroklammern</h2>
+  <div class="ctl">
+    <label>Stromstärke I <output for="i"></output><input type="range" id="i" min="0" max="2" step="0.1" value="0.8"></label>
+    <label>Windungen
+      <select id="nw"><option value="100">100</option><option value="200" selected>200</option><option value="400">400</option></select></label>
+    <label class="chk"><input type="checkbox" id="core" checked> Eisenkern</label>
+  </div>
+  <div class="row"><button class="btn" id="pol">Strom umpolen</button></div>
+  <div class="fig" id="em"></div>
+  <div class="out" id="eo"></div>
+</section>
+
+<section class="view sheet" id="induktion" data-tab="Induktion" hidden>
+  <h2>Magnet in die Spule schieben</h2>
+  <p>Ziehe den Magneten hin und her, schnell oder langsam. Das Messgerät zeigt die induzierte Spannung.</p>
+  <div class="row"><button class="btn" id="flipM">Magnet umdrehen</button><button class="btn" id="autoM">Automatisch hin und her</button></div>
+  <div class="fig" id="ind"></div>
+  <div class="fig xs" id="scope"></div>
+  <p class="info" id="io"></p>
+</section>
+
+<section class="view sheet" id="generator" data-tab="Generator" hidden>
+  <h2>Ein Fahrraddynamo von innen</h2>
+  <p>Ein Magnet dreht sich vor einer Spule. Je schneller er sich dreht, desto größer die Spannung und desto heller die Lampe.</p>
+  <div class="ctl">
+    <label>Drehzahl <output for="w"></output><input type="range" id="w" min="0" max="3" step="0.1" value="1"></label>
+  </div>
+  <div class="fig" id="gen"></div>
+  <div class="fig xs" id="gscope"></div>
+  <p class="info" id="go"></p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt;
+const coil=(x1,x2,cy,r,n,cls='s-o')=>{let o='';const k=Math.max(4,Math.min(26,n));for(let i=0;i<k;i++){const x=x1+(x2-x1)*(i+.5)/k;o+=`<ellipse cx="${x}" cy="${cy}" rx="${(x2-x1)/k*.55}" ry="${r}" class="f-n ${cls}" stroke-width="3"/>`}return o};
+const mag=(cx,cy,w,h,flip)=>`<g transform="translate(${cx} ${cy})"><rect x="${flip?-w/2:0}" y="${-h/2}" width="${w/2}" height="${h}" rx="5" fill="#d62839"/><rect x="${flip?0:-w/2}" y="${-h/2}" width="${w/2}" height="${h}" rx="5" fill="#1f9d55"/><text x="${flip?-w/4:w/4}" y="6" text-anchor="middle" style="fill:#fff" font-weight="800">N</text><text x="${flip?w/4:-w/4}" y="6" text-anchor="middle" style="fill:#fff" font-weight="800">S</text></g>`;
+
+/* Elektromagnet */
+let pol=1;
+const B=()=>L.val('i')*+L.$('#nw').value*(L.$('#core').checked?1:.04)/400;/* 0..2 */
+const em=L.fig(L.$('#em'),(W,H)=>{const b=B(),cx=W*.42,cy=H*.36,cl=Math.min(220,W*.4),x1=cx-cl/2,x2=cx+cl/2;let o='';
+  for(let k=1;k<=4;k++){const op=Math.min(1,b*1.4)/k;o+=`<ellipse cx="${cx}" cy="${cy}" rx="${cl/2+k*34}" ry="${30+k*30}" class="f-n s-v" stroke-width="2" opacity="${op}"/>`}
+  if(L.$('#core').checked)o+=`<rect x="${x1-14}" y="${cy-16}" width="${cl+28}" height="32" rx="4" class="f-m"/>`;
+  o+=coil(x1,x2,cy,38,+L.$('#nw').value/16);
+  const nLeft=pol<0;if(b>0)o+=`<text x="${x1-34}" y="${cy+7}" text-anchor="middle" font-weight="800" font-size="20" fill="${nLeft?'#d62839':'#1f9d55'}">${nLeft?'N':'S'}</text><text x="${x2+34}" y="${cy+7}" text-anchor="middle" font-weight="800" font-size="20" fill="${nLeft?'#1f9d55':'#d62839'}">${nLeft?'S':'N'}</text>`;
+  o+=`<path d="M${x1} ${cy+38}V${H-40}H${x1+40}M${x2} ${cy+38}V${H-40}H${x2-40}" class="f-n s-i" stroke-width="3"/><rect x="${x1+40}" y="${H-56}" width="${x2-x1-80}" height="32" rx="6" class="f-p s-i" stroke-width="2"/><text x="${cx}" y="${H-34}" text-anchor="middle" font-weight="800">${F(L.val('i'),1)} A</text>`;
+  /* Büroklammern unter dem Kern */
+  const n=Math.min(14,Math.floor(b*7));for(let i=0;i<n;i++){const x=x1+10+(i%7)*(cl-20)/6,y=cy+44+Math.floor(i/7)*16;o+=`<rect x="${x-9}" y="${y}" width="18" height="10" rx="5" class="f-n s-m" stroke-width="2.5"/>`}
+  /* Kompass rechts */
+  const kx=Math.min(W-50,x2+110),ky=cy,dir=pol>0?0:Math.PI,ang=Math.atan2(b*1.5,0.25);/* Ablenkung aus Nordrichtung (oben) */
+  const a=-Math.PI/2+(pol>0?1:-1)*ang,ux=Math.cos(a),uy=Math.sin(a);
+  o+=`<circle cx="${kx}" cy="${ky}" r="30" class="f-p s-i" stroke-width="2"/><path d="M${kx+ux*24} ${ky+uy*24}L${kx-uy*5} ${ky+ux*5}L${kx+uy*5} ${ky-ux*5}Z" fill="#d62839"/><path d="M${kx-ux*24} ${ky-uy*24}L${kx-uy*5} ${ky+ux*5}L${kx+uy*5} ${ky-ux*5}Z" class="f-m"/><text x="${kx}" y="${ky+50}" text-anchor="middle" font-size="13" font-weight="800">Kompass</text>`;
+  return o});
+function eInfo(){const b=B();L.$('#eo').innerHTML=`<span class="info">${b===0?'Ohne Strom gibt es kein Magnetfeld.':`Die Spule hebt ${Math.min(14,Math.floor(b*7))} Büroklammern. ${L.$('#core').checked?'Der Eisenkern verstärkt das Feld stark.':'Ohne Eisenkern ist das Feld viel schwächer.'} Die Kompassnadel zeigt: Die Spule hat Pole wie ein Stabmagnet.`}</span>`}
+L.$('#pol').onclick=()=>{pol=-pol;em.draw();eInfo()};
+L.$('#nw').onchange=L.$('#core').onchange=()=>{em.draw();eInfo()};
+L.bind(['i'],()=>{em.draw();eInfo()},{i:v=>F(v,1)+' A'});
+
+/* Induktion */
+const I={x:-1.6,v:0,flip:false,hist:[],auto:false,t:0,last:-1.6};
+const phi=x=>1/Math.pow(1+(x/.35)**2,1.5),dphi=x=>{const h=1e-3;return (phi(x+h)-phi(x-h))/(2*h)};
+const U=()=>-(I.flip?-1:1)*dphi(I.x)*I.v*1.2;
+let indW=600;
+const ind=L.fig(L.$('#ind'),(W,H)=>{indW=W;const s=W/4.4,cx=W*.6,cy=H*.38,X=x=>cx+x*s;let o='';
+  o+=coil(cx-s*.35,cx+s*.35,cy,42,14);
+  o+=`<path d="M${cx-s*.35} ${cy+42}V${H-70}H${cx-30}M${cx+s*.35} ${cy+42}V${H-70}H${cx+30}" class="f-n s-i" stroke-width="3"/>`;
+  /* Messgerät */
+  const u=U(),mx=cx,my=H-42,ang=Math.max(-1.2,Math.min(1.2,u*.35));
+  o+=`<path d="M${mx-46} ${my+20}A52 52 0 0 1 ${mx+46} ${my+20}" class="f-p s-i" stroke-width="2"/><line x1="${mx}" y1="${my+20}" x2="${mx+Math.sin(ang)*46}" y2="${my+20-Math.cos(ang)*46}" class="s-r" stroke-width="4" stroke-linecap="round"/><circle cx="${mx}" cy="${my+20}" r="5" class="f-i"/><text x="${mx}" y="${my-34}" text-anchor="middle" font-weight="800" font-size="13">U = ${F(u,2)} V</text>`;
+  o+=`<g data-drag="mag" style="cursor:grab">${mag(X(I.x)-s*.55,cy,s*.9,30,I.flip)}<rect x="${X(I.x)-s*1.05}" y="${cy-40}" width="${s}" height="80" fill="transparent"/></g>`;
+  return o});
+const scope=(el,get,yl)=>L.fig(el,(W,H)=>{const d=get(),cy=H/2;let o=`<line class="ax" x1="0" y1="${cy}" x2="${W}" y2="${cy}"/><text x="6" y="16" class="tk">${yl}</text><text x="${W-6}" y="${H-6}" text-anchor="end" class="tk">Zeit</text>`;
+  if(d.length>1)o+=`<polyline points="${d.map((u,i)=>`${(W*i/(d.length-1)).toFixed(1)},${(cy-Math.max(-1,Math.min(1,u/3))*(H/2-12)).toFixed(1)}`).join(' ')}" class="f-n s-r" stroke-width="3" stroke-linejoin="round"/>`;return o});
+const sc=scope(L.$('#scope'),()=>I.hist,'U');
+let dragX=null;
+L.drag(ind.svg,(id,x)=>{const s=indW/4.4,cx=indW*.6;dragX=Math.max(-1.7,Math.min(.7,(x-cx)/s+.55))},()=>{dragX=null});
+const iLoop=L.loop(dt=>{if(dt<=0)return;I.t+=dt;
+  let nx=I.x;if(I.auto)nx=-.6-1.0*Math.cos(I.t*2.2);else if(dragX!=null)nx=I.x+(dragX-I.x)*Math.min(1,dt*18);
+  const v=(nx-I.x)/dt;I.v=I.v*.6+v*.4;I.x=nx;
+  I.hist.push(U());if(I.hist.length>240)I.hist.shift();
+  ind.draw();sc.draw();const u=U();
+  L.$('#io').innerHTML=Math.abs(u)<.05?'Der Magnet ruht (oder ist weit weg): <b>keine</b> Spannung.':`Das Magnetfeld in der Spule ${(u>0)===(I.v>0)?'ändert':'ändert'} sich: Es entsteht eine Spannung von ${F(Math.abs(u),2)} V. ${I.v>0?'Hineinschieben':'Herausziehen'} ergibt ${u>0?'einen positiven':'einen negativen'} Ausschlag. Schneller bewegen: größere Spannung.`});
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?iLoop.start():iLoop.stop())).observe(L.$('#ind'));
+L.$('#flipM').onclick=()=>{I.flip=!I.flip};
+L.$('#autoM').onclick=e=>{I.auto=!I.auto;e.target.classList.toggle('on',I.auto);I.t=0};
+
+/* Generator */
+const G={th:0,hist:[]};
+const gen=L.fig(L.$('#gen'),(W,H)=>{const cx=W*.3,cy=H/2,r=Math.min(80,H*.3),u=Math.sin(G.th)*L.val('w')*2.4,br=Math.min(1,Math.abs(u)/3);let o='';
+  o+=`<g transform="translate(${cx} ${cy}) rotate(${-G.th*180/Math.PI})">${mag(0,0,r*2,34,false)}</g><circle cx="${cx}" cy="${cy}" r="5" class="f-i"/>`;
+  const kx=cx+r+60;o+=`<rect x="${kx-10}" y="${cy-50}" width="20" height="100" class="f-m"/>`;for(let i=0;i<10;i++)o+=`<ellipse cx="${kx}" cy="${cy-45+i*10}" rx="30" ry="5" class="f-n s-o" stroke-width="3"/>`;
+  const lx=Math.min(W-60,kx+150);o+=`<path d="M${kx} ${cy-50}V${cy-80}H${lx}V${cy-24}M${kx} ${cy+50}V${cy+80}H${lx}V${cy+24}" class="f-n s-i" stroke-width="3"/>`;
+  o+=`<circle cx="${lx}" cy="${cy}" r="${24+18*br}" class="f-o" opacity="${.1+.35*br}"/><circle cx="${lx}" cy="${cy}" r="22" class="f-p s-i" stroke-width="3"/><circle cx="${lx}" cy="${cy}" r="22" class="f-o" opacity="${br}"/><path d="M${lx-15} ${cy-15}L${lx+15} ${cy+15}M${lx+15} ${cy-15}L${lx-15} ${cy+15}" class="s-i" stroke-width="3"/>`;
+  return o});
+const gsc=scope(L.$('#gscope'),()=>G.hist,'U');
+const gLoop=L.loop(dt=>{const w=L.val('w');G.th+=w*2*Math.PI*dt*.7;G.hist.push(Math.sin(G.th)*w*2.4*1.2);if(G.hist.length>240)G.hist.shift();gen.draw();gsc.draw()});
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?gLoop.start():gLoop.stop())).observe(L.$('#gen'));
+L.bind(['w'],()=>{const w=L.val('w');L.$('#go').innerHTML=w===0?'Der Magnet steht still: keine Spannung, die Lampe bleibt dunkel.':`Der Magnet dreht sich ${F(w*.7,2)}-mal pro Sekunde. Die Spannung wechselt ständig ihre Richtung: <b>Wechselspannung</b>. Schnellere Drehung: höhere Spannung und schnellerer Wechsel.`},{w:v=>F(v,1)});
+
+/* Üben */
+const MC=[
+  ['Wie kann man das Magnetfeld einer Spule verstärken?',['Eisenkern einsetzen','Strom ausschalten','weniger Windungen nehmen','Kupferkern einsetzen'],0,'Mehr Windungen, mehr Strom und ein Eisenkern verstärken das Feld.'],
+  ['Was passiert, wenn man den Strom in einem Elektromagneten umpolt?',['Nord- und Südpol tauschen.','Das Feld verschwindet.','Das Feld wird doppelt so stark.','Nichts.'],0,'Die Stromrichtung bestimmt die Lage der Pole.'],
+  ['Ein Magnet liegt ruhig in einer Spule. Wird eine Spannung induziert?',['nein','ja, eine große','ja, eine Wechselspannung','nur mit Eisenkern'],0,'Nur ein sich änderndes Magnetfeld erzeugt eine Induktionsspannung.'],
+  ['Wie erhält man eine größere Induktionsspannung?',['Magnet schneller bewegen','Magnet langsamer bewegen','Spule mit weniger Windungen','Magnet ruhig halten'],0,'Schnellere Änderung des Magnetfelds, größere Spannung.'],
+  ['Was erzeugt ein Generator?',['Wechselspannung','nur Gleichspannung','Magnetismus ohne Strom','Wärme aus Licht'],0,'Durch die Drehung ändert sich das Feld periodisch.'],
+  ['Welche Energieumwandlung findet im Generator statt?',['Bewegungsenergie in elektrische Energie','elektrische Energie in Bewegungsenergie','Licht in Wärme','chemische in elektrische Energie'],0,'Der Elektromotor macht es umgekehrt.'],
+  ['Wer entdeckte, dass ein stromdurchflossener Draht eine Kompassnadel ablenkt?',['Hans Christian Oersted','Isaac Newton','Albert Einstein','Marie Curie'],0,'Oersted entdeckte das 1820.'],
+  ['Wo wird ein Elektromagnet genutzt?',['Lasthebemagnet auf dem Schrottplatz','Glühlampe','Thermometer','Fahrradreifen'],0,'Der Magnet lässt sich ein- und ausschalten.']
+];
+L.practice('#pr',MC.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}));
+eInfo();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linsen und optische Abbildung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 9 · Licht und Schall</div><h1>Linsen und optische Abbildung</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Wie eine Sammellinse ein Bild erzeugt</h2>
+  <div class="merke"><strong>Sammellinse</strong>
+    Eine Sammellinse ist in der Mitte dicker als am Rand. Parallel einfallendes Licht wird so gebrochen, dass es sich im <b>Brennpunkt</b> F trifft. Der Abstand vom Brennpunkt zur Linse ist die <b>Brennweite</b> f.
+  </div>
+  <div class="merke"><strong>Drei besondere Strahlen</strong>
+    <b class="c-r">Parallelstrahl:</b> läuft parallel zur optischen Achse und geht nach der Linse durch den Brennpunkt.<br>
+    <b class="c-b">Mittelpunktstrahl:</b> geht durch die Mitte der Linse und läuft geradeaus weiter.<br>
+    <b class="c-g">Brennpunktstrahl:</b> geht vor der Linse durch den Brennpunkt und läuft danach parallel zur Achse.<br>
+    Wo sich die Strahlen hinter der Linse schneiden, entsteht das <b>Bild</b>.
+  </div>
+  <div class="scroll"><table class="t">
+    <tr><th>Gegenstandsweite g</th><th>Bild</th><th>Anwendung</th></tr>
+    <tr><td>g &gt; 2f</td><td>umgekehrt, verkleinert, reell</td><td>Fotokamera, Auge</td></tr>
+    <tr><td>g = 2f</td><td>umgekehrt, gleich groß, reell</td><td>Kopiergerät</td></tr>
+    <tr><td>f &lt; g &lt; 2f</td><td>umgekehrt, vergrößert, reell</td><td>Beamer, Projektor</td></tr>
+    <tr><td>g = f</td><td>kein Bild (Strahlen parallel)</td><td>Scheinwerfer</td></tr>
+    <tr><td>g &lt; f</td><td>aufrecht, vergrößert, virtuell</td><td>Lupe</td></tr>
+  </table></div>
+  <div class="merke"><strong>Linsengleichung</strong>
+    <span class="f"><span class="fr"><b>1</b><b>f</b></span> = <span class="fr"><b>1</b><b>g</b></span> + <span class="fr"><b>1</b><b>b</b></span></span> &nbsp; und &nbsp; <span class="f"><span class="fr"><b>B</b><b>G</b></span> = <span class="fr"><b>b</b><b>g</b></span></span><br>
+    g: Gegenstandsweite, b: Bildweite, G: Gegenstandsgröße, B: Bildgröße.
+  </div>
+  <p class="info"><b>Reell</b> heißt: Das Bild lässt sich auf einem Schirm auffangen. Ein <b>virtuelles</b> Bild sieht man nur, wenn man durch die Linse schaut.</p>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Die Kerze vor der Linse</h2>
+  <p>Ziehe die Kerze (oder nutze den Regler). Ziehe den Schirm so, dass das Bild scharf wird.</p>
+  <div class="ctl">
+    <label>Gegenstandsweite g <output for="g"></output><input type="range" id="g" min="2" max="30" step="0.5" value="15"></label>
+    <label>Brennweite f <output for="f"></output><input type="range" id="f" min="4" max="10" step="1" value="6"></label>
+  </div>
+  <div class="row"><button class="btn" id="auto">Schirm scharf stellen</button></div>
+  <div class="fig t" id="ls" role="img" aria-label="Strahlengang an der Sammellinse"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const Fm=L.fmt,G0=5;let W=900,H=420,LX=450,AY=230,S=13,LH=170;/* S: px pro cm, Kerze 5 cm hoch */
+let scr=20;
+const X=c=>LX+c*S,Y=c=>AY-c*S;
+const calc=()=>{const g=L.val('g'),f=L.val('f');if(Math.abs(g-f)<1e-9)return {g,f,b:Infinity,B:Infinity};const b=1/(1/f-1/g);return {g,f,b,B:G0*b/g}};
+const clipLine=(x1,y1,x2,y2,cls,w,dash)=>{/* bis zum Rand verlängern */return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" stroke-width="${w}" ${dash?'stroke-dasharray="6 6"':''}/>`};
+const ext=(x1,y1,x2,y2,toX)=>{const k=(y2-y1)/(x2-x1);return [toX,y1+k*(toX-x1)]};
+function build(w,h){W=w;H=h;S=Math.min(13,(w-24)/68);LX=w/2;AY=h*.55;LH=Math.min(170,h*.42);const {g,f,b,B}=calc();let o='';
+  o+=`<line x1="0" y1="${AY}" x2="${W}" y2="${AY}" class="s-m" stroke-width="1.5"/>`;
+  for(let c=-32;c<=32;c+=2)o+=`<line x1="${X(c)}" y1="${AY-3}" x2="${X(c)}" y2="${AY+3}" class="s-m" stroke-width="1"/>`;
+  [-1,1].forEach(sg=>{o+=`<circle cx="${X(sg*f)}" cy="${AY}" r="5" class="f-i"/><text x="${X(sg*f)}" y="${AY+22}" text-anchor="middle" font-weight="800">F</text><circle cx="${X(sg*2*f)}" cy="${AY}" r="3.5" class="f-m"/><text x="${X(sg*2*f)}" y="${AY+22}" text-anchor="middle" class="f-m" font-size="13">2F</text>`});
+  /* Linse */
+  o+=`<path d="M${LX} ${AY-LH}Q${LX+30} ${AY} ${LX} ${AY+LH}Q${LX-30} ${AY} ${LX} ${AY-LH}Z" class="f-wa s-b" stroke-width="2" opacity=".8"/>`;
+  /* Kerze */
+  const ox=X(-g),oy=Y(G0);
+  o+=`<g data-drag="obj" style="cursor:grab"><rect x="${ox-6}" y="${Y(G0-1)}" width="12" height="${(G0-1)*S}" rx="3" class="f-o"/><path d="M${ox} ${oy}q-7 10 0 13q7 -3 0 -13z" class="f-r"/><rect x="${ox-26}" y="${oy-10}" width="52" height="${G0*S+20}" fill="transparent"/></g>`;
+  const tip=[ox,oy+2];
+  /* Strahlen: Parallelstrahl (rot), Mittelpunktstrahl (blau), Brennpunktstrahl (grün) */
+  const real=b>0&&isFinite(b);
+  /* Parallelstrahl */
+  o+=clipLine(tip[0],tip[1],LX,tip[1],'s-r',2.5);
+  {const [ex,ey]=ext(LX,tip[1],X(f),AY,W);o+=clipLine(LX,tip[1],ex,ey,'s-r',2.5);if(!real&&isFinite(b)){const [bx,by]=ext(LX,tip[1],X(f),AY,0);o+=clipLine(LX,tip[1],bx,by,'s-r',1.5,1)}}
+  /* Mittelpunktstrahl */
+  {const [ex,ey]=ext(tip[0],tip[1],LX,AY,W);o+=clipLine(tip[0],tip[1],ex,ey,'s-b',2.5);if(!real&&isFinite(b)){const [bx,by]=ext(tip[0],tip[1],LX,AY,0);o+=clipLine(tip[0],tip[1],bx,by,'s-b',1.5,1)}}
+  /* Brennpunktstrahl (nur wenn g > f sinnvoll) */
+  if(g>f){const [lx,ly]=ext(tip[0],tip[1],X(-f),AY,LX);if(Math.abs(ly-AY)<LH){o+=clipLine(tip[0],tip[1],lx,ly,'s-g',2.5)+clipLine(lx,ly,W,ly,'s-g',2.5)}}
+  else if(g<f){const [lx,ly]=ext(X(-f),AY,tip[0],tip[1],LX);if(Math.abs(ly-AY)<LH)o+=clipLine(tip[0],tip[1],lx,ly,'s-g',2.5)+clipLine(lx,ly,W,ly,'s-g',2.5)+clipLine(lx,ly,0,ly,'s-g',1.5,1)+clipLine(X(-f),AY,tip[0],tip[1],'s-g',1.5,1)}
+  /* Bild */
+  if(isFinite(b)&&Math.abs(b)<80){const bx=X(b),by=Y(-B);
+    o+=`<line x1="${bx}" y1="${AY}" x2="${bx}" y2="${by}" class="s-v" stroke-width="5" ${real?'':'stroke-dasharray="6 5"'}/><circle cx="${bx}" cy="${by}" r="6" class="f-v"/>`;
+    o+=`<text x="${bx+12}" y="${B<0?by+20:by-8}" class="f-v" font-weight="800">${real?'Bild':'virtuelles Bild'}</text>`}
+  /* Schirm */
+  const sx=X(scr),sharp=real&&Math.abs(scr-b)<.6;
+  o+=`<g data-drag="scr" style="cursor:grab"><rect x="${sx-4}" y="${AY-LH}" width="8" height="${2*LH}" class="${sharp?'f-g':'f-m'}"/><rect x="${sx-22}" y="${AY-LH}" width="44" height="${2*LH}" fill="transparent"/></g><text x="${sx}" y="${AY-LH-8}" text-anchor="middle" font-weight="800" class="${sharp?'f-g':''}">Schirm${sharp?': scharf!':''}</text>`;
+  let t;
+  if(!isFinite(b))t='g = f: Die Strahlen laufen hinter der Linse parallel. Es entsteht <b>kein Bild</b>. (So funktioniert ein Scheinwerfer.)';
+  else if(!real)t=`g &lt; f: Die Strahlen laufen hinter der Linse auseinander. Verlängert man sie nach hinten (gestrichelt), schneiden sie sich: ein <b>virtuelles, aufrechtes, vergrößertes</b> Bild (${Fm(Math.abs(B/G0),1)}-fach). So funktioniert eine <b>Lupe</b>.`;
+  else t=`g = ${Fm(g,1)} cm, b = ${Fm(b,1)} cm. Das Bild ist <b>umgekehrt</b>, <b>${Math.abs(B)>G0+.05?'vergrößert':Math.abs(B)<G0-.05?'verkleinert':'gleich groß'}</b> (${Fm(Math.abs(B),1)} cm statt ${G0} cm) und <b>reell</b>: Man kann es auf dem Schirm auffangen. `+(g>2*f?'Wie bei einer Kamera.':g<2*f?'Wie bei einem Beamer.':'Gegenstand im doppelten Brennpunkt.');
+  L.$('#o').innerHTML=`<span class="info">${t}</span>`;return o}
+const fig=L.fig(L.$('#ls'),build),draw=()=>fig.draw();
+L.drag(fig.svg,(id,x)=>{if(id==='obj'){const g=Math.max(2,Math.min(30,Math.round((LX-x)/S*2)/2)),el=L.$('#g');el.value=g;el.dispatchEvent(new Event('input'))}
+  else{scr=Math.max(1,Math.min(33,(x-LX)/S));draw()}});
+L.$('#auto').onclick=()=>{const {b}=calc();if(b>0&&isFinite(b)){scr=Math.min(33,b);draw()}else L.$('#o').innerHTML+='<span class="info">Hier gibt es kein reelles Bild. Der Schirm bleibt unscharf.</span>'};
+L.bind(['g','f'],draw,{g:v=>Fm(v,1)+' cm',f:v=>v+' cm'});
+
+/* Üben */
+const T=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const [f,g]=L.pick([[10,30],[10,15],[5,20],[6,12],[4,12],[8,24],[20,30],[15,60]]),b=1/(1/f-1/g);return {q:`Eine Sammellinse hat f = ${f} cm. Der Gegenstand steht bei g = ${g} cm. Berechne die Bildweite b.`,labels:['b ='],unit:'cm',a:b,rtol:.01,tip:T,sol:`1/b = 1/f − 1/g = 1/${f} − 1/${g} → b = ${Fm(b,2)} cm`}},
+  ()=>{const [g,b]=L.pick([[20,20],[30,15],[12,24],[40,10],[15,30]]),G=L.pick([2,3,4,6]);return {q:`g = ${g} cm, b = ${b} cm, Gegenstandsgröße G = ${G} cm. Wie groß ist das Bild?`,labels:['B ='],unit:'cm',a:G*b/g,rtol:.01,tip:T,sol:`B = G · b : g = ${G} cm · ${b} : ${g} = ${Fm(G*b/g,2)} cm`}},
+  ()=>{const k=L.rnd(0,4),C=[['g > 2f','umgekehrt, verkleinert, reell'],['g = 2f','umgekehrt, gleich groß, reell'],['f < g < 2f','umgekehrt, vergrößert, reell'],['g = f','es entsteht kein Bild'],['g < f','aufrecht, vergrößert, virtuell']];
+    return {q:`Wie ist das Bild einer Sammellinse für ${C[k][0].replace('<','&lt;').replace('<','&lt;').replace('>','&gt;')}?`,choices:C.map(c=>c[1]),a:k,sol:`${C[k][0].replace(/</g,'&lt;').replace(/>/g,'&gt;')}: ${C[k][1]}.`}},
+  ()=>({q:'Welcher Strahl geht nach der Linse durch den Brennpunkt?',choices:['der Parallelstrahl','der Mittelpunktstrahl','der Brennpunktstrahl','keiner'],a:0,sol:'Der Parallelstrahl wird in den Brennpunkt gebrochen.'}),
+  ()=>({q:'Welcher Strahl geht ungebrochen durch die Linse?',choices:['der Mittelpunktstrahl','der Parallelstrahl','der Brennpunktstrahl','alle'],a:0,sol:'Durch die Mitte der Linse läuft der Strahl geradeaus weiter.'}),
+  ()=>({q:'Welches Gerät erzeugt ein vergrößertes, reelles Bild an der Wand?',choices:['Beamer','Lupe','Fotokamera','Spiegel'],a:0,sol:'Beim Beamer steht das Bildelement zwischen f und 2f.'}),
+  ()=>({q:'Wie nutzt man eine Lupe?',choices:['Der Gegenstand liegt innerhalb der Brennweite (g < f).'.replace('<','&lt;'),'Der Gegenstand liegt weiter weg als 2f.','Der Gegenstand liegt genau im Brennpunkt.','Die Lupe muss weit weg vom Auge sein.'],a:0,sol:'Dann entsteht ein aufrechtes, vergrößertes, virtuelles Bild.'})
+]);
+}
+</script>
+</body>
+</html>

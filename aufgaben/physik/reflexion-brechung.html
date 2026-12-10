@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflexion und Brechung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 7 · Licht und Schall</div><h1>Reflexion und Brechung</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Licht an Grenzflächen</h2>
+  <p>Trifft Licht auf eine Grenzfläche (Spiegel, Wasseroberfläche, Glas), kann es zurückgeworfen oder abgeknickt werden. Alle Winkel misst man zum <b>Lot</b>: einer gedachten Linie, die senkrecht auf der Grenzfläche steht.</p>
+  <div class="merke"><strong>Reflexionsgesetz</strong>
+    Am Spiegel wird Licht zurückgeworfen (reflektiert). Es gilt: <b>Einfallswinkel = Reflexionswinkel</b> (α = α′).<br>
+    Einfallender Strahl, Lot und reflektierter Strahl liegen in einer Ebene.
+  </div>
+  <div class="bsp"><strong>Spiegelbild</strong>
+    Dein Spiegelbild scheint genauso weit hinter dem Spiegel zu stehen, wie du vor ihm stehst. Rechts und links sind dabei nicht vertauscht, sondern vorne und hinten.
+  </div>
+  <div class="merke"><strong>Brechung</strong>
+    Geht Licht schräg von einem Stoff in einen anderen über, ändert es seine Richtung: Es wird <b>gebrochen</b>.<br>
+    Von Luft in Wasser oder Glas: <b>zum Lot hin</b> (der Winkel wird kleiner).<br>
+    Von Wasser oder Glas in Luft: <b>vom Lot weg</b> (der Winkel wird größer).<br>
+    Fällt Licht senkrecht ein (Winkel 0°), geht es ungebrochen durch.
+  </div>
+  <div class="merke"><strong>Totalreflexion</strong>
+    Kommt Licht aus Wasser oder Glas sehr flach an die Grenzfläche zur Luft, kann es nicht mehr austreten. Es wird vollständig zurückgeworfen: <b>Totalreflexion</b>. Ab welchem Winkel das passiert, heißt <b>Grenzwinkel</b> (Wasser etwa 49°, Glas etwa 42°). So funktionieren Glasfaserkabel für schnelles Internet.
+  </div>
+  <div class="bsp"><strong>Alltag</strong>
+    Ein Strohhalm im Glas sieht geknickt aus. Ein Schwimmbecken wirkt flacher, als es ist. Beides liegt an der Brechung.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Reflexion" hidden>
+  <h2>Licht am Spiegel</h2>
+  <p>Verändere den Einfallswinkel des Laserstrahls oder ziehe den Laser.</p>
+  <div class="ctl">
+    <label>Einfallswinkel α <output for="ra"></output><input type="range" id="ra" min="0" max="85" step="1" value="40"></label>
+  </div>
+  <svg class="geo" id="rf" viewBox="0 0 720 380" role="img" aria-label="Reflexion am Spiegel"></svg>
+  <div class="out" id="ro"></div>
+</section>
+
+<section class="view sheet" id="brechung" data-tab="Brechung" hidden>
+  <h2>Licht geht in einen anderen Stoff</h2>
+  <p>Wähle den Stoff unten und die Richtung des Lichts. Achte auf den Winkel zum Lot.</p>
+  <div class="ctl">
+    <label>Einfallswinkel <output for="ba"></output><input type="range" id="ba" min="0" max="85" step="1" value="45"></label>
+    <label>Stoff unten
+      <select id="st"><option value="1.33">Wasser</option><option value="1.5" selected>Glas</option><option value="2.42">Diamant</option></select></label>
+  </div>
+  <div class="row"><button class="btn on" id="d1">Licht kommt aus der Luft</button><button class="btn" id="d2">Licht kommt aus dem Stoff</button></div>
+  <svg class="geo" id="bf" viewBox="0 0 720 420" role="img" aria-label="Brechung an einer Grenzfläche"></svg>
+  <div class="out" id="bo"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+const ray=(x1,y1,x2,y2,cls='s-r',w=4,op=1)=>`<g opacity="${op}">${L.arrow(x1,y1,(x1+x2)/2,(y1+y2)/2,cls,w)}<line x1="${(x1+x2)/2}" y1="${(y1+y2)/2}" x2="${x2}" y2="${y2}" class="${cls}" stroke-width="${w}" stroke-linecap="round"/></g>`;
+const arcLbl=(cx,cy,r,a1,a2,cls,txt)=>{const p=a=>[cx+r*Math.cos(rad(a)),cy-r*Math.sin(rad(a))],[x1,y1]=p(a1),[x2,y2]=p(a2),m=p((a1+a2)/2),q=[cx+(r+18)*Math.cos(rad((a1+a2)/2)),cy-(r+18)*Math.sin(rad((a1+a2)/2))];
+  return Math.abs(a2-a1)<1?'':`<path d="M${x1} ${y1}A${r} ${r} 0 0 ${a2>a1?0:1} ${x2} ${y2}" class="f-n ${cls}" stroke-width="2.5"/><text x="${q[0]}" y="${q[1]+5}" text-anchor="middle" class="${cls.replace('s-','f-')}" font-weight="800">${txt}</text>`};
+
+/* Reflexion */
+const R=L.$('#rf'),cx=360,cy=320,len=260;
+function drawR(){const a=L.val('ra'),ix=cx-len*Math.sin(rad(a)),iy=cy-len*Math.cos(rad(a)),ox=cx+len*Math.sin(rad(a));let o='';
+  o+=`<rect x="80" y="${cy}" width="560" height="14" class="f-b" opacity=".35"/><line x1="80" y1="${cy}" x2="640" y2="${cy}" class="s-b" stroke-width="4"/><text x="634" y="${cy+40}" text-anchor="end" class="f-b" font-weight="800">Spiegel</text>`;
+  for(let x=90;x<640;x+=18)o+=`<line x1="${x}" y1="${cy+14}" x2="${x-10}" y2="${cy+26}" class="s-b" stroke-width="2"/>`;
+  o+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="30" class="s-m dash" stroke-width="2"/><text x="${cx+6}" y="40" class="f-m" font-weight="800">Lot</text>`;
+  o+=arcLbl(cx,cy,70,90,90+a,'s-o','α')+arcLbl(cx,cy,70,90-a,90,'s-g','α′');
+  o+=ray(ix,iy,cx,cy,'s-r',4)+ray(cx,cy,ox,iy,'s-r',4);
+  o+=`<g transform="translate(${ix} ${iy}) rotate(${90-a})" data-drag="laser" style="cursor:grab"><rect x="-56" y="-12" width="58" height="24" rx="5" class="f-i"/><rect x="-74" y="-24" width="92" height="48" fill="transparent"/></g>`;
+  R.innerHTML=o;
+  L.$('#ro').innerHTML=`α = ${a}°, α′ = ${a}° <span class="info">Einfallswinkel und Reflexionswinkel sind immer gleich groß. ${a===0?'Bei 0° fällt das Licht senkrecht ein und wird in sich selbst zurückgeworfen.':''}</span>`}
+L.drag(R,(id,x,y)=>{const a=Math.round(Math.max(0,Math.min(85,deg(Math.atan2(Math.abs(cx-x),cy-Math.min(y,cy-1))))));const el=L.$('#ra');el.value=a;el.dispatchEvent(new Event('input'))});
+L.bind(['ra'],drawR,{ra:v=>v+'°'});
+
+/* Brechung */
+const B=L.$('#bf'),bx=360,by=210,bl=200;let fromAir=true;
+const nm=()=>L.$('#st').selectedOptions[0].textContent;
+function drawB(){const a=L.val('ba'),n=+L.$('#st').value,n1=fromAir?1:n,n2=fromAir?n:1,s=n1/n2*Math.sin(rad(a)),tot=s>1,b=tot?null:deg(Math.asin(s));let o='';
+  o+=`<rect x="0" y="${by}" width="720" height="${420-by}" class="${n<2?'f-wa':'f-s'}" opacity="${n<2?.55:1}"/><line x1="0" y1="${by}" x2="720" y2="${by}" class="s-i" stroke-width="2"/>`;
+  o+=`<text x="14" y="${by-14}" font-weight="800">Luft</text><text x="14" y="${by+28}" font-weight="800">${nm()}</text>`;
+  o+=`<line x1="${bx}" y1="14" x2="${bx}" y2="406" class="s-m dash" stroke-width="2"/><text x="${bx+6}" y="26" class="f-m" font-weight="800">Lot</text>`;
+  const sg=fromAir?-1:1;/* Licht kommt von oben (Luft) oder von unten (Stoff) */
+  const ix=bx-bl*Math.sin(rad(a)),iy=by+sg*bl*Math.cos(rad(a));
+  o+=ray(ix,iy,bx,by,'s-r',4);
+  /* Teilreflexion */
+  o+=ray(bx,by,bx+bl*Math.sin(rad(a)),iy,'s-r',tot?4:2.5,tot?1:.35);
+  if(!tot){const ox=bx+bl*Math.sin(rad(b)),oy=by-sg*bl*Math.cos(rad(b));o+=ray(bx,by,ox,oy,'s-r',4);
+    o+=(fromAir?arcLbl(bx,by,64,90,90+a,'s-o',`${a}°`)+arcLbl(bx,by,90,270,270+b,'s-g',`${F(b,1)}°`):arcLbl(bx,by,64,270-a,270,'s-o',`${a}°`)+arcLbl(bx,by,90,90-b,90,'s-g',`${F(b,1)}°`))}
+  else o+=arcLbl(bx,by,64,270-a,270,'s-o',`${a}°`);
+  B.innerHTML=o;
+  const gw=deg(Math.asin(1/n));
+  L.$('#bo').innerHTML=tot?`<span class="c-r">Totalreflexion!</span> <span class="info">Das Licht trifft flacher als der Grenzwinkel (${F(gw,1)}°) auf die Grenzfläche. Es kann nicht in die Luft austreten und wird vollständig zurückgeworfen.</span>`
+    :`Einfallswinkel ${a}°, Brechungswinkel ${F(b,1)}° <span class="info">${a===0?'Senkrecht einfallendes Licht wird nicht gebrochen.':fromAir?`Von Luft in ${nm()}: Das Licht wird <b>zum Lot hin</b> gebrochen (der Winkel wird kleiner).`:`Von ${nm()} in Luft: Das Licht wird <b>vom Lot weg</b> gebrochen (der Winkel wird größer). Ab ${F(gw,1)}° gibt es Totalreflexion.`} Ein kleiner Teil wird immer auch reflektiert (blasser Strahl).</span>`}
+const seg=b=>L.$$('#d1,#d2').forEach(x=>x.classList.toggle('on',x===b));
+L.$('#d1').onclick=e=>{fromAir=true;seg(e.target);drawB()};
+L.$('#d2').onclick=e=>{fromAir=false;seg(e.target);drawB()};
+L.$('#st').onchange=drawB;
+L.bind(['ba'],drawB,{ba:v=>v+'°'});
+
+/* Üben */
+const MC=[
+  ['Licht geht schräg von Luft in Wasser. Wie wird es gebrochen?',['zum Lot hin','vom Lot weg','gar nicht','es wird immer total reflektiert'],0,'Von Luft in Wasser oder Glas wird der Winkel zum Lot kleiner.'],
+  ['Licht geht schräg von Glas in Luft. Wie wird es gebrochen?',['vom Lot weg','zum Lot hin','gar nicht','es wird absorbiert'],0,'Von Glas in Luft wird der Winkel zum Lot größer.'],
+  ['Licht fällt senkrecht auf eine Wasseroberfläche. Was passiert?',['Es geht ohne Richtungsänderung hindurch.','Es wird zum Lot hin gebrochen.','Es wird total reflektiert.','Es wird vom Lot weg gebrochen.'],0,'Bei 0° gibt es keine Richtungsänderung.'],
+  ['Wo wird Totalreflexion genutzt?',['im Glasfaserkabel','in der Glühlampe','im Lautsprecher','im Thermometer'],0,'Das Licht wird im Glasfaserkabel immer wieder an der Wand total reflektiert.'],
+  ['Wozu zeichnet man das Lot?',['Alle Winkel werden zum Lot gemessen.','Es zeigt die Lichtquelle.','Es ist der Spiegel.','Es zeigt die Farbe des Lichts.'],0,'Das Lot steht senkrecht auf der Grenzfläche im Auftreffpunkt.'],
+  ['Warum sieht ein Strohhalm im Wasserglas geknickt aus?',['wegen der Brechung des Lichts','weil Wasser den Strohhalm verbiegt','wegen des Echos','wegen der Reflexion am Glasboden'],0,'Das Licht vom Strohhalm wird an der Wasseroberfläche gebrochen.']
+];
+L.practice('#pr',MC.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}).concat([
+  ()=>{const a=L.rnd(10,80);return {q:`Ein Lichtstrahl trifft unter einem Einfallswinkel von ${a}° auf einen Spiegel. Wie groß ist der Reflexionswinkel?`,labels:['α′ ='],unit:'°',a,tip:L.TIP_PH,sol:`Reflexionsgesetz: α′ = α = ${a}°`}},
+  ()=>{const a=L.rnd(10,80);return {q:`Ein Lichtstrahl bildet mit der Spiegelfläche einen Winkel von ${90-a}°. Wie groß ist der Einfallswinkel (zum Lot gemessen)?`,labels:['α ='],unit:'°',a,tip:L.TIP_PH,sol:`Lot und Spiegel bilden 90°: α = 90° − ${90-a}° = ${a}°`}},
+  ()=>{const d=L.pick([1,1.5,2,3]);return {q:`Lisa steht ${F(d)} m vor einem Spiegel. Wie weit ist sie von ihrem Spiegelbild entfernt?`,labels:[''],unit:'m',a:2*d,tip:L.TIP_PH,sol:`Das Spiegelbild steht ${F(d)} m hinter dem Spiegel: Abstand ${F(d)} m + ${F(d)} m = ${F(2*d)} m.`}}
+]));
+}
+</script>
+</body>
+</html>

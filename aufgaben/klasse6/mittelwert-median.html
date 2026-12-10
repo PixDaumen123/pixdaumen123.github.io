@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mittelwert, Median und Spannweite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#mathe-klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 6 · Daten und Zufall</div><h1>Mittelwert, Median und Spannweite</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Kennwerte: viele Daten mit einer Zahl beschreiben</h2>
+  <div class="merke"><strong>Arithmetisches Mittel (Durchschnitt)</strong>
+    Alle Werte addieren und durch die Anzahl der Werte teilen.
+    <div class="bsp"><strong>Beispiel</strong>Weitsprung in m: 3, 4, 2, 5, 6 &nbsp; Mittelwert = (3 + 4 + 2 + 5 + 6) : 5 = 20 : 5 = 4</div>
+  </div>
+  <div class="merke"><strong>Median (Zentralwert)</strong>
+    Die Werte der Größe nach <b>ordnen</b>. Der Wert in der Mitte ist der Median.<br>
+    Bei einer <b>geraden</b> Anzahl gibt es zwei mittlere Werte: Der Median liegt genau zwischen ihnen.
+    <div class="bsp"><strong>Beispiel</strong>2, 3, <b>4</b>, 5, 6 &nbsp; Median = 4 &nbsp;&nbsp; 1, 3, <b>5</b>, <b>7</b>, 8, 9 &nbsp; Median = (5 + 7) : 2 = 6</div>
+  </div>
+  <div class="two">
+    <div class="merke"><strong>Spannweite</strong>Größter Wert minus kleinster Wert. Sie zeigt, wie weit die Daten streuen.</div>
+    <div class="merke"><strong>Modalwert</strong>Der Wert, der am häufigsten vorkommt.</div>
+  </div>
+  <div class="merke"><strong>Ausreißer</strong>
+    Ein einzelner, sehr großer oder sehr kleiner Wert verändert den Mittelwert stark, den Median aber kaum. Bei Ausreißern beschreibt der Median die Daten deshalb oft besser.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Werte verschieben</h2>
+  <p>Ziehe die Punkte auf dem Zahlenstrahl. Beobachte Mittelwert (rot), Median (grün) und Spannweite (orange).</p>
+  <div class="row"><button class="btn" id="add">Wert hinzufügen</button><button class="btn" id="del">Wert entfernen</button><button class="btn" id="out">Ausreißer</button><button class="btn" id="neu">Neue Werte</button></div>
+  <svg class="geo" id="nl" viewBox="0 0 760 300" role="img" aria-label="Datenpunkte auf dem Zahlenstrahl"></svg>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,svg=L.$('#nl'),X0=40,X1=720,MAX=20,X=v=>X0+(X1-X0)*v/MAX;
+let vals=[4,6,7,7,9,12,13];
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+function draw(){const s=[...vals].sort((a,b)=>a-b),m=mean(vals),md=median(vals),mn=s[0],mx=s[s.length-1],ax=200;let o='';
+  o+=`<line x1="${X0}" y1="${ax}" x2="${X1}" y2="${ax}" class="ax"/>`;
+  for(let v=0;v<=MAX;v++)o+=`<line x1="${X(v)}" y1="${ax-6}" x2="${X(v)}" y2="${ax+6}" class="s-i" stroke-width="${v%5?1:2}"/>`+(v%2?'':`<text x="${X(v)}" y="${ax+26}" text-anchor="middle" class="tk">${v}</text>`);
+  o+=`<line x1="${X(mn)}" y1="${ax+44}" x2="${X(mx)}" y2="${ax+44}" class="s-o" stroke-width="5"/><line x1="${X(mn)}" y1="${ax+36}" x2="${X(mn)}" y2="${ax+52}" class="s-o" stroke-width="3"/><line x1="${X(mx)}" y1="${ax+36}" x2="${X(mx)}" y2="${ax+52}" class="s-o" stroke-width="3"/><text x="${(X(mn)+X(mx))/2}" y="${ax+72}" text-anchor="middle" class="f-o" font-weight="800">Spannweite ${F(mx-mn)}</text>`;
+  o+=`<line x1="${X(m)}" y1="30" x2="${X(m)}" y2="${ax}" class="s-r" stroke-width="3"/><text x="${X(m)}" y="22" text-anchor="middle" class="f-r" font-weight="800">Mittelwert ${F(m,2)}</text>`;
+  o+=`<line x1="${X(md)}" y1="56" x2="${X(md)}" y2="${ax}" class="s-g dash" stroke-width="3"/><text x="${X(md)}" y="50" text-anchor="middle" class="f-g" font-weight="800">Median ${F(md,1)}</text>`;
+  /* gleiche Werte übereinander stapeln */
+  const cnt={};vals.forEach((v,i)=>{const k=cnt[v]=(cnt[v]||0)+1;o+=L.knob('p'+i,X(v),ax-16-(k-1)*26,'f-b',11)});
+  svg.innerHTML=o;
+  L.$('#o').innerHTML=`<span class="info">Werte geordnet: <b>${s.join(', ')}</b> (${s.length} Werte)<br>Mittelwert: (${s.join(' + ')}) : ${s.length} = ${F(s.reduce((a,b)=>a+b,0))} : ${s.length} = <b class="c-r">${F(m,2)}</b><br>Median: <b class="c-g">${F(md,1)}</b> ${s.length%2?'(der mittlere Wert)':'(zwischen den beiden mittleren Werten)'} &nbsp; Spannweite: ${mx} − ${mn} = <b class="c-o">${mx-mn}</b></span>`}
+L.drag(svg,(id,x)=>{const i=+id.slice(1);vals[i]=Math.max(0,Math.min(MAX,Math.round((x-X0)/(X1-X0)*MAX)));draw()});
+L.$('#add').onclick=()=>{if(vals.length<15){vals.push(L.rnd(2,14));draw()}};
+L.$('#del').onclick=()=>{if(vals.length>2){vals.pop();draw()}};
+L.$('#out').onclick=()=>{vals[vals.length-1]=20;draw()};
+L.$('#neu').onclick=()=>{vals=Array.from({length:L.rnd(5,9)},()=>L.rnd(2,15));draw()};
+draw();
+
+/* Üben */
+const data=(n,a=1,b=20)=>Array.from({length:n},()=>L.rnd(a,b));
+L.practice('#pr',[
+  ()=>{let d;do d=data(L.rnd(4,6),1,15);while(d.reduce((a,b)=>a+b,0)%d.length);const m=mean(d);return {q:`Berechne den Mittelwert: <span class="f">${d.join('; ')}</span>`,labels:[''],a:m,sol:`(${d.join(' + ')}) : ${d.length} = ${d.reduce((a,b)=>a+b,0)} : ${d.length} = ${F(m)}`}},
+  ()=>{const d=data(L.pick([5,7,9]));return {q:`Bestimme den Median: <span class="f">${d.join('; ')}</span>`,labels:[''],a:median(d),sol:`geordnet: ${[...d].sort((a,b)=>a-b).join(', ')}; der mittlere Wert ist ${median(d)}`}},
+  ()=>{const d=data(L.pick([4,6]));return {q:`Bestimme den Median: <span class="f">${d.join('; ')}</span>`,labels:[''],a:median(d),sol:`geordnet: ${[...d].sort((a,b)=>a-b).join(', ')}; Median = ${F(median(d),1)} (zwischen den beiden mittleren Werten)`}},
+  ()=>{const d=data(L.rnd(5,8),1,40);return {q:`Wie groß ist die Spannweite? <span class="f">${d.join('; ')}</span>`,labels:[''],a:Math.max(...d)-Math.min(...d),sol:`${Math.max(...d)} − ${Math.min(...d)} = ${Math.max(...d)-Math.min(...d)}`}},
+  ()=>{const n=L.rnd(3,5),m=L.rnd(3,9),tot=n*m;return {q:`Lena hat in ${n} Klassenarbeiten im Durchschnitt ${m} Punkte erreicht. Wie viele Punkte hat sie insgesamt?`,labels:[''],unit:'Punkte',a:tot,sol:`${n} · ${m} = ${tot} Punkte`}},
+  ()=>{const d=[L.rnd(2,4),L.rnd(3,5),L.rnd(4,6),L.rnd(3,5),L.rnd(60,90)];return {q:`Taschengeld (in €) von fünf Kindern: ${d.join('; ')}. Welcher Kennwert beschreibt das „typische“ Taschengeld besser?`,choices:['der Median','der Mittelwert'],a:0,sol:`Der Wert ${d[4]} € ist ein Ausreißer. Er zieht den Mittelwert (${F(mean(d),1)} €) stark nach oben, der Median (${median(d)} €) bleibt typisch.`}}
+]);
+}
+</script>
+</body>
+</html>

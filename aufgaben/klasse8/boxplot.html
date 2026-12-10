@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxplot und Quartile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#mathe-klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 8 · Daten und Zufall</div><h1>Boxplot und Quartile</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Fünf Kennwerte in einem Bild</h2>
+  <p>Ein Boxplot zeigt auf einen Blick, wie Daten verteilt sind. Dafür braucht man fünf Kennwerte der <b>geordneten</b> Daten:</p>
+  <div class="cards3">
+    <div class="card"><h3>Minimum</h3>kleinster Wert</div>
+    <div class="card"><h3 class="c-b">unteres Quartil q<sub>u</sub></h3>Median der unteren Hälfte</div>
+    <div class="card"><h3 class="c-g">Median</h3>Wert in der Mitte</div>
+    <div class="card"><h3 class="c-b">oberes Quartil q<sub>o</sub></h3>Median der oberen Hälfte</div>
+    <div class="card"><h3>Maximum</h3>größter Wert</div>
+  </div>
+  <div class="merke"><strong>So bestimmst du die Quartile</strong>
+    1. Daten ordnen. 2. Median bestimmen. 3. Die Daten in eine untere und eine obere Hälfte teilen (bei ungerader Anzahl gehört der Median zu keiner Hälfte). 4. Von jeder Hälfte den Median bestimmen: Das sind q<sub>u</sub> und q<sub>o</sub>.
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    2, 4, 5, 7, <b>8</b>, 9, 11, 12, 15 &nbsp; Median = 8<br>
+    untere Hälfte 2, 4, 5, 7: q<sub>u</sub> = (4 + 5) : 2 = 4,5 &nbsp; obere Hälfte 9, 11, 12, 15: q<sub>o</sub> = (11 + 12) : 2 = 11,5
+  </div>
+  <div class="merke"><strong>Den Boxplot lesen</strong>
+    In der <b>Box</b> (von q<sub>u</sub> bis q<sub>o</sub>) liegt etwa die Hälfte aller Werte. Ihre Breite heißt <b>Quartilsabstand</b> q<sub>o</sub> − q<sub>u</sub>. Die Linien links und rechts (Antennen) reichen bis Minimum und Maximum. Links von der Box liegt etwa ein Viertel der Werte, rechts auch.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Daten verschieben, Boxplot beobachten</h2>
+  <p>Ziehe die Punkte. Der Boxplot darüber passt sich sofort an.</p>
+  <div class="row"><button class="btn" id="add">Wert hinzufügen</button><button class="btn" id="del">Wert entfernen</button><button class="btn" id="neu">Neue Daten</button><button class="btn" id="cmp">Zweite Klasse zum Vergleich</button></div>
+  <svg class="geo" id="bp" viewBox="0 0 760 340" role="img" aria-label="Boxplot über Datenpunkten"></svg>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt,svg=L.$('#bp'),X0=40,X1=720,MAX=40,X=v=>X0+(X1-X0)*v/MAX;
+const med=s=>{const n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const five=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length,lo=s.slice(0,Math.floor(n/2)),hi=s.slice(Math.ceil(n/2));return {s,min:s[0],qu:med(lo),m:med(s),qo:med(hi),max:s[n-1]}};
+let A=[8,12,14,15,18,20,21,23,26,31,35],B=null;
+const box=(k,y,cls,lab)=>`<line x1="${X(k.min)}" y1="${y}" x2="${X(k.qu)}" y2="${y}" class="s-i" stroke-width="2.5"/><line x1="${X(k.qo)}" y1="${y}" x2="${X(k.max)}" y2="${y}" class="s-i" stroke-width="2.5"/>`+
+  `<line x1="${X(k.min)}" y1="${y-12}" x2="${X(k.min)}" y2="${y+12}" class="s-i" stroke-width="2.5"/><line x1="${X(k.max)}" y1="${y-12}" x2="${X(k.max)}" y2="${y+12}" class="s-i" stroke-width="2.5"/>`+
+  `<rect x="${X(k.qu)}" y="${y-22}" width="${X(k.qo)-X(k.qu)}" height="44" class="${cls} s-i" stroke-width="2.5" fill-opacity=".3"/><line x1="${X(k.m)}" y1="${y-22}" x2="${X(k.m)}" y2="${y+22}" class="s-g" stroke-width="4"/>`+(lab?`<text x="${X0}" y="${y-28}" font-weight="800">${lab}</text>`:'');
+function draw(){const k=five(A),ax=B?300:260;let o='';
+  o+=`<line x1="${X0}" y1="${ax}" x2="${X1}" y2="${ax}" class="ax"/>`;
+  for(let v=0;v<=MAX;v++)o+=`<line x1="${X(v)}" y1="${ax-5}" x2="${X(v)}" y2="${ax+5}" class="s-i" stroke-width="${v%5?1:2}"/>`+(v%5?'':`<text x="${X(v)}" y="${ax+24}" text-anchor="middle" class="tk">${v}</text>`);
+  o+=box(k,70,'f-b',B?'Klasse 8a':'');
+  [['Min',k.min],['q<tspan dy="4" font-size="11">u</tspan>',k.qu],['Median',k.m],['q<tspan dy="4" font-size="11">o</tspan>',k.qo],['Max',k.max]].forEach(([n,v],i)=>{o+=`<text x="${X(v)}" y="${i%2?132:112}" text-anchor="middle" font-size="13" font-weight="800" class="${i===2?'f-g':i%2?'f-b':''}">${n}</text><line x1="${X(v)}" y1="92" x2="${X(v)}" y2="${ax}" class="s-m dash" stroke-width="1"/>`});
+  if(B){const kb=five(B);o+=box(kb,196,'f-o','Klasse 8b')}
+  const cnt={};A.forEach((v,i)=>{const c=cnt[v]=(cnt[v]||0)+1;o+=L.knob('p'+i,X(v),ax-14-(c-1)*22,'f-b',9)});
+  svg.innerHTML=o;
+  L.$('#o').innerHTML=`<span class="info">Geordnet: <b>${k.s.join(', ')}</b> (${k.s.length} Werte)<br>Minimum ${F(k.min)}, q<sub>u</sub> = <b class="c-b">${F(k.qu,1)}</b>, Median = <b class="c-g">${F(k.m,1)}</b>, q<sub>o</sub> = <b class="c-b">${F(k.qo,1)}</b>, Maximum ${F(k.max)}<br>Spannweite ${F(k.max-k.min)}, Quartilsabstand ${F(k.qo-k.qu,1)}`+
+    (B?`<br>Klasse 8b: Median ${F(five(B).m,1)}, Quartilsabstand ${F(five(B).qo-five(B).qu,1)}. Vergleiche: Welche Klasse ist im Mittel besser? Welche streut stärker?`:'')+'</span>'}
+L.drag(svg,(id,x)=>{const i=+id.slice(1);A[i]=Math.max(0,Math.min(MAX,Math.round((x-X0)/(X1-X0)*MAX)));draw()});
+L.$('#add').onclick=()=>{if(A.length<20){A.push(L.rnd(5,35));draw()}};
+L.$('#del').onclick=()=>{if(A.length>4){A.pop();draw()}};
+L.$('#neu').onclick=()=>{A=Array.from({length:L.rnd(8,14)},()=>L.rnd(4,38));draw()};
+L.$('#cmp').onclick=e=>{B=B?null:Array.from({length:12},()=>L.rnd(14,30));e.target.classList.toggle('on',!!B);draw()};
+draw();
+
+/* Üben */
+const bpSVG=k=>{const W=340,H=90,x=v=>20+300*v/40;let o=`<svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="20" y1="70" x2="320" y2="70"/>`;for(let v=0;v<=40;v+=5)o+=`<line x1="${x(v)}" y1="66" x2="${x(v)}" y2="74" class="s-i"/><text x="${x(v)}" y="88" text-anchor="middle" class="tk">${v}</text>`;
+  o+=`<line x1="${x(k.min)}" y1="34" x2="${x(k.qu)}" y2="34" class="s-i" stroke-width="2"/><line x1="${x(k.qo)}" y1="34" x2="${x(k.max)}" y2="34" class="s-i" stroke-width="2"/><rect x="${x(k.qu)}" y="18" width="${x(k.qo)-x(k.qu)}" height="32" class="f-b s-i" fill-opacity=".3" stroke-width="2"/><line x1="${x(k.m)}" y1="18" x2="${x(k.m)}" y2="50" class="s-g" stroke-width="3"/><line x1="${x(k.min)}" y1="26" x2="${x(k.min)}" y2="42" class="s-i" stroke-width="2"/><line x1="${x(k.max)}" y1="26" x2="${x(k.max)}" y2="42" class="s-i" stroke-width="2"/>`;return o+'</svg>'};
+const pts5=()=>{const v=[L.rnd(0,8)];for(let i=0;i<4;i++)v.push(v[i]+L.rnd(2,8));return {min:v[0],qu:v[1],m:v[2],qo:v[3],max:v[4]}};
+L.practice('#pr',[
+  ()=>{const d=Array.from({length:L.pick([7,9,11])},()=>L.rnd(1,30)),k=five(d);return {q:`Bestimme Median, unteres und oberes Quartil: <span class="f">${d.join('; ')}</span>`,labels:['q<sub>u</sub> =','Median =','q<sub>o</sub> ='],a:[k.qu,k.m,k.qo],sol:`geordnet: ${k.s.join(', ')}; q<sub>u</sub> = ${F(k.qu,1)}, Median = ${F(k.m,1)}, q<sub>o</sub> = ${F(k.qo,1)}`}},
+  ()=>{const d=Array.from({length:L.pick([8,10])},()=>L.rnd(1,30)),k=five(d);return {q:`Bestimme den Median: <span class="f">${d.join('; ')}</span>`,labels:['Median ='],a:k.m,sol:`geordnet: ${k.s.join(', ')}; Median = ${F(k.m,1)}`}},
+  ()=>{const k=pts5();return {q:`Lies den Median ab.${bpSVG(k)}`,labels:[''],a:k.m,sol:`Der grüne Strich in der Box liegt bei ${k.m}.`}},
+  ()=>{const k=pts5();return {q:`Wie groß ist der Quartilsabstand?${bpSVG(k)}`,labels:[''],a:k.qo-k.qu,sol:`q<sub>o</sub> − q<sub>u</sub> = ${k.qo} − ${k.qu} = ${k.qo-k.qu}`}},
+  ()=>{const k=pts5();return {q:`Wie groß ist die Spannweite?${bpSVG(k)}`,labels:[''],a:k.max-k.min,sol:`Maximum − Minimum = ${k.max} − ${k.min} = ${k.max-k.min}`}},
+  ()=>{const ch=['etwa die Hälfte','etwa ein Viertel','etwa drei Viertel','alle Werte'],k=L.rnd(0,2),q=['in der Box (zwischen q<sub>u</sub> und q<sub>o</sub>)','links von der Box','links vom oberen Quartil'][k];return {q:`Welcher Anteil der Werte liegt ${q}?`,choices:ch,a:[0,1,2][k],sol:['Die Box umfasst die mittlere Hälfte der Werte.','Unterhalb von q<sub>u</sub> liegt etwa ein Viertel der Werte.','Unterhalb von q<sub>o</sub> liegen etwa drei Viertel der Werte.'][k]}}
+]);
+}
+</script>
+</body>
+</html>

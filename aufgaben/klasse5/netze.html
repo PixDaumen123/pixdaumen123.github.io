@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Würfel und Quader: Netze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#mathe-klasse-5">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 5 · Raum und Form</div><h1>Würfel und Quader: Netze</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Körper aus Flächen</h2>
+  <div class="two">
+    <div class="merke"><strong>Würfel</strong>
+      6 gleich große <b>Quadrate</b> als Flächen<br>
+      8 Ecken, 12 gleich lange Kanten
+    </div>
+    <div class="merke"><strong>Quader</strong>
+      6 <b>Rechtecke</b> als Flächen, gegenüberliegende Flächen sind gleich groß<br>
+      8 Ecken, 12 Kanten (je 4 gleich lang)
+    </div>
+  </div>
+  <div class="merke"><strong>Das Netz</strong>
+    Schneidet man einen Würfel an einigen Kanten auf und klappt ihn flach auseinander, erhält man ein <b>Netz</b>. Alle Flächen hängen dabei noch zusammen.<br>
+    Es gibt genau <b>11 verschiedene Würfelnetze</b>. Nicht jede Anordnung von 6 Quadraten ist ein Netz: Liegen beim Zusammenfalten zwei Flächen aufeinander, entsteht kein Würfel.
+  </div>
+  <div class="bsp"><strong>Tipp zum Prüfen</strong>
+    In einem Würfelnetz liegen nie 5 Quadrate in einer Reihe. Und nie 4 Quadrate in einem 2-mal-2-Block. Gegenüberliegende Flächen berühren sich im Netz nicht.
+  </div>
+  <div class="merke"><strong>Oberfläche</strong>
+    Die Oberfläche ist der Flächeninhalt des Netzes, also aller 6 Flächen zusammen.<br>
+    Würfel mit Kantenlänge a: <span class="f">O = 6 · a · a</span><br>
+    Quader mit den Kanten a, b, c: <span class="f">O = 2 · (a · b + a · c + b · c)</span>
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Simulation" hidden>
+  <h2>Netz zusammenfalten</h2>
+  <p>Wähle ein Netz. Überlege zuerst: Wird daraus ein Würfel? Dann falte es und prüfe.</p>
+  <div class="ctl">
+    <label>Netz<select id="net"></select></label>
+    <label>Falten <output for="t"></output><input type="range" id="t" min="0" max="100" step="1" value="0"></label>
+    <label>Drehen <output for="rot"></output><input type="range" id="rot" min="0" max="360" step="5" value="30"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="go">Falten</button><button class="btn" id="back">Aufklappen</button><button class="btn" id="rnd">Zufälliges Netz</button></div>
+  <div class="fig t" id="f"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const VALID=["X.../XXXX/X...","X.../XXXX/.X..","X.../XXXX/..X.","X.../XXXX/...X",".X../XXXX/.X..",".X../XXXX/..X.","X../XX./.XX/..X","X../XX./.XX/.X.","X../XX./.X./.XX","X../XXX/.X./.X.","X./X./XX/.X/.X"];
+const INVALID=["XX/XX/XX","X../XXX/.XX","XX./XXX/.X.","X../XX./XXX","XXXXX/X....","XXX./..XXX"];
+const parse=s=>{const c=[];s.split('/').forEach((row,r)=>[...row].forEach((ch,q)=>{if(ch==='X')c.push([q,r])}));return c};
+const NETS=L.shuffle(VALID.map(s=>[s,1]).concat(INVALID.map(s=>[s,0])));
+L.$('#net').innerHTML=NETS.map((n,i)=>`<option value="${i}">Netz ${String.fromCharCode(65+i)}</option>`).join('');
+/* Falten: jede Fläche dreht sich um die Kante zu ihrer Elternfläche */
+function fold(cells,t){const key=(c,r)=>c+','+r,set=new Set(cells.map(([c,r])=>key(c,r))),parent={},order=[key(...cells[0])],seen=new Set(order);
+  for(let i=0;i<order.length;i++){const [c,r]=order[i].split(',').map(Number);for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=key(c+dc,r+dr);if(set.has(k)&&!seen.has(k)){seen.add(k);parent[k]=order[i];order.push(k)}}}
+  const rot=(p,a,b,ang)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...u);u[0]/=l;u[1]/=l;u[2]/=l;const v=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],c=Math.cos(ang),s=Math.sin(ang),d=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],cr=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];return [0,1,2].map(i=>a[i]+v[i]*c+cr[i]*s+u[i]*d*(1-c))};
+  const T={};T[order[0]]=p=>p;
+  for(const k of order.slice(1)){const p=parent[k],[c,r]=k.split(',').map(Number),[pc,pr]=p.split(',').map(Number);let a,b;
+    if(c>pc){a=[c,r,0];b=[c,r+1,0]}else if(c<pc){a=[pc,r,0];b=[pc,r+1,0]}else if(r>pr){a=[c,r,0];b=[c+1,r,0]}else{a=[c,pr,0];b=[c+1,pr,0]}
+    const sg=rot([c+.5,r+.5,0],a,b,.1)[2]<0?-1:1,Tp=T[p];T[k]=q=>Tp(rot(q,a,b,sg*t*Math.PI/2))}
+  return order.map((k,i)=>{const [c,r]=k.split(',').map(Number);return {i:cells.findIndex(x=>x[0]===c&&x[1]===r),pts:[[c,r,0],[c+1,r,0],[c+1,r+1,0],[c,r+1,0]].map(T[k])}})}
+const center=f=>f.pts.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4,s[2]+p[2]/4],[0,0,0]);
+const isCube=cells=>new Set(fold(cells,1).map(f=>center(f).map(v=>Math.round(v*100)/100).join())).size===6;
+const COL=['#1d4ed8','#d62839','#1f9d55','#d97706','#7c3aed','#0f766e'];
+const cur=()=>NETS[+L.$('#net').value];
+const fig=L.fig(L.$('#f'),(W,H)=>{const cells=parse(cur()[0]),t=L.val('t')/100,faces=fold(cells,t),phi=L.val('rot')*Math.PI/180,e=.62;
+  const all=faces.flatMap(f=>f.pts),cx=all.reduce((s,p)=>s+p[0],0)/all.length,cy=all.reduce((s,p)=>s+p[1],0)/all.length;
+  const pr=p=>{const x=p[0]-cx,y=p[1]-cy,xr=x*Math.cos(phi)-y*Math.sin(phi),yr=x*Math.sin(phi)+y*Math.cos(phi);return [xr,yr*Math.sin(e)-p[2]*Math.cos(e),p[2]*Math.sin(e)+yr*Math.cos(e)]};
+  const span=Math.max(...cells.map(c=>Math.max(c[0],c[1])))+1;
+  const P=faces.map(f=>{const q=f.pts.map(pr);return {i:f.i,q,d:q.reduce((a,b)=>a+b[2],0)/4}}).sort((a,b)=>a.d-b.d);
+  const xs=P.flatMap(f=>f.q.map(p=>p[0])),ys=P.flatMap(f=>f.q.map(p=>p[1])),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
+  const s=Math.min(W*.82/bw,H*.82/bh,Math.min(W,H)/2.4),mx=(Math.max(...xs)+Math.min(...xs))/2,my=(Math.max(...ys)+Math.min(...ys))/2,SX=x=>W/2+(x-mx)*s,SY=y=>H/2+(y-my)*s;
+  let o='';P.forEach(f=>{o+=`<polygon points="${f.q.map(p=>`${SX(p[0]).toFixed(1)},${SY(p[1]).toFixed(1)}`).join(' ')}" fill="${COL[f.i]}" fill-opacity=".92" class="s-i" stroke-width="2" stroke-linejoin="round"/>`;
+    const c=f.q.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]);o+=`<text x="${SX(c[0])}" y="${SY(c[1])+6}" text-anchor="middle" font-weight="800" font-size="18" style="fill:#fff">${f.i+1}</text>`});
+  return o});
+function info(){const t=L.val('t'),ok=isCube(parse(cur()[0]));
+  L.$('#o').innerHTML=t<100?'<span class="info">Überlege: Wird aus diesem Netz ein Würfel? Falte es dann zusammen.</span>'
+    :ok?'<span class="ok">Ja, das ist ein Würfelnetz!</span> <span class="info">Alle 6 Flächen liegen an verschiedenen Stellen. Welche Zahlen liegen sich gegenüber? Drehe den Würfel.</span>'
+    :'<span class="no">Kein Würfelnetz.</span> <span class="info">Beim Falten liegen zwei Flächen aufeinander, eine Seite des Würfels bleibt offen.</span>'}
+const set=v=>{const el=L.$('#t');el.value=v;L.$('output[for=t]').textContent=Math.round(v)+' %';fig.draw();info()};
+let dir=1;const loop=L.loop(dt=>{let v=L.val('t')+dir*dt*45;v=Math.max(0,Math.min(100,v));set(v);if(v===0||v===100)return false});
+L.$('#go').onclick=()=>{dir=1;loop.stop();loop.start()};
+L.$('#back').onclick=()=>{dir=-1;loop.stop();loop.start()};
+L.$('#rnd').onclick=()=>{L.$('#net').value=L.rnd(0,NETS.length-1);set(0)};
+L.$('#net').onchange=()=>set(0);
+L.bind(['t','rot'],()=>{fig.draw();info()},{t:v=>v+' %',rot:v=>v+'°'});
+
+/* Üben */
+const mini=(cells,nums)=>{const W=Math.max(...cells.map(c=>c[0]))+1,H=Math.max(...cells.map(c=>c[1]))+1,s=34;let o=`<svg viewBox="-2 -2 ${W*s+4} ${H*s+4}" style="max-width:${W*s+4}px">`;
+  cells.forEach(([c,r],i)=>{o+=`<rect x="${c*s}" y="${r*s}" width="${s}" height="${s}" class="f-s s-i" stroke-width="2"/>`;if(nums)o+=`<text x="${c*s+s/2}" y="${r*s+s/2+6}" text-anchor="middle" font-weight="800">${i+1}</text>`});return o+'</svg>'};
+L.practice('#pr',[
+  ()=>{const v=Math.random()<.55,s=v?L.pick(VALID):L.pick(INVALID);return {q:`Ist das ein Würfelnetz?${mini(parse(s))}`,choices:['Ja','Nein'],a:v?0:1,sol:v?'Ja: Beim Falten entsteht ein Würfel.':'Nein: Beim Falten würden zwei Flächen aufeinanderliegen.'}},
+  ()=>{const cells=parse(L.pick(VALID)),f=fold(cells,1),cs=f.map(x=>({i:x.i,c:center(x)})),c0=cs.find(x=>x.i===0).c,opp=cs.find(x=>Math.hypot(x.c[0]-c0[0],x.c[1]-c0[1],x.c[2]-c0[2])>.9).i;
+    return {q:`Das Netz wird zu einem Würfel gefaltet. Welche Fläche liegt der Fläche 1 gegenüber?${mini(cells,true)}`,choices:['2','3','4','5','6'],a:opp-1,sol:`Fläche ${opp+1} liegt gegenüber von Fläche 1.`}},
+  ()=>{const a=L.rnd(2,12);return {q:`Ein Würfel hat die Kantenlänge ${a} cm. Wie groß ist seine Oberfläche?`,labels:['O ='],unit:'cm²',a:6*a*a,sol:`O = 6 · ${a} cm · ${a} cm = ${6*a*a} cm²`}},
+  ()=>{const a=L.rnd(2,9),b=L.rnd(2,9),c=L.rnd(1,6);return {q:`Ein Quader ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Berechne die Oberfläche.`,labels:['O ='],unit:'cm²',a:2*(a*b+a*c+b*c),sol:`O = 2 · (${a} · ${b} + ${a} · ${c} + ${b} · ${c}) cm² = 2 · ${a*b+a*c+b*c} cm² = ${2*(a*b+a*c+b*c)} cm²`}},
+  ()=>{const a=L.rnd(2,9),b=L.rnd(2,9),c=L.rnd(1,6);return {q:`Ein Kantenmodell eines Quaders (${a} cm × ${b} cm × ${c} cm) wird aus Draht gebaut. Wie viel Draht braucht man?`,labels:[''],unit:'cm',a:4*(a+b+c),sol:`12 Kanten, je 4 gleich lang: 4 · (${a} + ${b} + ${c}) cm = ${4*(a+b+c)} cm`}},
+  ()=>{const k=L.rnd(0,2),q=['Ecken','Kanten','Flächen'][k];return {q:`Wie viele ${q} hat ein Quader?`,labels:[''],a:[8,12,6][k],sol:`Ein Quader hat 8 Ecken, 12 Kanten und 6 Flächen.`}}
+]);
+set(0);
+}
+</script>
+</body>
+</html>

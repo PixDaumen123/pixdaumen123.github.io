@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widerstand und ohmsches Gesetz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+<style>
+.wire{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.flow{fill:none;stroke:var(--blue);stroke-width:7;stroke-dasharray:0 24;stroke-linecap:round;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+.meter{font-family:Fredoka,sans-serif;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 8 · Elektrizität und Magnetismus</div><h1>Widerstand und ohmsches Gesetz</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Spannung, Stromstärke, Widerstand</h2>
+  <div class="cards3">
+    <div class="card"><h3 class="c-r">Spannung U</h3>Der „Antrieb“ für die Elektronen. Einheit: Volt (V). Gemessen mit dem Voltmeter, <b>parallel</b> zum Bauteil.</div>
+    <div class="card"><h3 class="c-b">Stromstärke I</h3>Wie viel Ladung pro Sekunde durch den Leiter fließt. Einheit: Ampere (A). Gemessen mit dem Amperemeter, <b>in Reihe</b>.</div>
+    <div class="card"><h3 class="c-g">Widerstand R</h3>Wie stark ein Bauteil den Strom hemmt. Einheit: Ohm (Ω). 1 Ω = 1 V/A.</div>
+  </div>
+  <div class="merke"><strong>Ohmsches Gesetz</strong>
+    Bei einem Metalldraht mit gleichbleibender Temperatur gilt: Doppelte Spannung, doppelte Stromstärke. U und I sind proportional, der Widerstand bleibt gleich:
+    <p class="f" style="font-size:1.5em;margin:.3em 0">R = <span class="fr"><b>U</b><b>I</b></span> &nbsp; I = <span class="fr"><b>U</b><b>R</b></span> &nbsp; U = R · I</p>
+    Im <b>I-U-Diagramm</b> ergibt sich eine Gerade durch den Ursprung. Je flacher die Gerade, desto größer der Widerstand.
+  </div>
+  <div class="merke"><strong>Die Glühlampe ist anders</strong>
+    Der Glühdraht wird bei größerer Stromstärke sehr heiß. Heiße Metalle haben einen größeren Widerstand. Die I-U-Kennlinie ist deshalb gekrümmt.
+  </div>
+  <div class="two">
+    <div class="merke"><strong>Reihenschaltung</strong>
+      Stromstärke überall gleich: I = I<sub>1</sub> = I<sub>2</sub><br>
+      Spannung teilt sich: U = U<sub>1</sub> + U<sub>2</sub><br>
+      Gesamtwiderstand: R = R<sub>1</sub> + R<sub>2</sub>
+    </div>
+    <div class="merke"><strong>Parallelschaltung</strong>
+      Spannung überall gleich: U = U<sub>1</sub> = U<sub>2</sub><br>
+      Stromstärke teilt sich: I = I<sub>1</sub> + I<sub>2</sub><br>
+      Gesamtwiderstand kleiner als jeder Einzelwiderstand: <span class="f">1/R = 1/R<sub>1</sub> + 1/R<sub>2</sub></span>
+    </div>
+  </div>
+  <div class="merke"><strong>Wovon hängt der Widerstand eines Drahtes ab?</strong>
+    Ein Draht hat einen größeren Widerstand, wenn er <b>länger</b> ist, wenn er <b>dünner</b> ist und je nach <b>Material</b> (Konstantan mehr als Kupfer).
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Messen" hidden>
+  <h2>Die Kennlinie aufnehmen</h2>
+  <p>Stelle die Spannung ein, lies die Stromstärke ab und trage den Messwert ein. Vergleiche Draht und Glühlampe.</p>
+  <div class="ctl">
+    <label>Spannung U <output for="u"></output><input type="range" id="u" min="0" max="12" step="0.5" value="6"></label>
+    <label>Bauteil
+      <select id="bt"><option value="20">Konstantandraht (20 Ω)</option><option value="40">Konstantandraht, doppelt so lang (40 Ω)</option><option value="10">Konstantandraht, doppelt so dick (10 Ω)</option><option value="lamp">Glühlampe (6 V, 0,5 A)</option></select></label>
+  </div>
+  <div class="row"><button class="btn pri" id="mess">Messwert eintragen</button><button class="btn" id="auto">Messreihe automatisch</button><button class="btn" id="clr">Alles löschen</button></div>
+  <svg class="geo" id="sc" viewBox="0 0 640 320" role="img" aria-label="Messschaltung"></svg>
+  <div class="vals" id="ov"></div>
+  <div class="two" style="margin-top:14px">
+    <div class="fig" id="plot"></div>
+    <div><div class="scroll"><table class="t" id="tab"></table></div><p class="info" id="txt"></p></div>
+  </div>
+</section>
+
+<section class="view sheet" id="schaltung" data-tab="Reihe und parallel" hidden>
+  <h2>Zwei Widerstände</h2>
+  <div class="row"><button class="btn on" id="sR">Reihenschaltung</button><button class="btn" id="sP">Parallelschaltung</button></div>
+  <div class="ctl">
+    <label>Spannung U <output for="u2"></output><input type="range" id="u2" min="1" max="24" step="1" value="12"></label>
+    <label>Widerstand R₁ <output for="r1"></output><input type="range" id="r1" min="10" max="200" step="10" value="40"></label>
+    <label>Widerstand R₂ <output for="r2"></output><input type="range" id="r2" min="10" max="200" step="10" value="80"></label>
+  </div>
+  <svg class="geo" id="rp" viewBox="0 0 640 330" role="img" aria-label="Schaltplan mit zwei Widerständen"></svg>
+  <div class="out" id="ro"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt;let pts={};
+const cur=(U,b)=>b==='lamp'?(U<=0?0:.5*Math.pow(U/6,.55)):U/+b;
+const name=b=>L.$('#bt').selectedOptions[0].textContent;
+const meterSym=(cx,cy,l,val,unit,col,pos)=>{const bx=pos==='left'?cx-140:cx-48,by=pos==='left'?cy-15:cy+32;return `<circle cx="${cx}" cy="${cy}" r="22" class="f-p s-i" stroke-width="3"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-weight="800" font-size="20">${l}</text><rect x="${bx}" y="${by}" width="96" height="30" rx="6" fill="#14213d"/><text x="${bx+48}" y="${by+21}" text-anchor="middle" class="meter" font-size="18" style="fill:${col}">${val} ${unit}</text>`};
+function drawSc(){const U=L.val('u'),b=L.$('#bt').value,I=cur(U,b);let o='';
+  const loop='M90 190V270H560V190M560 130V60H380M300 60H90V130';
+  o+=`<path d="M90 190V270H560V190" class="wire"/><path d="M560 130V60H380" class="wire"/><path d="M300 60H90V130" class="wire"/>`;
+  if(I>0)o+=`<path d="M90 190V270H560V190M560 130V60H380M300 60H90V130" class="flow" style="animation-duration:${F(Math.min(4,.5/Math.max(I,.12)),2)}s"/>`;
+  o+=`<line x1="64" y1="150" x2="116" y2="150" class="s-i" stroke-width="3"/><rect x="77" y="164" width="26" height="9" class="f-i"/><text x="124" y="148" font-weight="800">+</text><text x="124" y="180" font-weight="800">−</text><text x="6" y="236" font-weight="800" font-size="14">Netzgerät</text><path d="M90 130V150M90 173V190" class="wire"/>`;
+  if(b==='lamp'){const br=Math.min(1,I/.5);o+=`<circle cx="560" cy="160" r="${22+14*br}" class="f-o" opacity="${.12+.3*br}"/><circle cx="560" cy="160" r="22" class="f-p s-i" stroke-width="3"/><circle cx="560" cy="160" r="22" class="f-o" opacity="${br}"/><path d="M545 145L575 175M575 145L545 175" class="s-i" stroke-width="3"/>`}
+  else o+=`<rect x="546" y="122" width="28" height="76" class="f-p s-i" stroke-width="3"/><text x="584" y="166" font-weight="800">${b} Ω</text>`;
+  o+=meterSym(340,60,'A',F(I,3),'A','#7aa7ff','below');
+  o+=`<path d="M560 100H470V168M470 212V230H560" class="wire"/>`;
+  o+=`<path d="M560 230V270" class="wire"/>`+meterSym(470,190,'V',F(U,1),'V','#ff6b7a','left');
+  o+=`<circle cx="560" cy="100" r="5" class="f-i"/><circle cx="560" cy="230" r="5" class="f-i"/>`;
+  L.$('#sc').innerHTML=o;L.$('#ov').innerHTML=`<span>Spannung: <b class="c-r">${F(U,1)} V</b></span><span>Stromstärke: <b class="c-b">${F(I,3)} A</b></span><span>${name()}</span>`}
+const pl=L.plot(L.$('#plot'),()=>({x:[-2.4,12.6],y:[-.07,.68],equal:false,xl:v=>v<0?'':L.fmt(v,3),yl:v=>v<0?'':L.fmt(v,3),sx:2,sy:.1,xn:'U in V',yn:'I in A',
+  extra:P=>{let o='';const cols={'20':'s-b','40':'s-r','10':'s-g',lamp:'s-o'};
+    Object.entries(pts).forEach(([b,arr])=>{const c=cols[b];if(arr.length>=3){const fs=[];for(let u=0;u<=12;u+=.25)fs.push([u,cur(u,b)]);o+=L.poly(P,fs,c+' dash',2)}
+      arr.forEach(([u,i])=>{o+=`<circle cx="${P.X(u)}" cy="${P.Y(i)}" r="6" class="${c.replace('s-','f-')}"/>`})});return o}}));
+function tab(){const b=L.$('#bt').value,arr=(pts[b]||[]).slice().sort((a,c)=>a[0]-c[0]);
+  L.$('#tab').innerHTML=`<tr><th>U in V</th><th>I in A</th><th>R = U : I in Ω</th></tr>`+(arr.length?arr.map(([u,i])=>`<tr><td>${F(u,1)}</td><td>${F(i,3)}</td><td>${i?F(u/i,1):'–'}</td></tr>`).join(''):'<tr><td colspan="3">noch keine Messwerte</td></tr>');
+  L.$('#txt').innerHTML=b==='lamp'?(arr.length>=3?'Bei der Glühlampe wird U : I mit steigender Spannung größer: Der heiße Draht hat einen größeren Widerstand. Die Kennlinie ist gekrümmt.':'Nimm mehrere Messwerte auf.')
+    :(arr.length>=3?`U : I ist immer gleich: R = ${b} Ω. Die Messpunkte liegen auf einer Geraden durch den Ursprung. Das ist das ohmsche Gesetz.`:`Nimm mehrere Messwerte auf und berechne jeweils U : I.`)}
+const up=()=>{drawSc();pl.draw();tab()};
+const add=(u,b)=>{(pts[b]=pts[b]||[]);if(!pts[b].some(p=>p[0]===u))pts[b].push([u,cur(u,b)])};
+L.$('#mess').onclick=()=>{add(L.val('u'),L.$('#bt').value);up()};
+L.$('#auto').onclick=()=>{const b=L.$('#bt').value;for(let u=0;u<=12;u+=2)add(u,b);up()};
+L.$('#clr').onclick=()=>{pts={};up()};
+L.$('#bt').onchange=up;
+L.bind(['u'],up,{u:v=>F(v,1)+' V'});
+
+/* Reihe und parallel */
+let par=false;
+const res=(x,y,lab,val,vert=false)=>vert?`<rect x="${x-14}" y="${y-38}" width="28" height="76" class="f-p s-i" stroke-width="3"/><text x="${x+22}" y="${y-6}" font-weight="800">${lab}</text><text x="${x+22}" y="${y+16}" font-size="14">${val}</text>`:`<rect x="${x-38}" y="${y-14}" width="76" height="28" class="f-p s-i" stroke-width="3"/><text x="${x}" y="${y-22}" text-anchor="middle" font-weight="800">${lab}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="14">${val}</text>`;
+function drawRP(){const U=L.val('u2'),r1=L.val('r1'),r2=L.val('r2');let o='',t='';
+  o+=`<line x1="64" y1="150" x2="116" y2="150" class="s-i" stroke-width="3"/><rect x="77" y="164" width="26" height="9" class="f-i"/><text x="124" y="148" font-weight="800">+</text><text x="124" y="180" font-weight="800">−</text><text x="18" y="236" font-weight="800" font-size="14">U = ${U} V</text>`;
+  if(!par){const R=r1+r2,I=U/R,u1=I*r1,u2=I*r2;
+    o+=`<path d="M90 150V60H222M298 60H422M498 60H560V270H90V173" class="wire"/>`+res(260,60,'R₁',`${r1} Ω`)+res(460,60,'R₂',`${r2} Ω`);
+    o+=`<text x="260" y="122" text-anchor="middle" class="f-r" font-weight="800">U₁ = ${F(u1,2)} V</text><text x="460" y="122" text-anchor="middle" class="f-r" font-weight="800">U₂ = ${F(u2,2)} V</text><text x="330" y="300" text-anchor="middle" class="f-b" font-weight="800">I = ${F(I*1000,0)} mA (überall gleich)</text>`;
+    t=`R = R₁ + R₂ = ${r1} Ω + ${r2} Ω = <b>${R} Ω</b> <span class="info">I = U : R = ${U} V : ${R} Ω = ${F(I*1000,0)} mA. Die Spannung teilt sich im Verhältnis der Widerstände: ${F(u1,2)} V + ${F(u2,2)} V = ${U} V. Am größeren Widerstand liegt die größere Spannung.</span>`}
+  else{const i1=U/r1,i2=U/r2,I=i1+i2,R=U/I;
+    o+=`<path d="M90 150V40H560V270H90V173" class="wire"/><path d="M200 40V102M200 178V270" class="wire"/><path d="M420 40V102M420 178V270" class="wire"/>`;
+    o+=res(200,140,'R₁',`${r1} Ω`,true)+res(420,140,'R₂',`${r2} Ω`,true)+`<circle cx="200" cy="40" r="5" class="f-i"/><circle cx="420" cy="40" r="5" class="f-i"/><circle cx="200" cy="270" r="5" class="f-i"/><circle cx="420" cy="270" r="5" class="f-i"/>`;
+    o+=`<text x="230" y="222" class="f-b" font-weight="800">I₁ = ${F(i1*1000,0)} mA</text><text x="450" y="222" class="f-b" font-weight="800">I₂ = ${F(i2*1000,0)} mA</text><text x="330" y="304" text-anchor="middle" class="f-b" font-weight="800">I = ${F(I*1000,0)} mA</text>`;
+    t=`R = ${F(R,1)} Ω <span class="info">An beiden Widerständen liegen ${U} V. I₁ = ${U} V : ${r1} Ω = ${F(i1*1000,0)} mA, I₂ = ${U} V : ${r2} Ω = ${F(i2*1000,0)} mA. Zusammen: I = ${F(I*1000,0)} mA. Der Gesamtwiderstand ${F(R,1)} Ω ist kleiner als jeder einzelne. Durch den kleineren Widerstand fließt der größere Strom.</span>`}
+  L.$('#rp').innerHTML=o;L.$('#ro').innerHTML=t}
+L.$('#sR').onclick=e=>{par=false;e.target.classList.add('on');L.$('#sP').classList.remove('on');drawRP()};
+L.$('#sP').onclick=e=>{par=true;e.target.classList.add('on');L.$('#sR').classList.remove('on');drawRP()};
+L.bind(['u2','r1','r2'],drawRP,{u2:v=>v+' V',r1:v=>v+' Ω',r2:v=>v+' Ω'});
+
+/* Üben */
+const T=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const R=L.pick([10,20,25,50,100,200]),I=L.pick([.1,.2,.5,.05]);return {q:`An einem Widerstand liegen ${F(R*I)} V, es fließen ${F(I)} A. Wie groß ist der Widerstand?`,labels:['R ='],unit:'Ω',a:R,rtol:.01,tip:T,sol:`R = U : I = ${F(R*I)} V : ${F(I)} A = ${R} Ω`}},
+  ()=>{const R=L.pick([10,20,40,50,100]),U=L.pick([2,4,6,12,24]);return {q:`Ein Widerstand von ${R} Ω liegt an ${U} V. Wie groß ist die Stromstärke in A?`,labels:['I ='],unit:'A',a:U/R,rtol:.01,tip:T,sol:`I = U : R = ${U} V : ${R} Ω = ${F(U/R,3)} A`}},
+  ()=>{const R=L.pick([5,10,20,47,100]),I=L.pick([.1,.2,.3,.5]);return {q:`Durch einen Widerstand von ${R} Ω fließen ${F(I)} A. Welche Spannung liegt an?`,labels:['U ='],unit:'V',a:R*I,rtol:.01,tip:T,sol:`U = R · I = ${R} Ω · ${F(I)} A = ${F(R*I)} V`}},
+  ()=>{const r1=L.pick([10,20,30,50]),r2=L.pick([20,40,60,100]);return {q:`R₁ = ${r1} Ω und R₂ = ${r2} Ω sind in Reihe geschaltet. Wie groß ist der Gesamtwiderstand?`,labels:['R ='],unit:'Ω',a:r1+r2,tip:T,sol:`R = ${r1} Ω + ${r2} Ω = ${r1+r2} Ω`}},
+  ()=>{const [r1,r2]=L.pick([[10,10],[20,20],[30,60],[20,30],[40,60],[60,30]]);return {q:`R₁ = ${r1} Ω und R₂ = ${r2} Ω sind parallel geschaltet. Wie groß ist der Gesamtwiderstand?`,labels:['R ='],unit:'Ω',a:r1*r2/(r1+r2),rtol:.01,tip:T,sol:`1/R = 1/${r1} + 1/${r2} → R = ${r1} · ${r2} : (${r1} + ${r2}) = ${F(r1*r2/(r1+r2),1)} Ω`}},
+  ()=>{const U=L.pick([6,9,12]),k=L.pick([2,3]);return {q:`Bei ${U} V fließen durch einen Konstantandraht 0,2 A. Wie groß ist die Stromstärke bei ${U*k} V?`,labels:['I ='],unit:'A',a:.2*k,rtol:.01,tip:T,sol:`Ohmsches Gesetz: ${k}-fache Spannung, ${k}-fache Stromstärke: ${F(.2*k)} A`}},
+  ()=>({q:'Wie schließt man ein Amperemeter an?',choices:['in Reihe zum Bauteil','parallel zum Bauteil','gar nicht','direkt an die Steckdose'],a:0,sol:'Der gesamte Strom muss durch das Amperemeter fließen.'}),
+  ()=>({q:'Ein Draht wird doppelt so lang. Was passiert mit seinem Widerstand?',choices:['Er verdoppelt sich.','Er halbiert sich.','Er bleibt gleich.','Er wird null.'],a:0,sol:'Längerer Draht, größerer Widerstand.'})
+]);
+up();drawRP();
+}
+</script>
+</body>
+</html>

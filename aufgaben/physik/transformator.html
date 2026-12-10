@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformator und Energieübertragung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-10">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 10 · Energie</div><h1>Transformator und Energieübertragung</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Vom Kraftwerk in die Steckdose</h2>
+  <div class="merke"><strong>Kraftwerke</strong>
+    In den meisten Kraftwerken treibt eine <b>Turbine</b> einen <b>Generator</b> an. Die Turbine wird von Dampf (Kohle, Gas, Kernenergie), Wasser oder Wind angetrieben. Solarzellen wandeln Licht direkt in elektrische Energie um.<br>
+    <b>Erneuerbare</b> Energieträger (Sonne, Wind, Wasser, Biomasse) gehen nicht zur Neige. <b>Fossile</b> (Kohle, Erdöl, Erdgas) sind begrenzt und setzen beim Verbrennen CO<sub>2</sub> frei.
+  </div>
+  <div class="merke"><strong>Der Transformator</strong>
+    Ein Transformator besteht aus zwei Spulen auf einem gemeinsamen Eisenkern. Wechselspannung an der <b>Primärspule</b> erzeugt ein wechselndes Magnetfeld. Dieses induziert in der <b>Sekundärspule</b> eine Spannung. Er funktioniert nur mit <b>Wechselspannung</b>.
+    <p class="f" style="font-size:1.3em;margin:.3em 0"><span class="fr"><b>U<sub>2</sub></b><b>U<sub>1</sub></b></span> = <span class="fr"><b>N<sub>2</sub></b><b>N<sub>1</sub></b></span> &nbsp; und (ideal) &nbsp; <span class="fr"><b>I<sub>2</sub></b><b>I<sub>1</sub></b></span> = <span class="fr"><b>N<sub>1</sub></b><b>N<sub>2</sub></b></span></p>
+    Mehr Windungen auf der Sekundärseite: höhere Spannung, kleinere Stromstärke. Die Leistung P = U · I bleibt (fast) gleich.
+  </div>
+  <div class="merke"><strong>Warum Hochspannung?</strong>
+    In den Leitungen wird elektrische Energie zum Teil in Wärme umgewandelt. Dieser Verlust hängt von der Stromstärke ab: P<sub>Verlust</sub> = I² · R. Überträgt man dieselbe Leistung mit hoher Spannung, ist die Stromstärke klein und der Verlust winzig. Deshalb transformiert man auf bis zu 380 000 V hoch und vor den Häusern wieder auf 230 V herunter.
+  </div>
+  <div class="merke"><strong>Verbundnetz und Speicher</strong>
+    Alle Kraftwerke sind über das Stromnetz verbunden. Weil Sonne und Wind schwanken, braucht man <b>Speicher</b>: Pumpspeicherkraftwerke, große Akkus oder Wasserstoff.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Transformator" hidden>
+  <h2>Windungszahlen einstellen</h2>
+  <div class="ctl">
+    <label>Primärspannung U₁
+      <select id="u1"><option value="230" selected>230 V (Steckdose)</option><option value="12">12 V</option></select></label>
+    <label>Windungen primär N₁ <output for="n1"></output><input type="range" id="n1" min="100" max="1200" step="100" value="1000"></label>
+    <label>Windungen sekundär N₂ <output for="n2"></output><input type="range" id="n2" min="25" max="2000" step="25" value="50"></label>
+    <label>Lampe (Widerstand) <output for="rl"></output><input type="range" id="rl" min="5" max="200" step="5" value="20"></label>
+  </div>
+  <div class="row"><button class="btn" data-p="1000,50">Handy-Ladegerät</button><button class="btn" data-p="100,800">Hochtransformieren</button><button class="btn" data-p="500,500">1 : 1</button></div>
+  <div class="fig" id="tf"></div>
+  <div class="out" id="to"></div>
+</section>
+
+<section class="view sheet" id="leitung" data-tab="Fernleitung" hidden>
+  <h2>100 kW über eine lange Leitung</h2>
+  <p>Ein Kraftwerk schickt 100 kW in eine 50 km entfernte Stadt. Die Leitung hat einen Widerstand von 5 Ω. Wähle die Spannung, mit der übertragen wird.</p>
+  <div class="row seg" id="volt">
+    <button class="btn" data-u="230">230 V</button><button class="btn" data-u="1000">1 kV</button><button class="btn on" data-u="10000">10 kV</button><button class="btn" data-u="110000">110 kV</button><button class="btn" data-u="380000">380 kV</button>
+  </div>
+  <div class="fig xs" id="lf"></div>
+  <div class="vals" id="lv"></div>
+  <div class="out" id="lo"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt;let ph=0;
+const T=()=>{const u1=+L.$('#u1').value,n1=L.val('n1'),n2=L.val('n2'),r=L.val('rl'),u2=u1*n2/n1,i2=u2/r,i1=i2*n2/n1;return {u1,n1,n2,r,u2,i2,i1,p:u2*i2}};
+const coilV=(cx,y1,y2,n,cls)=>{let o='';const k=Math.max(3,Math.min(24,Math.round(n/50)));for(let i=0;i<k;i++){const y=y1+(y2-y1)*(i+.5)/k;o+=`<ellipse cx="${cx}" cy="${y}" rx="30" ry="${Math.min(7,(y2-y1)/k*.45)}" class="f-n ${cls}" stroke-width="3"/>`}return o};
+const tf=L.fig(L.$('#tf'),(W,H)=>{const t=T(),cx=W/2,cw=Math.min(300,W*.5),ch=H*.62,x1=cx-cw/2,x2=cx+cw/2,y1=(H-ch)/2,y2=y1+ch;let o='';
+  o+=`<path d="M${x1} ${y1}H${x2}V${y2}H${x1}Z M${x1+30} ${y1+30}H${x2-30}V${y2-30}H${x1+30}Z" fill-rule="evenodd" class="f-m" opacity=".8"/>`;
+  o+=coilV(x1+15,y1+30,y2-30,t.n1,'s-b')+coilV(x2-15,y1+30,y2-30,t.n2,'s-r');
+  o+=`<text x="${x1+15}" y="${y1-10}" text-anchor="middle" class="f-b" font-weight="800">N₁ = ${t.n1}</text><text x="${x2-15}" y="${y1-10}" text-anchor="middle" class="f-r" font-weight="800">N₂ = ${t.n2}</text>`;
+  /* Primärkreis */
+  const sx=Math.max(40,x1-110);o+=`<path d="M${x1-15} ${y1+40}H${sx}V${y2-40}H${x1-15}" class="f-n s-b" stroke-width="3"/><circle cx="${sx}" cy="${(y1+y2)/2}" r="22" class="f-p s-b" stroke-width="3"/><path d="M${sx-12} ${(y1+y2)/2}q6 -12 12 0t12 0" class="f-n s-b" stroke-width="2.5"/><text x="${sx}" y="${y2+4}" text-anchor="middle" class="f-b" font-weight="800">${t.u1} V ~</text>`;
+  /* Sekundärkreis mit Lampe */
+  const lx=Math.min(W-40,x2+110),br=Math.min(1,t.p/12);o+=`<path d="M${x2+15} ${y1+40}H${lx}V${(y1+y2)/2-22}M${lx} ${(y1+y2)/2+22}V${y2-40}H${x2+15}" class="f-n s-r" stroke-width="3"/>`;
+  o+=`<circle cx="${lx}" cy="${(y1+y2)/2}" r="${24+16*br}" class="f-o" opacity="${.1+.35*br}"/><circle cx="${lx}" cy="${(y1+y2)/2}" r="22" class="f-p s-i" stroke-width="3"/><circle cx="${lx}" cy="${(y1+y2)/2}" r="22" class="f-o" opacity="${br}"/><text x="${lx}" y="${y2+4}" text-anchor="middle" class="f-r" font-weight="800">${F(t.u2,1)} V ~</text>`;
+  if(t.p>60)o+=`<text x="${lx}" y="${y2+28}" text-anchor="middle" class="f-r" font-weight="800">Lampe brennt durch!</text>`;
+  return o});
+function tInfo(){const t=T();
+  L.$('#to').innerHTML=`U₂ = U₁ · N₂ : N₁ = ${t.u1} V · ${t.n2} : ${t.n1} = ${F(t.u2,1)} V <span class="info">${t.n2<t.n1?'Weniger Windungen auf der Sekundärseite: Die Spannung wird <b>herabgesetzt</b>.':t.n2>t.n1?'Mehr Windungen auf der Sekundärseite: Die Spannung wird <b>hochgesetzt</b>.':'Gleiche Windungszahlen: Die Spannung bleibt gleich.'} Stromstärke in der Lampe: I₂ = ${F(t.u2,1)} V : ${t.r} Ω = ${F(t.i2,2)} A. Im Primärkreis: I₁ = ${F(t.i1,3)} A. Leistung auf beiden Seiten: ${F(t.p,1)} W (idealer Transformator).${t.u2>50?' Achtung: Spannungen über 50 V sind gefährlich.':''}</span>`}
+L.bind(['n1','n2','rl'],()=>{tf.draw();tInfo()},{n1:v=>v,n2:v=>v,rl:v=>v+' Ω'});
+L.$('#u1').onchange=()=>{tf.draw();tInfo()};
+L.$$('[data-p]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.p.split(',');[['n1',a],['n2',c]].forEach(([id,v])=>{const el=L.$('#'+id);el.value=v;el.dispatchEvent(new Event('input'))})});
+
+/* Fernleitung */
+const P0=100000,RL=5;let U=10000;
+const lf=L.fig(L.$('#lf'),(W,H)=>{const I=P0/U,loss=I*I*RL,frac=Math.min(1,loss/P0),y=H*.42;let o='';
+  o+=`<rect x="10" y="${y-36}" width="70" height="72" rx="6" class="f-m"/><rect x="24" y="${y-70}" width="14" height="36" class="f-m"/><text x="45" y="${y+56}" text-anchor="middle" font-weight="800" font-size="13">Kraftwerk</text>`;
+  const x1=80,x2=W-110;for(let k=0;k<4;k++){const px=x1+(x2-x1)*(k+.5)/4;o+=`<path d="M${px-12} ${y+40}L${px} ${y-40}L${px+12} ${y+40}M${px-18} ${y-30}H${px+18}" class="f-n s-m" stroke-width="3"/>`}
+  o+=`<path d="M${x1} ${y-30}Q${(x1+x2)/2} ${y-10} ${x2} ${y-30}" class="f-n" stroke="${frac>.2?'#d62839':frac>.02?'#d97706':'var(--ink)'}" stroke-width="${3+frac*6}"/>`;
+  if(frac>.02)for(let k=0;k<12;k++){const px=x1+(x2-x1)*(k+.5)/12;o+=`<path d="M${px} ${y-36}q-5 -8 0 -16" class="f-n s-r" stroke-width="2" opacity="${Math.min(1,frac*2)}"/>`}
+  const left=Math.max(0,1-frac);for(let k=0;k<6;k++){const hx=x2+20+(k%3)*28,hy=y-24+Math.floor(k/3)*36;o+=`<rect x="${hx}" y="${hy}" width="22" height="26" class="f-s s-m" stroke-width="1.5"/><rect x="${hx+6}" y="${hy+6}" width="10" height="10" class="f-o" opacity="${left}"/>`}
+  o+=`<text x="${x2+52}" y="${y+56}" text-anchor="middle" font-weight="800" font-size="13">Stadt</text>`;
+  return o});
+function lInfo(){const I=P0/U,loss=I*I*RL,pct=loss/P0*100;
+  L.$('#lv').innerHTML=`<span>Spannung: <b>${F(U)} V</b></span><span>Stromstärke: <b>${F(I,2)} A</b></span><span>Verlust in der Leitung: <b class="c-r">${loss>=1000?F(loss/1000,1)+' kW':F(loss,2)+' W'}</b></span><span>Anteil: <b>${pct>=100?'über 100':F(pct,pct<.01?5:pct<1?3:1)} %</b></span>`;
+  L.$('#lo').innerHTML=`<span class="info">I = P : U = 100 000 W : ${F(U)} V = ${F(I,2)} A. P<sub>Verlust</sub> = I² · R = (${F(I,2)} A)² · 5 Ω = ${F(loss,1)} W. `+(pct>=100?'<b>Unmöglich:</b> Die Leitung würde mehr Energie verheizen, als das Kraftwerk liefert. In der Stadt käme nichts an.':pct>5?'Ein großer Teil der Energie geht als Wärme verloren.':'Mit hoher Spannung ist die Stromstärke klein und der Verlust winzig. Deshalb gibt es Hochspannungsleitungen.')+'</span>'}
+L.$('#volt').onclick=e=>{const b=e.target.closest('button');if(!b)return;U=+b.dataset.u;L.$$('#volt button').forEach(x=>x.classList.toggle('on',x===b));lf.draw();lInfo()};
+lInfo();
+
+/* Üben */
+const TP=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const [n1,n2]=L.pick([[1000,50],[500,25],[1200,60],[200,1000],[100,2000],[400,100]]),u1=230;return {q:`Ein Transformator hat N₁ = ${n1} und N₂ = ${n2} Windungen. Die Primärspannung ist ${u1} V. Wie groß ist die Sekundärspannung?`,labels:['U₂ ='],unit:'V',a:u1*n2/n1,rtol:.01,tip:TP,sol:`U₂ = ${u1} V · ${n2} : ${n1} = ${F(u1*n2/n1,1)} V`}},
+  ()=>{const u2=L.pick([6,12,23]),n1=L.pick([500,1000,2300]);return {q:`Aus 230 V sollen ${u2} V werden. Die Primärspule hat ${n1} Windungen. Wie viele Windungen braucht die Sekundärspule?`,labels:['N₂ ='],unit:'',a:n1*u2/230,rtol:.01,tip:TP,sol:`N₂ = N₁ · U₂ : U₁ = ${n1} · ${u2} : 230 = ${F(n1*u2/230,1)}`}},
+  ()=>{const [n1,n2]=L.pick([[100,1000],[200,1200],[50,500]]),i1=L.pick([2,5,10]);return {q:`Idealer Transformator: N₁ = ${n1}, N₂ = ${n2}, I₁ = ${i1} A. Wie groß ist I₂?`,labels:['I₂ ='],unit:'A',a:i1*n1/n2,rtol:.01,tip:TP,sol:`I₂ = I₁ · N₁ : N₂ = ${i1} A · ${n1} : ${n2} = ${F(i1*n1/n2,2)} A`}},
+  ()=>{const I=L.pick([10,20,50,100]),R=L.pick([2,5,10]);return {q:`Durch eine Leitung mit R = ${R} Ω fließen ${I} A. Wie groß ist der Leistungsverlust (P = I² · R)?`,labels:['P ='],unit:'W',a:I*I*R,rtol:.01,tip:TP,sol:`P = (${I} A)² · ${R} Ω = ${I*I*R} W`}},
+  ()=>({q:'Warum funktioniert ein Transformator nicht mit Gleichspannung?',choices:['Das Magnetfeld ändert sich nicht, also wird nichts induziert.','Gleichspannung ist zu schwach.','Der Eisenkern schmilzt.','Die Spulen sind zu kurz.'],a:0,sol:'Induktion braucht ein sich änderndes Magnetfeld.'}),
+  ()=>({q:'Warum überträgt man elektrische Energie mit Hochspannung?',choices:['Die Stromstärke ist klein, die Verluste in der Leitung sind gering.','Hochspannung ist ungefährlich.','Die Leitungen werden dann kälter, weil mehr Strom fließt.','Damit die Lampen heller leuchten.'],a:0,sol:'P<sub>Verlust</sub> = I² · R: Kleine Stromstärke, kleiner Verlust.'}),
+  ()=>({q:'Welcher Energieträger ist erneuerbar?',choices:['Wind','Kohle','Erdgas','Erdöl'],a:0,sol:'Wind, Sonne, Wasser und Biomasse sind erneuerbar.'})
+]);
+}
+</script>
+</body>
+</html>

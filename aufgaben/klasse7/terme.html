@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terme und Variablen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#mathe-klasse-7">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Klasse 7 · Zahl</div><h1>Terme und Variablen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Rechnen mit Platzhaltern</h2>
+  <div class="merke"><strong>Variable und Term</strong>
+    Eine <b>Variable</b> (meist x, n oder a) ist ein Platzhalter für eine Zahl. Ein <b>Term</b> ist ein Rechenausdruck mit Zahlen und Variablen, zum Beispiel <span class="f">3 · n + 1</span>. Den Malpunkt vor einer Variablen darf man weglassen: 3n + 1.
+  </div>
+  <div class="merke"><strong>Einen Term berechnen</strong>
+    Setzt man für die Variable eine Zahl ein, erhält man den <b>Wert des Terms</b>.<br>
+    Für n = 5: 3 · 5 + 1 = 16. &nbsp; Für n = 10: 3 · 10 + 1 = 31.
+  </div>
+  <div class="merke"><strong>Terme aufstellen</strong>
+    Bei einem Streichholzmuster aus Quadraten in einer Reihe braucht man für das erste Quadrat 4 Hölzer, für jedes weitere 3. Bei n Quadraten: <span class="f">3n + 1</span> Hölzer.
+  </div>
+  <div class="merke"><strong>Terme vereinfachen</strong>
+    <b>Gleichartige</b> Glieder (gleiche Variable) darf man zusammenfassen:<br>
+    3x + 5 + 2x − 1 = (3x + 2x) + (5 − 1) = <b>5x + 4</b><br>
+    x und x² sind nicht gleichartig. Zahlen ohne Variable fasst man für sich zusammen.
+  </div>
+  <div class="merke"><strong>Klammern auflösen</strong>
+    Ein Faktor vor der Klammer wird mit jedem Glied in der Klammer multipliziert (Distributivgesetz):<br>
+    3 · (x + 4) = 3x + 12 &nbsp;&nbsp; 2 · (5 − a) = 10 − 2a
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Streichholzmuster" hidden>
+  <h2>Wie viele Hölzer braucht Figur n?</h2>
+  <div class="ctl">
+    <label>Muster<select id="mu"><option value="0">Quadrate in einer Reihe</option><option value="1">Dreiecke in einer Reihe</option><option value="2">Doppelreihe aus Quadraten</option><option value="3">Häuserreihe</option></select></label>
+    <label>Figur n <output for="n"></output><input type="range" id="n" min="1" max="10" step="1" value="3"></label>
+  </div>
+  <div class="row"><button class="btn" id="show">Term zeigen</button></div>
+  <div class="fig xs" id="f"></div>
+  <div class="scroll"><table class="t" id="tab"></table></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const M=[
+  {term:'3n + 1',f:n=>3*n+1,why:'Das erste Quadrat braucht 4 Hölzer, jedes weitere nur 3, weil es sich eine Seite mit dem Nachbarn teilt: 4 + 3 · (n − 1) = 3n + 1.'},
+  {term:'2n + 1',f:n=>2*n+1,why:'Abwechselnd nach oben und unten zeigende Dreiecke: das erste braucht 3 Hölzer, jedes weitere 2. Also 3 + 2 · (n − 1) = 2n + 1.'},
+  {term:'5n + 2',f:n=>5*n+2,why:'Zwei Reihen mit je n Quadraten: 3 waagerechte Reihen mit je n Hölzern (3n) und n + 1 senkrechte Spalten mit je 2 Hölzern (2n + 2). Zusammen 5n + 2.'},
+  {term:'5n + 1',f:n=>5*n+1,why:'Jedes Haus (Quadrat mit Dach) braucht 5 neue Hölzer, nur die linke Wand des ersten Hauses kommt einmal dazu: 5n + 1.'}
+];
+let showT=false;
+const stick=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s-o" stroke-width="5" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="3.5" class="f-r"/>`;
+const fig=L.fig(L.$('#f'),(W,H)=>{const m=+L.$('#mu').value,n=L.val('n'),u=Math.min(56,(W-40)/(m===1?(n+1)/2+.5:n)),x0=20,yb=H-30;let o='';
+  if(m===0){for(let i=0;i<n;i++){const x=x0+i*u;if(!i)o+=stick(x,yb,x,yb-u);o+=stick(x,yb,x+u,yb)+stick(x,yb-u,x+u,yb-u)+stick(x+u,yb,x+u,yb-u)}}
+  else if(m===1){const h=u*.87;for(let i=0;i<n;i++){const x=x0+i*u/2;if(i%2===0){if(!i)o+=stick(x,yb,x+u/2,yb-h);o+=stick(x,yb,x+u,yb)+stick(x+u,yb,x+u/2,yb-h)}else{o+=stick(x,yb-h,x+u,yb-h)+stick(x+u,yb-h,x+u/2,yb)}}}
+  else if(m===2){const v=Math.min(u,(H-50)/2);for(let i=0;i<n;i++){const x=x0+i*v;for(let r=0;r<=2;r++)o+=stick(x,yb-r*v,x+v,yb-r*v);if(!i)o+=stick(x,yb,x,yb-v)+stick(x,yb-v,x,yb-2*v);o+=stick(x+v,yb,x+v,yb-v)+stick(x+v,yb-v,x+v,yb-2*v)}}
+  else{const v=Math.min(u,(H-40)/1.9);for(let i=0;i<n;i++){const x=x0+i*v;if(!i)o+=stick(x,yb,x,yb-v);o+=stick(x,yb,x+v,yb)+stick(x+v,yb,x+v,yb-v)+stick(x,yb-v,x+v,yb-v)+stick(x,yb-v,x+v/2,yb-v*1.8)+stick(x+v/2,yb-v*1.8,x+v,yb-v)}}
+  return o});
+function draw(){const m=M[+L.$('#mu').value],n=L.val('n');fig.draw();
+  L.$('#tab').innerHTML=`<tr><th>Figur n</th>${[1,2,3,4,5,10,20].map(k=>`<th>${k}</th>`).join('')}</tr><tr><th>Hölzer</th>${[1,2,3,4,5,10,20].map(k=>`<td>${k<=5||showT?m.f(k):'?'}</td>`).join('')}</tr>`;
+  L.$('#o').innerHTML=`Figur ${n}: ${m.f(n)} Hölzer`+(showT?`<span class="info">Term: <b class="c-b">${m.term}</b>. ${m.why} Für n = ${n}: ${m.term.replace('n',' · '+n)} = ${m.f(n)}.</span>`:'<span class="info">Wie viele Hölzer kommen pro Figur dazu? Findest du einen Term für Figur n? Dann drücke „Term zeigen“.</span>')}
+L.$('#show').onclick=()=>{showT=!showT;L.$('#show').textContent=showT?'Term verbergen':'Term zeigen';draw()};
+L.$('#mu').onchange=()=>{showT=false;L.$('#show').textContent='Term zeigen';draw()};
+L.bind(['n'],draw);
+
+/* Üben */
+const sg=L.sg,F=L.fmt;
+const T=(a,b,v='x')=>`${a===1?'':a===-1?'−':F(a)}${v}${b?' '+sg(b):''}`;
+L.practice('#pr',[
+  ()=>{const a=L.rndNZ(-5,6),b=L.rnd(-9,9),x=L.rnd(-4,6);return {q:`Berechne den Wert des Terms <span class="f">${T(a,b)}</span> für x = ${F(x)}.`,labels:[''],a:a*x+b,sol:`${F(a)} · ${x<0?'('+F(x)+')':x} ${sg(b)} = ${F(a*x+b)}`}},
+  ()=>{const a=L.rnd(1,6),b=L.rnd(1,6),c=L.rndNZ(-9,9),d=L.rndNZ(-9,9);return {q:`Fasse zusammen: <span class="f">${a}x ${sg(c)} + ${b}x ${sg(d)}</span>`,labels:['Zahl vor x','Zahl ohne x'],a:[a+b,c+d],tip:'Beispiel: Für 5x + 4 gibst du 5 und 4 ein.',sol:`(${a}x + ${b}x) + (${F(c)} ${sg(d)}) = ${T(a+b,c+d)}`}},
+  ()=>{const k=L.rnd(2,6),a=L.rnd(1,9),minus=Math.random()<.4;return {q:`Löse die Klammer auf: <span class="f">${k} · (x ${minus?'−':'+'} ${a})</span>`,labels:['Zahl vor x','Zahl ohne x'],a:[k,minus?-k*a:k*a],tip:'Beispiel: Für 3x − 12 gibst du 3 und −12 ein.',sol:`${k} · x ${minus?'−':'+'} ${k} · ${a} = ${T(k,minus?-k*a:k*a)}`}},
+  ()=>{const i=L.rnd(0,3),n=L.pick([10,15,20,25,50]);return {q:`Streichholzmuster „${['Quadrate in einer Reihe','Dreiecke in einer Reihe','Doppelreihe aus Quadraten','Häuserreihe'][i]}“ mit dem Term ${M[i].term}. Wie viele Hölzer braucht Figur ${n}?`,labels:[''],unit:'Hölzer',a:M[i].f(n),sol:`${M[i].term.replace('n',' · '+n)} = ${M[i].f(n)}`}},
+  ()=>{const a=L.rnd(2,5),b=L.rnd(1,6),ns=[1,2,3,4],opts=L.shuffle([[a,b],[b,a],[a+1,b-1],[a,b+a]].filter((o,i,arr)=>arr.findIndex(p=>p[0]===o[0]&&p[1]===o[1])===i));const k=opts.findIndex(o=>o[0]===a&&o[1]===b);
+    return {q:`Welcher Term passt zur Tabelle?<table class="t"><tr><th>n</th>${ns.map(n=>`<td>${n}</td>`).join('')}</tr><tr><th>Wert</th>${ns.map(n=>`<td>${a*n+b}</td>`).join('')}</tr></table>`,choices:opts.map(o=>T(o[0],o[1],'n')),a:k,sol:`Mit jedem Schritt kommen ${a} dazu, also ${a}n. Für n = 1: ${a} + ${b} = ${a+b}. Term: ${T(a,b,'n')}`}},
+  ()=>{const p=L.rnd(2,9),s=L.rnd(10,30),t=`${s} + ${p}x`,ch=L.shuffle([t,`${p} + ${s}x`,`${s+p}x`,`${s} · ${p}x`]);return {q:`Ein Kinobesuch kostet ${s} € Eintritt plus ${p} € für jedes Getränk. Welcher Term beschreibt den Preis für x Getränke?`,choices:ch,a:ch.indexOf(t),sol:`Fester Eintritt ${s} € plus ${p} € mal Anzahl der Getränke: ${t}`}}
+]);
+draw();
+}
+</script>
+</body>
+</html>

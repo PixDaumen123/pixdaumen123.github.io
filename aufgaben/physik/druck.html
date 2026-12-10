@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Druck in Flüssigkeiten und Gasen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-8">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 8 · Wärme und Druck</div><h1>Druck in Flüssigkeiten und Gasen</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Was ist Druck?</h2>
+  <div class="merke"><strong>Druck</strong>
+    Druck ist Kraft pro Fläche:
+    <span class="f" style="font-size:1.4em">p = <span class="fr"><b>F</b><b>A</b></span></span><br>
+    Einheiten: 1 Pascal (Pa) = 1 N/m². Oft benutzt man <b>bar</b>: 1 bar = 100 000 Pa = 10 N/cm². Im Wetterbericht steht Hektopascal: 1 hPa = 100 Pa.
+  </div>
+  <div class="bsp"><strong>Alltag</strong>
+    Mit Schneeschuhen sinkst du nicht ein: Die Kraft verteilt sich auf eine große Fläche, der Druck ist klein. Ein spitzes Messer schneidet gut: kleine Fläche, großer Druck.
+  </div>
+  <div class="merke"><strong>Schweredruck in Flüssigkeiten</strong>
+    Je tiefer man taucht, desto mehr Wasser liegt über einem, desto größer ist der Druck. Pro <b>10 m</b> Wassertiefe steigt der Druck um etwa <b>1 bar</b>.<br>
+    Der Druck wirkt in einer Flüssigkeit <b>in alle Richtungen</b> gleich stark.
+  </div>
+  <div class="merke"><strong>Hydraulik</strong>
+    In einer eingeschlossenen Flüssigkeit ist der Druck überall gleich. Drückt man mit kleiner Kraft auf einen kleinen Kolben, entsteht am großen Kolben eine große Kraft:
+    <span class="f">F<sub>1</sub> : A<sub>1</sub> = F<sub>2</sub> : A<sub>2</sub></span>. So funktionieren Hebebühne, Wagenheber und Bremsen.
+  </div>
+  <div class="merke"><strong>Luftdruck und Wetter</strong>
+    Die Luft über uns drückt mit etwa <b>1013 hPa</b> (etwa 1 bar) auf uns. Je höher man steigt, desto kleiner wird der Luftdruck. Auf hohen Bergen siedet Wasser deshalb schon unter 100 °C.<br>
+    Unterschiede im Luftdruck erzeugen <b>Wind</b>: Die Luft strömt vom <b>Hochdruckgebiet</b> zum <b>Tiefdruckgebiet</b>. Warme Luft steigt auf, dabei entsteht am Boden tiefer Druck.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Tauchen" hidden>
+  <h2>Abtauchen mit einem Luftballon</h2>
+  <p>Eine Taucherin nimmt einen Luftballon mit in die Tiefe. Beobachte den Druckmesser und den Ballon.</p>
+  <div class="ctl">
+    <label>Wassertiefe <output for="t"></output><input type="range" id="t" min="0" max="40" step="1" value="10"></label>
+  </div>
+  <div class="fig t" id="tf"></div>
+  <div class="out" id="to"></div>
+</section>
+
+<section class="view sheet" id="hydraulik" data-tab="Hydraulische Presse" hidden>
+  <h2>Mit kleiner Kraft ein Auto heben</h2>
+  <div class="ctl">
+    <label>Kraft am kleinen Kolben F₁ <output for="f1"></output><input type="range" id="f1" min="20" max="400" step="10" value="100"></label>
+    <label>Fläche kleiner Kolben A₁ <output for="a1"></output><input type="range" id="a1" min="1" max="10" step="1" value="2"></label>
+    <label>Fläche großer Kolben A₂ <output for="a2"></output><input type="range" id="a2" min="20" max="400" step="20" value="200"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="push">Kleinen Kolben 20 cm hinunterdrücken</button><button class="btn" id="hReset">Zurück</button></div>
+  <div class="fig" id="hf"></div>
+  <div class="out" id="ho"></div>
+</section>
+
+<section class="view sheet" id="luft" data-tab="Luftdruck" hidden>
+  <h2>Luftdruck in der Höhe</h2>
+  <div class="ctl">
+    <label>Höhe über dem Meer <output for="h"></output><input type="range" id="h" min="0" max="8800" step="100" value="2900"></label>
+  </div>
+  <div class="fig" id="lf"></div>
+  <div class="out" id="lo"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt;
+const gauge=(cx,cy,r,val,max,label,unit)=>{let o=`<circle cx="${cx}" cy="${cy}" r="${r}" class="f-p s-i" stroke-width="3"/>`;
+  for(let i=0;i<=max;i++){const a=Math.PI*(1.25-1.5*i/max),x1=cx+Math.cos(a)*(r-4),y1=cy-Math.sin(a)*(r-4),x2=cx+Math.cos(a)*(r-12),y2=cy-Math.sin(a)*(r-12);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s-i" stroke-width="2"/><text x="${cx+Math.cos(a)*(r-24)}" y="${cy-Math.sin(a)*(r-24)+4}" text-anchor="middle" font-size="11">${i}</text>`}
+  const a=Math.PI*(1.25-1.5*Math.min(val,max)/max);o+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*(r-16)}" y2="${cy-Math.sin(a)*(r-16)}" class="s-r" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" class="f-r"/>`;
+  return o+`<text x="${cx}" y="${cy+r*.55}" text-anchor="middle" font-weight="800" font-size="13">${label}</text><text x="${cx}" y="${cy+r+18}" text-anchor="middle" font-weight="800">${unit}</text>`};
+
+/* Tauchen */
+const tf=L.fig(L.$('#tf'),(W,H)=>{const d=L.val('t'),top=40,s=(H-top-20)/42,X0=W*.08,ww=W*.55,p=1+d/10;let o='';
+  o+=`<rect x="${X0}" y="${top}" width="${ww}" height="${H-top-10}" class="f-wa" opacity=".6"/>`;
+  for(let m=0;m<=40;m+=10)o+=`<line x1="${X0}" y1="${top+m*s}" x2="${X0+14}" y2="${top+m*s}" class="s-i" stroke-width="2"/><text x="${X0+18}" y="${top+m*s+5}" font-size="13">${m} m</text>`;
+  const dy=top+d*s,dx=X0+ww*.55;
+  o+=`<ellipse cx="${dx}" cy="${dy}" rx="34" ry="12" class="f-v"/><circle cx="${dx+34}" cy="${dy-6}" r="9" class="f-v"/><rect x="${dx-18}" y="${dy-18}" width="30" height="9" rx="4" class="f-m"/>`;
+  const r=30/Math.cbrt(p);/* Volumen ~ 1/p */
+  const bx=dx-70,by=dy-r-30;o+=`<line x1="${bx}" y1="${by+r}" x2="${dx-30}" y2="${dy}" class="s-i" stroke-width="1.5"/><circle cx="${bx}" cy="${by}" r="${r}" class="f-r" opacity=".85"/>`;
+  if(d>0)for(let k=0;k<8;k++){const a=k*Math.PI/4,x1=bx+Math.cos(a)*(r+22),y1=by+Math.sin(a)*(r+22);o+=L.arrow(x1,y1,bx+Math.cos(a)*(r+3),by+Math.sin(a)*(r+3),'s-b',2.5)}
+  o+=gauge(W*.82,H*.32,Math.min(70,W*.13),p,5,'Druck','bar');
+  return o});
+L.bind(['t'],()=>{tf.draw();const d=L.val('t'),p=1+d/10;
+  L.$('#to').innerHTML=`p = ${F(p,1)} bar <span class="info">In ${d} m Tiefe: 1 bar Luftdruck + ${F(d/10,1)} bar Wasserdruck. Der Druck drückt von allen Seiten auf den Ballon. Sein Volumen ist nur noch ${F(100/p,0)} % so groß wie an der Oberfläche.</span>`},{t:v=>v+' m'});
+
+/* Hydraulik */
+let push=0;
+const hf=L.fig(L.$('#hf'),(W,H)=>{const a1=L.val('a1'),a2=L.val('a2'),w1=12+a1*3,w2=Math.min(W*.45,40+a2*.9),x1=W*.18,x2=W*.62,base=H-30,lvl=H*.5,s1=push*20,s2=s1*a1/a2,k=3;let o='';
+  const y1=lvl+s1*k,y2=lvl-s2*k;
+  o+=`<path d="M${x1-w1/2} ${H*.18}V${base}H${x2+w2/2}V${H*.18}" class="f-n s-i" stroke-width="3"/><path d="M${x1+w1/2} ${H*.18}V${base-30}H${x2-w2/2}V${H*.18}" class="f-n s-i" stroke-width="3"/>`;
+  o+=`<path d="M${x1-w1/2} ${y1}H${x1+w1/2}V${base-30}H${x2-w2/2}V${y2}H${x2+w2/2}V${base}H${x1-w1/2}Z" class="f-o" opacity=".55"/>`;
+  o+=`<rect x="${x1-w1/2}" y="${y1-12}" width="${w1}" height="12" class="f-i"/><rect x="${x1-3}" y="${y1-60}" width="6" height="48" class="f-i"/>`+L.arrow(x1,y1-110,x1,y1-64,'s-r',5)+`<text x="${x1+12}" y="${y1-90}" class="f-r" font-weight="800">F<tspan dy="4" font-size="11">1</tspan></text>`;
+  o+=`<rect x="${x2-w2/2}" y="${y2-12}" width="${w2}" height="12" class="f-i"/>`;
+  const cw=Math.min(w2*1.1,130),cx=x2-cw/2,cy=y2-12;o+=`<path d="M${cx} ${cy-10}h${cw}v-16l-${cw*.2} -16h-${cw*.5}l-${cw*.15} 16h-${cw*.15}z" class="f-b"/><circle cx="${cx+cw*.22}" cy="${cy-8}" r="8" class="f-i"/><circle cx="${cx+cw*.78}" cy="${cy-8}" r="8" class="f-i"/>`;
+  o+=L.arrow(x2+w2/2+20,y2+40,x2+w2/2+20,y2-10,'s-g',5)+`<text x="${x2+w2/2+28}" y="${y2+30}" class="f-g" font-weight="800">F<tspan dy="4" font-size="11">2</tspan></text>`;
+  return o});
+function hInfo(){const f1=L.val('f1'),a1=L.val('a1'),a2=L.val('a2'),p=f1/a1,f2=p*a2;
+  L.$('#ho').innerHTML=`F<sub>2</sub> = ${F(f2)} N <span class="info">Druck in der Flüssigkeit: p = F<sub>1</sub> : A<sub>1</sub> = ${f1} N : ${a1} cm² = ${F(p,1)} N/cm² (${F(p/10,2)} bar). Am großen Kolben: F<sub>2</sub> = p · A<sub>2</sub> = ${F(p,1)} N/cm² · ${a2} cm² = <b>${F(f2)} N</b>. Das ist das ${F(a2/a1,1)}-Fache. `+
+   (push?`Dafür bewegt sich der große Kolben nur ${F(20*a1/a2,2)} cm nach oben, während der kleine 20 cm nach unten geht.`:'')+(f2>=12000?' Das reicht, um ein Auto (etwa 12 000 N) zu heben.':' Für ein Auto (etwa 12 000 N) reicht das noch nicht.')+'</span>'}
+const hLoop=L.loop(dt=>{push=Math.min(1,push+dt*.6);hf.draw();hInfo();if(push>=1)return false});
+L.$('#push').onclick=()=>{push=0;hLoop.stop();hLoop.start()};
+L.$('#hReset').onclick=()=>{hLoop.stop();push=0;hf.draw();hInfo()};
+L.bind(['f1','a1','a2'],()=>{hf.draw();hInfo()},{f1:v=>v+' N',a1:v=>v+' cm²',a2:v=>v+' cm²'});
+
+/* Luftdruck */
+const pH=h=>1013*Math.exp(-h/8000),tS=h=>100-h/300;
+const lf=L.fig(L.$('#lf'),(W,H)=>{const h=L.val('h'),top=20,bot=H-20,Y=v=>bot-(bot-top)*v/9000,mx=W*.36;let o='';
+  o+=`<path d="M10 ${bot}L${mx-60} ${Y(3000)}L${mx-20} ${Y(5200)}L${mx} ${Y(8849)}L${mx+40} ${Y(6000)}L${mx+120} ${Y(2500)}L${W*.62} ${bot}Z" class="f-m" opacity=".5"/>`;
+  [[0,'Meer'],[2962,'Zugspitze'],[4806,'Mont Blanc'],[8849,'Mount Everest']].forEach(([v,n])=>{o+=`<line x1="${W*.64}" y1="${Y(v)}" x2="${W*.66}" y2="${Y(v)}" class="s-i" stroke-width="2"/><text x="${W*.67}" y="${Y(v)+4}" font-size="13">${n} (${F(v)} m)</text>`});
+  o+=`<line x1="10" y1="${Y(h)}" x2="${W*.64}" y2="${Y(h)}" class="s-r dash" stroke-width="2"/><circle cx="${mx-20+Math.min(60,h/120)}" cy="${Y(h)}" r="8" class="f-r"/>`;
+  /* Luftteilchen: dichter unten */
+  for(let i=0;i<70;i++){const v=((i*7919)%9000),x=20+((i*104729)%Math.max(1,Math.floor(W*.58))),keep=Math.exp(-v/8000);if(((i*31)%100)/100<keep)o+=`<circle cx="${x}" cy="${Y(v)}" r="3" class="f-b" opacity=".55"/>`}
+  return o});
+L.bind(['h'],()=>{lf.draw();const h=L.val('h');
+  L.$('#lo').innerHTML=`p ≈ ${F(pH(h),0)} hPa <span class="info">In ${F(h)} m Höhe ist der Luftdruck nur noch etwa ${F(pH(h)/1013*100,0)} % so groß wie am Meer. Die Luft ist dünner: Weniger Luftteilchen sind über dir. Wasser siedet hier schon bei etwa ${F(tS(h),0)} °C.</span>`},{h:v=>F(v)+' m'});
+
+/* Üben */
+const T=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const f=L.pick([100,200,500,600,800]),a=L.pick([2,4,5,10,20]);return {q:`Eine Kraft von ${f} N wirkt auf eine Fläche von ${a} cm². Wie groß ist der Druck in N/cm²?`,labels:['p ='],unit:'N/cm²',a:f/a,rtol:.01,tip:T,sol:`p = F : A = ${f} N : ${a} cm² = ${F(f/a,2)} N/cm²`}},
+  ()=>{const d=L.pick([5,10,20,25,30,50]);return {q:`Wie groß ist der Gesamtdruck in ${d} m Wassertiefe? (Luftdruck 1 bar, pro 10 m Wasser 1 bar mehr)`,labels:['p ='],unit:'bar',a:1+d/10,rtol:.01,tip:T,sol:`p = 1 bar + ${d} : 10 bar = ${F(1+d/10,1)} bar`}},
+  ()=>{const f1=L.pick([50,100,200]),a1=L.pick([2,5,10]),k=L.pick([10,20,50]);return {q:`Hydraulische Presse: F<sub>1</sub> = ${f1} N, A<sub>1</sub> = ${a1} cm², A<sub>2</sub> = ${a1*k} cm². Wie groß ist F<sub>2</sub>?`,labels:['F<sub>2</sub> ='],unit:'N',a:f1*k,rtol:.01,tip:T,sol:`p = ${f1} N : ${a1} cm² = ${F(f1/a1)} N/cm²; F<sub>2</sub> = p · ${a1*k} cm² = ${f1*k} N (das ${k}-Fache)`}},
+  ()=>{const m=L.pick([60,80]),a=L.pick([[300,'Schuhen'],[2000,'Schneeschuhen']]);return {q:`Eine Person (Gewichtskraft ${m*10} N) steht mit ${a[1]} auf ${a[0]} cm². Wie groß ist der Druck auf den Schnee in N/cm²?`,labels:['p ='],unit:'N/cm²',a:m*10/a[0],rtol:.02,tip:T,sol:`p = ${m*10} N : ${a[0]} cm² = ${F(m*10/a[0],2)} N/cm²`}},
+  ()=>({q:'Wohin strömt die Luft am Boden?',choices:['vom Hochdruckgebiet zum Tiefdruckgebiet','vom Tiefdruckgebiet zum Hochdruckgebiet','immer von Norden nach Süden','gar nicht'],a:0,sol:'Luft strömt vom höheren zum niedrigeren Druck. So entsteht Wind.'}),
+  ()=>({q:'Was passiert mit dem Luftdruck, wenn man auf einen Berg steigt?',choices:['Er wird kleiner.','Er wird größer.','Er bleibt gleich.','Er verdoppelt sich.'],a:0,sol:'Über dir ist weniger Luft, deshalb ist der Druck kleiner.'}),
+  ()=>({q:'Warum sinkt man mit Schneeschuhen weniger ein?',choices:['Die Kraft verteilt sich auf eine größere Fläche.','Die Gewichtskraft wird kleiner.','Schnee wird härter.','Die Masse wird kleiner.'],a:0,sol:'Große Fläche, kleiner Druck: p = F : A.'})
+]);
+}
+</script>
+</body>
+</html>

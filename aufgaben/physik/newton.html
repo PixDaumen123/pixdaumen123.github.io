@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die newtonschen Gesetze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 9 · Bewegung und Kräfte</div><h1>Die newtonschen Gesetze</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Drei Gesetze für jede Bewegung</h2>
+  <p>Isaac Newton hat vor über 300 Jahren beschrieben, wie Kräfte und Bewegungen zusammenhängen. Seine drei Gesetze gelten für einen Fußball genauso wie für ein Auto oder eine Rakete.</p>
+  <div class="merke"><strong>1. Gesetz: Trägheitsgesetz</strong>
+    Ein Körper bleibt in Ruhe oder bewegt sich gleichförmig geradeaus weiter, solange <b>keine Kraft</b> auf ihn wirkt (oder alle Kräfte sich aufheben).<br>
+    Körper sind also <b>träge</b>: Sie „wollen“ ihren Bewegungszustand beibehalten. Je größer die Masse, desto träger ist ein Körper.
+  </div>
+  <div class="bsp"><strong>Beispiele</strong>
+    Bremst der Bus, kippen die Fahrgäste nach vorne, denn ihr Körper bewegt sich weiter. Deshalb gibt es Sicherheitsgurte.<br>
+    Ein Puck auf glattem Eis gleitet sehr weit, weil kaum Reibung wirkt. Im Weltall würde er nie langsamer.
+  </div>
+  <div class="merke"><strong>2. Gesetz: Grundgesetz der Mechanik</strong>
+    Eine Kraft ändert die Geschwindigkeit eines Körpers, sie <b>beschleunigt</b> ihn. Es gilt:
+    <p class="f" style="font-size:1.6em;margin:.3em 0">F = m · a</p>
+    F: Kraft in Newton (N), m: Masse in kg, a: Beschleunigung in m/s².<br>
+    Doppelte Kraft: doppelte Beschleunigung. Doppelte Masse: halbe Beschleunigung.<br>
+    <span class="info">1 N ist die Kraft, die 1 kg in jeder Sekunde um 1 m/s schneller macht: 1 N = 1 kg · m/s².</span>
+  </div>
+  <div class="bsp"><strong>Beispiel</strong>
+    Ein Wagen mit m = 4 kg wird mit F = 12 N gezogen. Dann ist a = F : m = 12 N : 4 kg = 3 m/s².<br>
+    Nach 2 Sekunden hat er (aus der Ruhe) die Geschwindigkeit v = a · t = 3 m/s² · 2 s = 6 m/s.
+  </div>
+  <div class="merke"><strong>3. Gesetz: Wechselwirkungsgesetz (actio = reactio)</strong>
+    Übt ein Körper A eine Kraft auf einen Körper B aus, dann übt B auf A eine <b>gleich große, entgegengesetzte</b> Kraft aus.<br>
+    Kräfte treten also immer <b>paarweise</b> auf. Die beiden Kräfte wirken auf <b>verschiedene</b> Körper.
+  </div>
+  <div class="bsp"><strong>Beispiele</strong>
+    Ein Schwimmer stößt sich vom Beckenrand ab und gleitet davon. Eine Rakete stößt Gas nach hinten aus und wird nach vorne gedrückt.<br>
+    Zwei Kinder auf Skateboards stoßen sich ab: Beide spüren dieselbe Kraft. Das leichtere Kind wird aber stärker beschleunigt (2. Gesetz).
+  </div>
+  <p class="info">Probiere alle drei Gesetze in den Reitern „1. Trägheit“, „2. F = m · a“ und „3. actio = reactio“ aus.</p>
+</section>
+
+<section class="view sheet" id="traegheit" data-tab="1. Trägheit" hidden>
+  <h2>Versuch A: Gleiten auf verschiedenen Untergründen</h2>
+  <p>Gib dem Klotz einen Stoß. Danach wirkt nur noch die Reibung. Was passiert, wenn es gar keine Reibung gibt?</p>
+  <div class="ctl">
+    <label>Untergrund
+      <select id="ug">
+        <option value="0.5">Teppich (viel Reibung)</option>
+        <option value="0.25" selected>Holzboden</option>
+        <option value="0.03">Eis (wenig Reibung)</option>
+        <option value="0">Weltall (keine Reibung)</option>
+      </select></label>
+    <label>Geschwindigkeit nach dem Stoß <output for="v0"></output><input type="range" id="v0" min="1" max="6" step="0.5" value="4"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="aGo">Anstoßen</button><button class="btn" id="aStop">Anhalten</button></div>
+  <div class="fig xs" id="aFig"></div>
+  <div class="vals" id="aVals"></div>
+  <div class="fig xs" id="aPlot"></div>
+  <p class="info" id="aTxt"></p>
+
+  <h2>Versuch B: Der Wagen bremst plötzlich</h2>
+  <p>Auf der Ladefläche steht eine Kiste. Der Wagen fährt los und macht dann eine Vollbremsung. Was macht die Kiste?</p>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="gurt"> Kiste mit Gurt festschnallen</label>
+  </div>
+  <div class="row"><button class="btn pri" id="bGo">Fahren und bremsen</button></div>
+  <div class="fig xs" id="bFig"></div>
+  <p class="info" id="bTxt">Starte den Versuch.</p>
+  <div class="merke"><strong>Merke</strong>Ohne Kraft ändert sich die Bewegung nicht. Die Reibung ist eine Kraft, die bremst. Die Kiste bewegt sich weiter, weil sie träge ist. Der Gurt übt die Kraft aus, die sie mit dem Wagen abbremst.</div>
+</section>
+
+<section class="view sheet" id="grundgesetz" data-tab="2. F = m · a" hidden>
+  <h2>Zwei Wagen im Wettrennen</h2>
+  <p>Beide Wagen rollen ohne Reibung und werden mit einer festen Kraft gezogen. Stelle Kraft und Masse ein und vergleiche: Wer ist zuerst nach 20 m im Ziel?</p>
+  <div class="ctl">
+    <label><span class="c-b">Wagen A: Kraft F</span> <output for="fA"></output><input type="range" id="fA" min="0" max="20" step="1" value="10"></label>
+    <label><span class="c-b">Wagen A: Masse m</span> <output for="mA"></output><input type="range" id="mA" min="1" max="10" step="0.5" value="2"></label>
+    <label><span class="c-r">Wagen B: Kraft F</span> <output for="fB"></output><input type="range" id="fB" min="0" max="20" step="1" value="10"></label>
+    <label><span class="c-r">Wagen B: Masse m</span> <output for="mB"></output><input type="range" id="mB" min="1" max="10" step="0.5" value="4"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="cGo">Start</button><button class="btn" id="cReset">Zurück an den Start</button>
+    <button class="btn" id="cP1">Beispiel: doppelte Kraft</button><button class="btn" id="cP2">Beispiel: doppelte Masse</button></div>
+  <div class="fig xs" id="cFig"></div>
+  <div class="vals" id="cVals"></div>
+  <div class="lg"><span><i style="background:var(--blue)"></i>Wagen A</span><span><i style="background:var(--red)"></i>Wagen B</span></div>
+  <div class="fig xs" id="cPlot"></div>
+  <p class="info" id="cTxt"></p>
+</section>
+
+<section class="view sheet" id="wechselwirkung" data-tab="3. actio = reactio" hidden>
+  <h2>Anna und Ben auf Skateboards</h2>
+  <p>Anna und Ben stehen auf Skateboards, die ohne Reibung rollen. Sie stoßen sich ab oder ziehen sich an einem Seil zueinander. Achte auf die beiden Kraftpfeile.</p>
+  <div class="ctl">
+    <label><span class="c-b">Masse von Anna</span> <output for="m1"></output><input type="range" id="m1" min="25" max="100" step="5" value="40"></label>
+    <label><span class="c-r">Masse von Ben</span> <output for="m2"></output><input type="range" id="m2" min="25" max="100" step="5" value="80"></label>
+    <label>Kraft <output for="fk"></output><input type="range" id="fk" min="40" max="320" step="20" value="160"></label>
+  </div>
+  <div class="row"><button class="btn pri" id="dPush">Abstoßen</button><button class="btn" id="dPull">Am Seil ziehen</button></div>
+  <div class="fig xs" id="dFig"></div>
+  <div class="vals" id="dVals"></div>
+  <p class="info" id="dTxt">Wähle „Abstoßen“ oder „Am Seil ziehen“.</p>
+  <div class="merke"><strong>Merke</strong>Die Kraft von Anna auf Ben ist genauso groß wie die Kraft von Ben auf Anna, nur entgegengesetzt. Das gilt immer, egal wer schwerer ist und wer drückt. Die Wirkung ist aber verschieden: Die leichtere Person wird stärker beschleunigt, denn a = F : m.</div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const g=9.81,F=L.fmt;
+
+/* ---------- Versuch A: Gleiten ---------- */
+const A={x:0,v:0,t:0,hist:[[0,0]],on:false};
+const ugName=()=>L.$('#ug').selectedOptions[0].textContent.replace(/ \(.*\)/,'');
+const aFig=L.fig(L.$('#aFig'),(W,H)=>{
+  const s=W/12,gy=H-46,cam=Math.max(0,A.x-4),X=x=>24+(x-cam)*s,mu=+L.$('#ug').value;
+  let o='';
+  const col=mu>=.5?'f-r':mu>=.2?'f-o':mu>0?'f-b':'f-n';
+  if(mu>0)o+=`<rect x="0" y="${gy}" width="${W}" height="10" class="${col}" opacity=".35"/>`;
+  o+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" class="s-i" stroke-width="2" ${mu?'':'stroke-dasharray="4 8"'}/>`;
+  for(let m=Math.floor(cam);m<=cam+13;m++){const px=X(m);o+=`<line x1="${px}" y1="${gy}" x2="${px}" y2="${gy+(m%5?7:13)}" class="s-m" stroke-width="2"/>`;if(m%5===0)o+=`<text x="${px}" y="${gy+30}" text-anchor="middle" class="tk">${m} m</text>`}
+  const bw=s*.9,bh=Math.min(54,s*.6),bx=X(A.x),by=gy-bh;
+  o+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" class="f-o s-i" stroke-width="2"/>`;
+  if(A.v>0){o+=L.arrow(bx+bw/2,by-18,bx+bw/2+Math.max(16,A.v*s*.45),by-18,'s-b',4)+`<text x="${bx+bw/2}" y="${by-30}" class="f-b" font-weight="800">v = ${F(A.v,1)} m/s</text>`;
+    if(mu>0)o+=L.arrow(bx+bw/2,by+bh/2,bx+bw/2-Math.max(18,mu*120),by+bh/2,'s-r',4)+`<text x="${bx-6}" y="${by+bh/2-10}" text-anchor="end" class="f-r" font-weight="800">Reibung</text>`}
+  if(mu===0)o+=`<text x="${W-12}" y="22" text-anchor="end" class="f-m" font-weight="800">kein Boden, keine Reibung</text>`;
+  return o});
+const aPlot=L.plot(L.$('#aPlot'),()=>({x:[-1.7,12],y:[-.8,7],sx:1,sy:1,equal:false,xl:v=>v<0?'':L.fmt(v,3),yl:v=>v<0?'':L.fmt(v,3),xn:'t in s',yn:'v in m/s',extra:P=>L.poly(P,A.hist,'s-b',3.5)}));
+function aInfo(){const mu=+L.$('#ug').value;
+  L.$('#aVals').innerHTML=`<span>Zeit: <b>${F(A.t,1)} s</b></span><span>Geschwindigkeit: <b class="c-b">${F(A.v,2)} m/s</b></span><span>Weg: <b>${F(A.x,1)} m</b></span>`;
+  L.$('#aTxt').innerHTML=!A.on&&A.t===0?`Untergrund: <b>${ugName()}</b>. Drücke „Anstoßen“.`
+   :mu===0?'Im Weltall wirkt keine Reibungskraft. Der Klotz wird <b>nicht langsamer</b>: Er gleitet mit gleicher Geschwindigkeit geradeaus weiter, für immer. Das ist das Trägheitsgesetz.'
+   :A.v>0?`Die Reibungskraft wirkt gegen die Bewegung und bremst den Klotz. Auf ${ugName()} ist sie ${mu>=.5?'groß':mu>=.2?'mittel':'sehr klein'}.`
+   :`Der Klotz steht nach ${F(A.x,1)} m. Die Reibung hat ihn gebremst. Je kleiner die Reibung, desto weiter gleitet er.`}
+const aLoop=L.loop(dt=>{const mu=+L.$('#ug').value;A.t+=dt;
+  A.v=Math.max(0,A.v-mu*g*dt);A.x+=A.v*dt;
+  if(A.t<=12&&A.t-A.hist[A.hist.length-1][0]>=.05)A.hist.push([A.t,A.v]);
+  aFig.draw();aPlot.draw();aInfo();
+  if(A.v<=0){A.on=false;return false}});
+L.$('#aGo').onclick=()=>{Object.assign(A,{x:0,v:L.val('v0'),t:0,hist:[[0,L.val('v0')]],on:true});aLoop.start()};
+L.$('#aStop').onclick=()=>{aLoop.stop();Object.assign(A,{x:0,v:0,t:0,hist:[[0,0]],on:false});aFig.draw();aPlot.draw();aInfo()};
+L.$('#ug').onchange=()=>{aFig.draw();aInfo()};
+L.bind(['v0'],()=>{},{v0:v=>F(v)+' m/s'});aInfo();
+
+/* ---------- Versuch B: Wagen bremst ---------- */
+const B={xc:.4,vc:0,xb:1.4,vb:0,yb:1,vy:0,st:'ready',t:0};
+const bFig=L.fig(L.$('#bFig'),(W,H)=>{
+  const s=W/13.5,gy=H-34,X=x=>14+x*s,Yp=y=>gy-y*s;let o='';
+  o+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" class="s-i" stroke-width="2"/>`;
+  for(let m=0;m<=13;m++){o+=`<line x1="${X(m)}" y1="${gy}" x2="${X(m)}" y2="${gy+7}" class="s-m" stroke-width="2"/>`}
+  /* Wagen: Ladefläche 3 m lang, 1 m hoch */
+  const cx=X(B.xc),pw=3*s,top=Yp(1);
+  o+=`<rect x="${cx}" y="${top}" width="${pw}" height="${.28*s}" rx="4" class="f-b"/>`;
+  [.45,2.55].forEach(w=>{o+=`<circle cx="${cx+w*s}" cy="${Yp(.3)}" r="${.3*s}" class="f-i"/><circle cx="${cx+w*s}" cy="${Yp(.3)}" r="${.1*s}" class="f-p"/>`});
+  /* Kiste 0,6 m */
+  const bs=.6*s;
+  o+=`<rect x="${X(B.xb)}" y="${Yp(B.yb)-bs}" width="${bs}" height="${bs}" rx="3" class="f-o s-i" stroke-width="2"/><text x="${X(B.xb)+bs/2}" y="${Yp(B.yb)-bs-8}" text-anchor="middle" font-weight="800" font-size="13">Kiste</text>`;
+  if(L.$('#gurt').checked)o+=`<line x1="${X(B.xb)-6}" y1="${Yp(1)-bs*.5}" x2="${X(B.xb)+bs+6}" y2="${Yp(1)-bs*.5}" class="s-r" stroke-width="4"/>`;
+  if(B.st==='brake')o+=`<text x="${W/2}" y="22" text-anchor="middle" class="f-r" font-weight="800">Vollbremsung!</text>`;
+  return o});
+const bLoop=L.loop(dt=>{const belt=L.$('#gurt').checked;B.t+=dt;
+  if(B.st==='drive'){B.xc+=B.vc*dt;if(B.t>=1.25)B.st='brake'}
+  else if(B.st==='brake'){B.vc=Math.max(0,B.vc-7*dt);B.xc+=B.vc*dt}
+  if(belt){B.vb=B.vc;B.xb=B.xc+1}
+  else if(B.yb>=1&&B.xb+.3<=B.xc+3){B.vb=B.st==='drive'?B.vc:Math.max(B.vc,B.vb-.15*g*dt);B.xb+=B.vb*dt}
+  else if(B.yb>0){B.xb+=B.vb*dt;B.vy-=g*dt;B.yb=Math.max(0,B.yb+B.vy*dt)}
+  else{B.vb=Math.max(0,B.vb-.6*g*dt);B.xb+=B.vb*dt}
+  bFig.draw();
+  const done=B.st==='brake'&&B.vc===0&&B.vb===0;
+  L.$('#bTxt').innerHTML=B.st==='drive'?`Der Wagen fährt mit ${F(B.vc,1)} m/s. Die Kiste fährt mit.`
+    :!done?`Der Wagen bremst: ${F(B.vc,1)} m/s. Die Kiste: ${F(B.vb,1)} m/s.`
+    :belt?'Mit Gurt bremst die Kiste zusammen mit dem Wagen. Der Gurt übt die nötige Kraft auf die Kiste aus.'
+    :'Der Wagen steht, aber die Kiste ist weitergerutscht und heruntergefallen. Auf sie hat keine Kraft gewirkt, die sie stark genug abbremst. Sie ist <b>träge</b>.';
+  if(done){B.st='done';return false}});
+L.$('#bGo').onclick=()=>{bLoop.stop();Object.assign(B,{xc:.4,vc:4,xb:1.4,vb:4,yb:1,vy:0,st:'drive',t:0});bLoop.start()};
+L.$('#gurt').onchange=()=>{if(!bLoop.on){Object.assign(B,{xc:.4,vc:0,xb:1.4,vb:0,yb:1,vy:0,st:'ready',t:0});bFig.draw();L.$('#bTxt').textContent='Starte den Versuch.'}};
+
+/* ---------- F = m · a ---------- */
+const LEN=20,C={t:0,on:false,lanes:[{x:0,v:0,te:null,h:[[0,0]]},{x:0,v:0,te:null,h:[[0,0]]}]};
+const par=()=>[[L.val('fA'),L.val('mA')],[L.val('fB'),L.val('mB')]];
+const tEnd=(f,m)=>f>0?Math.sqrt(2*LEN*m/f):Infinity;
+const cFig=L.fig(L.$('#cFig'),(W,H)=>{
+  const s=(W-70)/(LEN+2),X=x=>20+x*s;let o='';const p=par();
+  o+=`<line x1="${X(LEN)+s*1.3}" y1="10" x2="${X(LEN)+s*1.3}" y2="${H-24}" class="s-g dash" stroke-width="3"/><text x="${X(LEN)+s*1.3}" y="${H-6}" text-anchor="middle" class="f-g" font-weight="800">Ziel 20 m</text>`;
+  for(let m=0;m<LEN;m+=5)o+=`<text x="${X(m)+s*.65}" y="${H-6}" text-anchor="middle" class="tk">${m} m</text>`;
+  C.lanes.forEach((ln,i)=>{const y=i?H*.64:H*.24,c=i?'r':'b',cw=s*1.3,ch=Math.min(34,H*.17),[f,m]=p[i];
+    o+=`<line x1="0" y1="${y+ch/2+9}" x2="${W}" y2="${y+ch/2+9}" class="s-m" stroke-width="2"/>`;
+    const x=X(ln.x);o+=`<rect x="${x}" y="${y-ch/2}" width="${cw}" height="${ch}" rx="5" class="f-${c}"/><circle cx="${x+cw*.25}" cy="${y+ch/2+3}" r="6" class="f-i"/><circle cx="${x+cw*.75}" cy="${y+ch/2+3}" r="6" class="f-i"/>`;
+    if(cw>44)o+=`<text x="${x+cw/2}" y="${y+5}" text-anchor="middle" class="f-p" font-weight="800" font-size="13">${F(m)} kg</text>`;
+    if(f>0)o+=L.arrow(x+cw,y,x+cw+f*4.2,y,'s-g',4)+`<text x="${x+cw+4}" y="${y-ch/2-6}" class="f-g" font-weight="800">F = ${f} N</text>`});
+  return o});
+const cPlot=L.plot(L.$('#cPlot'),()=>{const p=par();let tm=0,vm=0;p.forEach(([f,m])=>{const t=Math.min(tEnd(f,m),10);tm=Math.max(tm,t);vm=Math.max(vm,f/m*t)});
+  tm=Math.max(tm,2)*1.08;vm=Math.max(vm,2)*1.1;
+  return {x:[-tm*.15,tm],y:[-vm*.1,vm],equal:false,xl:v=>v<0?'':L.fmt(v,3),yl:v=>v<0?'':L.fmt(v,3),xn:'t in s',yn:'v in m/s',extra:P=>L.poly(P,C.lanes[0].h,'s-b',3.5)+L.poly(P,C.lanes[1].h,'s-r',3.5)}});
+function cInfo(){const p=par();
+  L.$('#cVals').innerHTML=C.lanes.map((ln,i)=>{const [f,m]=p[i],a=f/m;return `<span class="c-${i?'r':'b'}">${i?'B':'A'}: a = F : m = ${f} N : ${F(m)} kg = <b>${F(a,2)} m/s²</b></span><span>${i?'B':'A'}: v = <b>${F(ln.v,1)} m/s</b>, s = <b>${F(ln.x,1)} m</b>${ln.te!=null?`, Ziel nach <b>${F(ln.te,2)} s</b>`:''}</span>`}).join('');
+  const [a1,a2]=p.map(([f,m])=>f/m);
+  L.$('#cTxt').innerHTML=a1===a2?'Beide Wagen haben die gleiche Beschleunigung. Sie fahren gleich schnell.'
+    :`Wagen ${a1>a2?'A':'B'} hat die größere Beschleunigung (${F(Math.max(a1,a2),2)} m/s² statt ${F(Math.min(a1,a2),2)} m/s²). `+(a1&&a2?`Das ist das ${F(Math.max(a1,a2)/Math.min(a1,a2),2)}-Fache.`:'Ohne Kraft wird ein Wagen gar nicht beschleunigt.')}
+function cReset(){cLoop.stop();C.t=0;C.lanes.forEach(l=>Object.assign(l,{x:0,v:0,te:null,h:[[0,0]]}));cFig.draw();cPlot.draw();cInfo()}
+const cLoop=L.loop(dt=>{const p=par();C.t+=dt;let run=false;
+  C.lanes.forEach((ln,i)=>{if(ln.te!=null)return;const [f,m]=p[i];ln.v+=f/m*dt;ln.x+=ln.v*dt;
+    if(ln.x>=LEN){ln.te=tEnd(f,m);ln.x=LEN;ln.v=f/m*ln.te}else if(C.t<10)run=true;ln.h.push([ln.te??C.t,ln.v])});
+  cFig.draw();cPlot.draw();cInfo();if(!run)return false});
+L.$('#cGo').onclick=()=>{cReset();cLoop.start()};
+L.$('#cReset').onclick=cReset;
+const setV=(id,v)=>{const el=L.$('#'+id);el.value=v;el.dispatchEvent(new Event('input'))};
+L.$('#cP1').onclick=()=>{setV('fA',8);setV('mA',2);setV('fB',16);setV('mB',2);L.$('#cGo').click()};
+L.$('#cP2').onclick=()=>{setV('fA',10);setV('mA',2);setV('fB',10);setV('mB',4);L.$('#cGo').click()};
+L.bind(['fA','mA','fB','mB'],()=>{if(!cLoop.on){C.lanes.forEach(l=>Object.assign(l,{x:0,v:0,te:null,h:[[0,0]]}))}cFig.draw();cPlot.draw();cInfo()},{fA:v=>v+' N',fB:v=>v+' N',mA:v=>F(v)+' kg',mB:v=>F(v)+' kg'});
+
+/* ---------- actio = reactio ---------- */
+const D={mode:null,x1:-.45,x2:.45,v1:0,v2:0,t:0,force:false,meet:null};
+const dFig=L.fig(L.$('#dFig'),(W,H)=>{
+  const s=W/17,gy=H-30,X=x=>W/2+x*s,m1=L.val('m1'),m2=L.val('m2'),fk=L.val('fk');let o='';
+  o+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" class="s-i" stroke-width="2"/>`;
+  for(let m=-8;m<=8;m+=2)o+=`<line x1="${X(m)}" y1="${gy}" x2="${X(m)}" y2="${gy+7}" class="s-m" stroke-width="2"/>`;
+  if(D.mode==='pull'&&D.meet==null)o+=`<line x1="${X(D.x1)}" y1="${gy-48}" x2="${X(D.x2)}" y2="${gy-48}" class="s-o" stroke-width="3"/>`;
+  if(D.meet!=null)o+=`<line x1="${X(D.meet)}" y1="20" x2="${X(D.meet)}" y2="${gy}" class="s-g dash" stroke-width="2"/><text x="${X(D.meet)}" y="16" text-anchor="middle" class="f-g" font-weight="800">Treffpunkt</text>`;
+  const person=(x,m,c,dir,name)=>{const k=.72+m/220,cx=X(x),bodyH=46*k,bw=22*k,hr=10*k,by=gy-14;
+    let p=`<rect x="${cx-22}" y="${by}" width="44" height="6" rx="3" class="f-i"/><circle cx="${cx-14}" cy="${by+10}" r="4" class="f-m"/><circle cx="${cx+14}" cy="${by+10}" r="4" class="f-m"/>`;
+    p+=`<rect x="${cx-bw/2}" y="${by-bodyH}" width="${bw}" height="${bodyH}" rx="${bw/2.4}" class="f-${c}"/><circle cx="${cx}" cy="${by-bodyH-hr-2}" r="${hr}" class="f-${c}"/>`;
+    p+=`<line x1="${cx+dir*bw*.3}" y1="${by-bodyH*.75}" x2="${cx+dir*(bw*.5+14)}" y2="${by-bodyH*.72}" class="s-${c}" stroke-width="${6*k}" stroke-linecap="round"/>`;
+    p+=`<text x="${cx-dir*6}" y="${by-bodyH-2*hr-10}" text-anchor="${dir>0?'end':'start'}" class="f-${c}" font-weight="800">${name} ${m} kg</text>`;return p};
+  o+=person(D.x1,m1,'b',1,'Anna')+person(D.x2,m2,'r',-1,'Ben');
+  if(D.force){const len=30+fk*.25,y=gy-40,sg=D.mode==='pull'?1:-1,t1=X(D.x1)+sg*len,t2=X(D.x2)-sg*len;
+    o+=L.arrow(X(D.x1),y,t1,y,'s-g',5)+L.arrow(X(D.x2),y,t2,y,'s-g',5);
+    o+=`<text x="${t1}" y="${y+24}" text-anchor="middle" class="f-g" font-weight="800">${fk} N</text><text x="${t2}" y="${y+24}" text-anchor="middle" class="f-g" font-weight="800">${fk} N</text>`}
+  return o});
+function dInfo(){const m1=L.val('m1'),m2=L.val('m2'),fk=L.val('fk');
+  L.$('#dVals').innerHTML=`<span class="c-b">Anna: a = ${fk} N : ${m1} kg = <b>${F(fk/m1,2)} m/s²</b></span><span class="c-r">Ben: a = ${fk} N : ${m2} kg = <b>${F(fk/m2,2)} m/s²</b></span><span>Anna: v = <b class="c-b">${F(Math.abs(D.v1),2)} m/s</b></span><span>Ben: v = <b class="c-r">${F(Math.abs(D.v2),2)} m/s</b></span>`}
+const dLoop=L.loop(dt=>{const m1=L.val('m1'),m2=L.val('m2'),fk=L.val('fk');D.t+=dt;
+  if(D.mode==='push'){D.force=D.t<.5;if(D.force){D.v1-=fk/m1*dt;D.v2+=fk/m2*dt}D.x1+=D.v1*dt;D.x2+=D.v2*dt;
+    if(!D.force)L.$('#dTxt').innerHTML=`Beide haben die gleich große Kraft gespürt, aber in entgegengesetzte Richtungen. ${m1===m2?'Weil beide gleich schwer sind, rollen sie gleich schnell auseinander.':`${m1<m2?'Anna':'Ben'} ist leichter und rollt deshalb schneller weg.`}`;
+    dFig.draw();dInfo();if(D.x1<-8.2&&D.x2>8.2||D.t>12){D.force=false;dFig.draw();return false}}
+  else{D.force=true;D.v1+=fk/m1*dt;D.v2-=fk/m2*dt;D.x1+=D.v1*dt;D.x2+=D.v2*dt;
+    if(D.x2-D.x1<=1.2){D.force=false;D.meet=(D.x1+D.x2)/2;D.v1=D.v2=0;
+      L.$('#dTxt').innerHTML=`Beide ziehen mit derselben Kraft am Seil. Sie treffen sich ${Math.abs(D.meet)<.05?'genau in der Mitte, weil beide gleich schwer sind':`näher an ${m1>m2?'Annas':'Bens'} Startplatz, weil ${m1>m2?'Anna':'Ben'} schwerer ist und weniger beschleunigt wird`}.`;
+      dFig.draw();dInfo();return false}
+    dFig.draw();dInfo()}});
+L.$('#dPush').onclick=()=>{dLoop.stop();Object.assign(D,{mode:'push',x1:-.45,x2:.45,v1:0,v2:0,t:0,force:true,meet:null});L.$('#dTxt').textContent='Anna und Ben drücken sich gegenseitig weg ...';dLoop.start()};
+L.$('#dPull').onclick=()=>{dLoop.stop();Object.assign(D,{mode:'pull',x1:-5,x2:5,v1:0,v2:0,t:0,force:false,meet:null});L.$('#dTxt').textContent='Beide ziehen am Seil ...';dLoop.start()};
+L.bind(['m1','m2','fk'],()=>{if(!dLoop.on){dFig.draw()}dInfo()},{m1:v=>v+' kg',m2:v=>v+' kg',fk:v=>v+' N'});
+
+/* ---------- Üben ---------- */
+const T=L.TIP_PH;
+const MC=[
+  ['Beim Bremsen eines Busses kippen die Fahrgäste nach vorne.',0],
+  ['Ein Sicherheitsgurt hält dich bei einem Unfall im Sitz.',0],
+  ['Ein Hockey-Puck gleitet auf glattem Eis sehr weit.',0],
+  ['Ein voller Einkaufswagen lässt sich schwerer anschieben als ein leerer.',1],
+  ['Je fester du gegen einen Ball trittst, desto schneller fliegt er los.',1],
+  ['Ein starker Motor beschleunigt ein Auto schneller als ein schwacher.',1],
+  ['Ein Schwimmer stößt sich vom Beckenrand ab.',2],
+  ['Eine Rakete stößt heißes Gas nach hinten aus und fliegt nach vorne.',2],
+  ['Beim Schießen spürt man einen Rückstoß an der Schulter.',2],
+  ['Ein Ruderboot bewegt sich nach vorne, wenn das Ruder das Wasser nach hinten drückt.',2]
+];
+const LAW=['1. Gesetz: Trägheit','2. Gesetz: F = m · a','3. Gesetz: actio = reactio'];
+L.practice('#pr',[
+  ()=>{const m=L.pick([2,4,5,8,10,20,50,1200]),a=L.pick([.5,1.5,2,3,4,2.5]);return {q:`Ein Körper mit der Masse m = ${F(m)} kg wird mit a = ${F(a)} m/s² beschleunigt. Wie groß ist die Kraft?`,labels:['F ='],unit:'N',a:m*a,rtol:.01,tip:T,sol:`F = m · a = ${F(m)} kg · ${F(a)} m/s² = ${F(m*a)} N`}},
+  ()=>{const m=L.pick([2,4,5,8,10,25,40]),a=L.pick([.5,1,2,3,4]),f=m*a;return {q:`Auf einen Wagen mit m = ${F(m)} kg wirkt die Kraft F = ${F(f)} N. Wie groß ist seine Beschleunigung?`,labels:['a ='],unit:'m/s²',a,rtol:.01,tip:T,sol:`a = F : m = ${F(f)} N : ${F(m)} kg = ${F(a)} m/s²`}},
+  ()=>{const m=L.pick([50,60,75,80,1000,1500]),a=L.pick([.5,2,4,5]),f=m*a;return {q:`Eine Kraft von ${F(f)} N beschleunigt einen Körper mit ${F(a)} m/s². Wie groß ist seine Masse?`,labels:['m ='],unit:'kg',a:m,rtol:.01,tip:T,sol:`m = F : a = ${F(f)} N : ${F(a)} m/s² = ${F(m)} kg`}},
+  ()=>{const m=L.pick([2,4,5,10]),f=m*L.pick([1,2,3]),t=L.pick([2,3,4,5]),a=f/m;return {q:`Ein ruhender Wagen (m = ${m} kg) wird ${t} Sekunden lang mit F = ${f} N gezogen. Reibung gibt es nicht. Wie schnell ist er danach?`,labels:['v ='],unit:'m/s',a:a*t,rtol:.01,tip:T,sol:`a = F : m = ${f} N : ${m} kg = ${F(a)} m/s², v = a · t = ${F(a)} m/s² · ${t} s = ${F(a*t)} m/s`}},
+  ()=>{const [t,k]=L.pick(MC);return {q:`Welches newtonsche Gesetz erklärt das? <br><span class="c-b">${t}</span>`,choices:LAW,a:k,sol:`${LAW[k]}. `+['Körper behalten ihren Bewegungszustand bei, solange keine Kraft wirkt.','Die Beschleunigung hängt von Kraft und Masse ab: a = F : m.','Kräfte treten paarweise auf: gleich groß, entgegengesetzt, auf zwei verschiedene Körper.'][k]}},
+  ()=>{const ma=L.pick([30,40,45,50]),mb=ma*L.pick([1.5,2]),aa=L.pick([2,3,4]),f=ma*aa;return {q:`Anna (${ma} kg) und Ben (${F(mb)} kg) stehen auf Skateboards und stoßen sich ab. Anna wird mit ${aa} m/s² beschleunigt. Mit welcher Beschleunigung rollt Ben los?`,labels:['a ='],unit:'m/s²',a:f/mb,rtol:.01,tip:T,sol:`Kraft auf Anna: F = ${ma} kg · ${aa} m/s² = ${f} N. Auf Ben wirkt dieselbe Kraft (actio = reactio): a = ${f} N : ${F(mb)} kg = ${F(f/mb)} m/s²`}},
+  ()=>{const f=L.pick([200,300,500]);return {q:`Ein Lastwagen stößt mit einem kleinen Auto zusammen. Der Lastwagen übt dabei eine Kraft von ${f} kN auf das Auto aus. Wie groß ist die Kraft des Autos auf den Lastwagen?`,choices:[`kleiner als ${f} kN`,`genau ${f} kN`,`größer als ${f} kN`,'0 kN'],a:1,sol:`Nach dem Wechselwirkungsgesetz sind beide Kräfte gleich groß: ${f} kN. Das Auto wird aber viel stärker beschleunigt, weil seine Masse kleiner ist.`}},
+  ()=>{const k=L.pick([2,3,4]),w=L.pick(['Kraft','Masse']);return {q:`Die ${w} wird ${['','','verdoppelt','verdreifacht','vervierfacht'][k]}, alles andere bleibt gleich. Was passiert mit der Beschleunigung?`,choices:[`${k}-mal so groß`,`${k}-mal so klein (ein ${['','','Halb','Drittel','Viertel'][k]})`,'bleibt gleich'],a:w==='Kraft'?0:1,sol:w==='Kraft'?`a = F : m. Doppelte Kraft gibt doppelte Beschleunigung, also ${k}-mal so groß.`:`a = F : m. Mehr Masse heißt weniger Beschleunigung: nur noch ein ${['','','Halb','Drittel','Viertel'][k]}.`}}
+]);
+}
+</script>
+</body>
+</html>

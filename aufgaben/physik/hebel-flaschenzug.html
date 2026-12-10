@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hebel und Flaschenzug</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-9">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 9 · Bewegung und Kräfte</div><h1>Hebel und Flaschenzug</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Kraftwandler: mit wenig Kraft viel bewegen</h2>
+  <p>Hebel, Rollen und Flaschenzüge sind <b>kraftumformende Einrichtungen</b>. Mit ihnen kann man schwere Lasten mit kleiner Kraft bewegen.</p>
+  <div class="merke"><strong>Hebelgesetz</strong>
+    Ein Hebel ist im Gleichgewicht, wenn auf beiden Seiten das Produkt aus Kraft und Hebelarm gleich ist:
+    <p class="f" style="font-size:1.4em;margin:.3em 0">F<sub>1</sub> · a<sub>1</sub> = F<sub>2</sub> · a<sub>2</sub></p>
+    Der <b>Hebelarm</b> a ist der Abstand vom Drehpunkt bis zum Angriffspunkt der Kraft. Mit einem langen Hebelarm braucht man wenig Kraft.
+  </div>
+  <div class="two">
+    <div class="merke"><strong>Zweiseitiger Hebel</strong>Die Kräfte greifen auf verschiedenen Seiten des Drehpunkts an: Wippe, Schere, Zange, Brechstange.</div>
+    <div class="merke"><strong>Einseitiger Hebel</strong>Beide Kräfte greifen auf derselben Seite an: Schubkarre, Nussknacker, Flaschenöffner, Unterarm.</div>
+  </div>
+  <div class="merke"><strong>Rollen und Flaschenzug</strong>
+    <b>Feste Rolle:</b> ändert nur die Richtung der Kraft, nicht ihren Betrag.<br>
+    <b>Lose Rolle:</b> Die Last hängt an zwei Seilstücken, man braucht nur die halbe Kraft.<br>
+    <b>Flaschenzug:</b> Hängt die Last an n tragenden Seilstücken, gilt <span class="f">F = F<sub>G</sub> : n</span>. Dafür muss man das Seil n-mal so weit ziehen.
+  </div>
+  <div class="merke"><strong>Goldene Regel der Mechanik</strong>
+    Was man an Kraft spart, muss man an Weg zusetzen. Die <b>Arbeit</b> W = F · s bleibt gleich (wenn man Reibung vernachlässigt).
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Hebel" hidden>
+  <h2>Die Wippe ins Gleichgewicht bringen</h2>
+  <p>Links hängt die Last, rechts die Kraft. Die Löcher haben 10 cm Abstand. Rechne so: 100 g entsprechen 1 N.</p>
+  <div class="ctl">
+    <label><span class="c-r">Last links</span> <output for="m1"></output><input type="range" id="m1" min="100" max="600" step="50" value="300"></label>
+    <label><span class="c-r">Abstand links</span> <output for="a1"></output><input type="range" id="a1" min="1" max="5" step="1" value="2"></label>
+    <label><span class="c-b">Kraft rechts</span> <output for="m2"></output><input type="range" id="m2" min="50" max="600" step="50" value="100"></label>
+    <label><span class="c-b">Abstand rechts</span> <output for="a2"></output><input type="range" id="a2" min="1" max="5" step="1" value="4"></label>
+  </div>
+  <div class="row"><button class="btn" id="solve">Lösung zeigen</button><button class="btn" id="task">Neue Aufgabe</button></div>
+  <div class="fig" id="hf"></div>
+  <div class="out" id="ho"></div>
+</section>
+
+<section class="view sheet" id="flaschenzug" data-tab="Flaschenzug" hidden>
+  <h2>Eine Last hochziehen</h2>
+  <div class="ctl">
+    <label>Tragende Seilstücke
+      <select id="n"><option value="1">1 (feste Rolle)</option><option value="2" selected>2 (lose Rolle)</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></label>
+    <label>Masse der Last <output for="ml"></output><input type="range" id="ml" min="10" max="120" step="10" value="60"></label>
+    <label>Seil ziehen <output for="pull"></output><input type="range" id="pull" min="0" max="3" step="0.1" value="0"></label>
+  </div>
+  <div class="fig t" id="ff"></div>
+  <div class="vals" id="fv"></div>
+  <div class="out" id="fo"></div>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const F=L.fmt;let ang=0;
+const M=()=>{const f1=L.val('m1')/100,a1=L.val('a1')*10,f2=L.val('m2')/100,a2=L.val('a2')*10;return {f1,a1,f2,a2,l:f1*a1,r:f2*a2}};
+const target=()=>{const m=M(),d=m.l-m.r;return Math.max(-14,Math.min(14,-d*.25))};
+const hf=L.fig(L.$('#hf'),(W,H)=>{const m=M(),cx=W/2,cy=H*.36,u=Math.min(W*.085,60),rad=ang*Math.PI/180;let o='';
+  o+=`<path d="M${cx} ${cy}L${cx-34} ${H-24}H${cx+34}Z" class="f-m"/><line x1="0" y1="${H-24}" x2="${W}" y2="${H-24}" class="s-i" stroke-width="2"/>`;
+  const P=k=>[cx-k*u*Math.cos(rad),cy-k*u*Math.sin(rad)];/* k>0: links */
+  const [lx,ly]=P(5.6),[rx,ry]=P(-5.6);o+=`<line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" class="s-o" stroke-width="12" stroke-linecap="round"/>`;
+  for(let k=-5;k<=5;k++){const [x,y]=P(k);o+=`<circle cx="${x}" cy="${y}" r="3.5" class="f-p"/>`;if(k)o+=`<text x="${x}" y="${y-14}" text-anchor="middle" class="tk">${Math.abs(k)}</text>`}
+  o+=`<circle cx="${cx}" cy="${cy}" r="7" class="f-i"/>`;
+  const hang=(k,mass,c,lab)=>{const [x,y]=P(k),n=Math.round(mass/50),hh=n*7;let s=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+40}" class="s-i" stroke-width="2"/>`;
+    for(let i=0;i<n;i++)s+=`<rect x="${x-16}" y="${y+40+i*7}" width="32" height="6" rx="2" class="${c} s-i" stroke-width="1"/>`;
+    return s+`<text x="${x}" y="${y+56+hh}" text-anchor="middle" font-weight="800" font-size="14">${lab}</text>`};
+  o+=hang(L.val('a1'),L.val('m1'),'f-r',`${F(m.f1)} N`)+hang(-L.val('a2'),L.val('m2'),'f-b',`${F(m.f2)} N`);
+  return o});
+const loop=L.loop(dt=>{const t=target();ang+=(t-ang)*Math.min(1,dt*5);hf.draw();if(Math.abs(t-ang)<.02){ang=t;hf.draw();return false}});
+function info(){const m=M(),eq=Math.abs(m.l-m.r)<1e-9;
+  L.$('#ho').innerHTML=`<span class="c-r">${F(m.f1)} N · ${m.a1} cm = ${F(m.l)} Ncm</span> ${eq?'=':m.l>m.r?'&gt;':'&lt;'} <span class="c-b">${F(m.f2)} N · ${m.a2} cm = ${F(m.r)} Ncm</span>`+
+    `<span class="info">${eq?'<b class="ok">Gleichgewicht!</b> Kraft mal Kraftarm ist auf beiden Seiten gleich.':m.l>m.r?'Links ist das Produkt größer: Die Wippe kippt nach links. Mehr Kraft rechts oder einen längeren Hebelarm wählen.':'Rechts ist das Produkt größer: Die Wippe kippt nach rechts.'}</span>`}
+const up=()=>{info();loop.start()};
+L.bind(['m1','a1','m2','a2'],up,{m1:v=>F(v/100)+' N',m2:v=>F(v/100)+' N',a1:v=>v*10+' cm',a2:v=>v*10+' cm'});
+const set=(id,v)=>{const el=L.$('#'+id);el.value=v;el.dispatchEvent(new Event('input'))};
+L.$('#solve').onclick=()=>{const m=M();for(let a=5;a>=1;a--){const need=m.l/(a*10)*100;if(need>=50&&need<=600&&Math.abs(need/50-Math.round(need/50))<1e-9){set('a2',a);set('m2',need);return}}
+  L.$('#ho').innerHTML+='<span class="info">Mit den Massestücken rechts (Vielfache von 50 g) gibt es hier keine genaue Lösung. Ändere die Last.</span>'};
+L.$('#task').onclick=()=>{let ok=false;while(!ok){const m1=L.rnd(2,12)*50,a1=L.rnd(1,5);for(let a=1;a<=5;a++){const need=m1*a1/a;if(need>=50&&need<=600&&need%50===0&&a!==a1)ok=true}if(ok){set('m1',m1);set('a1',a1);set('m2',50);set('a2',L.rnd(1,5))}}};
+
+/* Flaschenzug */
+const ff=L.fig(L.$('#ff'),(W,H)=>{const n=+L.$('#n').value,pull=L.val('pull'),lift=pull/n,d=30,x0=W*.36-n*d/2,top=34,k=(H-180)/3.2,yb0=top+160,yb=yb0-lift*k,yh=top+90+pull*k;let o='';
+  o+=`<rect x="${x0-40}" y="8" width="${n*d+90}" height="14" class="f-m"/>`;
+  const X=i=>x0+i*d;
+  /* Bögen oben verbinden (n-1,n), (n-3,n-2) ...; unten (n-2,n-1), (n-4,n-3) ... */
+  const topPairs=[],botPairs=[];for(let i=n-1;i>=0;i-=2)topPairs.push(i);for(let i=n-2;i>=0;i-=2)botPairs.push(i);
+  topPairs.forEach(i=>{const cx=(X(i)+X(i+1))/2;o+=`<line x1="${cx}" y1="22" x2="${cx}" y2="${top}" class="s-i" stroke-width="3"/><circle cx="${cx}" cy="${top}" r="${d/2+5}" class="f-s s-i" stroke-width="2"/><circle cx="${cx}" cy="${top}" r="3" class="f-i"/><path d="M${X(i)} ${top}A${d/2} ${d/2} 0 0 1 ${X(i+1)} ${top}" class="f-n s-o" stroke-width="3"/>`});
+  botPairs.forEach(i=>{const cx=(X(i)+X(i+1))/2;o+=`<circle cx="${cx}" cy="${yb}" r="${d/2+5}" class="f-s s-i" stroke-width="2"/><circle cx="${cx}" cy="${yb}" r="3" class="f-i"/><path d="M${X(i)} ${yb}A${d/2} ${d/2} 0 0 0 ${X(i+1)} ${yb}" class="f-n s-o" stroke-width="3"/>`});
+  for(let i=0;i<n;i++){const y1=topPairs.includes(i)||topPairs.includes(i-1)?top:22,y2=botPairs.includes(i)||botPairs.includes(i-1)?yb:yb+(n>1?20:0);o+=`<line x1="${X(i)}" y1="${y1}" x2="${X(i)}" y2="${y2}" class="s-o" stroke-width="3"/>`}
+  if(n>1){botPairs.forEach(i=>{const cx=(X(i)+X(i+1))/2;o+=`<line x1="${cx}" y1="${yb}" x2="${cx}" y2="${yb+22}" class="s-i" stroke-width="3"/>`});o+=`<rect x="${X(0)-8}" y="${yb+20}" width="${X(n-1)-X(0)+16}" height="8" rx="3" class="f-i"/>`}
+  /* Zugseil */
+  o+=`<line x1="${X(n)}" y1="${top}" x2="${X(n)}" y2="${yh}" class="s-o" stroke-width="3"/>`+L.arrow(X(n),yh,X(n),yh+46,'s-r',5)+`<text x="${X(n)+10}" y="${yh+34}" class="f-r" font-weight="800">F</text>`;
+  /* Last */
+  const lx=n===1?X(0):(X(0)+X(n-1))/2,bw=Math.max(60,n*d);o+=`<line x1="${lx}" y1="${n>1?yb+28:yb}" x2="${lx}" y2="${yb+30}" class="s-i" stroke-width="3"/><rect x="${lx-bw/2}" y="${yb+30}" width="${bw}" height="46" rx="6" class="f-b"/><text x="${lx}" y="${yb+59}" text-anchor="middle" style="fill:#fff" font-weight="800">${L.val('ml')} kg</text>`;
+  o+=`<line x1="${W-50}" y1="${yb0+76}" x2="${W-50}" y2="${yb+76}" class="s-g" stroke-width="4"/><text x="${W-56}" y="${yb+70}" text-anchor="end" class="f-g" font-weight="800">${F(lift,2)} m</text>`;
+  o+=`<line x1="0" y1="${yb0+77}" x2="${W}" y2="${yb0+77}" class="s-m dash" stroke-width="1.5"/>`;
+  return o});
+function fInfo(){const n=+L.$('#n').value,fg=L.val('ml')*10,f=fg/n,pull=L.val('pull'),lift=pull/n;
+  L.$('#fv').innerHTML=`<span>Gewichtskraft: <b>${F(fg)} N</b></span><span>Zugkraft: <b class="c-r">${F(f,1)} N</b></span><span>Seil gezogen: <b>${F(pull,1)} m</b></span><span>Last gehoben: <b class="c-g">${F(lift,2)} m</b></span>`;
+  L.$('#fo').innerHTML=`F = F<sub>G</sub> : n = ${F(fg)} N : ${n} = ${F(f,1)} N <span class="info">${n===1?'Die feste Rolle spart keine Kraft, sie ändert nur die Richtung: Man zieht nach unten statt nach oben.':`Die Last hängt an ${n} Seilstücken. Jedes trägt nur ${({2:'die Hälfte',3:'ein Drittel',4:'ein Viertel',6:'ein Sechstel'})[n]} der Last.`} Dafür muss das Seil ${n}-mal so weit gezogen werden, wie die Last steigt. Arbeit: ${F(f,1)} N · ${F(pull,1)} m = ${F(f*pull,0)} J = ${F(fg)} N · ${F(lift,2)} m (goldene Regel).</span>`}
+L.bind(['ml','pull'],()=>{ff.draw();fInfo()},{ml:v=>v+' kg',pull:v=>F(v,1)+' m'});
+L.$('#n').onchange=()=>{ff.draw();fInfo()};
+
+/* Üben */
+const T=L.TIP_PH;
+L.practice('#pr',[
+  ()=>{const f1=L.pick([2,3,4,6,8]),a1=L.pick([10,20,30]),a2=L.pick([20,40,60].filter(x=>x!==a1));return {q:`Hebel: Links hängen ${f1} N im Abstand ${a1} cm vom Drehpunkt. Welche Kraft brauchst du rechts im Abstand ${a2} cm für das Gleichgewicht?`,labels:['F<sub>2</sub> ='],unit:'N',a:f1*a1/a2,rtol:.01,tip:T,sol:`F<sub>2</sub> = F<sub>1</sub> · a<sub>1</sub> : a<sub>2</sub> = ${f1} N · ${a1} cm : ${a2} cm = ${F(f1*a1/a2,2)} N`}},
+  ()=>{const f1=L.pick([10,20,50]),a1=L.pick([10,20]),f2=L.pick([2,4,5]);return {q:`Ein Stein (${f1*10} N) liegt ${a1} cm vom Drehpunkt einer Brechstange. Du drückst mit ${f2*10} N. Wie lang muss dein Hebelarm mindestens sein?`,labels:['a<sub>2</sub> ='],unit:'cm',a:f1*a1/f2,rtol:.01,tip:T,sol:`a<sub>2</sub> = ${f1*10} N · ${a1} cm : ${f2*10} N = ${F(f1*a1/f2)} cm`}},
+  ()=>{const m=L.pick([40,60,80,120,200]),n=L.pick([2,3,4,6]);return {q:`Eine Last von ${m*10} N hängt an einem Flaschenzug mit ${n} tragenden Seilstücken. Welche Zugkraft ist nötig?`,labels:['F ='],unit:'N',a:m*10/n,rtol:.01,tip:T,sol:`F = ${m*10} N : ${n} = ${F(m*10/n,1)} N`}},
+  ()=>{const n=L.pick([2,3,4,6]),h=L.pick([1,2,3,5]);return {q:`Mit einem Flaschenzug (${n} tragende Seilstücke) soll eine Last ${h} m hoch gehoben werden. Wie viel Seil musst du ziehen?`,labels:['s ='],unit:'m',a:n*h,tip:T,sol:`s = n · h = ${n} · ${h} m = ${n*h} m`}},
+  ()=>({q:'Was bewirkt eine feste Rolle?',choices:['Sie ändert die Richtung der Kraft.','Sie halbiert die Kraft.','Sie verdoppelt die Kraft.','Sie spart Arbeit.'],a:0,sol:'Bei einer festen Rolle ist die Zugkraft so groß wie die Gewichtskraft, nur die Richtung ändert sich.'}),
+  ()=>({q:'Welches Werkzeug ist ein einseitiger Hebel?',choices:['Schubkarre','Schere','Wippe','Kombizange'],a:0,sol:'Bei der Schubkarre liegen Last und Kraft auf derselben Seite der Achse.'}),
+  ()=>({q:'Was sagt die goldene Regel der Mechanik?',choices:['Was man an Kraft spart, muss man an Weg zusetzen.','Mit Rollen spart man Arbeit.','Je länger das Seil, desto schwerer die Last.','Kraft und Weg werden beide kleiner.'],a:0,sol:'Die Arbeit W = F · s bleibt gleich.'})
+]);
+info();fInfo();ang=target();hf.draw();
+}
+</script>
+</body>
+</html>

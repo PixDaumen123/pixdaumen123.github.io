@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperatur und Teilchenmodell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/lern.css">
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#physik-klasse-6">← Alle Aufgaben</a>
+<header>
+  <div><div class="kl">Physik · Klasse 5/6 · Wärme und Druck</div><h1>Temperatur und Teilchenmodell</h1></div>
+  <nav class="tabs" role="tablist"></nav>
+</header>
+
+<section class="view sheet" id="erklaerung" data-tab="Erklärung">
+  <h2>Alles besteht aus Teilchen</h2>
+  <div class="merke"><strong>Das Teilchenmodell</strong>
+    Alle Stoffe bestehen aus winzigen <b>Teilchen</b>, die man nicht sehen kann. Die Teilchen sind immer in Bewegung. Je höher die <b>Temperatur</b>, desto schneller bewegen sie sich.
+  </div>
+  <div class="cards3">
+    <div class="card"><h3 class="c-b">fest</h3>Die Teilchen sitzen dicht an festen Plätzen und schwingen nur hin und her. Feste Form, festes Volumen.</div>
+    <div class="card"><h3 class="c-g">flüssig</h3>Die Teilchen sind dicht beieinander, können sich aber gegeneinander verschieben. Feste Menge, aber keine feste Form.</div>
+    <div class="card"><h3 class="c-r">gasförmig</h3>Die Teilchen sind weit voneinander entfernt und fliegen schnell durcheinander. Sie füllen jeden Raum aus.</div>
+  </div>
+  <div class="merke"><strong>Übergänge</strong>
+    fest zu flüssig: <b>Schmelzen</b> &nbsp; flüssig zu fest: <b>Erstarren</b><br>
+    flüssig zu gasförmig: <b>Verdampfen</b> (Sieden) &nbsp; gasförmig zu flüssig: <b>Kondensieren</b><br>
+    Wasser schmilzt bei 0 °C und siedet bei 100 °C (bei normalem Luftdruck).
+  </div>
+  <div class="merke"><strong>Temperatur messen</strong>
+    Temperatur misst man mit dem <b>Thermometer</b>, die Einheit ist Grad Celsius (°C). Im Thermometer dehnt sich eine Flüssigkeit bei Erwärmung aus und steigt im Röhrchen.
+  </div>
+  <div class="merke"><strong>Wärmeausdehnung</strong>
+    Fast alle Stoffe dehnen sich beim Erwärmen aus und ziehen sich beim Abkühlen zusammen, weil die Teilchen mehr Platz brauchen. Deshalb haben Brücken Dehnungsfugen und Stromleitungen hängen im Sommer stärker durch.
+  </div>
+  <div class="merke"><strong>Die Anomalie des Wassers</strong>
+    Wasser ist eine Ausnahme: Es hat bei <b>4 °C</b> das kleinste Volumen und die größte Dichte. Kühlt es weiter ab, dehnt es sich wieder aus. Eis braucht etwa 9 % mehr Platz als Wasser und schwimmt deshalb oben. So frieren Seen von oben zu, und am Grund bleibt 4 °C warmes Wasser für Fische.
+  </div>
+</section>
+
+<section class="view sheet" id="simulation" data-tab="Teilchen" hidden>
+  <h2>Wasser erwärmen und abkühlen</h2>
+  <p>Verändere die Temperatur und beobachte die Wasserteilchen.</p>
+  <div class="ctl">
+    <label>Temperatur <output for="T"></output><input type="range" id="T" min="-40" max="160" step="5" value="20"></label>
+  </div>
+  <div class="row"><button class="btn" data-t="-20">Eis (−20 °C)</button><button class="btn" data-t="20">Wasser (20 °C)</button><button class="btn" data-t="130">Wasserdampf (130 °C)</button></div>
+  <div class="fig" id="box"></div>
+  <div class="out" id="o"></div>
+</section>
+
+<section class="view sheet" id="anomalie" data-tab="Anomalie des Wassers" hidden>
+  <h2>Warum Seen von oben zufrieren</h2>
+  <p>Links: das Volumen von 1 kg Wasser bei verschiedenen Temperaturen. Rechts: ein See im Winter. Verändere die Lufttemperatur.</p>
+  <div class="ctl">
+    <label>Lufttemperatur <output for="lt"></output><input type="range" id="lt" min="-15" max="25" step="1" value="-5"></label>
+  </div>
+  <div class="two">
+    <div class="fig" id="vt"></div>
+    <div class="fig" id="see"></div>
+  </div>
+  <p class="info" id="ao"></p>
+</section>
+
+<section class="view sheet" id="ueben" data-tab="Üben" hidden>
+  <h2>Üben</h2>
+  <div id="pr"></div>
+</section>
+</div>
+
+<script src="../lib/lern.js"></script>
+<script>
+{
+const N=56,P=[];
+for(let i=0;i<N;i++)P.push({x:Math.random(),y:Math.random(),vx:Math.random()-.5,vy:Math.random()-.5,ph:Math.random()*6.3,c:i%8,r:i});
+const state=T=>T<0?'fest':T<100?'flüssig':'gasförmig';
+let time=0;
+const fig=L.fig(L.$('#box'),(W,H)=>{const T=L.val('T'),s=state(T),bx=W*.08,bw=W*.62,by=26,bh=H-52,pr=Math.min(11,bw/40);let o='';
+  o+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" class="f-p s-i" stroke-width="3"/>`;
+  const cols=8,gap=pr*2.3;
+  P.forEach((p,i)=>{let x,y;
+    if(s==='fest'){const c=i%cols,r=Math.floor(i/cols),amp=(T+60)/60*pr*.18;x=bx+bw/2+(c-cols/2+.5)*gap+Math.sin(time*9+p.ph)*amp;y=by+bh-pr-4-r*gap+Math.cos(time*11+p.ph)*amp}
+    else{x=bx+pr+p.x*(bw-2*pr);y=by+pr+p.y*(bh-2*pr)}
+    o+=`<circle cx="${x}" cy="${y}" r="${pr}" class="f-b" opacity=".9"/>`});
+  /* Thermometer */
+  const tx=W*.82,t0=by+10,t1=by+bh-30,frac=(T+40)/200;
+  o+=`<rect x="${tx-9}" y="${t0}" width="18" height="${t1-t0}" rx="9" class="f-p s-i" stroke-width="2"/><circle cx="${tx}" cy="${t1+14}" r="17" class="f-r"/><rect x="${tx-5}" y="${t1-(t1-t0-8)*frac}" width="10" height="${(t1-t0-8)*frac+8}" class="f-r"/>`;
+  [-40,0,40,80,100,120,160].forEach(v=>{const y=t1-(t1-t0-8)*(v+40)/200;o+=`<line x1="${tx+10}" y1="${y}" x2="${tx+18}" y2="${y}" class="s-i" stroke-width="1.5"/><text x="${tx+22}" y="${y+4}" font-size="12" ${v===0||v===100?'font-weight="800"':''}>${v} °C</text>`});
+  return o});
+const loop=L.loop(dt=>{time+=dt;const T=L.val('T'),s=state(T),sp=Math.sqrt((T+273)/293);
+  const fig_=L.$('#box'),W=fig_.clientWidth,H=fig_.clientHeight;if(!W)return;
+  const bw=W*.62,bh=H-52,pr=Math.min(11,bw/40);
+  if(s==='fest'){const bx=W*.08,by=26,cols=8,gap=pr*2.3;
+    P.forEach((p,i)=>{const c=i%cols,r=Math.floor(i/cols);p.x=(bx+bw/2+(c-cols/2+.5)*gap-bx-pr)/(bw-2*pr);p.y=(by+bh-pr-4-r*gap-by-pr)/(bh-2*pr)})}
+  else{
+    const top=s==='flüssig'?Math.max(0,1-(N*Math.PI*pr*pr*1.9)/(bw*bh)):0;
+    P.forEach(p=>{const k=s==='flüssig'?.12:.55;
+      p.vx+=(Math.random()-.5)*(s==='flüssig'?3:.6)*dt;p.vy+=(Math.random()-.5)*(s==='flüssig'?3:.6)*dt;
+      const v=Math.hypot(p.vx,p.vy)||1;p.vx=p.vx/v*sp;p.vy=p.vy/v*sp;
+      p.x+=p.vx*k*dt;p.y+=p.vy*k*dt;
+      if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)}if(p.x>1){p.x=1;p.vx=-Math.abs(p.vx)}
+      if(p.y>1){p.y=1;p.vy=-Math.abs(p.vy)}
+      if(p.y<top){if(s==='flüssig'&&p.y<top-.04)p.y+=(top-p.y)*Math.min(1,dt*3);else{p.y=Math.max(p.y,top-.01);p.vy=Math.abs(p.vy)}}});
+  }
+  fig.draw()});
+function info(){const T=L.val('T'),s=state(T);
+  L.$('#o').innerHTML=`<span class="${s==='fest'?'c-b':s==='flüssig'?'c-g':'c-r'}">${L.fmt(T)} °C: ${s==='fest'?'Eis (fest)':s==='flüssig'?'Wasser (flüssig)':'Wasserdampf (gasförmig)'}</span><span class="info">`+
+   (s==='fest'?'Die Teilchen sitzen an festen Plätzen im Gitter und schwingen nur. Je wärmer, desto stärker schwingen sie. Bei 0 °C schmilzt das Eis.'
+   :s==='flüssig'?'Die Teilchen sind noch dicht beieinander, können aber aneinander vorbeigleiten. Deshalb fließt Wasser und nimmt die Form des Gefäßes an. Bei 100 °C siedet es.'
+   :'Die Teilchen fliegen schnell und weit voneinander entfernt durch den ganzen Behälter. Gase füllen jeden Raum aus.')+'</span>'}
+L.bind(['T'],()=>{info();fig.draw()},{T:v=>L.fmt(v)+' °C'});
+L.$$('[data-t]').forEach(b=>b.onclick=()=>{const el=L.$('#T');el.value=b.dataset.t;el.dispatchEvent(new Event('input'))});
+/* Animation nur, wenn der Reiter sichtbar ist */
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?loop.start():loop.stop())).observe(L.$('#box'));
+
+/* Anomalie */
+const VT=[[0,1000.13],[2,1000.03],[4,1000],[6,1000.03],[8,1000.12],[10,1000.27],[12,1000.48],[14,1000.73],[16,1001.03],[18,1001.38],[20,1001.77]];
+const vt=L.plot(L.$('#vt'),()=>({x:[-6.5,21],y:[999.8,1001.95],equal:false,sx:4,sy:.5,xn:'T in °C',yn:'V in cm³',xl:v=>v<0?'':L.fmt(v),yl:v=>L.fmt(v,1),
+  extra:P=>{let o=L.poly(P,VT,'s-b',3.5);o+=`<circle cx="${P.X(4)}" cy="${P.Y(1000)}" r="7" class="f-r"/><text x="${P.X(4)+8}" y="${P.Y(1000)-14}" class="f-r" font-weight="800">kleinstes Volumen bei 4 °C</text>`;return o}}));
+const see=L.fig(L.$('#see'),(W,H)=>{const T=L.val('lt'),top=H*.22,bot=H-16;let o='';
+  o+=`<rect x="0" y="0" width="${W}" height="${top}" class="f-s"/><text x="12" y="24" font-weight="800">Luft: ${L.fmt(T)} °C</text>`;
+  const layers=5,lh=(bot-top)/layers;let temps=[];
+  if(T>=4){for(let i=0;i<layers;i++)temps.push(Math.max(4,T-i*(T-4)/(layers-1)*1.0))}
+  else{const ice=T<0;for(let i=0;i<layers;i++)temps.push(i===0?(ice?0:Math.max(0,T)):Math.min(4,(ice?0:Math.max(0,T))+i*(4-(ice?0:Math.max(0,T)))/(layers-1)))}
+  temps.forEach((t,i)=>{const y=top+i*lh,col=t<=0.01&&T<0&&i===0?'f-p':'f-wa';o+=`<rect x="0" y="${y}" width="${W}" height="${lh}" class="${col}" opacity="${col==='f-p'?1:.45+.11*i}"/><text x="${W-10}" y="${y+lh/2+5}" text-anchor="end" font-weight="800">${i===0&&T<0?'Eis 0 °C':L.fmt(t,1)+' °C'}</text>`});
+  if(T<0)o+=`<rect x="0" y="${top}" width="${W}" height="${lh}" class="f-n s-b" stroke-width="2"/>`;
+  const fy=bot-lh*.55;o+=`<path d="M${W*.3} ${fy}q20 -14 40 0q-20 14 -40 0zM${W*.3+40} ${fy}l12 -9v18z" class="f-o"/><circle cx="${W*.3+10}" cy="${fy-2}" r="2.5" class="f-i"/>`;
+  o+=`<line x1="0" y1="${bot}" x2="${W}" y2="${bot}" class="s-o" stroke-width="6"/>`;
+  return o});
+L.bind(['lt'],()=>{see.draw();const T=L.val('lt');
+  L.$('#ao').innerHTML=T<0?'Das Wasser oben kühlt ab und gefriert bei 0 °C. Eis ist leichter als Wasser und bleibt oben. Am Grund sammelt sich das schwerste Wasser: das mit <b>4 °C</b>. Dort überleben die Fische.'
+    :T<4?'Das Wasser oben ist kälter als 4 °C und damit leichter als 4 °C warmes Wasser. Es bleibt oben. Am Grund ist es 4 °C warm.'
+    :'Warmes Wasser ist leichter und liegt oben. Unten sammelt sich kühleres, schwereres Wasser.'},{lt:v=>L.fmt(v)+' °C'});
+
+/* Üben */
+const Q=[
+  ['Wie bewegen sich die Teilchen in einem festen Körper?',['Sie schwingen an festen Plätzen hin und her.','Sie fliegen frei durch den Raum.','Sie stehen völlig still.','Sie gleiten aneinander vorbei.'],0,'Im Festkörper sind die Teilchen an feste Plätze gebunden.'],
+  ['Was passiert mit den Teilchen, wenn ein Stoff erwärmt wird?',['Sie bewegen sich schneller.','Sie werden größer.','Sie werden langsamer.','Sie verschwinden.'],0,'Die Teilchen selbst wachsen nicht. Sie bewegen sich schneller und brauchen mehr Platz.'],
+  ['Wie heißt der Übergang von flüssig zu fest?',['Erstarren','Schmelzen','Verdampfen','Kondensieren'],0,'Flüssig zu fest: Erstarren. Fest zu flüssig: Schmelzen.'],
+  ['Wie heißt der Übergang von gasförmig zu flüssig?',['Kondensieren','Verdampfen','Erstarren','Schmelzen'],0,'Wasserdampf kondensiert zum Beispiel an einem kalten Spiegel.'],
+  ['Bei welcher Temperatur siedet Wasser bei normalem Luftdruck?',['100 °C','0 °C','4 °C','50 °C'],0,'Wasser siedet bei 100 °C und gefriert bei 0 °C.'],
+  ['Bei welcher Temperatur hat Wasser das kleinste Volumen?',['4 °C','0 °C','100 °C','−4 °C'],0,'Das ist die Anomalie des Wassers.'],
+  ['Warum haben Brücken Dehnungsfugen?',['Weil sich das Material bei Wärme ausdehnt.','Damit Regenwasser abläuft.','Damit sie leichter sind.','Weil es schöner aussieht.'],0,'Ohne Fugen würde sich die Brücke im Sommer verbiegen.'],
+  ['Warum schwimmt Eis auf Wasser?',['Eis hat eine kleinere Dichte als Wasser.','Eis ist schwerer als Wasser.','Im Eis ist Luft eingeschlossen, die nach oben zieht.','Eis ist wärmer als Wasser.'],0,'Eis braucht etwa 9 % mehr Platz als die gleiche Masse Wasser.'],
+  ['In welchem Zustand füllt ein Stoff jeden Raum vollständig aus?',['gasförmig','flüssig','fest','in keinem'],0,'Gasteilchen fliegen in alle Richtungen bis an die Wände.']
+];
+L.practice('#pr',Q.map(([q,c,a,s])=>()=>{const idx=L.shuffle(c.map((_,i)=>i));return {q,choices:idx.map(i=>c[i]),a:idx.indexOf(a),sol:s}}));
+}
+</script>
+</body>
+</html>
