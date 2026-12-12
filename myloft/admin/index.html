@@ -17,7 +17,9 @@
   .top { background: var(--black); color: var(--white); padding: calc(18px + env(safe-area-inset-top)) 16px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; }
   .app { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; }
   .tabs { display: flex; gap: 8px; margin: 8px 0 16px; overflow-x: auto; }
-  .bk-item { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin-bottom: 10px; }
+  .u { text-decoration: underline; }
+  h4 { font-weight: 600; font-size: 16px; }
+  .bk-item { background: var(--card); border: 1px solid var(--line); padding: 16px; margin-bottom: 10px; }
   .bk-item.hl { border-color: var(--green); box-shadow: 0 0 0 2px var(--green) inset; }
   .bk-item h3 { font-size: 17px; margin-bottom: 2px; }
   .bk-item .meta { font-size: 14px; color: var(--muted); }
@@ -33,10 +35,10 @@
 </style>
 </head>
 <body>
-<div class="top"><span class="logo">MYLOFT<small>Admin</small></span><button id="refresh" class="btn btn--line btn--sm" style="color:#fff">↻</button></div>
+<div class="top"><span class="logo">MYLOFT<small>Admin</small></span><button id="refresh" class="btn btn--line btn--sm" style="color:#fff">Aktualisieren</button></div>
 <div class="app">
   <div id="login" class="card" style="display:none">
-    <h3 style="font-family:var(--serif);font-size:30px;font-weight:400">Anmelden</h3>
+    <h3 style="font-size:30px;font-weight:600;font-stretch:84%;text-transform:uppercase">Anmelden</h3>
     <p class="note">Gib deinen Admin-Schlüssel ein. Er wird nur auf diesem Gerät gespeichert.</p>
     <div class="field" style="margin-top:14px"><input id="keyIn" placeholder="Admin-Schlüssel" autocomplete="off"></div>
     <button class="btn btn--dark btn--sm" id="loginBtn" style="margin-top:12px">Weiter</button>
@@ -45,10 +47,23 @@
   <div id="main" style="display:none">
     <div class="tabs">
       <button class="chip on" data-tab="list">Buchungen</button>
+      <button class="chip" data-tab="invoices">Rechnungen</button>
       <button class="chip" data-tab="settings">Einstellungen</button>
       <button class="chip" data-tab="setup">Handy &amp; Kalender</button>
     </div>
     <div class="panel on" id="p-list"><div id="list"></div></div>
+    <div class="panel" id="p-invoices">
+      <div class="card">
+        <div class="row" style="margin-top:0">
+          <div class="field" style="flex:1 1 160px"><input type="month" id="invMonth"></div>
+          <label class="check" style="margin:0"><input type="checkbox" id="invTests"> <span>Testrechnungen zeigen</span></label>
+        </div>
+        <div id="invSum" style="margin-top:14px"></div>
+        <div class="row"><button class="btn btn--dark btn--sm" id="invCsv">CSV für Steuerbüro</button></div>
+        <div id="invList" style="margin-top:12px"></div>
+        <p class="note">Rechnungen entstehen automatisch nach jeder Zahlung und gehen als PDF an den Kunden. Bei Stornierung mit Erstattung entsteht automatisch eine Stornorechnung. Rechnungen sind nach dem Erstellen nicht mehr änderbar (GoBD). Am 1. jedes Monats bekommst du die Liste des Vormonats per Mail.</p>
+      </div>
+    </div>
     <div class="panel" id="p-settings">
       <div class="card">
         <form class="form" id="setForm" onsubmit="return false">
@@ -63,6 +78,18 @@
           <div class="field"><label>Code senden (Std. vorher)</label><input name="code_lead_hours" type="number" min="1" max="168"></div>
           <div class="field"><label>Standard-Türcode (optional)</label><input name="door_code" placeholder="leer = Code pro Buchung"></div>
           <div class="field full"><label>Text in der Code-Mail</label><textarea name="access_note" rows="3" placeholder="z. B. Adresse, Eingang, Hausregeln"></textarea></div>
+          <h4 class="full" style="margin-top:18px">Rechnungsangaben</h4>
+          <p class="note full" style="margin:0">Pflicht für Rechnungen: Name, Anschrift und Steuernummer (oder USt-IdNr.). Solange etwas fehlt, werden Rechnungen zurückgehalten und automatisch nachgeholt, sobald du speicherst.</p>
+          <div class="field"><label>Firmenname</label><input name="biz_name"></div>
+          <div class="field"><label>Inhaber (Vor- und Nachname)</label><input name="biz_owner"></div>
+          <div class="field full"><label>Anschrift</label><textarea name="biz_address" rows="2" placeholder="Straße Nr.&#10;PLZ Ort"></textarea></div>
+          <div class="field"><label>E-Mail auf Rechnung</label><input name="biz_email" type="email"></div>
+          <div class="field"><label>Telefon</label><input name="biz_phone"></div>
+          <div class="field"><label>Steuernummer</label><input name="biz_tax_no"></div>
+          <div class="field"><label>USt-IdNr. (falls vorhanden)</label><input name="biz_vat_id"></div>
+          <div class="field"><label>Umsatzsteuer</label><select name="vat_mode"><option value="kleinunternehmer">Kleinunternehmer (§ 19 UStG, keine USt)</option><option value="regelbesteuert">Regelbesteuert (19 % USt enthalten)</option></select></div>
+          <div class="field"><label>Rechnungs-Kürzel</label><input name="invoice_prefix" maxlength="8"></div>
+          <div class="field full"><label>Bankverbindung (optional, für Fußzeile)</label><input name="biz_bank" placeholder="IBAN, Bank"></div>
           <p class="note full" style="margin:0">Ganztägig = von „Öffnet“ bis „Schließt“. Ist ein Standard-Code eingetragen, geht er automatisch raus. Sonst bekommst du eine Erinnerung und trägst den Code pro Buchung ein.</p>
         </form>
         <button class="btn btn--dark btn--sm" id="saveSet" style="margin-top:14px">Speichern</button>
@@ -81,6 +108,10 @@
         <code id="calUrl"></code>
         <h4 style="margin-top:28px">Status</h4>
         <div id="status"></div>
+        <h4 style="margin-top:28px">Testdurchlauf</h4>
+        <p class="note">Legt eine bezahlte Testbuchung ohne PayPal an (in 5 Tagen, 10 Uhr). Du bekommst alle Mails wie ein Kunde, mit Testrechnung. Danach Testdaten wieder löschen.</p>
+        <div class="row"><button class="btn btn--line btn--sm" id="testBk">Testbuchung anlegen</button><button class="btn btn--line btn--sm" id="testClean">Testdaten löschen</button></div>
+        <div class="msg" id="testMsg"></div>
         <button class="btn btn--line btn--sm" id="logout" style="margin-top:20px">Abmelden</button>
       </div>
     </div>
@@ -115,10 +146,11 @@
       if (day !== lastDay) { html += `<div class="day-h">${day}</div>`; lastDay = day; }
       const tel = b.customer_phone ? b.customer_phone.replace(/[^\d+]/g, "") : "";
       html += `<div class="bk-item ${location.hash === "#" + b.id ? "hl" : ""}" id="${b.id}">
-        <div>${b.status === "cancelled" ? '<span class="badge r">Storniert</span>' : '<span class="badge g">Bezahlt</span>'}${b.access_sent_at ? '<span class="badge g">Code gesendet</span>' : b.status === "paid" ? `<span class="badge">Code geht ${f(new Date(new Date(b.starts_at) - data.settings.code_lead_hours * 3600e3), { weekday: "short", hour: "2-digit", minute: "2-digit" })} raus</span>` : ""}</div>
+        <div>${b.is_test ? '<span class="badge r">Test</span>' : ""}${b.status === "cancelled" ? '<span class="badge r">Storniert</span>' : '<span class="badge g">Bezahlt</span>'}${b.access_sent_at ? '<span class="badge g">Code gesendet</span>' : b.status === "paid" ? `<span class="badge">Code geht ${f(new Date(new Date(b.starts_at) - data.settings.code_lead_hours * 3600e3), { weekday: "short", hour: "2-digit", minute: "2-digit" })} raus</span>` : ""}</div>
         <h3 style="margin-top:8px">${f(b.starts_at, { hour: "2-digit", minute: "2-digit" })}–${f(b.ends_at, { hour: "2-digit", minute: "2-digit" })} · ${esc(b.customer_name)}</h3>
         <div class="meta">${esc((data.settings.packages.find((p) => p.key === b.package_key) || {}).label || "")} · ${esc(b.purpose || "")} · ${b.persons || 1} Pers. · ${eur(b.amount_cents)}${b.refunded_cents ? " (erstattet " + eur(b.refunded_cents) + ")" : ""}</div>
         ${b.note ? `<div class="meta" style="margin-top:6px">„${esc(b.note)}“</div>` : ""}
+        ${(b.invoices || []).length ? `<div class="meta" style="margin-top:6px">${b.invoices.map((i) => `<a href="#" class="u" data-pdf="${i.id}">${i.kind === "storno" ? "Storno " : "Rechnung "}${esc(i.number)}</a>`).join(" · ")}</div>` : (b.status === "paid" && !b.is_test ? '<div class="meta" style="margin-top:6px">Rechnung folgt, sobald die Rechnungsangaben vollständig sind.</div>' : "")}
         <div class="row">
           ${b.status === "paid" ? `<div class="field" style="flex:1 1 140px"><input data-code="${b.id}" value="${esc(b.access_code || "")}" placeholder="Türcode" inputmode="numeric"></div>
           <button class="btn btn--line btn--sm" data-save="${b.id}">Speichern</button>
@@ -131,13 +163,14 @@
     $$("[data-access]").forEach((btn) => btn.onclick = async () => {
       btn.disabled = true;
       const code = document.querySelector(`[data-code="${btn.dataset.access}"]`)?.value;
-      try { await post("send_access", { id: btn.dataset.access, code }); btn.textContent = "✓ Gesendet"; setTimeout(load, 800); } catch (e) { alertBox(e.message); btn.disabled = false; }
+      try { await post("send_access", { id: btn.dataset.access, code }); btn.textContent = "Gesendet"; setTimeout(load, 800); } catch (e) { alertBox(e.message); btn.disabled = false; }
     });
     $$("[data-save]").forEach((btn) => btn.onclick = async () => {
       btn.disabled = true;
       const code = document.querySelector(`[data-code="${btn.dataset.save}"]`)?.value;
-      try { await post("save_code", { id: btn.dataset.save, code }); btn.textContent = "✓ Gespeichert"; setTimeout(load, 800); } catch (e) { alertBox(e.message); btn.disabled = false; }
+      try { await post("save_code", { id: btn.dataset.save, code }); btn.textContent = "Gespeichert"; setTimeout(load, 800); } catch (e) { alertBox(e.message); btn.disabled = false; }
     });
+    bindPdf(box);
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
   }
   const alertBox = (m) => { const d = document.createElement("div"); d.className = "msg show err"; d.textContent = m; $("#list").prepend(d); setTimeout(() => d.remove(), 5000); };
@@ -146,13 +179,16 @@
     for (const p of s.packages) if (fm["p_" + p.key]) fm["p_" + p.key].value = p.price_cents / 100;
     ["open_hour", "close_hour", "lead_hours", "horizon_days", "code_lead_hours"].forEach((k) => fm[k].value = s[k]);
     fm.door_code.value = s.door_code || ""; fm.access_note.value = s.access_note || "";
+    BIZ.forEach((k) => { if (fm[k]) fm[k].value = s[k] ?? ""; });
+    fm.vat_mode.value = s.vat_mode || "kleinunternehmer"; fm.invoice_prefix.value = s.invoice_prefix || "ML";
   }
   $("#saveSet").onclick = async () => {
     const fm = $("#setForm");
     const packages = data.settings.packages.map((p) => ({ ...p, price_cents: Math.round(parseFloat(fm["p_" + p.key]?.value || p.price_cents / 100) * 100) }));
-    const settings = { packages, door_code: fm.door_code.value.trim() || null, access_note: fm.access_note.value.trim() || null };
+    const settings = { packages, door_code: fm.door_code.value.trim() || null, access_note: fm.access_note.value.trim() || null, vat_mode: fm.vat_mode.value, invoice_prefix: (fm.invoice_prefix.value.trim() || "ML").toUpperCase().replace(/[^A-Z0-9]/g, "") || "ML" };
+    BIZ.forEach((k) => settings[k] = fm[k].value.trim() || null);
     ["open_hour", "close_hour", "lead_hours", "horizon_days", "code_lead_hours"].forEach((k) => settings[k] = parseInt(fm[k].value, 10));
-    try { await post("admin_settings", { settings }); show("#setMsg", "Gespeichert ✓"); load(); } catch (e) { show("#setMsg", e.message, "err"); }
+    try { const r = await post("admin_settings", { settings }); show("#setMsg", "Gespeichert." + (r.invoices_issued ? ` ${r.invoices_issued} offene Rechnung(en) erstellt und verschickt.` : "")); load(); } catch (e) { show("#setMsg", e.message, "err"); }
   };
   function renderSetup() {
     const u = data.calendar_url;
@@ -164,6 +200,7 @@
       ["PayPal", st.paypal ? `aktiv (${st.paypal_env === "live" ? "Live" : "Test-Modus"})` : "noch nicht eingerichtet"],
       ["E-Mail-Versand", st.mail ? "aktiv" : "noch nicht eingerichtet"],
       ["Deine E-Mail für Meldungen", st.owner_email ? "hinterlegt" : "fehlt"],
+      ["Rechnungsangaben", st.invoices ? "vollständig" : "unvollständig (Einstellungen)"],
       ["Push auf diesem Gerät", ("Notification" in window && Notification.permission === "granted") ? "erlaubt" : "aus"],
     ].map(([a, b]) => `<div class="stat-line"><span>${a}</span><b>${b}</b></div>`).join("");
   }
@@ -177,14 +214,35 @@
       await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(data.vapid_public) });
       await post("push_subscribe", { subscription: sub.toJSON() });
-      show("#pushMsg", "Push ist aktiv ✓"); renderSetup();
+      show("#pushMsg", "Push ist aktiv."); renderSetup();
     } catch (e) { show("#pushMsg", e.message, "err"); }
   };
   $("#pushTest").onclick = async () => { try { await post("push_test"); show("#pushMsg", "Test gesendet."); } catch (e) { show("#pushMsg", e.message, "err"); } };
+  // Rechnungen
+  const BIZ = ["biz_name", "biz_owner", "biz_address", "biz_email", "biz_phone", "biz_tax_no", "biz_vat_id", "biz_bank"];
+  const postRaw = async (action, body = {}) => { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, key, ...body }) }); if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || "Fehler"); } return r.blob(); };
+  const openBlob = (blob, name) => { const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; if (name) a.download = name; else a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  function bindPdf(root) { root.querySelectorAll("[data-pdf]").forEach((a) => a.onclick = async (e) => { e.preventDefault(); try { openBlob(await postRaw("admin_invoice_pdf", { id: a.dataset.pdf })); } catch (er) { alertBox(er.message); } }); }
+  const monthNow = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit" }).format(new Date());
+  $("#invMonth").value = monthNow();
+  async function loadInvoices() {
+    try {
+      const d = await post("admin_invoices", { month: $("#invMonth").value, tests: $("#invTests").checked });
+      const s = d.sum;
+      $("#invSum").innerHTML = [["Rechnungen", s.count], ["Umsatz brutto", eur(s.gross)], ...(data.settings.vat_mode === "regelbesteuert" ? [["davon USt", eur(s.vat)], ["netto", eur(s.net)]] : [])].map(([a, b]) => `<div class="stat-line"><span>${a}</span><b>${b}</b></div>`).join("");
+      $("#invList").innerHTML = d.invoices.length ? d.invoices.map((i) => `<div class="stat-line"><span>${f(i.issued_at, { day: "2-digit", month: "2-digit" })} · <a href="#" class="u" data-pdf="${i.id}">${esc(i.number)}</a>${i.kind === "storno" ? " (Storno)" : ""}<br><small class="meta">${esc(i.customer_name)}${i.sent_at ? "" : " · nicht per Mail versendet"}</small></span><b>${eur((i.kind === "storno" ? -1 : 1) * i.gross_cents)}</b></div>`).join("") : '<p class="empty">Keine Rechnungen in diesem Monat.</p>';
+      bindPdf($("#invList"));
+    } catch (e) { $("#invList").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+  }
+  $("#invMonth").onchange = loadInvoices; $("#invTests").onchange = loadInvoices;
+  $("#invCsv").onclick = async () => { try { openBlob(await postRaw("admin_export", { month: $("#invMonth").value }), `MYLOFT_Rechnungen_${$("#invMonth").value}.csv`); } catch (e) { alertBox(e.message); } };
+  $("#testBk").onclick = async () => { $("#testBk").disabled = true; try { const r = await post("admin_test_booking"); show("#testMsg", "Testbuchung angelegt. Mails sind unterwegs."); window.open(`../buchung/?t=${r.token}`, "_blank"); load(); } catch (e) { show("#testMsg", e.message, "err"); } $("#testBk").disabled = false; };
+  $("#testClean").onclick = async () => { try { const r = await post("admin_test_cleanup"); show("#testMsg", `${r.removed} Testbuchung(en) gelöscht.`); load(); } catch (e) { show("#testMsg", e.message, "err"); } };
+
   $("#loginBtn").onclick = () => { key = $("#keyIn").value.trim(); store.set(key); load(); };
   $("#logout").onclick = () => { store.set(null); key = null; location.reload(); };
   $("#refresh").onclick = load;
-  $$("[data-tab]").forEach((t) => t.onclick = () => { $$("[data-tab]").forEach((x) => x.classList.toggle("on", x === t)); $$(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + t.dataset.tab)); });
+  $$("[data-tab]").forEach((t) => t.onclick = () => { $$("[data-tab]").forEach((x) => x.classList.toggle("on", x === t)); $$(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + t.dataset.tab)); if (t.dataset.tab === "invoices") loadInvoices(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   addEventListener("hashchange", () => data && renderList());
   document.addEventListener("visibilitychange", () => { if (!document.hidden && key) load(); });

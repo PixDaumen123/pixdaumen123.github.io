@@ -66,7 +66,7 @@
       const s = openFrom + (m - open_hour * 60) * 60e3, e = s + dur * 60e3;
       const free = s >= earliest && !busy.some(([bs, be]) => s < be && e > bs);
       const b = document.createElement("button");
-      b.type = "button"; b.className = "time" + (state.start === m ? " on" : ""); b.textContent = full ? `${hm(m)} – ${hm(m + dur)} Uhr` : hm(m);
+      b.type = "button"; b.className = "time" + (state.start === m ? " on" : ""); b.textContent = full ? `${hm(m)} bis ${hm(m + dur)} Uhr` : hm(m);
       if (full) b.style.gridColumn = "1 / -1";
       if (!free) b.disabled = true; else count++;
       b.onclick = () => { state.start = m; renderTimes(); summary(); };
@@ -76,8 +76,8 @@
     else if (full && state.start == null) { state.start = open_hour * 60; renderTimes(); summary(); }
   }
   function summary() {
-        $("#s-date").textContent = state.date ? fmt(new Date(state.date + "T12:00:00Z"), { weekday: "short", day: "2-digit", month: "long" }) : "–";
-    $("#s-time").textContent = state.start != null ? `${hm(state.start)} – ${hm(state.start + P().minutes)} Uhr` : "–";
+        $("#s-date").textContent = state.date ? fmt(new Date(state.date + "T12:00:00Z"), { weekday: "short", day: "2-digit", month: "long" }) : "noch offen";
+    $("#s-time").textContent = state.start != null ? `${hm(state.start)} bis ${hm(state.start + P().minutes)} Uhr` : "noch offen";
     $("#s-dur").textContent = P().label;
     $("#s-total").textContent = eur(P().price_cents);
   }
@@ -94,7 +94,7 @@
     return {
       date: state.date, start_min: state.start, package_key: state.pkg,
       name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
-      persons: f.persons.value, purpose: f.purpose.value, note: f.note.value.trim(),
+      persons: f.persons.value, purpose: f.purpose.value, note: f.note.value.trim(), address: f.address.value.trim(),
       accepted_terms: $("#c-terms").checked, accepted_no_withdrawal: $("#c-nowd").checked,
     };
   }
@@ -127,17 +127,42 @@
     }).render("#paypal");
   }
 
+  // Nächsten freien Termin (kürzestes Paket) für die Startseite suchen
+  async function nextFree() {
+    const el = $("#nextSlot"); if (!el) return;
+    const pk = state.cfg.packages.filter((p) => !p.full_day).sort((a, b) => a.minutes - b.minutes)[0] || state.cfg.packages[0];
+    const now = new Date();
+    for (let i = 0; i < 21; i++) {
+      const iso = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(now.getTime() + i * 86400e3));
+      const a = await api("availability", { q: "date=" + iso });
+      const openFrom = new Date(a.open_from).getTime(), earliest = new Date(a.earliest).getTime();
+      const busy = a.busy.map((b) => [new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()]);
+      for (let m = state.cfg.open_hour * 60; m + pk.minutes <= state.cfg.close_hour * 60; m += 30) {
+        const s = openFrom + (m - state.cfg.open_hour * 60) * 60e3, e = s + pk.minutes * 60e3;
+        if (s >= earliest && !busy.some(([bs, be]) => s < be && e > bs)) {
+          const day = i === 0 ? "Heute" : i === 1 ? "Morgen" : fmt(new Date(iso + "T12:00:00Z"), { weekday: "long", day: "numeric", month: "long" });
+          el.textContent = `${day}, ab ${hm(m)} Uhr`;
+          el.style.cursor = "pointer"; el.onclick = () => { selectDate(iso); document.getElementById("buchen").scrollIntoView({ behavior: "smooth" }); };
+          return;
+        }
+      }
+    }
+    el.textContent = "Siehe Kalender unten";
+  }
+
   async function init() {
     try {
       state.cfg = await api("config");
     } catch {
       $("#times").innerHTML = '<p class="empty">Buchung gerade nicht erreichbar. Bitte später erneut versuchen.</p>';
+      const ns = $("#nextSlot"); if (ns) ns.textContent = "Siehe Kalender unten";
       return;
     }
     document.querySelectorAll("[data-pkg-price]").forEach((el) => { const p = state.cfg.packages.find((x) => x.key === el.dataset.pkgPrice); if (p) el.textContent = eur(p.price_cents).replace(",00", ""); });
     document.querySelectorAll("[data-pkg]").forEach((a) => a.addEventListener("click", () => selectPkg(a.dataset.pkg)));
     renderDays(); renderDurs(); summary();
     setupPayPal().catch((e) => msg(e.message));
+    nextFree().catch(() => { const el = $("#nextSlot"); if (el) el.textContent = "Siehe Kalender unten"; });
   }
   init();
 })();

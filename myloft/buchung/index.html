@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="header is-scrolled"><div class="wrap header__in"><a href="../" class="logo">MYLOFT<small>Studio</small></a><a href="../#buchen" class="btn btn--dark btn--sm">Neu buchen</a></div></header>
+<header class="header is-scrolled"><div class="wrap header__in"><a href="../" class="logo">MYLOFT <small>Studio Frankfurt</small></a><a href="../#buchen" class="btn btn--dark btn--sm">Neu buchen</a></div></header>
 <main class="wrap legal">
   <p class="eyebrow" id="eb">Deine Buchung</p>
   <h1 id="title">Lade …</h1>
@@ -18,6 +18,7 @@
     <div class="sum-row"><span>Paket</span><span id="b-pkg"></span></div>
     <div class="sum-row"><span>Betrag</span><span id="b-amt"></span></div>
     <div class="sum-row"><span>Status</span><span id="b-status"></span></div>
+    <div class="sum-row" id="invRow" style="display:none"><span>Rechnung</span><span id="b-inv"></span></div>
     <p class="note" id="b-info"></p>
     <div id="cancelArea" style="margin-top:24px;display:none">
       <p class="legal-box" id="c-text"></p>
@@ -40,13 +41,18 @@
     const b = await r.json();
     if (!r.ok) { $("#title").textContent = "Buchung nicht gefunden"; return; }
     $("#box").style.display = "block";
-    $("#title").innerHTML = b.status === "cancelled" ? "Storniert" : (q.get("neu") ? "Danke, <em style='color:var(--green)'>gebucht!</em>" : "Bestätigt");
+    $("#title").innerHTML = b.status === "cancelled" ? "Storniert" : (q.get("neu") ? "Danke, gebucht" : "Bestätigt");
     $("#b-date").textContent = f(b.starts_at, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
     $("#b-time").textContent = `${f(b.starts_at, { hour: "2-digit", minute: "2-digit" })} – ${f(b.ends_at, { hour: "2-digit", minute: "2-digit" })} Uhr`;
     $("#b-pkg").textContent = b.package || "–";
     $("#b-amt").textContent = eur(b.amount_cents) + (b.refunded_cents ? ` (erstattet: ${eur(b.refunded_cents)})` : "");
-    $("#b-status").textContent = b.status === "cancelled" ? "Storniert" : "Bezahlt ✓";
+    $("#b-status").textContent = b.status === "cancelled" ? "Storniert" : "Bezahlt";
     $("#b-info").textContent = b.status === "paid" ? (b.access_sent ? "Dein Türcode wurde dir per E-Mail geschickt." : "Eine Bestätigung ist per E-Mail unterwegs. Deinen Türcode bekommst du einen Tag vor deinem Termin per E-Mail.") : "";
+    if (b.is_test) $("#eb").textContent = "Testbuchung";
+    if (b.invoices && b.invoices.length) {
+      $("#invRow").style.display = "flex";
+      $("#b-inv").innerHTML = b.invoices.map((i) => `<a class="u" target="_blank" href="${API}?action=invoice_pdf&t=${encodeURIComponent(t)}&id=${i.id}">${i.kind === "storno" ? "Storno " : ""}${i.number} (PDF)</a>`).join("<br>");
+    }
     if (b.can_cancel) {
       $("#cancelArea").style.display = "block";
       $("#c-text").textContent = b.refund_if_cancel_now === b.amount_cents

@@ -7,4 +7,7 @@ window.MYLOFT = {
   whatsapp: "4915116519699",
   instagram: "https://www.instagram.com/my.loftstudio/",
   city: "Frankfurt am Main",
+  // Hero-Video (mp4 ohne Ton, ca. 10 bis 20 s). Leer = Foto.
+  heroVideo: "",
+  heroVideoMobile: "",
 };
