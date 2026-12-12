@@ -122,8 +122,8 @@ select.field{appearance:none;-webkit-appearance:none;background:#fff url("data:i
 .fb.ok{background:var(--ok-bg);color:var(--ok)} .fb.bad{background:var(--bad-bg);color:var(--bad)}
 .fb .sub{display:block;font-weight:400;font-size:13.5px;margin-top:2px}
 .note{margin-top:14px;font-size:12.5px;color:var(--muted);display:flex;gap:6px}
-.lfoot{padding:10px 14px calc(10px + var(--safe-b));background:var(--paper);border-top:1px solid var(--line)}
-.lfoot .btn{max-width:720px;margin:0 auto}
+.nextbtn{margin-top:10px;min-height:56px;font-size:17px;scroll-margin-bottom:16px}
+.lscroll{padding-bottom:calc(24px + var(--safe-b))}
 .side{display:none}
 @media (max-width:400px){.chip{padding:0 6px;font-size:13px}.chip.pct{display:none}.lbar{gap:6px;padding-left:10px;padding-right:10px}}
 .field.need{border-color:var(--bad);background:var(--bad-bg)}
@@ -518,13 +518,11 @@ function renderLearnFrame(){
     <div class="lgrid">
       <div class="lmain">
         <main class="lscroll" id="l-scroll"><div class="qcard" id="l-q"></div></main>
-        <footer class="lfoot"><button class="btn" id="l-next" disabled>${esc(t("tapAnswer"))}</button></footer>
       </div>
       <aside class="side" id="l-side"></aside>
     </div></div>`;
   $("#l-end").onclick = () => finishSession(false);
   $("#l-mini").onclick = () => { if (window.innerWidth < 980) sheet(`<h2>${esc(t("stats"))}</h2>${statsPanel()}<button class="btn" style="margin-top:14px" data-close>${esc(t("close"))}</button>`); };
-  $("#l-next").onclick = () => { if (S.answered) nextQuestion(); };
   if ($("#l-tr")) $("#l-tr").onclick = () => { P.tr = !P.tr; saveLocal(); $("#l-tr").setAttribute("aria-pressed", P.tr); renderQuestion(true); };
 }
 function updateLearnStats(){
@@ -576,7 +574,6 @@ function renderQuestion(keep){
   $("#l-q").querySelectorAll(".ans").forEach(b => b.onclick = () => answer(+b.dataset.i));
   if (q.img) $("#l-img").onclick = () => zoom(q.img);
   if (keep && S.answered) paintAnswer();
-  else { const nb = $("#l-next"); nb.disabled = true; nb.textContent = t("tapAnswer"); }
   updateLearnStats();
 }
 function answer(i){
@@ -604,8 +601,9 @@ function paintAnswer(){
     ? `<div class="fb ok"><span>✓</span><span>${esc(t("rightMsg"))}</span></div>`
     : `<div class="fb bad"><span>✕</span><span>${esc(t("wrongMsg"))}<span class="sub">${esc(t("wrongSub"))}</span>
         <span class="sub" style="color:var(--text)"><b>✓ ${esc(q.a[q.c])}</b>${tr ? ` – <span lang="${P.lang}" dir="auto">${esc(tr[q.c+1])}</span>` : ""}</span></span></div>`;
-  const nb = $("#l-next"); nb.disabled = false; nb.textContent = t("next") + " →";
-  requestAnimationFrame(() => { const fb = $("#l-fb"); if (fb) fb.scrollIntoView({block:"nearest", behavior:"smooth"}); });
+  $("#l-fb").insertAdjacentHTML("beforeend", `<button class="btn nextbtn" id="l-next">${esc(t("next"))} →</button>`);
+  const nb = $("#l-next"); nb.onclick = () => { if (S && S.answered) nextQuestion(); };
+  requestAnimationFrame(() => nb.scrollIntoView({block:"nearest", behavior:"smooth"}));
 }
 function zoom(src){
   const z = document.createElement("div"); z.className = "zoom";
@@ -670,6 +668,12 @@ function renderResult(sum, ch){
 }
 
 /* ================= Start ================= */
+document.addEventListener("keydown", e => {            // Tastatur: 1–4 / A–D antworten, Enter/→ weiter
+  if (!S || !S.cur || document.querySelector(".sheet-bg, .zoom") || e.target.closest("input,select,textarea")) return;
+  const k = e.key.toLowerCase(), i = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
+  if (!S.answered && i >= 0 && k.length === 1){ e.preventDefault(); answer(i); }
+  else if (S.answered && (e.key === "Enter" || e.key === "ArrowRight" || e.key === " ")){ e.preventDefault(); nextQuestion(); }
+});
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && P) syncNow(true); });
 (async function init(){
   try { await loadData(); } catch(e){ app.innerHTML = `<div class="loader">Fragen konnten nicht geladen werden. Bitte Seite neu laden.</div>`; return; }
