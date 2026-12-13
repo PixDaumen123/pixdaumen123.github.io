@@ -19,18 +19,34 @@
     return d;
   }
 
+  // Monatskalender
+  const isoOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+  let viewMonth = null; // "YYYY-MM"
   function renderDays() {
-    const box = $("#days"); box.innerHTML = "";
-    const now = new Date();
-    for (let i = 0; i < Math.min(state.cfg.horizon_days, 60); i++) {
-      const d = new Date(now.getTime() + i * 86400e3);
-      const iso = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "day"; b.dataset.date = iso;
-      b.innerHTML = `<small>${fmt(d, { weekday: "short" })}</small><b>${fmt(d, { day: "2-digit" })}</b><small>${fmt(d, { month: "short" })}</small>`;
-      b.onclick = () => selectDate(iso);
-      box.appendChild(b);
+    const box = $("#days");
+    const today = isoOf(new Date());
+    const last = isoOf(new Date(Date.now() + state.cfg.horizon_days * 86400e3));
+    if (!viewMonth) viewMonth = (state.date || today).slice(0, 7);
+    const [y, m] = viewMonth.split("-").map(Number);
+    const first = new Date(Date.UTC(y, m - 1, 1, 12));
+    const days = new Date(Date.UTC(y, m, 0, 12)).getUTCDate();
+    const lead = (first.getUTCDay() + 6) % 7; // Montag zuerst
+    const title = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+    const canPrev = viewMonth > today.slice(0, 7), canNext = viewMonth < last.slice(0, 7);
+    let h = `<div class="cal__hd"><button type="button" class="cal__nav" data-mv="-1" ${canPrev ? "" : "disabled"} aria-label="Vorheriger Monat">Zurück</button><b>${title}</b><button type="button" class="cal__nav" data-mv="1" ${canNext ? "" : "disabled"} aria-label="Nächster Monat">Weiter</button></div><div class="cal__grid">`;
+    h += ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => `<span class="cal__wd">${d}</span>`).join("");
+    for (let i = 0; i < lead; i++) h += "<span></span>";
+    for (let d = 1; d <= days; d++) {
+      const iso = `${viewMonth}-${String(d).padStart(2, "0")}`;
+      const off = iso < today || iso > last;
+      h += `<button type="button" class="day${iso === state.date ? " on" : ""}${iso === today ? " today" : ""}" data-date="${iso}" ${off ? "disabled" : ""}>${d}</button>`;
     }
+    box.innerHTML = h + "</div>";
+    box.querySelectorAll(".day:not([disabled])").forEach((b) => b.onclick = () => selectDate(b.dataset.date));
+    box.querySelectorAll(".cal__nav").forEach((b) => b.onclick = () => {
+      const t = new Date(Date.UTC(y, m - 1 + Number(b.dataset.mv), 1, 12));
+      viewMonth = `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}`; renderDays();
+    });
   }
   function renderDurs() {
     const box = $("#durs"); box.innerHTML = "";
@@ -46,7 +62,7 @@
   function selectPkg(key) { state.pkg = key; state.start = null; renderDurs(); renderTimes(); summary(); }
   async function selectDate(iso) {
     state.date = iso; state.start = null; clearMsg();
-    document.querySelectorAll(".day").forEach((d) => d.classList.toggle("on", d.dataset.date === iso));
+    viewMonth = iso.slice(0, 7); renderDays();
     $("#times").innerHTML = '<p class="empty">Lade freie Zeiten …</p>';
     try { state.avail = await api("availability", { q: "date=" + iso }); renderTimes(); }
     catch (e) { $("#times").innerHTML = `<p class="empty">${e.message}</p>`; }
