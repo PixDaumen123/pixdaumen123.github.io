@@ -40,18 +40,9 @@
     lastY = y;
   };
 
-  // Weiches Scrollen
-  if (window.Lenis && !reduce) {
-    const lenis = new Lenis({ duration: 1.0, smoothWheel: true });
-    lenis.on("scroll", (e) => onScroll(e.scroll));
-    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    $$('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
-      const id = a.getAttribute("href"); if (id.length < 2) return;
-      const el = $(id); if (!el) return; e.preventDefault(); lenis.scrollTo(el, { offset: id === "#top" ? 0 : -60 });
-    }));
-    window.__lenis = lenis;
-  } else addEventListener("scroll", () => onScroll(scrollY), { passive: true });
+  // Natives Scrollen (kein Smooth-Scroll-Skript, damit nichts nachzieht)
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(scrollY); ticking = false; }); } }, { passive: true });
   onScroll(scrollY);
 
   // Bilder sanft einblenden
