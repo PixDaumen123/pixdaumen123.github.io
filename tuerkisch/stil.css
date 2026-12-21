@@ -1,0 +1,137 @@
+@font-face{font-family:"Schibsted";src:url(schrift/schibsted-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Schibsted";src:url(schrift/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+@font-face{font-family:"Instrument";src:url(schrift/instrument-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Instrument";src:url(schrift/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+
+/* Farben der Iznik-Fliesen: Kobalt, Türkis, Mangan auf weißer Glasur */
+:root{
+  --grund:#F6F9FC; --flaeche:#FFFFFF; --linie:#C9D6E6; --text:#12264D; --leise:#50617F;
+  --kobalt:#17408B; --auf-kobalt:#FFFFFF; --mek:#00718A; --mak:#83358F; --mek-hell:#7FE0EE; --mak-hell:#F0B4F7;
+  --dabei:#6DBFCE; --neu:#D7E1EC; --gut:#176B3C; --gut-bg:#E0F2E7; --schlecht:#B02A1C; --schlecht-bg:#FCE7E3;
+  --oben:env(safe-area-inset-top,0px); --unten:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --grund:#0E1A33; --flaeche:#172747; --linie:#38507E; --text:#EDF3FC; --leise:#AABAD6;
+  --kobalt:#A9C6FF; --auf-kobalt:#0E1A33; --mek:#6CD9EA; --mak:#EBA7F3;
+  --dabei:#3E95A6; --neu:#263A60; --gut:#8BE0AD; --gut-bg:#143A2B; --schlecht:#FFB0A4; --schlecht-bg:#4A2026;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 17px/1.45 "Instrument",system-ui,sans-serif;color:var(--text);background:var(--grund);min-height:100dvh;-webkit-tap-highlight-color:transparent;overflow-wrap:break-word}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--kobalt)}
+:focus-visible{outline:3px solid var(--mek);outline-offset:2px}
+main:focus{outline:none}
+.unsichtbar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,.verb,.zahl{font-family:"Schibsted","Instrument",sans-serif}
+h1{font-size:30px;line-height:1.1;font-weight:700}
+h2{font-size:21px;line-height:1.2;font-weight:700;margin-bottom:10px}
+.leise{color:var(--leise)} .klein{font-size:15px}
+
+.seite{max-width:560px;margin:0 auto;padding:calc(24px + var(--oben)) 20px calc(96px + var(--unten))}
+.block{margin-top:34px}
+.abstand{margin-top:12px}
+
+/* Das Verb: Stamm und Endung getrennt gefärbt */
+.verb{font-weight:700;letter-spacing:-.01em}
+.verb b{font-weight:700}
+.verb .mek{color:var(--mek)} .verb .mak{color:var(--mak)}
+.gross{font-size:52px;line-height:1.05}
+.gross.lang{font-size:38px}
+.gross.sehrlang{font-size:31px}
+
+.knopf{display:block;width:100%;min-height:54px;padding:13px 18px;border:2px solid var(--kobalt);border-radius:6px;background:var(--kobalt);color:var(--auf-kobalt);font-weight:600;font-size:18px;text-align:center;text-decoration:none}
+.knopf.zwei{background:transparent;color:var(--kobalt)}
+.knopf.weg{background:transparent;color:var(--schlecht);border-color:var(--schlecht)}
+.knopf:active{transform:translateY(1px)}
+.knopf:disabled{opacity:.5;cursor:default}
+.paar{display:flex;gap:10px} .paar .knopf{flex:1}
+.textknopf{background:none;border:0;padding:12px 0;min-height:44px;color:var(--kobalt);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* Startseite */
+.tafel{background:#17408B;color:#fff;padding:calc(22px + var(--oben)) 20px 26px}
+.tafel>div{max-width:520px;margin:0 auto}
+.tafel h1{font-size:18px;font-weight:600}
+.tafel .marke{margin-top:30px;color:#D3E1FA;font-size:15px}
+.tafel .verb{margin-top:2px}
+.tafel .mek{color:var(--mek-hell)} .tafel .mak{color:var(--mak-hell)}
+.tafel .de{font-size:20px;margin-top:6px}
+.tafel .textknopf{color:#fff;margin-top:4px}
+.tafel :focus-visible{outline-color:#fff}
+.seite.start{padding-top:26px}
+.wand{display:grid;grid-template-columns:repeat(auto-fill,minmax(12px,1fr));gap:2px}
+.wand i{aspect-ratio:1;background:var(--neu)}
+.wand .d{background:var(--dabei)} .wand .s{background:var(--kobalt)}
+.legende{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:16px}
+.legende i{display:inline-block;width:12px;height:12px;margin-right:7px;background:var(--neu)}
+.legende .d{background:var(--dabei)} .legende .s{background:var(--kobalt)}
+.hinweis{border-top:1px solid var(--linie);padding-top:18px}
+
+/* Runde */
+.runde{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(10px + var(--oben)) 20px calc(18px + var(--unten))}
+.kopf{display:flex;align-items:center;gap:14px;min-height:44px}
+.kopf .textknopf{padding:8px 0;flex-shrink:0}
+.balken{flex:1;height:8px;background:var(--neu)} .balken i{display:block;height:100%;background:var(--kobalt);transition:width .25s}
+.kopf .rest{font-variant-numeric:tabular-nums;color:var(--leise);font-size:15px;flex-shrink:0}
+.frage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+.frage .auftrag{color:var(--leise);margin-bottom:6px;font-size:16px;font-weight:400;font-family:inherit;line-height:1.4}
+.frage .deutsch{font-size:27px;line-height:1.2;font-weight:600}
+.frage .loesung{font-size:24px;line-height:1.25;margin-top:12px;font-weight:500}
+.wahl{display:grid;gap:9px}
+.wahl button{min-height:56px;padding:12px 16px;text-align:left;background:var(--flaeche);border:2px solid var(--linie);border-radius:6px;font-size:18px;font-weight:500;line-height:1.25}
+.wahl .verb{font-size:21px}
+.wahl button:disabled{cursor:default}
+.wahl .r{border-color:var(--gut);background:var(--gut-bg)} .wahl .f{border-color:var(--schlecht);background:var(--schlecht-bg)}
+.wahl small{display:block;font-size:15px;font-weight:400;margin-top:2px}
+.meldung{padding:12px 16px;border-radius:6px;font-weight:600;margin-bottom:10px}
+.meldung.r{background:var(--gut-bg);color:var(--gut)} .meldung.f{background:var(--schlecht-bg);color:var(--schlecht)} .meldung.a{background:var(--neu)}
+.meldung .verb{font-size:24px;display:block;color:var(--text)}
+.fuss{padding-top:12px}
+.fuss>*+*{margin-top:9px}
+.fuss.paar>*{margin-top:0}
+.feld{width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--linie);border-radius:6px;background:var(--flaeche);font-size:19px}
+.feld::placeholder{color:var(--leise);opacity:1}
+.feld:focus{border-color:var(--kobalt);outline:none}
+.schreibfeld{font-family:"Schibsted","Instrument",sans-serif;font-size:26px;font-weight:600}
+.tasten{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.tasten button{min-height:46px;border:1px solid var(--linie);border-radius:6px;background:var(--flaeche);font-size:21px;font-weight:600}
+
+/* Listen und Formulare */
+.liste{list-style:none;border-top:1px solid var(--linie)}
+.liste li{border-bottom:1px solid var(--linie)}
+.liste button{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;width:100%;padding:11px 0;min-height:52px;background:none;border:0;text-align:left}
+.liste .verb{font-size:20px}
+.liste .de{grid-column:1;color:var(--leise)}
+.liste .stand{grid-column:2;grid-row:1;font-size:14px;color:var(--leise)}
+.filter{position:sticky;top:0;z-index:2;background:var(--grund);padding:calc(10px + var(--oben)) 0 12px;margin-top:8px;display:grid;gap:8px}
+label.titel,legend{display:block;font-weight:600;margin-bottom:8px}
+fieldset{border:0}
+.optionen{display:grid;gap:8px} .optionen.vier{grid-template-columns:repeat(4,1fr)}
+.optionen label{position:relative;display:block;cursor:pointer}
+.optionen input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.optionen span{display:block;min-height:50px;padding:12px 14px;border:2px solid var(--linie);border-radius:6px;background:var(--flaeche);font-weight:600}
+.optionen.vier span{text-align:center;padding:12px 4px}
+.optionen small{display:block;font-weight:400;font-size:15px;color:var(--leise)}
+.optionen input:checked+span{border-color:var(--kobalt);background:var(--kobalt);color:var(--auf-kobalt)}
+.optionen input:checked+span small{color:inherit}
+.optionen input:focus-visible+span{outline:3px solid var(--mek);outline-offset:2px}
+.schalter{display:flex;gap:14px;align-items:center;min-height:52px;cursor:pointer}
+.schalter input{width:24px;height:24px;accent-color:var(--kobalt);flex-shrink:0}
+.code{font:700 27px/1.2 "Schibsted",sans-serif;letter-spacing:.08em;user-select:all;-webkit-user-select:all}
+
+#leiste{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;background:var(--flaeche);border-top:1px solid var(--linie);padding-bottom:var(--unten)}
+#leiste a{flex:1 1 auto;max-width:150px;min-height:58px;display:grid;place-items:center;padding:0 4px;text-decoration:none;color:var(--leise);font-size:15px;font-weight:600;border-top:4px solid transparent}
+#leiste a[aria-current]{color:var(--kobalt);border-top-color:var(--kobalt)}
+
+dialog{margin:auto;width:min(480px,calc(100vw - 32px));max-height:86dvh;overflow:auto;border:0;border-radius:8px;padding:24px 20px;background:var(--grund);color:var(--text)}
+dialog::backdrop{background:rgba(8,18,42,.6)}
+dialog ol{padding-left:22px;margin:12px 0} dialog li{margin:8px 0}
+dialog .knopf{margin-top:10px}
+dialog .leise{margin-top:10px}
+dialog .gross{font-size:40px} dialog .gross.lang{font-size:32px} dialog .gross.sehrlang{font-size:27px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-height:520px){.frage{padding:8px 0;justify-content:flex-start}.frage .deutsch{font-size:23px}}

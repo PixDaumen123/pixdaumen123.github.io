@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Türkisch-Wortschatz</title>
+<meta name="description" content="Türkische Verben im Infinitiv lernen: mit täglicher Wiederholung, Aussprache und Schreibübungen. Fürs Handy gemacht, auch ohne Internet.">
+<meta name="theme-color" content="#17408B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Türkisch">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="app" tabindex="-1"></main>
+<nav id="leiste" aria-label="Bereiche" hidden>
+  <a href="#lernen">Lernen</a>
+  <a href="#ueben">Üben</a>
+  <a href="#woerter">Wörter</a>
+  <a href="#mehr">Einstellungen</a>
+</nav>
+<dialog id="dialog"></dialog>
+<div id="ansage" class="unsichtbar" aria-live="polite"></div>
+<noscript><p style="padding:24px">Zum Lernen muss JavaScript im Browser eingeschaltet sein.</p></noscript>
+<script src="woerter.js"></script>
+<script src="logik.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
