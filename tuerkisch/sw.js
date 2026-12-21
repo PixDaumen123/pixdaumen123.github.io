@@ -1,6 +1,6 @@
 // Macht die App ohne Internet nutzbar. Bei Änderungen an den Dateien VERSION hochzählen.
-const VERSION = "tuerkisch-1";
-const DATEIEN = ["./", "stil.css", "woerter.js", "logik.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png",
+const VERSION = "tuerkisch-2";
+const DATEIEN = ["./", "stil.css", "woerter.js", "nomen.js", "logik.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png",
   "schrift/schibsted-grotesk-latin-wght-normal.woff2", "schrift/schibsted-grotesk-latin-ext-wght-normal.woff2",
   "schrift/instrument-sans-latin-wght-normal.woff2", "schrift/instrument-sans-latin-ext-wght-normal.woff2"];
 

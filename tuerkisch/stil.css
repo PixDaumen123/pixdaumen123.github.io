@@ -56,6 +56,9 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin-bottom:10px}
 .tafel{background:#17408B;color:#fff;padding:calc(22px + var(--oben)) 20px 26px}
 .tafel>div{max-width:520px;margin:0 auto}
 .tafel h1{font-size:18px;font-weight:600}
+.tafelkopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.gelerntknopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:2px solid #fff;border-radius:6px;color:#fff;font-weight:600;font-size:16px;text-decoration:none}
+.gelerntknopf b{font-variant-numeric:tabular-nums}
 .tafel .marke{margin-top:30px;color:#D3E1FA;font-size:15px}
 .tafel .verb{margin-top:2px}
 .tafel .mek{color:var(--mek-hell)} .tafel .mak{color:var(--mak-hell)}
@@ -69,6 +72,8 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin-bottom:10px}
 .legende{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:16px}
 .legende i{display:inline-block;width:12px;height:12px;margin-right:7px;background:var(--neu)}
 .legende .d{background:var(--dabei)} .legende .s{background:var(--kobalt)}
+.aufgaben{display:grid;gap:26px}
+.aufgabe h2{margin-bottom:2px} .aufgabe p{margin-bottom:10px}
 .hinweis{border-top:1px solid var(--linie);padding-top:18px}
 
 /* Runde */
@@ -108,13 +113,23 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin-bottom:10px}
 .liste .de{grid-column:1;color:var(--leise)}
 .liste .stand{grid-column:2;grid-row:1;font-size:14px;color:var(--leise)}
 .filter{position:sticky;top:0;z-index:2;background:var(--grund);padding:calc(10px + var(--oben)) 0 12px;margin-top:8px;display:grid;gap:8px}
+a.textknopf{display:inline-block} .zurueck{margin-top:-12px}
+.paare{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin-top:16px}
+.paare caption{text-align:left;color:var(--leise);padding-bottom:8px}
+.paare th{position:sticky;top:0;background:var(--kobalt);color:var(--auf-kobalt);text-align:left;font-weight:600;padding:calc(9px + var(--oben)) 12px 9px}
+.paare td{border-bottom:1px solid var(--linie);padding:10px 12px;vertical-align:middle;overflow-wrap:anywhere;hyphens:auto}
+.paare td+td{border-left:1px solid var(--linie);padding:0}
+.paare tbody tr{cursor:pointer}
+.paare button{display:block;width:100%;min-height:48px;padding:8px 12px;background:none;border:0;text-align:left}
+.paare .verb{font-size:19px}
 label.titel,legend{display:block;font-weight:600;margin-bottom:8px}
 fieldset{border:0}
 .optionen{display:grid;gap:8px} .optionen.vier{grid-template-columns:repeat(4,1fr)}
+.optionen.drei{grid-template-columns:repeat(3,1fr)}
 .optionen label{position:relative;display:block;cursor:pointer}
 .optionen input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .optionen span{display:block;min-height:50px;padding:12px 14px;border:2px solid var(--linie);border-radius:6px;background:var(--flaeche);font-weight:600}
-.optionen.vier span{text-align:center;padding:12px 4px}
+.optionen.vier span,.optionen.drei span{text-align:center;padding:12px 4px}
 .optionen small{display:block;font-weight:400;font-size:15px;color:var(--leise)}
 .optionen input:checked+span{border-color:var(--kobalt);background:var(--kobalt);color:var(--auf-kobalt)}
 .optionen input:checked+span small{color:inherit}

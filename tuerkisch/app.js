@@ -3,11 +3,14 @@
 const SB_URL = "https://ikjcmqlafpynogzirndz.supabase.co";
 const SB_KEY = "sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy"; // öffentlicher Schlüssel, Zugriff nur über die tk_-Funktionen
 const SPEICHER = "tuerkisch_v1";
-const D = Logik.aufbauen(THEMEN, NAH);
+const ARTEN = {
+  v: { name: "Verben", ein: "Verb", welches: "Welches Verb passt?", schreib: "Schreib das Verb auf Türkisch", themen: THEMEN, zahl: 2, ...Logik.aufbauen("v", THEMEN, NAH) },
+  n: { name: "Nomen", ein: "Nomen", welches: "Welches Nomen passt?", schreib: "Schreib das Nomen auf Türkisch", themen: NOMEN, zahl: 3, ...Logik.aufbauen("n", NOMEN, NAH_NOMEN) } };
+const D = { liste: [...ARTEN.v.liste, ...ARTEN.n.liste], nach: new Map([...ARTEN.v.nach, ...ARTEN.n.nach]) };
 const STUFEN = [
-  { n: 1, name: "Grundwortschatz", text: "Zum Beispiel gelmek, sormak, yemek" },
-  { n: 2, name: "Aufbau", text: "Zum Beispiel vazgeçmek, güvenmek, taşınmak" },
-  { n: 3, name: "Fortgeschritten", text: "Zum Beispiel yanılmak, sağlamak, uygulamak" }];
+  { n: 1, name: "Grundwortschatz", text: "Zum Beispiel gelmek, sormak, ev, su" },
+  { n: 2, name: "Aufbau", text: "Zum Beispiel güvenmek, taşınmak, köprü" },
+  { n: 3, name: "Fortgeschritten", text: "Zum Beispiel yanılmak, sağlamak, çevre" }];
 
 const $ = s => document.querySelector(s);
 const app = $("#app"), leiste = $("#leiste"), dialog = $("#dialog");
@@ -41,12 +44,14 @@ async function rpc(name, daten, keepalive) {
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 let offen = false; // noch nicht hochgeladene Änderungen
+function speicherText() { const e = $("#gespeichert"); if (e) e.textContent = offen ? "Dein Lernstand ist auf diesem Gerät gespeichert. Die Sicherung im Internet folgt, sobald du online bist." : "Dein Lernstand ist gespeichert und gesichert."; }
 async function hochladen(keepalive) {
   clearTimeout(sichern.t);
   if (!P || !Object.keys(P.st).length) return;
   const { code, ...daten } = P, upd = P.upd;
   offen = true;
   try { await rpc("tk_speichern", { lerncode: code, ldaten: daten }, keepalive === true); if (P && P.upd === upd) offen = false; } catch (e) {}
+  speicherText();
 }
 async function abholen() {
   if (!P) return;
@@ -57,7 +62,7 @@ async function abholen() {
     if (s && s.st) {
       const vorher = JSON.stringify([P.st, P.tage, P.ziel, P.stufe]);
       P = Logik.vereinen(P, s); ablegen();
-      if (!R && vorher !== JSON.stringify([P.st, P.tage, P.ziel, P.stufe]) && !dialog.open && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) zeigen();
+      if (!R && location.hash !== "#runde" && vorher !== JSON.stringify([P.st, P.tage, P.ziel, P.stufe]) && !dialog.open && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) zeigen();
     }
     if (offen || !s || (s.upd || 0) < P.upd) hochladen();
   } catch (e) {}
@@ -93,20 +98,21 @@ const vorlesen = t => { if (P.vorlesen) sprechen(t); };
 /* ---------- Bausteine ---------- */
 function verb(w, klasse = "") {
   const t = w.tr, e = t.slice(-3);
+  if (w.art === "n") return `<span class="verb ${klasse}" lang="tr">${esc(t)}</span>`;
   return `<span class="verb ${klasse}" lang="tr">${esc(t.slice(0, -3))}<b class="${e}">${e}</b></span>`;
 }
 const gross = w => "gross " + (Math.max(...w.tr.split(" ").map(x => x.length)) > 11 || w.tr.length > 17 ? "sehrlang" : w.tr.length > 10 ? "lang" : "");
 const hoeren = w => `<button class="textknopf" data-akt="hoeren" data-tr="${esc(w.tr)}" ${stimme ? "" : "hidden"}>Anhören</button>`;
 function setzen(html, oben = true) { app.innerHTML = html; if (oben) scrollTo(0, 0); }
 const ansagen = t => { $("#ansage").textContent = t; };
-const standText = w => { const s = P.st[w.tr]; return !s ? "" : s[0] >= Logik.SITZT ? "sitzt" : "in Arbeit"; };
+const standText = w => { const s = P.st[w.id]; return !s ? "" : s[0] >= Logik.SITZT ? "sitzt" : "in Arbeit"; };
 function fragen(html) { dialog.innerHTML = html; if (!dialog.open) dialog.showModal(); }
 
 /* ---------- Seiten ---------- */
 function willkommen(fehler) {
   leiste.hidden = true;
   setzen(`<div class="tafel"><div><h1>Türkisch-Wortschatz</h1>
-      <p class="marke">${D.liste.length} Verben im Infinitiv</p>${verb(D.nach.get("öğrenmek"), "gross")}<p class="de">lernen</p></div></div>
+      <p class="marke">${ARTEN.v.liste.length} Verben und ${ARTEN.n.liste.length} Nomen</p>${verb(D.nach.get("öğrenmek"), "gross")}<p class="de">lernen</p></div></div>
     <form class="seite start" data-form="start">
       <fieldset><legend><h2>Womit möchtest du anfangen?</h2></legend>
         <div class="optionen">${stufenWahl(1)}</div></fieldset>
@@ -118,99 +124,136 @@ function willkommen(fehler) {
 }
 const stufenWahl = an => STUFEN.map(s => `<label><input type="radio" name="stufe" value="${s.n}" ${s.n === an ? "checked" : ""}><span>${s.name}<small>${s.text}</small></span></label>`).join("");
 
-function startseite() {
-  const t = heute(), f = Logik.faellige(P.st, D.nach, t).length, rest = Logik.neue(P.st, D.folge, P.stufe).length;
-  const heuteNeu = (P.tage[t] || [0, 0, 0])[2], n = Math.min(rest, Math.max(0, P.ziel - heuteNeu));
-  const z = Logik.zahlen(P.st, D.liste), serie = Logik.serie(P.tage, t);
-  const grund = D.folge.filter(w => w.stufe === P.stufe), wdt = grund[(t * 7) % grund.length];
+const fertigHeute = (art, t) => (P.tage[t] || [])[ARTEN[art].zahl] || 0;
+function artBlock(art, t) {
+  const A = ARTEN[art], f = Logik.faellige(P.st, A.nach, t).length, rest = Logik.neue(P.st, A.folge, P.stufe).length;
+  const n = Math.min(rest, Math.max(0, P.ziel - fertigHeute(art, t))), z = Logik.zahlen(P.st, A.liste);
   let aufgabe, knopf;
   if (n || f) {
-    aufgabe = [n ? mz(n, "neues Wort", "neue Wörter") : "", f ? `${mz(f, "Wort", "Wörter")} zum Wiederholen` : ""].filter(Boolean).join(" und ");
-    knopf = `<button class="knopf" data-akt="lernen">Lernen starten</button>`;
+    aufgabe = [n ? mz(n, "neues Wort", "neue Wörter") : "", f ? `${f} zum Wiederholen` : ""].filter(Boolean).join(", ");
+    knopf = `<button class="knopf" data-akt="lernen" data-art="${art}">${A.name} lernen</button>`;
   } else if (rest) {
     aufgabe = "Für heute ist alles erledigt.";
-    knopf = `<button class="knopf zwei" data-akt="mehr-neue">Weitere ${mz(Math.min(rest, P.ziel), "Wort", "Wörter")} lernen</button>`;
+    knopf = `<button class="knopf zwei" data-akt="mehr-neue" data-art="${art}">Weitere ${Math.min(rest, P.ziel)} ${A.name} lernen</button>`;
   } else {
-    aufgabe = "Du hast alle Wörter angefangen. Morgen geht es mit der Wiederholung weiter.";
+    aufgabe = "Du hast alle angefangen. Morgen geht es mit der Wiederholung weiter.";
     knopf = `<a class="knopf zwei" href="#ueben">Frei üben</a>`;
   }
-  setzen(`<div class="tafel"><div><h1>Türkisch-Wortschatz</h1>
+  return { heute: `<section class="aufgabe"><h2>${A.name}</h2><p>${aufgabe}</p>${knopf}</section>`,
+    wand: `<section class="block"><h2>Deine ${A.name}</h2>
+        <div class="wand" role="img" aria-label="${A.name}: ${z.sitzt} sitzen, ${z.dabei} in Arbeit, ${z.neu} noch neu">${
+          A.folge.map(w => { const s = P.st[w.id]; return s ? `<i class="${s[0] >= Logik.SITZT ? "s" : "d"}"></i>` : "<i></i>"; }).join("")}</div>
+        <p class="legende"><span><i class="s"></i>${z.sitzt} sitzen</span><span><i class="d"></i>${z.dabei} in Arbeit</span><span><i></i>${z.neu} noch neu</span></p></section>` };
+}
+const gelernte = art => D.liste.filter(w => P.st[w.id] && (!art || w.art === art));
+function startseite() {
+  const t = heute(), serie = Logik.serie(P.tage, t), g = gelernte().length;
+  const grund = (t % 2 ? ARTEN.v : ARTEN.n).folge.filter(w => w.stufe === P.stufe), wdt = grund[(t * 7) % grund.length];
+  const v = artBlock("v", t), n = artBlock("n", t);
+  setzen(`<div class="tafel"><div><div class="tafelkopf"><h1>Türkisch-Wortschatz</h1><a class="gelerntknopf" href="#gelernt">Gelernte Wörter <b>${g}</b></a></div>
       <p class="marke">Wort des Tages</p>${verb(wdt, gross(wdt))}<p class="de">${esc(wdt.de)}</p>${hoeren(wdt)}</div></div>
     <div class="seite start">
-      <h2>Heute</h2><p style="margin-bottom:14px">${aufgabe}</p>${knopf}
-      <section class="block"><h2>Deine Wörter</h2>
-        <div class="wand" role="img" aria-label="${z.sitzt} Wörter sitzen, ${z.dabei} in Arbeit, ${z.neu} noch neu">${
-          D.folge.map(w => { const s = P.st[w.tr]; return s ? `<i class="${s[0] >= Logik.SITZT ? "s" : "d"}"></i>` : "<i></i>"; }).join("")}</div>
-        <p class="legende"><span><i class="s"></i>${z.sitzt} sitzen</span><span><i class="d"></i>${z.dabei} in Arbeit</span><span><i></i>${z.neu} noch neu</span></p>
-        ${serie > 1 ? `<p class="abstand">Du lernst seit ${serie} Tagen in Folge.</p>` : ""}
-      </section>
+      <div class="aufgaben">${v.heute}${n.heute}</div>
+      ${serie > 1 ? `<p class="block">Du lernst seit ${serie} Tagen in Folge.</p>` : ""}
+      ${v.wand}${n.wand}
       ${alsApp ? "" : `<section class="block hinweis"><h2>Aufs Handy holen</h2>
         <p>Als App auf dem Startbildschirm öffnet sich der Wortschatz mit einem Tippen, auch ohne Internet.</p>${installKnopf()}</section>`}
     </div>`);
+}
+const artWahl = (name, an) => `<fieldset><legend class="unsichtbar">Wortart</legend><div class="optionen drei">${[["", "Alle"], ["v", "Verben"], ["n", "Nomen"]].map(([k, x]) =>
+  `<label><input type="radio" name="${name}" value="${k}" ${an === k ? "checked" : ""}><span>${x}</span></label>`).join("")}</div></fieldset>`;
+
+/* Sammlung der gelernten Wörter: links Deutsch, rechts Türkisch */
+let sammlung = { art: "", folge: "neu" };
+function gelerntSeite() {
+  const g = gelernte().length;
+  setzen(`<div class="seite"><a class="textknopf zurueck" href="#lernen">Zurück</a><h1>Gelernte Wörter</h1>
+    ${g ? `<div class="block">${artWahl("sammlung-art", sammlung.art)}
+      <label class="unsichtbar" for="sammlung-folge">Reihenfolge</label><select class="feld abstand" id="sammlung-folge">
+        ${[["neu", "Zuletzt geübte zuerst"], ["de", "Deutsch von A bis Z"], ["tr", "Türkisch von A bis Z"]].map(([k, x]) => `<option value="${k}" ${sammlung.folge === k ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+      <div id="sammlung"></div>`
+    : `<p class="abstand">Hier sammeln sich alle Wörter, die du lernst. Nach deiner ersten Runde steht hier die Liste.</p><a class="knopf abstand" href="#lernen">Erste Wörter lernen</a>`}</div>`);
+  if (g) sammlungZeigen();
+}
+const ohneArtikel = w => w.de.replace(/^(der|die|das|sich|den|ein|eine|einen) /, "");
+function sammlungZeigen() {
+  const w = gelernte(sammlung.art);
+  w.sort(sammlung.folge === "de" ? (a, b) => ohneArtikel(a).localeCompare(ohneArtikel(b), "de") : sammlung.folge === "tr" ? (a, b) => a.tr.localeCompare(b.tr, "tr") : (a, b) => P.st[b.id][4] - P.st[a.id][4]);
+  $("#sammlung").innerHTML = w.length ? `<table class="paare"><caption>${mz(w.length, "Wort", "Wörter")}</caption><thead><tr><th scope="col">Deutsch</th><th scope="col">Türkisch</th></tr></thead><tbody>${w.map(x =>
+    `<tr data-akt="wort" data-id="${esc(x.id)}"><td>${esc(x.de)}</td><td><button data-akt="wort" data-id="${esc(x.id)}">${verb(x)}</button></td></tr>`).join("")}</tbody></table>`
+    : `<p class="abstand">Du hast noch keine ${ARTEN[sammlung.art].name} gelernt.</p>`;
 }
 const installKnopf = () => eingebettet
   ? `<a class="knopf zwei abstand" href="./#mehr" target="_blank" rel="noopener">In eigenem Fenster öffnen</a>`
   : `<button class="knopf zwei abstand" data-akt="installieren">Als App installieren</button>`;
 
 let uebenWahl = null;
+const MITFEHLER = w => P.st[w.id] && P.st[w.id][3] > 0 && P.st[w.id][0] < Logik.SITZT;
+function uebenWorte(was) { // "gelernt-v", "schwer-n" oder ein Thema
+  const [k, art] = was.split("-");
+  if (k === "gelernt") return gelernte(art);
+  if (k === "schwer") return gelernte(art).filter(MITFEHLER);
+  return D.liste.filter(w => w.thema === was);
+}
 function uebenSeite() {
-  const gelernt = D.liste.filter(w => P.st[w.tr]), schwer = gelernt.filter(w => P.st[w.tr][3] > 0 && P.st[w.tr][0] < Logik.SITZT);
-  uebenWahl ||= { was: gelernt.length >= 5 ? "gelernt" : THEMEN[0].id, wie: "auswahl" };
-  if ((uebenWahl.was === "schwer" && !schwer.length) || (uebenWahl.was === "gelernt" && !gelernt.length)) uebenWahl.was = THEMEN[0].id;
-  const opt = (id, name, n) => `<option value="${id}" ${uebenWahl.was === id ? "selected" : ""} ${n ? "" : "disabled"}>${esc(name)} (${n})</option>`;
+  uebenWahl ||= { was: ["gelernt-v", "gelernt-n"].find(x => uebenWorte(x).length >= 5) || THEMEN[0].id, wie: "auswahl" };
+  if (!uebenWorte(uebenWahl.was).length) uebenWahl.was = THEMEN[0].id;
+  const opt = (id, name) => { const n = uebenWorte(id).length; return `<option value="${id}" ${uebenWahl.was === id ? "selected" : ""} ${n ? "" : "disabled"}>${esc(name)} (${n})</option>`; };
+  const gruppe = k => `<optgroup label="${ARTEN[k].name}">${opt("gelernt-" + k, `Gelernte ${ARTEN[k].name}`)}${opt("schwer-" + k, `${ARTEN[k].name} mit Fehlern`)}${ARTEN[k].themen.map(t => opt(t.id, t.name)).join("")}</optgroup>`;
   const art = (id, name, text) => `<label><input type="radio" name="wie" value="${id}" ${uebenWahl.wie === id ? "checked" : ""}><span>${name}<small>${text}</small></span></label>`;
   setzen(`<form class="seite" data-form="ueben"><h1>Üben</h1><p class="leise abstand">Zusätzlich zum täglichen Lernen, so oft du willst.</p>
-    <div class="block"><label class="titel" for="was">Welche Wörter?</label><select class="feld" id="was" name="was">
-      ${opt("gelernt", "Alle angefangenen Wörter", gelernt.length)}${opt("schwer", "Wörter mit Fehlern", schwer.length)}
-      <optgroup label="Themen">${THEMEN.map(t => opt(t.id, t.name, t.w.length)).join("")}</optgroup></select></div>
+    <div class="block"><label class="titel" for="was">Welche Wörter?</label><select class="feld" id="was" name="was">${gruppe("v")}${gruppe("n")}</select></div>
     <fieldset class="block"><legend>Wie?</legend><div class="optionen">
       ${art("auswahl", "Auswählen", "Aus vier Antworten die richtige antippen")}
       ${art("karten", "Karten umdrehen", "Selbst überlegen, dann die Lösung ansehen")}
-      ${art("schreiben", "Schreiben", "Das türkische Verb selbst eintippen")}</div></fieldset>
+      ${art("schreiben", "Schreiben", "Das türkische Wort selbst eintippen")}</div></fieldset>
     <button class="knopf block">Üben starten</button></form>`);
 }
 
-let suche = { text: "", thema: "" };
+let suche = { text: "", art: "", thema: "" };
+const themen = () => Object.keys(ARTEN).filter(k => !suche.art || k === suche.art);
+const themenWahl = () => `<option value="">Alle Themen</option>${themen().map(k => `<optgroup label="${ARTEN[k].name}">${ARTEN[k].themen.map(t => `<option value="${t.id}" ${suche.thema === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join("")}`;
 function woerterSeite() {
   setzen(`<div class="seite"><h1>Wörter</h1>
     <div class="filter"><input class="feld" type="search" id="suche" placeholder="Türkisch oder Deutsch suchen" aria-label="Wort suchen" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(suche.text)}">
-      <select class="feld" id="thema" aria-label="Thema"><option value="">Alle Themen</option>${THEMEN.map(t => `<option value="${t.id}" ${suche.thema === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
+      ${artWahl("suche-art", suche.art)}
+      <select class="feld" id="thema" aria-label="Thema">${themenWahl()}</select></div>
     <div id="treffer"></div></div>`);
   treffer();
 }
 const falten = s => Logik.glatt(s).replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function treffer() {
   const q = falten(suche.text);
-  const html = THEMEN.filter(t => !suche.thema || t.id === suche.thema).map(t => {
+  const html = themen().flatMap(k => ARTEN[k].themen).filter(t => !suche.thema || t.id === suche.thema).map(t => {
     const w = D.liste.filter(x => x.thema === t.id && (!q || falten(x.tr).includes(q) || falten(x.de).includes(q)));
     return w.length ? `<section class="abstand" style="margin-bottom:26px"><h2>${esc(t.name)}</h2><ul class="liste">${w.map(x =>
-      `<li><button data-akt="wort" data-tr="${esc(x.tr)}">${verb(x)}<span class="de">${esc(x.de)}</span><span class="stand">${standText(x)}</span></button></li>`).join("")}</ul></section>` : "";
+      `<li><button data-akt="wort" data-id="${esc(x.id)}">${verb(x)}<span class="de">${esc(x.de)}</span><span class="stand">${standText(x)}</span></button></li>`).join("")}</ul></section>` : "";
   }).join("");
-  $("#treffer").innerHTML = html || `<p class="abstand">Kein Verb gefunden. Suche nach einem Teil des Wortes oder wähle „Alle Themen“.</p>`;
+  $("#treffer").innerHTML = html || `<p class="abstand">Kein Wort gefunden. Suche nach einem Teil des Wortes oder wähle „Alle Themen“.</p>`;
 }
 function wortDialog(w) {
-  const s = P.st[w.tr];
+  const s = P.st[w.id];
   let stand = "Dieses Wort hast du noch nicht gelernt.";
   if (s) { const d = s[1] - heute(); stand = `${s[0] >= Logik.SITZT ? "Sitzt" : "In Arbeit"}. Nächste Wiederholung ${d <= 0 ? "heute" : d === 1 ? "morgen" : `in ${d} Tagen`}.`; }
   fragen(`${verb(w, gross(w))}<p class="de" style="font-size:21px;margin-top:6px">${esc(w.de)}</p>${hoeren(w)}<p class="leise">${stand}</p>
-    ${s ? "" : `<button class="knopf zwei" data-akt="kenne-wort" data-tr="${esc(w.tr)}">Kenne ich schon</button>`}
+    ${s ? "" : `<button class="knopf zwei" data-akt="kenne-wort" data-id="${esc(w.id)}">Kenne ich schon</button>`}
     <button class="knopf" data-akt="zu">Schließen</button>`);
 }
 
 function mehrSeite() {
   const haken = (id, text) => `<label class="schalter"><input type="checkbox" data-setz="${id}" ${P[id] ? "checked" : ""}><span>${text}</span></label>`;
   setzen(`<div class="seite"><h1>Einstellungen</h1>
-    <fieldset class="block"><legend>Neue Wörter pro Tag</legend><div class="optionen vier">${[5, 10, 15, 20].map(n =>
+    <fieldset class="block"><legend>Neue Wörter pro Tag, je Verben und Nomen</legend><div class="optionen vier">${[5, 10, 15, 20].map(n =>
       `<label><input type="radio" name="ziel" value="${n}" ${P.ziel === n ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
     <fieldset class="block"><legend>Neue Wörter ab</legend><div class="optionen">${stufenWahl(P.stufe)}</div></fieldset>
-    <div class="block">${haken("schreiben", "Verben auch selbst schreiben")}${haken("vorlesen", "Verben automatisch vorlesen")}
+    <div class="block">${haken("schreiben", "Wörter auch selbst schreiben")}${haken("vorlesen", "Wörter automatisch vorlesen")}
       <p class="leise klein" ${stimme ? "hidden" : ""}>Auf diesem Gerät ist keine türkische Stimme installiert. Zum Vorlesen lade in den Einstellungen des Handys bei der Sprachausgabe Türkisch herunter.</p></div>
     <section class="block"><h2>Dein Lerncode</h2><p class="code">${codeZeigen(P.code)}</p>
       <p class="abstand">Mit diesem Code lernst du auf einem anderen Gerät weiter. Bewahre ihn auf, damit dein Lernstand nicht verloren geht.</p>
       <button class="knopf zwei abstand" data-akt="link">Link für ein anderes Gerät kopieren</button>
       <button class="textknopf" data-akt="code-eingeben">Anderen Lerncode laden</button></section>
     ${alsApp ? "" : `<section class="block"><h2>App</h2><p>Leg den Wortschatz auf den Startbildschirm. Er funktioniert dann auch ohne Internet.</p>${installKnopf()}</section>`}
-    <section class="block"><h2>Farben der Endung</h2><p>${verb(D.nach.get("gelmek"))} und ${verb(D.nach.get("almak"))}: Die Endung ist immer farbig, damit du den Stamm sofort erkennst.</p></section>
+    <section class="block"><h2>Farben bei Verben</h2><p>${verb(D.nach.get("gelmek"))} und ${verb(D.nach.get("almak"))}: Die Endung ist immer farbig, damit du den Stamm sofort erkennst.</p></section>
     <section class="block"><h2>Datenschutz</h2><p>Du brauchst kein Konto und gibst keinen Namen an. Gespeichert wird nur dein Lernstand unter deinem Lerncode, auf diesem Gerät und in einer Datenbank bei Supabase in Frankfurt.</p>
       <button class="knopf weg abstand" data-akt="loeschen">Lernstand löschen</button></section>
     <p class="block"><a href="/" target="_top">Zu Utaz</a></p></div>`);
@@ -237,16 +280,16 @@ function installDialog() {
 }
 
 /* ---------- Runde ---------- */
-const typFuer = w => { const s = P.st[w.tr]; const b = s ? s[0] : 0; return b >= 3 && P.schreiben ? "schreiben" : b === 1 ? "auswahl-tr" : b === 2 ? "auswahl-de" : Math.random() < .5 ? "auswahl-tr" : "auswahl-de"; };
+const typFuer = w => { const s = P.st[w.id]; const b = s ? s[0] : 0; return b >= 3 && P.schreiben ? "schreiben" : b === 1 ? "auswahl-tr" : b === 2 ? "auswahl-de" : Math.random() < .5 ? "auswahl-tr" : "auswahl-de"; };
 function rundeStarten(schritte, art, vorrat = []) {
-  R = { art, schlange: schritte, vorrat, alle: new Set(schritte.map(s => s.w.tr)), fertig: new Set(), gewertet: new Set(), fehler: new Set(), neu: 0, bekannt: 0, richtig: 0, antworten: 0 };
+  R = { art, schlange: schritte, vorrat, alle: new Set(schritte.map(s => s.w.id)), fertig: new Set(), gewertet: new Set(), fehler: new Set(), neu: 0, bekannt: 0, richtig: 0, antworten: 0 };
   leiste.hidden = true;
   if (location.hash !== "#runde") history.pushState(null, "", "#runde");
   naechste();
 }
-function lernen(extra) {
-  const t = heute(), f = Logik.faellige(P.st, D.nach, t).slice(0, 25), offeneNeue = Logik.neue(P.st, D.folge, P.stufe);
-  const n = extra ? P.ziel : Math.max(0, P.ziel - (P.tage[t] || [0, 0, 0])[2]);
+function lernen(art, extra) {
+  const t = heute(), A = ARTEN[art], f = Logik.faellige(P.st, A.nach, t).slice(0, 25), offeneNeue = Logik.neue(P.st, A.folge, P.stufe);
+  const n = extra ? P.ziel : Math.max(0, P.ziel - fertigHeute(art, t));
   const neu = offeneNeue.slice(0, n).map(w => ({ w, typ: "neu" })), alt = f.map(w => ({ w, typ: typFuer(w) }));
   const s = [];
   while (neu.length || alt.length) s.push(...alt.splice(0, 3), ...neu.splice(0, 2));
@@ -254,9 +297,9 @@ function lernen(extra) {
 }
 function ueben(was, wie) {
   uebenWahl = { was, wie };
-  let w = was === "gelernt" ? D.liste.filter(x => P.st[x.tr]) : was === "schwer" ? D.liste.filter(x => P.st[x.tr] && P.st[x.tr][3] > 0 && P.st[x.tr][0] < Logik.SITZT) : D.liste.filter(x => x.thema === was);
+  let w = uebenWorte(was);
   // zuerst die Wörter, die am längsten nicht dran waren
-  w = Logik.mischen(w).sort((a, b) => ((P.st[a.tr] || [])[4] || 0) - ((P.st[b.tr] || [])[4] || 0)).slice(0, 15);
+  w = Logik.mischen(w).sort((a, b) => ((P.st[a.id] || [])[4] || 0) - ((P.st[b.id] || [])[4] || 0)).slice(0, 15);
   rundeStarten(Logik.mischen(w).map((x, i) => ({ w: x, typ: wie === "auswahl" ? (i % 2 ? "auswahl-de" : "auswahl-tr") : wie })), "ueben");
 }
 function einreihen(schritt, abstand) { R.schlange.splice(Math.min(abstand, R.schlange.length), 0, schritt); }
@@ -271,7 +314,7 @@ function naechste() {
   if (!R.jetzt) return ergebnis();
   const { w, typ } = R.jetzt;
   if (typ === "neu") {
-    setzen(`<div class="runde">${kopf()}<div class="frage"><h1 class="auftrag">Neues Wort</h1>${verb(w, gross(w))}<p class="loesung">${esc(w.de)}</p><div>${hoeren(w)}</div></div>
+    setzen(`<div class="runde">${kopf()}<div class="frage"><h1 class="auftrag">Neues ${ARTEN[w.art].ein}</h1>${verb(w, gross(w))}<p class="loesung">${esc(w.de)}</p><div>${hoeren(w)}</div></div>
       <div class="fuss paar"><button class="knopf zwei" data-akt="kenne">Kenne ich</button><button class="knopf" data-akt="lerne">Lernen</button></div></div>`);
     vorlesen(w.tr);
   } else if (typ === "karten") {
@@ -279,16 +322,16 @@ function naechste() {
       <div class="fuss" id="fuss"><button class="knopf" data-akt="umdrehen">Lösung zeigen</button></div></div>`);
     vorlesen(w.tr);
   } else if (typ === "schreiben") {
-    setzen(`<div class="runde">${kopf()}<div class="frage"><h1 class="auftrag">Schreib das Verb auf Türkisch</h1><p class="deutsch">${esc(w.de)}</p></div>
+    setzen(`<div class="runde">${kopf()}<div class="frage"><h1 class="auftrag">${ARTEN[w.art].schreib}</h1><p class="deutsch">${esc(w.de)}</p></div>
       <form class="fuss" id="fuss" data-form="antwort"><div id="meldung" role="status"></div>
-        <input class="feld schreibfeld" id="eingabe" lang="tr" aria-label="Türkisches Verb" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        <input class="feld schreibfeld" id="eingabe" lang="tr" aria-label="Türkisches Wort" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
         <div class="tasten">${[..."çğıöşü"].map(z => `<button type="button" lang="tr" data-zeichen="${z}">${z}</button>`).join("")}</div>
         <button class="knopf">Prüfen</button><button type="button" class="textknopf" data-akt="weissnicht">Weiß ich nicht</button></form></div>`);
     $("#eingabe").focus({ preventScroll: true });
   } else {
     const deutsch = typ === "auswahl-tr"; // türkische Frage, deutsche Antworten
-    R.wahl = Logik.mischen([w, ...Logik.ablenker(w, D.liste)]);
-    setzen(`<div class="runde">${kopf()}<div class="frage"><h1 class="auftrag">${deutsch ? "Was heißt das auf Deutsch?" : "Welches Verb passt?"}</h1>
+    R.wahl = Logik.mischen([w, ...Logik.ablenker(w, ARTEN[w.art].liste)]);
+    setzen(`<div class="runde">${kopf()}<div class="frage"><h1 class="auftrag">${deutsch ? "Was heißt das auf Deutsch?" : ARTEN[w.art].welches}</h1>
       ${deutsch ? verb(w, gross(w)) + `<div>${hoeren(w)}</div>` : `<p class="deutsch">${esc(w.de)}</p>`}</div>
       <div id="meldung" role="status"></div>
       <div class="wahl">${R.wahl.map((x, i) => `<button data-akt="wahl" data-i="${i}">${deutsch ? esc(x.de) : verb(x)}</button>`).join("")}</div>
@@ -297,18 +340,19 @@ function naechste() {
   }
 }
 function buchen(ok) {
-  const { w, typ } = R.jetzt, t = heute(), d = P.tage[t] || (P.tage[t] = [0, 0, 0]);
+  const { w, typ } = R.jetzt, t = heute(), d = P.tage[t] ||= [0, 0, 0, 0], z = ARTEN[w.art].zahl;
+  d[z] ||= 0;
   d[0]++; if (ok) d[1]++;
   R.antworten++; if (ok) R.richtig++;
-  if (!ok) R.fehler.add(w.tr);
+  if (!ok) R.fehler.add(w.id);
   if (R.jetzt.einfuehrung) {
     // neues Wort: zählt erst, wenn beide Richtungen sitzen
     if (!ok) einreihen(R.jetzt, 3);
     else if (typ === "auswahl-tr") einreihen({ w, typ: "auswahl-de", einfuehrung: true }, 4);
-    else { Logik.antwort(P.st, w.tr, true, t, jetzt()); d[2]++; R.neu++; R.fertig.add(w.tr); }
+    else { Logik.antwort(P.st, w.id, true, t, jetzt()); d[z]++; R.neu++; R.fertig.add(w.id); }
   } else {
-    if (!R.gewertet.has(w.tr)) { R.gewertet.add(w.tr); if (!P.st[w.tr]) d[2]++; Logik.antwort(P.st, w.tr, ok, t, jetzt()); }
-    if (ok) R.fertig.add(w.tr); else einreihen(R.jetzt, 3);
+    if (!R.gewertet.has(w.id)) { R.gewertet.add(w.id); if (!P.st[w.id]) d[z]++; Logik.antwort(P.st, w.id, ok, t, jetzt()); }
+    if (ok) R.fertig.add(w.id); else einreihen(R.jetzt, 3);
   }
   sichern();
 }
@@ -334,7 +378,7 @@ function schreibPruefen(aufgeben) {
   if (!aufgeben && !e.trim()) { feld.focus(); return; }
   const erg = aufgeben ? "falsch" : Logik.pruefen(e, w, D.nach);
   if (erg === "auch") {
-    $("#meldung").innerHTML = `<p class="meldung a">Das passt auch. Gesucht ist ein anderes Verb, es beginnt mit „${esc([...w.tr][0])}“.</p>`;
+    $("#meldung").innerHTML = `<p class="meldung a">Das passt auch. Gesucht ist ein anderes Wort, es beginnt mit „${esc([...w.tr][0])}“.</p>`;
     feld.select(); return;
   }
   R.beantwortet = true;
@@ -347,7 +391,6 @@ function schreibPruefen(aufgeben) {
 }
 function ergebnis() {
   const r = R; R = null;
-  hochladen();
   const teile = [];
   if (r.neu) teile.push(mz(r.neu, "neues Wort gelernt", "neue Wörter gelernt"));
   if (r.bekannt) teile.push(mz(r.bekannt, "Wort kanntest du schon", "Wörter kanntest du schon"));
@@ -356,23 +399,24 @@ function ergebnis() {
   const f = [...r.fehler].map(x => D.nach.get(x));
   setzen(`<div class="runde"><div class="frage" style="justify-content:flex-start;padding-top:40px"><h1 style="font-size:40px">Geschafft</h1>
       <ul style="list-style:none;margin-top:16px;font-size:19px;line-height:1.7">${teile.map(x => `<li>${x}</li>`).join("")}</ul>
-      ${f.length ? `<section class="block"><h2>Schau dir diese noch einmal an</h2><ul class="liste">${f.map(w => `<li><button data-akt="wort" data-tr="${esc(w.tr)}">${verb(w)}<span class="de">${esc(w.de)}</span></button></li>`).join("")}</ul></section>` : ""}</div>
-    <div class="fuss">${r.art === "ueben" ? `<button class="knopf zwei" data-akt="nochmal">Noch eine Runde</button>` : ""}<button class="knopf" data-akt="fertig">Fertig</button></div></div>`);
+      ${f.length ? `<section class="block"><h2>Schau dir diese noch einmal an</h2><ul class="liste">${f.map(w => `<li><button data-akt="wort" data-id="${esc(w.id)}">${verb(w)}<span class="de">${esc(w.de)}</span></button></li>`).join("")}</ul></section>` : ""}<p class="block leise" id="gespeichert" role="status">Dein Lernstand ist auf diesem Gerät gespeichert.</p></div>
+    <div class="fuss"><a class="knopf zwei" href="#gelernt">Gelernte Wörter ansehen</a>${r.art === "ueben" ? `<button class="knopf zwei" data-akt="nochmal">Noch eine Runde</button>` : ""}<button class="knopf" data-akt="fertig">Fertig</button></div></div>`);
   app.focus({ preventScroll: true });
+  hochladen();
 }
 function rundeVerlassen() { clearTimeout(naechste.t); if ("speechSynthesis" in window) speechSynthesis.cancel(); R = null; }
 
 /* ---------- Bedienung ---------- */
 const AKT = {
   hoeren: b => sprechen(b.dataset.tr),
-  lernen: () => lernen(false),
-  "mehr-neue": () => lernen(true),
+  lernen: b => lernen(b.dataset.art, false),
+  "mehr-neue": b => lernen(b.dataset.art, true),
   kenne: () => {
     const { w } = R.jetzt;
-    Logik.bekannt(P.st, w.tr, heute(), jetzt()); R.bekannt++; R.alle.delete(w.tr);
-    P.tage[heute()] ||= [0, 0, 0];
+    Logik.bekannt(P.st, w.id, heute(), jetzt()); R.bekannt++; R.alle.delete(w.id);
+    P.tage[heute()] ||= [0, 0, 0, 0];
     const n = R.vorrat.shift();
-    if (n) { R.alle.add(n.tr); einreihen({ w: n, typ: "neu" }, 1); }
+    if (n) { R.alle.add(n.id); einreihen({ w: n, typ: "neu" }, 1); }
     sichern(); naechste();
   },
   lerne: () => { einreihen({ w: R.jetzt.w, typ: "auswahl-tr", einfuehrung: true }, 2); naechste(); },
@@ -389,8 +433,8 @@ const AKT = {
   beenden: () => { rundeVerlassen(); location.hash = uebenRueck(); },
   fertig: () => { location.hash = "#lernen"; },
   nochmal: () => ueben(uebenWahl.was, uebenWahl.wie),
-  wort: b => wortDialog(D.nach.get(b.dataset.tr)),
-  "kenne-wort": b => { Logik.bekannt(P.st, b.dataset.tr, heute(), jetzt()); sichern(); dialog.close(); if ($("#treffer")) treffer(); },
+  wort: b => wortDialog(D.nach.get(b.dataset.id)),
+  "kenne-wort": b => { Logik.bekannt(P.st, b.dataset.id, heute(), jetzt()); sichern(); dialog.close(); if ($("#treffer")) treffer(); },
   zu: () => dialog.close(),
   "code-eingeben": () => codeDialog(),
   link: async b => {
@@ -449,6 +493,9 @@ document.addEventListener("input", e => { if (e.target.id === "suche") { suche.t
 document.addEventListener("change", e => {
   const x = e.target;
   if (x.id === "thema") { suche.thema = x.value; treffer(); return; }
+  if (x.name === "suche-art") { suche.art = x.value; suche.thema = ""; $("#thema").innerHTML = themenWahl(); treffer(); return; }
+  if (x.name === "sammlung-art") { sammlung.art = x.value; sammlungZeigen(); return; }
+  if (x.id === "sammlung-folge") { sammlung.folge = x.value; sammlungZeigen(); return; }
   if (!P || x.closest("form")) return;
   if (x.name === "ziel") P.ziel = +x.value;
   else if (x.name === "stufe") P.stufe = +x.value;
@@ -458,7 +505,7 @@ document.addEventListener("change", e => {
 });
 dialog.addEventListener("close", () => { if (/^#code=/.test(location.hash)) history.replaceState(null, "", "#lernen"); });
 
-const SEITEN = { lernen: startseite, ueben: uebenSeite, woerter: woerterSeite, mehr: mehrSeite };
+const SEITEN = { lernen: startseite, ueben: uebenSeite, woerter: woerterSeite, mehr: mehrSeite, gelernt: gelerntSeite };
 function zeigen() {
   const c = location.hash.match(/^#code=([A-Za-z0-9-]+)/);
   if (c) {
@@ -476,7 +523,7 @@ function zeigen() {
   if (!SEITEN[id]) { id = "lernen"; history.replaceState(null, "", "#lernen"); }
   if (id === "lernen" || id === "ueben") rueck = "#" + id;
   leiste.hidden = false;
-  leiste.querySelectorAll("a").forEach(a => a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  leiste.querySelectorAll("a").forEach(a => a.getAttribute("href") === "#" + (id === "gelernt" ? "lernen" : id) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   SEITEN[id]();
 }
 addEventListener("hashchange", () => { if (location.hash === "#runde") { if (!R) location.replace("#lernen"); return; } rundeVerlassen(); if (dialog.open) dialog.close(); zeigen(); });
@@ -494,4 +541,10 @@ if (P && (!P.code || !P.st)) P = null;
 if (P) P = Object.assign(frisch(1, P.code), P);
 zeigen();
 if (P) abholen();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+navigator.storage?.persist?.().catch(() => {}); // Browser soll den Lernstand nicht von sich aus löschen
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const vorher = navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // neue Version ist da: einmal neu laden, aber nie mitten in einer Runde oder Eingabe
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (vorher && !R && !dialog.open && location.hash === "#lernen") location.reload(); });
+}

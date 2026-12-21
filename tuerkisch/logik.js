@@ -12,13 +12,17 @@ const Logik = (() => {
     return de.replace(/\s*\([^)]*\)/g, "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
   }
 
-  function aufbauen(themen, nah) {
+  // Schlüssel im Lernstand: Verben ohne Zusatz (so seit der ersten Version), Nomen mit "n:".
+  // Nie ändern, sonst geht der Lernstand verloren. Der Zusatz trennt z. B. yemek (essen) und yemek (das Essen).
+  const schluessel = (art, tr) => (art === "n" ? "n:" : "") + tr;
+
+  function aufbauen(art, themen, nah) {
     const liste = [], nach = new Map();
     for (const t of themen) for (const [stufe, tr, de] of t.w) {
-      const w = { tr, de, stufe, thema: t.id, bed: bedeutungen(de), nah: new Set() };
-      liste.push(w); nach.set(tr, w);
+      const w = { id: schluessel(art, tr), art, tr, de, stufe, thema: t.id, bed: bedeutungen(de), nah: new Set() };
+      liste.push(w); nach.set(w.id, w);
     }
-    for (const g of nah) for (const a of g) for (const b of g) if (a !== b) nach.get(a).nah.add(b);
+    for (const g of nah) for (const a of g) for (const b of g) if (a !== b) nach.get(schluessel(art, a)).nah.add(schluessel(art, b));
     // Lernreihenfolge: nach Stufe, darin reihum durch die Themen, damit ähnliche Wörter nicht zusammen kommen
     const folge = [];
     for (const s of [1, 2, 3]) {
@@ -28,7 +32,7 @@ const Logik = (() => {
     return { liste, nach, folge };
   }
 
-  const aehnlich = (a, b) => a.nah.has(b.tr) || a.bed.some(x => b.bed.includes(x));
+  const aehnlich = (a, b) => a.nah.has(b.id) || a.bed.some(x => b.bed.includes(x));
 
   function mischen(a, z = Math.random) {
     a = a.slice();
@@ -41,7 +45,7 @@ const Logik = (() => {
     const mehr = w.tr.includes(" "), ref = w.de.startsWith("sich ");
     const kand = mischen(liste.filter(x => x !== w && !aehnlich(x, w)), z);
     const punkte = x => (x.tr.includes(" ") === mehr ? 2 : 0) + (x.stufe === w.stufe ? 1 : 0)
-      + (x.de.startsWith("sich ") === ref ? 1 : 0) + (x.tr.slice(-3) === w.tr.slice(-3) ? 1 : 0);
+      + (x.de.startsWith("sich ") === ref ? 1 : 0) + (w.art === "v" && x.tr.slice(-3) === w.tr.slice(-3) ? 1 : 0);
     kand.sort((a, b) => punkte(b) - punkte(a));
     const aus = [], vorrat = mischen(kand.slice(0, 24), z).concat(kand.slice(24));
     for (const k of vorrat) {
@@ -58,14 +62,14 @@ const Logik = (() => {
   function pruefen(eingabe, w, nach) {
     const e = glatt(eingabe);
     if (e === glatt(w.tr)) return "richtig";
-    const treffer = nach.get(e);
+    const treffer = nach.get(schluessel(w.art, e));
     if (treffer) return aehnlich(treffer, w) ? "auch" : "falsch";
     return ohne(e) && ohne(e) === ohne(w.tr) ? "fast" : "falsch";
   }
 
   // Lernstand je Wort: [Stufe, fälliger Tag, richtig, falsch, Zeitstempel]
-  function antwort(st, tr, ok, heute, jetzt) {
-    const s = st[tr] ? st[tr].slice() : [0, heute, 0, 0, 0];
+  function antwort(st, id, ok, heute, jetzt) {
+    const s = st[id] ? st[id].slice() : [0, heute, 0, 0, 0];
     const faellig = s[0] === 0 || s[1] <= heute;
     if (ok) {
       if (faellig) { s[0] = Math.min(ABSTAND.length - 1, s[0] + 1); s[1] = heute + ABSTAND[s[0]]; }
@@ -73,10 +77,10 @@ const Logik = (() => {
     } else {
       s[0] = Math.max(1, Math.floor(s[0] / 2)); s[1] = heute + 1; s[3]++;
     }
-    s[4] = jetzt; st[tr] = s;
+    s[4] = jetzt; st[id] = s;
   }
-  function bekannt(st, tr, heute, jetzt, z = Math.random) {
-    st[tr] = [KENNT, heute + ABSTAND[KENNT] + Math.floor(z() * 4), 0, 0, jetzt];
+  function bekannt(st, id, heute, jetzt, z = Math.random) {
+    st[id] = [KENNT, heute + ABSTAND[KENNT] + Math.floor(z() * 4), 0, 0, jetzt];
   }
 
   const faellige = (st, nach, heute) => Object.keys(st)
@@ -84,12 +88,12 @@ const Logik = (() => {
     .sort((a, b) => st[a][1] - st[b][1] || st[a][0] - st[b][0]).map(k => nach.get(k));
   // erst ab der gewählten Stufe, danach die übersprungenen leichteren Wörter
   const neue = (st, folge, ab) => {
-    const x = folge.filter(w => !st[w.tr]);
+    const x = folge.filter(w => !st[w.id]);
     return x.filter(w => w.stufe >= ab).concat(x.filter(w => w.stufe < ab));
   };
   function zahlen(st, liste) {
     let sitzt = 0, dabei = 0;
-    for (const w of liste) { const s = st[w.tr]; if (s && s[0] >= SITZT) sitzt++; else if (s) dabei++; }
+    for (const w of liste) { const s = st[w.id]; if (s && s[0] >= SITZT) sitzt++; else if (s) dabei++; }
     return { sitzt, dabei, neu: liste.length - sitzt - dabei, alle: liste.length };
   }
   function serie(tage, heute) {
@@ -102,7 +106,7 @@ const Logik = (() => {
     m.st = Object.assign({}, a.st);
     for (const k in b.st || {}) if (!m.st[k] || b.st[k][4] > m.st[k][4]) m.st[k] = b.st[k];
     m.tage = Object.assign({}, a.tage);
-    for (const k in b.tage || {}) m.tage[k] = m.tage[k] ? m.tage[k].map((x, i) => Math.max(x, b.tage[k][i] || 0)) : b.tage[k];
+    for (const k in b.tage || {}) m.tage[k] = m.tage[k] ? [0, 1, 2, 3].map(i => Math.max(m.tage[k][i] || 0, b.tage[k][i] || 0)) : b.tage[k];
     m.code = a.code;
     return m;
   }
