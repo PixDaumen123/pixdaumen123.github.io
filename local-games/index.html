@@ -99,7 +99,7 @@ $('period').onclick=e=>{if(e.target.dataset.v){period=e.target.dataset.v;render(
 $('scope').onclick=e=>{if(e.target.dataset.v){scope=e.target.dataset.v;render()}};
 
 const cv=$('c'),x=cv.getContext('2d');
-let W,H,R,items,hits,times,next,last,running=false,speed;
+let rest=0,pauseAt=0,W,H,R,items,hits,times,next,last,running=false,speed;
 function size(){W=innerWidth;H=innerHeight;const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);R=Math.max(30,Math.min(W,H)*.085)}
 addEventListener('resize',()=>{if(running)size()});
 
@@ -107,13 +107,13 @@ const matches=o=>o[rule[0]]===rule[1];
 // Formen kommen einzeln, in unregelmäßigen Abständen und aus allen Richtungen
 const SHAPES=['circle','triangle','square'];
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function spawn(){
+function spawn(force){
   const o={shape:pick(SHAPES),color:pick(Object.keys(COLORS)),p:0,seen:0};
   const all=rule[0]==='shape'?SHAPES:Object.keys(COLORS);
   // höchstens drei passende Formen gleichzeitig, damit es machbar bleibt
-  const want=items.filter(matches).length<3&&Math.random()<.5;
+  const want=force||items.filter(matches).length<3&&Math.random()<.5;
   o[rule[0]]=want?rule[1]:pick(all.filter(v=>v!==rule[1]));
-  const a=rnd(0,Math.PI*2);
+  const a=rnd(-.7,.7)+(Math.random()<.5?Math.PI:0);
   o.mx=W*rnd(.15,.85); o.my=H*rnd(.2,.8); o.dx=Math.cos(a); o.dy=Math.sin(a);
   const range=(m,d,len)=>Math.abs(d)<1e-6?[-1e9,1e9]:[(-R-m)/d,(len+R-m)/d].sort((a,b)=>a-b);
   const [x0,x1]=range(o.mx,o.dx,W),[y0,y1]=range(o.my,o.dy,H);
@@ -138,16 +138,18 @@ function draw(o){
 function frame(now){
   if(!running) return;
   const dt=Math.min(now-last,50);last=now;
-  const boost=1+Math.min(hits,60)/100;
-  next-=dt*boost;
-  // ohne passende Form auf dem Bildschirm kommt schneller Nachschub
-  if(!items.some(matches)) next=Math.min(next,350);
-  if(next<=0){
-    if(items.length<6) spawn();
-    next=rnd(250,900)*[1.35,1.15,1,.85,.7][speed-1];
+  // gleiches Tempo über die ganze Runde, ab und zu eine kurze Verschnaufpause
+  next-=dt;
+  if(rest>0) rest-=dt;
+  else{
+    const waiting=!items.some(matches);          // nichts zu tippen: sofort Nachschub
+    if(waiting||next<=0&&items.length<6){
+      spawn(waiting);
+      next=rnd(250,800)*[1.35,1.15,1,.85,.7][speed-1];
+    }
   }
   for(const o of items){
-    o.p+=dt*boost/o.dur;
+    o.p+=dt/o.dur;
     const [px,py]=pos(o), on=px>0&&px<W&&py>0&&py<H;
     if(on&&!o.seen) o.seen=now;
     if((o.seen&&!on||o.p>=1)&&matches(o)) return end('Eine passende Form verpasst.');
@@ -166,11 +168,12 @@ cv.addEventListener('pointerdown',e=>{
   hits++;if(o.seen) times.push(performance.now()-o.seen);
   items.splice(items.indexOf(o),1);
   next=Math.min(next,rnd(80,300));          // nach einem Treffer geht es gleich weiter
+  if(hits>=pauseAt){rest=1300;pauseAt=hits+Math.round(rnd(10,18))}
 });
 function start(){
   day=today();rule=ruleFor(day);speed=+$('speed').value;
   $('menu').style.display='none';$('game').style.display='block';scrollTo(0,0);size();
-  items=[];hits=0;times=[];next=600;running=true;last=performance.now();
+  items=[];hits=0;times=[];next=600;rest=600;pauseAt=Math.round(rnd(10,18));running=true;last=performance.now();
   requestAnimationFrame(frame);
 }
 async function end(why){
