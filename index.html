@@ -139,6 +139,9 @@
 
     <div class="section-head"><h2>Demnächst</h2><span>noch nicht öffentlich</span></div>
     <div class="grid" id="grid-soon"></div>
+
+    <div class="section-head"><h2>Ideenliste</h2><span>noch nicht gebaut oder erst als Prototyp</span></div>
+    <div class="grid" id="grid-ideas"></div>
   </section>
 
   <section class="viewer" id="viewer">
@@ -196,6 +199,10 @@ const PROJECTS = [
 const SOON = [
   { name:"Fragen an mich", cat:"Blog", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
 ];
+const IDEAS = [
+  { name:"Focus Local", cat:"Spiel · Prototyp", text:"Konzentrationsspiel: Formen antippen nach der Regel des Tages, mit Rangliste für die eigene Stadt. Start in Hofheim, Hattersheim und Kriftel." },
+  { name:"Zombie-Basenspiel", cat:"Spiel · Idee", text:"2D von oben: eine Basis bauen, gegen Zombies verteidigen und die gespeicherten Basen anderer Spieler überfallen." },
+];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -218,6 +225,13 @@ $("#grid-soon").innerHTML = SOON.map(p => `
       <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
     <p>${esc(p.text)}</p>
     <span class="go">in Arbeit</span>
+  </div>`).join("");
+
+$("#grid-ideas").innerHTML = IDEAS.map(p => `
+  <div class="card soon">
+    <div class="card-top">
+      <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
+    <p>${esc(p.text)}</p>
   </div>`).join("");
 
 $("#count-live").textContent = PROJECTS.length;
