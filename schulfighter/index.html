@@ -3120,6 +3120,7 @@ class Net {
         this.onHello = () => { }; // Aussehen des Gegenübers
         this.myCard = () => ({ fig: HIM, skin: STARTER });
         this.onStart = () => { };
+        this.onInput = () => { }; // hält den Kampf in Gang, wenn der Browser die Bildrate drosselt
         this.sample = () => IDLE; // eigene Eingaben seit dem letzten Aufruf
         this.ws = null;
         this.rtc = null;
@@ -3146,6 +3147,7 @@ class Net {
         /* ----- Start ----- */
         this.pongs = [];
         this.fixes = 0;
+        this.ended = 0;
         this.snapDue = false;
         this.snap = null; // Korrektur wird immer zu Beginn eines Abschnitts angewendet
         this.tries = 0;
@@ -3153,6 +3155,7 @@ class Net {
     /* ----- Raum ----- */
     open(code) {
         this.close();
+        this.n = this.ended = 0;
         this.role = code ? 1 : 0;
         this.code = code ?? newCode();
         this.error = '';
@@ -3329,6 +3332,8 @@ class Net {
                 break;
             case 'i':
                 this.inputs(m);
+                if (this.running)
+                    this.onInput();
                 break;
             case 'again':
                 this.again[1 - this.role] = true;
@@ -3338,7 +3343,9 @@ class Net {
             case 'end':
                 if (this.role === 1 && Array.isArray(m['s']) && m['n'] === this.n) {
                     this.score = [Number(m['s'][0]) || 0, Number(m['s'][1]) || 0];
-                    this.onView();
+                    this.ended = this.n;
+                    if (this.view === 'result')
+                        this.onView();
                 }
                 break;
             case 'desync':
@@ -3619,8 +3626,8 @@ class Net {
     /* ----- Ende und Revanche ----- */
     finish(winner) {
         this.running = false;
-        if (winner >= 0)
-            this.score[winner]++;
+        if (winner >= 0 && this.ended !== this.n)
+            this.score[winner]++; // der Raumöffner zählt; sein Stand kann schon da sein
         if (this.role === 0)
             this.send({ k: 'end', n: this.n, s: this.score });
         this.set('result');
@@ -4814,14 +4821,30 @@ const STEP = 1 / 120;
 let last = performance.now(), acc = 0;
 function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw = (now - last) / 1000, dt = Math.min(0.05, raw);
     last = now;
+    if (net.running) {
+        catchUp(raw);
+        render(world.freeze > 0 ? 0 : dt * world.slow);
+        drawHud();
+        return;
+    }
     if (!match.paused)
         warpTick(dt);
     advance(dt);
     render(match.paused || world.freeze > 0 ? 0 : dt * world.slow);
     drawHud();
 }
+/** Online darf ein langsames Gerät Rückstand aufholen, sonst müsste das andere ständig warten. */
+function catchUp(raw) { for (let left = Math.min(raw, 1.5); left > 0 && net.running; left -= 0.05) {
+    const d = Math.min(0.05, left);
+    warpTick(d);
+    advance(d);
+} }
+net.onInput = () => { const now = performance.now(); if (now - last > 80) {
+    catchUp((now - last) / 1000);
+    last = now;
+} };
 function advance(dt) {
     acc += dt * (world.freeze > 0 ? 1 : world.slow);
     while (acc >= STEP) {

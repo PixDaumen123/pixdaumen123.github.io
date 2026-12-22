@@ -1,5 +1,5 @@
 // Erst Netz, dann Speicher: Mit Internet immer die neueste Version, ohne Internet die zuletzt geladene.
-const VERSION = 'schulfighter-10d4f34aca';
+const VERSION = 'schulfighter-19ae163673';
 const DATEIEN = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('schulfighter-') && x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())));
