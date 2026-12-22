@@ -15,7 +15,7 @@ select,input{width:100%;font:inherit;padding:10px;border:1px solid #aaa;border-r
 input[type=range]{padding:0;border:0;background:none}
 button{font:inherit;padding:12px;border:1px solid #1d1d1b;border-radius:8px;background:#fff;color:#1d1d1b}
 button.on,#start,#back{background:#1d1d1b;color:#fff}
-.card{display:block;width:100%;text-align:left;margin-top:12px;padding:16px}.card b{display:block;font-size:22px}.card:disabled{color:#666;border-style:dashed}
+.card{color:inherit;text-decoration:none;border:1px solid #1d1d1b;border-radius:8px;background:#fff;display:block;width:100%;text-align:left;margin-top:12px;padding:16px}.card b{display:block;font-size:22px}.card:disabled{color:#666;border-style:dashed}
 #start,#back{width:100%;margin-top:16px;font-weight:700}
 .tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1;padding:8px;font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -31,7 +31,7 @@ canvas{display:block;width:100%;height:100%}
   <h1>Local Games</h1>
   <p>Kleine Spiele, Ranglisten aus deiner Nähe: Hofheim, Hattersheim und Kriftel.</p>
   <button class="card" id="open-focus"><b>Focus</b>Bleib konzentriert und tippe nur, was zur Tagesregel passt.</button>
-  <button class="card" disabled><b>Patience</b>Geduldsspiel, kommt später.</button>
+  <a class="card" href="patience.html"><b>Patience</b>Warte auf den richtigen Moment und halte den Felsen in der Luft.</a>
 </main>
 <main id="menu" hidden>
   <button id="toHome">Zurück zur Übersicht</button>
