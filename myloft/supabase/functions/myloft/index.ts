@@ -121,10 +121,12 @@ async function sendAccess(id: string, code?: string | null) {
   if (!c) throw new Error("Bitte zuerst einen Türcode eintragen.");
   await db.from("ml_bookings").update({ access_code: c, access_sent_at: new Date().toISOString() }).eq("id", id);
   await mail(b.customer_email, "Dein Türcode für das MYLOFT Studio",
-    `<h2>Hallo ${esc(b.customer_name)},</h2><p>morgen geht's los! Hier ist dein Türcode für <b>${whenOf(b)}</b>:</p>
+    `<h2>Hallo ${esc(b.customer_name)},</h2><p>bald geht's los. Hier ist dein Türcode für <b>${whenOf(b)}</b>:</p>
      <p style="font-size:30px;letter-spacing:8px;font-weight:bold;background:#eef1ee;padding:18px;text-align:center">${esc(c)}</p>
      <p>Der Code funktioniert in deinem gebuchten Zeitraum.</p>
-     ${s.access_note ? `<p>${esc(s.access_note).replace(/\n/g, "<br>")}</p>` : ""}<p>Deine Buchung: <a href="${SITE}/buchung/?t=${b.customer_token}">ansehen</a></p>`);
+     ${s.biz_address ? `<p><b>Adresse:</b><br>${esc(s.biz_address).replace(/\n/g, "<br>")}<br><a href="https://maps.google.com/?q=${encodeURIComponent(String(s.biz_address).replace(/\n/g, ", "))}">In Google Maps öffnen</a></p>` : ""}
+     ${s.access_note ? `<p>${esc(s.access_note).replace(/\n/g, "<br>")}</p>` : ""}
+     <p>Fragen vor Ort? WhatsApp: <a href="https://wa.me/4915116519699">+49 151 16519699</a></p><p>Deine Buchung: <a href="${SITE}/buchung/?t=${b.customer_token}">ansehen</a></p>`);
   await push("Code gesendet", `${b.customer_name} · ${whenOf(b)}`, `${SITE}/admin/#${b.id}`);
   return b;
 }
