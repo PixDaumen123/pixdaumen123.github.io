@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Local Games</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:18px/1.4 system-ui,sans-serif;background:#f6f5f1;color:#1d1d1b;-webkit-user-select:none;user-select:none}
+main{max-width:460px;margin:0 auto;padding:20px}
+h1{font-size:32px}h2{font-size:20px;margin:22px 0 8px}
+.rule{background:#1d1d1b;color:#fff;border-radius:10px;padding:14px;margin:14px 0;font-size:22px;font-weight:700;text-align:center}
+label{display:block;margin:12px 0 4px}
+select,input{width:100%;font:inherit;padding:10px;border:1px solid #aaa;border-radius:8px;background:#fff}
+input[type=range]{padding:0;border:0;background:none}
+button{font:inherit;padding:12px;border:1px solid #1d1d1b;border-radius:8px;background:#fff;color:#1d1d1b}
+button.on,#start,#back{background:#1d1d1b;color:#fff}
+.card{display:block;width:100%;text-align:left;margin-top:12px;padding:16px}.card b{display:block;font-size:22px}.card:disabled{color:#666;border-style:dashed}
+#start,#back{width:100%;margin-top:16px;font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1;padding:8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}
+small{display:block;color:#666;margin-top:8px}
+#game{position:fixed;inset:0;background:#f6f5f1;touch-action:none;display:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:0;padding:10px;text-align:center;font-weight:700;background:#1d1d1b;color:#fff;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>Local Games</h1>
+  <p>Kleine Spiele, Ranglisten aus deiner Nähe: Hofheim, Hattersheim und Kriftel.</p>
+  <button class="card" id="open-focus"><b>Focus</b>Bleib konzentriert und tippe nur, was zur Tagesregel passt.</button>
+  <button class="card" disabled><b>Patience</b>Geduldsspiel, kommt später.</button>
+</main>
+<main id="menu" hidden>
+  <button id="toHome">Zurück zur Übersicht</button>
+  <h1>Focus</h1>
+  <div class="rule" id="rule"></div>
+  <p>Tippe jede Form an, die zur Regel passt. Ein falscher Tipp oder eine verpasste Form beendet die Runde.</p>
+  <p id="result" style="font-weight:700;margin-top:10px"></p>
+  <label for="name">Dein Name (Spitzname)</label><input id="name" maxlength="16">
+  <label for="city">Deine Stadt</label>
+  <select id="city"><option>Hofheim</option><option>Hattersheim</option><option>Kriftel</option></select>
+  <label for="speed">Geschwindigkeit: <b id="speedv"></b> von 5</label><input type="range" id="speed" min="1" max="5" value="2">
+  <button id="start">Start</button>
+  <h2>Rangliste</h2>
+  <div class="tabs" id="period"><button data-v="day">Heute</button><button data-v="all">Hall of Fame</button></div>
+  <div class="tabs" id="scope"><button data-v="city">Meine Stadt</button><button data-v="area">Umgebung</button><button data-v="kreis">Kreis</button></div>
+  <table id="table"></table>
+  <small>Testversion. Dein Spitzname, deine Stadt und dein Ergebnis sind für alle sichtbar. Bitte keinen echten vollen Namen eingeben.</small>
+</main>
+<div id="game"><canvas id="c"></canvas><div id="hud"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const COLORS={green:'#1f8a4c',blue:'#2563c9',orange:'#e0701b'};
+const RULES=[['shape','circle','Nur Kreise'],['shape','triangle','Nur Dreiecke'],['shape','square','Nur Vierecke'],
+ ['color','green','Nur Grünes'],['color','blue','Nur Blaues'],['color','orange','Nur Oranges']];
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+const ruleFor=d=>RULES[Math.round(Date.parse(d)/864e5)%RULES.length];
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const API='https://ikjcmqlafpynogzirndz.supabase.co/rest/v1/lg_scores';
+const KEY='sb_publishable_nVLP1o5FMsxNcbouualJHg_wWLNJWiy';
+let request=0,period='day',scope='city',day=today(),rule=ruleFor(day);
+const pick=a=>a[Math.random()*a.length|0];
+
+function render(){
+  day=today();rule=ruleFor(day);
+  $('rule').textContent='Regel heute: '+rule[2];
+  $('speedv').textContent=$('speed').value;
+  for(const [id,v] of [['period',period],['scope',scope]])
+    for(const b of $(id).children) b.className=b.dataset.v===v?'on':'';
+  table();
+}
+// Umgebung und Kreis sind gleich, solange es nur diese drei Städte gibt
+async function table(){
+  const mine=++request;
+  const q=new URLSearchParams({select:'player,city,hits,speed,ms',game:'eq.focus',order:'hits.desc,ms.asc.nullslast,id.asc',limit:'10'});
+  if(period==='day') q.set('day','eq.'+day);
+  if(scope==='city') q.set('city','eq.'+$('city').value);
+  let list=null;
+  try{const r=await fetch(API+'?'+q,{headers:{apikey:KEY}});if(r.ok) list=await r.json()}catch{}
+  if(mine!==request) return;
+  const t=$('table');t.textContent='';
+  const row=(cells,tag='td')=>{const r=t.insertRow();for(const c of cells){const e=document.createElement(tag);e.textContent=c;r.appendChild(e)}};
+  row(['Platz','Name','Stadt','Serie','Tempo','Reaktion'],'th');
+  if(!list) return row(['','Rangliste gerade nicht erreichbar']);
+  list.forEach((s,i)=>row([i+1,s.player,s.city,s.hits,s.speed,s.ms!=null?(s.ms/1000).toFixed(2)+' s':'-']));
+  if(!list.length) row(['','Noch keine Einträge']);
+}
+$('name').value=load('fl_name','');
+$('city').value=load('fl_city','Hofheim');
+$('speed').value=load('fl_speed',2);
+$('name').oninput=e=>save('fl_name',e.target.value);
+$('city').onchange=e=>{save('fl_city',e.target.value);render()};
+$('speed').oninput=e=>{save('fl_speed',+e.target.value);render()};
+$('period').onclick=e=>{if(e.target.dataset.v){period=e.target.dataset.v;render()}};
+$('scope').onclick=e=>{if(e.target.dataset.v){scope=e.target.dataset.v;render()}};
+
+const cv=$('c'),x=cv.getContext('2d');
+let W,H,R,items,hits,times,next,last,running=false,speed;
+function size(){W=innerWidth;H=innerHeight;const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);R=Math.max(30,Math.min(W,H)*.085)}
+addEventListener('resize',()=>{if(running)size()});
+
+const matches=o=>o[rule[0]]===rule[1];
+// immer drei Formen gleichzeitig, eine davon links, eine in der Mitte, eine rechts
+const SHAPES=['circle','triangle','square'];
+function spawn(){
+  const base=Math.random()*Math.PI*2, lanes=[-1,0,1].sort(()=>Math.random()-.5);
+  // pro Welle passen ein oder zwei Formen zur Regel
+  const need=Math.random()<.65?1:2, hit=[0,1,2].sort(()=>Math.random()-.5).slice(0,need);
+  const all=rule[0]==='shape'?SHAPES:Object.keys(COLORS);
+  lanes.forEach((lane,i)=>{
+    const o={shape:pick(SHAPES),color:pick(Object.keys(COLORS)),p:0,seen:0};
+    o[rule[0]]=hit.includes(i)?rule[1]:pick(all.filter(v=>v!==rule[1]));
+    // beliebiger Winkel, auch schräg, teils aus der Gegenrichtung
+    const a=base+(Math.random()-.5)*.6+(Math.random()<.5?Math.PI:0);
+    const n=base+Math.PI/2, gap=Math.max(R*2.4,Math.min(W,H)*.3);
+    o.mx=W/2+Math.cos(n)*lane*gap; o.my=H/2+Math.sin(n)*lane*gap;
+    o.dx=Math.cos(a); o.dy=Math.sin(a);
+    items.push(o);
+  });
+}
+// gerade Bahn von Bildschirmrand zu Bildschirmrand, p läuft von 0 bis 1
+function pos(o){
+  const range=(m,d,len)=>Math.abs(d)<1e-6?[-1e9,1e9]:[(-R-m)/d,(len+R-m)/d].sort((a,b)=>a-b);
+  const [a,b]=range(o.mx,o.dx,W),[c,e]=range(o.my,o.dy,H);
+  const t0=Math.max(a,c),t=t0+o.p*(Math.min(b,e)-t0);
+  return [o.mx+o.dx*t,o.my+o.dy*t];
+}
+function draw(o){
+  const [px,py]=pos(o),r=R*.85;x.fillStyle=COLORS[o.color];x.beginPath();
+  if(o.shape==='circle') x.arc(px,py,r,0,7);
+  else if(o.shape==='square') x.rect(px-r*.85,py-r*.85,r*1.7,r*1.7);
+  else{x.moveTo(px,py-r);x.lineTo(px+r,py+r*.8);x.lineTo(px-r,py+r*.8);x.closePath()}
+  x.fill();
+}
+function frame(now){
+  if(!running) return;
+  const dt=Math.min(now-last,50);last=now;
+  const cross=[6000,5000,4100,3300,2600][speed-1];
+  const boost=1+Math.min(hits,100)/200;
+  next-=dt*boost;
+  if(next<=0){spawn();next=cross*.85}
+  for(const o of items){
+    o.p+=dt*boost/cross;
+    const [px,py]=pos(o), on=px>0&&px<W&&py>0&&py<H;
+    if(on&&!o.seen) o.seen=now;
+    if((o.seen&&!on||o.p>=1)&&matches(o)) return end('Eine passende Form verpasst.');
+  }
+  items=items.filter(o=>o.p<1);
+  x.clearRect(0,0,W,H);items.forEach(draw);
+  $('hud').textContent=rule[2]+'  |  Serie: '+hits;
+  requestAnimationFrame(frame);
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!running) return;
+  const under=items.filter(o=>{const [px,py]=pos(o);return Math.hypot(e.clientX-px,e.clientY-py)<=R*1.15});
+  if(!under.length) return;                       // daneben getippt zählt nicht
+  const o=under.find(matches);                    // bei Überlappung zählt die richtige Form
+  if(!o) return end('Falsche Form angetippt.');
+  hits++;if(o.seen) times.push(performance.now()-o.seen);
+  items.splice(items.indexOf(o),1);
+});
+function start(){
+  day=today();rule=ruleFor(day);speed=+$('speed').value;
+  $('menu').style.display='none';$('game').style.display='block';scrollTo(0,0);size();
+  items=[];hits=0;times=[];next=600;running=true;last=performance.now();
+  requestAnimationFrame(frame);
+}
+async function end(why){
+  running=false;
+  $('result').textContent=why+' Deine Serie: '+hits+'.';
+  $('game').style.display='none';$('menu').style.display='block';
+  $('start').textContent='Noch einmal';
+  if(hits){
+    try{
+      const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+        body:JSON.stringify({city:$('city').value,player:$('name').value.trim()||'Ohne Namen',hits,speed,
+          ms:times.length?Math.min(20000,Math.round(times.reduce((a,b)=>a+b,0)/times.length)):null})});
+      if(!r.ok) throw 0;
+    }catch{$('result').textContent+=' Das Ergebnis konnte nicht gespeichert werden.'}
+  }
+  render();
+}
+$('start').onclick=start;
+const show=game=>{$('home').hidden=game;$('menu').hidden=!game;scrollTo(0,0);if(game) render()};
+$('open-focus').onclick=()=>show(true);
+$('toHome').onclick=()=>show(false);
+render();
+</script>
+</body>
+</html>
