@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalender-Werkstatt: Fotokalender selbst machen</title>
+<meta name="description" content="Eigene Bilder hochladen, Geburtstage und Feiertage eintragen, fertigen Kalender als PDF in A4 oder A3 herunterladen. Ohne Konto, die Bilder bleiben auf deinem Gerät.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23FFDE00'/><rect x='6' y='6' width='52' height='52' fill='none' stroke='%2318141A' stroke-width='6'/><path d='M36 6L26 34H6M26 34H58' fill='none' stroke='%2318141A' stroke-width='6'/></svg>">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="kopf"><a href="#start" id="zum-start">Kalender-Werkstatt</a><p id="gespeichert" role="status"></p></header>
+
+<main id="start">
+  <section class="auftakt">
+    <div class="auftakt-text">
+      <h1>Dein Jahr als Bildergeschichte</h1>
+      <p>Lade deine Bilder hoch, auch solche, die du vorher mit einer KI bearbeitet hast. Du bekommst einen fertigen Wandkalender mit allen Tagen, Feiertagen und den Geburtstagen deiner Leute, als PDF zum Drucken.</p>
+      <div class="knoepfe">
+        <label class="knopf haupt" for="viele-start">Bilder hochladen</label>
+        <input class="versteckt" type="file" id="viele-start" accept="image/*,.heic,.heif" multiple>
+        <button class="knopf" id="leer">Ohne Bilder anfangen</button>
+        <button class="knopf haupt" id="weiter" hidden>An deinem Kalender weitermachen</button>
+      </div>
+      <p class="privat"><strong>Deine Bilder verlassen dein Gerät nicht.</strong> Alles wird direkt im Browser berechnet. Es gibt kein Konto und keinen Upload auf einen Server.</p>
+    </div>
+    <figure class="beispiel">
+      <div class="blatt"><img id="bsp-bild" src="beispiel/03.webp" width="900" height="1273" alt="Beispielkalender, Seite März"></div>
+      <figcaption>
+        <button class="knopf klein" id="bsp-zurueck">Zurück</button><span id="bsp-name" aria-live="polite">Beispiel: März</span><button class="knopf klein" id="bsp-vor">Umblättern</button>
+      </figcaption>
+    </figure>
+  </section>
+</main>
+
+<main id="werkstatt" hidden>
+  <nav class="schritte" aria-label="Arbeitsschritte">
+    <button data-schritt="stil">Stil</button><button data-schritt="bilder">Bilder und Texte</button><button data-schritt="tage">Feiertage und Geburtstage</button><button data-schritt="druck">Drucken</button>
+  </nav>
+  <div class="tisch">
+    <section class="vorschau" aria-label="Vorschau">
+      <div class="blaettern"><button class="knopf klein" id="vor-zurueck">Zurück</button><h2 id="monatsname" aria-live="polite"></h2><button class="knopf klein" id="vor-vor">Weiter</button></div>
+      <canvas id="seite" role="img" aria-label="Vorschau der Kalenderseite"></canvas>
+      <div class="leiste" id="leiste" role="group" aria-label="Monat wählen"></div>
+    </section>
+    <section class="bedienung">
+      <div data-feld="stil">
+        <h2>Stil und Startmonat</h2>
+        <fieldset class="stile"><legend>Wie soll der Kalender aussehen?</legend>
+          <label><input type="radio" name="stil" value="heft"><img src="beispiel/stil-heft.webp" alt="" width="300" height="424"><span>Sonntagsheft</span></label>
+          <label><input type="radio" name="stil" value="plakat"><img src="beispiel/stil-plakat.webp" alt="" width="300" height="424"><span>Zweifarbendruck</span></label>
+          <label><input type="radio" name="stil" value="bogen"><img src="beispiel/stil-bogen.webp" alt="" width="300" height="424"><span>Bilderbogen</span></label>
+        </fieldset>
+        <div class="reihe"><label>Erster Monat<select id="startmonat"></select></label><label>Jahr<select id="startjahr"><option>2027</option><option>2028</option><option>2029</option></select></label></div>
+        <p class="notiz">Der Kalender läuft ab hier zwölf Monate, zum Beispiel ab dem Geburtstag oder der Hochzeit.</p>
+        <button class="knopf haupt" data-weiter="bilder">Weiter zu den Bildern</button>
+      </div>
+
+      <div data-feld="bilder" hidden>
+        <h2>Bilder für <span class="mname"></span></h2>
+        <div class="knoepfe">
+          <label class="knopf haupt" for="dieser">Bild für diesen Monat</label><input class="versteckt" type="file" id="dieser" accept="image/*,.heic,.heif" multiple>
+          <label class="knopf" for="viele">Viele Bilder auf einmal verteilen</label><input class="versteckt" type="file" id="viele" accept="image/*,.heic,.heif" multiple>
+        </div>
+        <p class="notiz">Bis zu vier Bilder pro Monat. Beim Verteilen bekommt jeder leere Monat ein Bild, sortiert nach Dateiname.</p>
+        <p class="meldung" id="lade-meldung" role="status"></p>
+        <div class="bildliste" id="bildliste"></div>
+        <div id="bild-editor" hidden>
+          <h3>Ausgewähltes Bild</h3>
+          <canvas id="buehne" tabindex="0" role="img" aria-label="Bildausschnitt. Ziehen oder Pfeiltasten verschieben das Bild."></canvas>
+          <p class="notiz">Ziehen verschiebt den Ausschnitt.</p>
+          <p class="warnung" id="dpi" hidden></p>
+          <label>Vergrößern<input type="range" id="zoom" min="1" max="4" step="0.01"></label>
+          <label>Helligkeit<input type="range" id="hell" min="-60" max="60" step="1"></label>
+          <label class="haken"><input type="checkbox" id="effekt"><span>Als Comic drucken<small>Rechnet das Foto in den Druckstil des Kalenders um. Bei schon bearbeiteten Bildern meist nicht nötig.</small></span></label>
+          <label>Text zum Bild<textarea id="btext" rows="2" maxlength="180"></textarea></label>
+          <div class="reihe" id="heft-optionen"><label>Form<select id="form"><option value="kasten">Textkasten</option><option value="blase">Sprechblase</option></select></label><label>Platz<select id="ort"><option value="ul">unten links</option><option value="ur">unten rechts</option><option value="ol">oben links</option><option value="or">oben rechts</option></select></label></div>
+          <div class="knoepfe"><button class="knopf klein" id="drehen">Drehen</button><button class="knopf klein" id="frueher">Nach vorn</button><button class="knopf klein" id="entfernen">Bild entfernen</button></div>
+          <label>In anderen Monat verschieben<select id="umzug"></select></label>
+        </div>
+        <label>Überschrift des Monats<input type="text" id="mtitel" maxlength="60"></label>
+        <button class="knopf haupt" data-weiter="tage">Weiter zu den Tagen</button>
+      </div>
+
+      <div data-feld="tage" hidden>
+        <h2>Geburtstage</h2>
+        <form id="person-form" class="formular">
+          <label>Name<input type="text" id="p-name" maxlength="30" required placeholder="Peter" autocomplete="off"></label>
+          <div class="reihe drei"><label>Tag<input type="number" id="p-tag" min="1" max="31" required inputmode="numeric" placeholder="10"></label><label>Monat<select id="p-monat"></select></label><label>Geburtsjahr<input type="number" id="p-jahr" min="1900" max="2029" inputmode="numeric" placeholder="freiwillig"></label></div>
+          <button class="knopf haupt" type="submit">Geburtstag eintragen</button>
+        </form>
+        <p class="notiz">Ohne Geburtsjahr steht im Kalender „Geburtstag von Peter“, mit Geburtsjahr „Peter wird 40“.</p>
+        <p class="warnung" id="p-fehler" role="alert" hidden></p>
+        <ul class="eintraege" id="personen"></ul>
+        <h2>Eigene Termine</h2>
+        <form id="termin-form" class="formular">
+          <div class="reihe"><label>Datum<input type="date" id="t-datum" required></label><label>Was ist da?<input type="text" id="t-text" maxlength="40" required placeholder="Hochzeitstag" autocomplete="off"></label></div>
+          <button class="knopf" type="submit">Termin eintragen</button>
+        </form>
+        <p class="warnung" id="t-fehler" role="alert" hidden></p>
+        <ul class="eintraege" id="termine"></ul>
+        <h2>Feiertage</h2>
+        <p class="notiz">Jede Gruppe lässt sich ein- und ausschalten. Unter „Einzelne Tage“ nimmst du nur bestimmte Tage heraus.</p>
+        <label>Bundesland<select id="land"></select></label>
+        <div id="gruppen"></div>
+        <button class="knopf haupt" data-weiter="druck">Weiter zum Drucken</button>
+      </div>
+
+      <div data-feld="druck" hidden>
+        <h2>Kalender herunterladen</h2>
+        <div id="pruefung"></div>
+        <fieldset class="wahl"><legend>Papiergröße</legend><label><input type="radio" name="format" value="a4" checked><span>A4</span></label><label><input type="radio" name="format" value="a3"><span>A3</span></label></fieldset>
+        <label class="haken"><input type="checkbox" id="beschnitt"><span>3 mm Beschnitt<small>Nur anschalten, wenn eine Druckerei danach fragt. Für den Drucker zu Hause ausgeschaltet lassen.</small></span></label>
+        <div class="knoepfe"><button class="knopf haupt" id="pdf">PDF herunterladen</button><button class="knopf" id="jpg">Alle Seiten als JPG (ZIP, A4)</button></div>
+        <progress id="balken" max="12" value="0" hidden></progress>
+        <p class="meldung" id="druck-meldung" role="status"></p>
+        <p class="notiz">Die Seiten haben 300 dpi. Zu Hause am besten auf festem Papier und mit der Einstellung „Tatsächliche Größe“ drucken.</p>
+        <h2>Neu anfangen</h2>
+        <button class="knopf klein" id="loeschen">Diesen Kalender löschen</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Bilder, Namen und Geburtstage werden nur in diesem Browser gespeichert und nirgendwohin gesendet. Die Seite nutzt keine Cookies und kein Tracking. Ausgeliefert wird sie über GitHub Pages; dabei verarbeitet GitHub wie jeder Webserver die IP-Adresse.</p>
+  <p>Islamische Tage sind nach dem Umm-al-Qura-Kalender berechnet und können je nach Land oder Gemeinde um einen Tag abweichen. Jüdische Feste beginnen am Vorabend. Alle Angaben ohne Gewähr.</p>
+  <p>Beispielfotos: Stéfan van der Walt, Rachel Michetti, SpaceX, NASA, Pixnio (CC0 oder gemeinfrei). Schriften unter der SIL Open Font License. HEIC-Umwandlung mit <a href="lib/heic-to-LIZENZ.txt">heic-to</a> (LGPL 3.0).</p>
+</footer>
+<script src="daten.js"></script><script src="effekte.js"></script><script src="zeichnen.js"></script><script src="ausgabe.js"></script><script src="app.js"></script>
+</body>
+</html>
