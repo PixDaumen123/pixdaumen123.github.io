@@ -216,7 +216,8 @@ const IDEAS = [
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-$("#nav-projects").innerHTML = PROJECTS.map(p =>
+// Seitenleiste alphabetisch, auch neue Einträge werden automatisch einsortiert
+$("#nav-projects").innerHTML = [...PROJECTS].sort((a,b) => a.name.localeCompare(b.name,"de")).map(p =>
   `<li><a class="nav-item" data-route="${p.id}" href="#/${p.id}">${esc(p.name)}</a></li>`).join("");
 $("#nav-soon").innerHTML = SOON.map(p =>
   `<li><span class="nav-item soon">${esc(p.name)}<span class="tag">bald</span></span></li>`).join("");
