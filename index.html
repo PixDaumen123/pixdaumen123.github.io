@@ -4,277 +4,507 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Utaz</title>
-<meta name="description" content="Utaz: Übersicht über alle meine Projekte und Webseiten.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2346465B'/><text x='32' y='45' font-size='38' text-anchor='middle' fill='%23EAE9E3' font-family='Georgia,serif' font-weight='700'>U</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="Utaz: Webseiten, Spiele, Tools und Ideen aus Schule, Ehrenamt und Freizeit, nach Kategorien sortiert.">
+<meta name="theme-color" content="#46465B">
+<link rel="canonical" href="https://pixdaumen123.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Utaz">
+<meta property="og:title" content="Utaz: Alles, woran ich baue">
+<meta property="og:description" content="Webseiten, Spiele, Tools und Ideen aus Schule, Ehrenamt und Freizeit.">
+<meta property="og:url" content="https://pixdaumen123.github.io/">
+<meta property="og:image" content="https://pixdaumen123.github.io/utaz/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="utaz/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="utaz/symbol-180.png">
+<link rel="preload" href="utaz/schrift/special-gothic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root{
-    /* Markenfarben: #46465B · #A6A6A0 · #EAE9E3 */
-    --ink:#46465B; --ink-2:#51516a; --ink-3:#5c5c76;
-    --stone:#A6A6A0; --paper:#EAE9E3; --card:#F6F5F1; --line:#D6D5CD;
-    --text:#2f2f3d; --muted:#66666a; --side-text:#EAE9E3; --side-muted:#A6A6A0;
-    --radius:14px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{height:100%}
-  body{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--text);background:var(--paper);display:flex;min-height:100vh}
-  a{color:inherit}
+@font-face{font-family:"Special Gothic";src:url(utaz/schrift/special-gothic-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Special Gothic";src:url(utaz/schrift/special-gothic-latin-ext.woff2) format("woff2");font-weight:400 700;font-display:swap;
+  unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
 
-  /* ---------- Seitenleiste ---------- */
-  .side{width:272px;flex-shrink:0;background:var(--ink);color:var(--side-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
-  .brand{display:flex;align-items:center;gap:12px;padding:24px 22px 20px;text-decoration:none;color:#fff}
-  .brand-mark{width:42px;height:42px;border-radius:11px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-family:"Fraunces",serif;font-size:28px;font-weight:700;line-height:1}
-  .brand-name{font-family:"Fraunces",serif;font-size:22px;font-weight:700;letter-spacing:.2px}
-  .brand-sub{font-size:12px;color:var(--side-muted);margin-top:2px}
-  .side-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--side-muted);padding:18px 22px 8px}
-  nav ul{list-style:none;padding:0 10px}
-  .nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:14.5px;color:var(--side-text);cursor:pointer;border:0;background:none;width:100%;text-align:left;font-family:inherit}
-  .nav-item:hover{background:var(--ink-2);color:#fff}
-  .nav-item.active{background:var(--ink-3);color:#fff;box-shadow:inset 3px 0 0 var(--stone)}
-  .nav-item .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;background:rgba(255,255,255,.06);flex-shrink:0}
-  .nav-item .tag{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(166,166,160,.22);color:var(--paper)}
-  .nav-item.soon{opacity:.6;cursor:default}
-  .nav-item.soon:hover{background:none;color:var(--side-text)}
-  .side-foot{margin-top:auto;padding:20px 22px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--side-muted);line-height:1.6}
+:root{
+  /* Markenfarben */
+  --schiefer:#46465B; --stein:#A6A6A0; --papier:#EAE9E3;
+  /* Abstufungen davon */
+  --tinte:#2C2C3B; --leise:#5C5C6C; --linie:#CDCCC5; --feld:#F7F6F2;
+  --register:264px; --rand:clamp(20px,4.4vw,64px); --ecke:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:var(--schiefer);-webkit-text-size-adjust:100%}
+body{font:400 16px/1.5 "Special Gothic","Helvetica Neue",Arial,sans-serif;color:var(--schiefer);background:var(--papier);
+  display:grid;grid-template-columns:var(--register) minmax(0,1fr);min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+ul{list-style:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--schiefer);outline-offset:3px;border-radius:4px}
+.sprung{position:fixed;left:12px;top:-60px;z-index:9;background:var(--papier);padding:10px 16px;border-radius:6px}
+.sprung:focus{top:12px}
 
-  /* ---------- Hauptbereich ---------- */
-  main{flex:1;min-width:0;display:flex;flex-direction:column}
-  .topbar{display:none}
-  .home{max-width:1080px;width:100%;margin:0 auto;padding:56px 48px 64px}
-  .hero{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;padding-bottom:36px;border-bottom:1px solid var(--line)}
-  .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-  h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(38px,5vw,58px);line-height:1.04;letter-spacing:-.5px;color:var(--ink)}
-  h1 em{font-style:normal;color:var(--ink);background:linear-gradient(transparent 70%,rgba(166,166,160,.55) 70%)}
-  .lead{margin-top:16px;font-size:17px;line-height:1.6;color:#4a4a58;max-width:560px}
-  .monogram{font-family:"Fraunces",serif;font-size:170px;font-weight:700;line-height:.8;color:var(--stone);user-select:none}
-  .stats{display:flex;gap:32px;margin-top:26px;font-size:13px;color:var(--muted)}
-  .stats b{display:block;font-family:"Fraunces",serif;font-size:26px;color:var(--ink)}
+/* ---------- Register: die Reiter links ---------- */
+.register{background:var(--schiefer);position:sticky;top:0;height:100vh;height:100dvh;z-index:3;
+  display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none}
+.register::-webkit-scrollbar{display:none}
+.marke:focus-visible{outline-color:var(--papier);outline-offset:-6px}
+.reiter :focus-visible{outline-color:var(--tinte);outline-offset:-5px}
+.inhalt :focus-visible{outline-offset:1px}
+.marke{color:var(--papier);font-size:33px;font-weight:700;line-height:1;letter-spacing:-.012em;text-decoration:none;padding:30px 26px 26px}
+.reiter{display:grid;gap:5px;padding:var(--ecke) 0 var(--ecke) 14px}
+.reiter>li{position:relative;border-radius:10px 0 0 10px;background:var(--stein);color:var(--tinte)}
+.reiter>li.vorn{background:var(--papier);color:var(--schiefer);z-index:1;view-transition-name:reiter-vorn}
+/* Rundungen, mit denen der vordere Reiter in das Blatt übergeht */
+.vorn::before,.vorn::after{content:"";position:absolute;right:0;width:var(--ecke);height:var(--ecke);pointer-events:none}
+.vorn::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent calc(var(--ecke) - .5px),var(--papier) var(--ecke))}
+.vorn::after{top:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--ecke) - .5px),var(--papier) var(--ecke))}
+.tab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 20px 11px 16px;font-size:17px;font-weight:600;line-height:1.3;text-decoration:none}
+.tab b{font-weight:inherit}
+.zahl{font-size:15px;font-weight:400}
+.inhalt{display:none;padding:0 16px 13px}
+.vorn .inhalt,.voll .inhalt{display:block}
+.inhalt a,.inhalt span{display:block;padding:5px 0;font-size:15.5px;line-height:1.3;text-decoration:none}
+.inhalt a[aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.inhalt span{color:var(--leise)}
+.voll li:not(.vorn) .inhalt span{color:var(--tinte)}
 
-  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:40px 0 18px}
-  h2{font-family:"Fraunces",serif;font-size:24px;color:var(--ink)}
-  .section-head span{font-size:13px;color:var(--muted)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
-  .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px -14px rgba(70,70,91,.4);border-color:var(--stone)}
-  .card-top{display:flex;align-items:center;gap:12px}
-  .card .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;flex-shrink:0;background:var(--paper)}
-  .card h3{font-size:16.5px;font-weight:600;color:var(--ink)}
-  .card .cat{font-size:12px;color:var(--muted)}
-  .card p{font-size:14px;line-height:1.55;color:#4a4a58}
-  .card .go{margin-top:auto;font-size:13px;font-weight:600;color:var(--ink)}
-  .card.soon{cursor:default;background:transparent;border-style:dashed}
-  .card.soon:hover{transform:none;box-shadow:none}
-  .card.soon .go{color:var(--muted);font-weight:500}
+/* ---------- Blatt: Übersicht und Kategorien ---------- */
+main{outline:0}
+.seite{max-width:2000px;padding:58px var(--rand) 40px}
+h1{font-size:clamp(35px,4.2vw,64px);font-weight:650;line-height:1.02;letter-spacing:-.022em;text-wrap:balance}
+.auftakt{display:grid;grid-template-columns:max-content minmax(0,27rem);justify-content:space-between;gap:20px 48px;align-items:end}
+.auftakt br{display:none}
+@media (min-width:1240px){.auftakt h1{white-space:nowrap}.auftakt br{display:inline}}
+@media (max-width:1239px){.auftakt{grid-template-columns:minmax(0,1fr);align-items:start}}
+.auftakt p{font-size:18px;line-height:1.45;max-width:46ch}
+.suche{margin-top:18px}
+.suche input{width:100%;font:inherit;font-size:17px;color:var(--schiefer);background:var(--feld);border:1.5px solid var(--stein);border-radius:8px;padding:11px 14px;appearance:none}
+.suche input::placeholder{color:var(--leise);opacity:1}
+.suche input:focus{outline:3px solid var(--schiefer);outline-offset:0;border-color:transparent}
 
-  /* ---------- Projektansicht ---------- */
-  .viewer{flex:1;display:none;flex-direction:column;min-height:100vh;min-height:100dvh}
-  .viewer.open{display:flex}
-  .viewer-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-  .viewer-bar .title{font-weight:600;color:var(--ink)}
-  .viewer-bar .url{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .viewer-bar .btn{margin-left:auto;flex-shrink:0;font-size:13px;font-weight:600;text-decoration:none;padding:8px 14px;border-radius:9px;background:var(--ink);color:#fff}
-  .viewer iframe{flex:1;width:100%;border:0;background:#fff}
+.fach{margin-top:64px}
+.kopf{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin-bottom:20px}
+h2{font-size:32px;font-weight:650;line-height:1.1;letter-spacing:-.014em}
+h2 a{text-decoration:none}
+.kopf p{color:var(--leise)}
+.mehr{margin-left:auto;white-space:nowrap;text-underline-offset:4px}
+.mehr i{font-style:normal}
 
-  @media (max-width:860px){
-    body{display:block}
-    .side{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
-    body.menu-open .side{transform:none}
-    .topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:10}
-    .topbar button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:4px 8px}
-    .topbar .brand-name{font-size:19px}
-    .home{padding:32px 20px 48px}
-    .hero{grid-template-columns:1fr}
-    .monogram{display:none}
-    .viewer{min-height:calc(100vh - 54px);min-height:calc(100dvh - 54px)}
-    .scrim{display:none;position:fixed;inset:0;background:rgba(30,30,42,.45);z-index:15}
-    body.menu-open .scrim{display:block}
-  }
+.raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}
+.stueck a{display:flex;flex-direction:column;height:100%;text-decoration:none}
+.bild{position:relative;flex:none;aspect-ratio:1.6;border-radius:8px;overflow:hidden;background:var(--schiefer)}
+.bild::before{content:attr(data-name);position:absolute;inset:0;display:grid;place-items:center;padding:16px;color:var(--papier);font-size:26px;font-weight:650;line-height:1.1;text-align:center}
+.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.bild::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(70,70,91,.22)}
+.wort{padding-top:13px}
+.name{font-size:20px;font-weight:650;line-height:1.2;letter-spacing:-.005em}
+.stand{font-weight:600;color:var(--schiefer)}
+.wort p{margin-top:4px;line-height:1.4;color:var(--leise);overflow-wrap:break-word}
+.name b{font-weight:inherit}
+
+/* breite Stücke: Bild neben Text, damit jede Reihe voll wird */
+.lang{display:none}
+@media (min-width:1400px){
+  .b3{grid-column:span 2}
+  .b3 a{flex-direction:row;gap:24px}
+  .b3 .bild{flex:0 0 calc((100% - 28px)/2 + 138px);align-self:flex-start} /* so hoch wie das Nachbarstück samt Text */
+  .b3 .wort{align-self:end;padding:0}
+  .b3 .name{font-size:26px}
+}
+@media (max-width:1399px){
+  .raster{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b2{grid-column:span 2}
+  .b2 a{flex-direction:row;gap:28px}
+  .b2 .bild{flex:0 0 60%;align-self:flex-start}
+  .b2 .wort{align-self:end;padding:0}
+  .b2 .name{font-size:26px}
+  .b2 .kurz{display:none}
+  .b2 .lang{display:block}
+}
+/* Kategorieseite: größere Bilder und die ausführliche Beschreibung */
+.gross{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 32px;margin-top:44px}
+.gross .name{font-size:26px}
+.gross .wort{padding-top:16px}
+.gross .wort p{margin-top:6px;font-size:16.5px;max-width:62ch}
+.weit{grid-column:span 2}
+.weit a{flex-direction:row;gap:32px}
+.weit .bild{flex:0 0 62%;align-self:flex-start}
+.weit .wort{align-self:end;padding:0}
+.satz{margin-top:14px;font-size:19px;line-height:1.4;max-width:50ch}
+
+/* ---------- Ideen ---------- */
+.ideen li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,.9fr);gap:4px 28px;align-items:baseline;padding:15px 0;border-top:1px solid var(--linie)}
+.ideen li:last-child{border-bottom:1px solid var(--linie)}
+.ideen p{line-height:1.4}
+.ideen em{font-style:normal;color:var(--leise)}
+
+.leer{margin-top:56px;font-size:18px}
+.leer button{font:inherit;color:inherit;background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.fuss{margin-top:64px;color:var(--leise)}
+
+/* ---------- Geöffnetes Projekt ---------- */
+.projekt{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.leiste{display:flex;align-items:center;gap:20px;padding:0 24px;min-height:54px;flex:none}
+.leiste h1{font-size:19px;line-height:1.2;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leiste a{flex:none;padding:10px 0;text-underline-offset:4px}
+.leiste a:last-child{margin-left:auto}
+.kurz-ansage{display:none}
+.rahmen{flex:1;position:relative;margin:0 14px 14px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--linie)}
+.rahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .2s}
+.rahmen iframe.da{opacity:1}
+.rahmen p{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:var(--leise);text-align:center;padding:24px}
+
+@media (hover:hover){
+  .reiter>li:not(.vorn):hover{background:#BBBBB5}
+  .inhalt a:hover{text-decoration:underline;text-underline-offset:4px}
+  h2 a:hover,.stueck a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .stueck a:hover .bild::after{box-shadow:inset 0 0 0 3px var(--schiefer)}
+}
+
+/* ---------- Handy und kleines Tablet: Reiter als schmaler Rücken ---------- */
+@media (max-width:899px){
+  :root{--register:50px;--ecke:10px}
+  .register{position:fixed;inset:0 auto 0 0;width:var(--register)}
+  .marke{font-size:18px;text-align:center;padding:17px 0 13px}
+  .reiter{flex:1 0 auto;display:flex;flex-direction:column;gap:4px;padding:4px 0 14px 7px}
+  .reiter>li{flex:1 0 auto;display:grid;border-radius:9px 0 0 9px}
+  @supports (height:100svh){.reiter{flex:none;min-height:calc(100svh - 48px)}}
+  .tab{justify-content:center;align-items:center;padding:12px 0;font-size:15.5px;line-height:1}
+  .tab b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+  .zahl,.vorn .inhalt,.voll .inhalt{display:none}
+  main{grid-column:2}
+  .auftakt{gap:16px}
+  .seite{padding-top:34px}
+  .fach{margin-top:46px}
+  .offen{--register:0px;grid-template-columns:minmax(0,1fr)}
+  .offen .register{display:none}
+  .offen main{grid-column:1}
+  .leiste{background:var(--schiefer);color:var(--papier);padding:0 16px;gap:16px;min-height:48px}
+  .leiste :focus-visible{outline-color:var(--papier)}
+  .leiste h1{flex:1;text-align:center;font-size:17px}
+  .rahmen{margin:0;border-radius:0;box-shadow:none}
+  .lang-ansage{display:none}
+  .kurz-ansage{display:inline}
+}
+@media (max-width:699px){
+  h1{font-size:min(35px,8.7vw)}
+  h2{font-size:27px}
+  .kopf p,.mehr i{display:none}
+  .kopf{margin-bottom:14px}
+  .auftakt p{font-size:17px}
+  .raster{grid-template-columns:minmax(0,1fr);gap:30px}
+  .raster .stueck{grid-column:auto}
+  .raster .stueck a{flex-direction:column;gap:0}
+  .raster .bild{flex:none;align-self:auto}
+  .raster .wort{align-self:auto;padding-top:11px}
+  .raster .name{font-size:19px}
+  .raster .kurz{display:block}
+  .raster .lang{display:none}
+  .gross{margin-top:28px;gap:38px}
+  .gross .name{font-size:23px}
+  .satz{font-size:18px}
+  .ideen li{display:flex;flex-wrap:wrap;gap:3px 10px}
+  .ideen p{order:1;flex-basis:100%}
+}
+@media (max-width:899px) and (max-height:620px){
+  .tab{padding:7px 0;font-size:14.5px}
+  .reiter{gap:3px;padding-bottom:10px}
+}
+/* Auf dem Handy liegt jede Kategorie der Übersicht als Reihe zum Wischen */
+@media (max-width:699px) and (pointer:coarse){
+  .reihe .raster{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:calc(var(--rand)*-1);padding-right:var(--rand)}
+  .reihe .raster::-webkit-scrollbar{display:none}
+  .reihe .stueck{flex:0 0 min(80%,286px);scroll-snap-align:start}
+}
+
+/* ---------- Bewegung: der vordere Reiter wandert mit ---------- */
+::view-transition-group(reiter-vorn){animation-duration:.28s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<a class="sprung" href="#inhalt" id="sprung">Zum Inhalt springen</a>
 
-<aside class="side" id="side">
-  <a class="brand" href="#/">
-    <div class="brand-mark">U</div>
-    <div><div class="brand-name">Utaz</div><div class="brand-sub">Projekte &amp; Ideen</div></div>
-  </a>
-  <nav>
-    <ul><li><a class="nav-item" data-route="" href="#/">Übersicht</a></li></ul>
-    <div class="side-label">Projekte</div>
-    <ul id="nav-projects"></ul>
-    <div class="side-label">Demnächst</div>
-    <ul id="nav-soon"></ul>
-  </nav>
-  <div class="side-foot">
-    <div>© <span id="year"></span> Utaz</div>
-  </div>
-</aside>
-<div class="scrim" id="scrim"></div>
+<nav class="register" id="register" aria-label="Kategorien">
+  <a class="marke" href="#/">Utaz</a>
+  <ul class="reiter" id="reiter"></ul>
+</nav>
 
-<main>
-  <div class="topbar">
-    <button id="menu-btn" aria-label="Menü öffnen">☰</button>
-    <span class="brand-name">Utaz</span>
-  </div>
-
-  <section class="home" id="home">
-    <div class="hero">
+<main id="inhalt" tabindex="-1">
+  <div class="seite" id="uebersicht">
+    <header class="auftakt">
+      <h1>Alles, woran ich baue&nbsp;–<br> an&nbsp;einem&nbsp;Ort.</h1>
       <div>
-        <div class="kicker">Projekte &amp; Ideen</div>
-        <h1>Alles, woran ich baue&nbsp;–<br><em>an einem Ort.</em></h1>
-        <p class="lead">Utaz ist meine Hauptseite. Hier sammle ich meine Webseiten und Ideen aus Schule, Ehrenamt und Freizeit. Links findest du alle Projekte, ein Klick öffnet sie direkt hier.</p>
-        <div class="stats">
-          <div><b id="count-live">0</b>online</div>
-          <div><b id="count-soon">0</b>in Arbeit</div>
-          <div><b id="count-cat">0</b>Bereiche</div>
-        </div>
+        <p>Hier sammle ich meine Webseiten, Spiele und Ideen aus Schule, Ehrenamt und Freizeit. Die Reiter links sortieren sie nach Kategorien.</p>
+        <div class="suche" role="search"><input type="search" id="suche" placeholder="Projekt suchen" aria-label="Projekt suchen" autocomplete="off" enterkeyhint="search"></div>
       </div>
-      <div class="monogram" aria-hidden="true">U</div>
+    </header>
+    <div id="faecher"></div>
+    <div id="treffer" aria-live="polite" hidden></div>
+    <p class="fuss">© <span id="jahr"></span> Utaz</p>
+  </div>
+
+  <div class="seite" id="kategorie" hidden></div>
+
+  <section class="projekt" id="projekt" hidden>
+    <div class="leiste">
+      <a href="#/" id="p-zurueck">Zurück</a>
+      <h1 id="p-name"></h1>
+      <a id="p-neu" target="_blank" rel="noopener"><span class="lang-ansage">In neuem Tab öffnen</span><span class="kurz-ansage">Neuer Tab</span></a>
     </div>
-
-    <div class="section-head"><h2>Projekte</h2><span>Klicken zum Öffnen</span></div>
-    <div class="grid" id="grid-live"></div>
-
-    <div class="section-head"><h2>Demnächst</h2><span>noch nicht öffentlich</span></div>
-    <div class="grid" id="grid-soon"></div>
-
-    <div class="section-head"><h2>Ideenliste</h2><span>noch nicht gebaut oder erst als Prototyp</span></div>
-    <div class="grid" id="grid-ideas"></div>
+    <div class="rahmen" id="p-rahmen"></div>
   </section>
 
-  <section class="viewer" id="viewer">
-    <div class="viewer-bar">
-      <span class="title" id="v-title"></span>
-      <span class="url" id="v-url"></span>
-      <a class="btn" id="v-open" href="#" target="_blank" rel="noopener">In neuem Tab öffnen ↗</a>
-    </div>
-    <iframe id="v-frame" title="Projekt"></iframe>
-  </section>
+  <noscript><p class="seite">Diese Seite braucht JavaScript, um die Projekte anzuzeigen.</p></noscript>
 </main>
 
 <script>
-// ===== Projektliste: hier neue Projekte eintragen =====
-const PROJECTS = [
-  { id:"kalender-werkstatt", name:"Kalender-Werkstatt", cat:"Werkzeug",
-    url:"/kalender-werkstatt/", text:"Eigene Bilder hochladen und einen fertigen Wandkalender für 2027 als PDF bekommen: drei Stile, Geburtstage von Freunden, gesetzliche Feiertage und Tage verschiedener Religionen zum Ein- und Ausschalten. Ohne Konto, die Bilder bleiben auf dem eigenen Gerät." },
-  { id:"schulfighter", name:"SchulFighter", cat:"Spiel · Testversion",
-    url:"/schulfighter/", text:"2D-Kickbox-Kampfspiel fürs Handy: 20 Kombos, Griffe und Abwehrtechniken, Training am Sandsack, eigene Figur. Mit Kampfname für die eigene Schule antreten: Rangliste von 25 Schulen im Main-Taunus-Kreis, Statistik gegen jede Person und Taler für neue Ausrüstung." },
-  { id:"local-games", name:"Local Games", cat:"Spiel",
-    url:"/local-games/", text:"Kleine Spiele mit Ranglisten für Hofheim, Hattersheim und Kriftel. Spiele: Focus, Patience und Rechenliga." },
-  { id:"rechenliga", name:"Rechenliga", cat:"Spiel · Local Games",
-    url:"/local-games/rechenliga/", text:"Mathe-Rennen für Klasse 1 bis 4: 60 Sekunden rechnen, Punkte für die eigene Schule holen. Mit Karte der Grundschulen in Hofheim, Kriftel und Hattersheim, Schul-Liga, Pokalen und Lehrerbereich." },
-  { id:"tuerkisch", name:"Türkisch-Wortschatz", cat:"Lernen",
-    url:"/tuerkisch/", text:"Türkische Verben und Nomen lernen, über 1.300 Wörter: täglich ein paar neue, automatische Wiederholung und eine Sammlung aller gelernten Wörter. Als App fürs Handy, auch ohne Internet." },
-  { id:"gutschluss", name:"Gutschluss", cat:"Spende",
-    url:"/gutschluss/", text:"Sammelseite für Moscheen, Vereine, Klassen und Projekte: Konto anlegen, Sammlung starten, Link teilen. Unterstützer schließen über den Link Verträge ab, ein Teil der Provision geht an die Sammlung. Auf Deutsch, Türkisch und Arabisch." },
-  { id:"dezentrale-vereine", name:"Dezentrale Vereine", cat:"App",
-    url:"/dezentrale-vereine/", text:"Abstimmen per Handy – anonym und nachprüfbar. Für Vereine, Konferenzen und Klassen: Stimmcode ziehen, abstimmen, danach selbst prüfen, ob die eigene Stimme richtig gezählt wurde." },
-  { id:"fra-navi", name:"FRA Navi", cat:"Reisen",
-    url:"/fra-navi/", text:"Das Navi für den Flughafen Frankfurt: Gate eingeben und Schritt für Schritt zum Anschlussflug, zum Gepäck oder zur Bahn. Mit Karte, Zeitanzeige und in 8 Sprachen, auch offline. Live-Daten zu Gate-Wechseln und Verspätungen sind vorbereitet und als Vorführung zu sehen." },
-  { id:"einbuergerungstest", name:"Einbürgerungstest", cat:"Lernen",
-    url:"/einbuergerungstest/", text:"Alle Fragen zum Einbürgerungstest lernen – mit Übersetzung in 8 Sprachen, Wiederholung falscher Antworten und Bestehens-Chance. Fürs Handy gemacht." },
-  { id:"duerust-istanbul", name:"Dürüst", cat:"Reisen",
-    url:"/duerust-istanbul/", text:"Faire Preise für Touristen in der Türkei, Start in Istanbul: geprüfte Orte, Richtpreise, Taxi-Rechner und Touristen-Chat." },
-  { id:"schulzeugnis", name:"Schulzeugnis", cat:"Schule",
-    url:"/schulzeugnis/", text:"Ehemalige und Eltern bewerten Schulen in Deutschland – geprüft, anonym und transparent." },
-  { id:"bal", name:"BAL", cat:"Ehrenamt",
-    url:"/bal-website/", text:"Bund der Angestellten Lehrkräfte – die Stimme der angestellten Lehrkräfte im öffentlichen Dienst." },
-  { id:"doupload", name:"DoUpload", cat:"Werkzeug",
-    url:"/doupload/", text:"Dokumente sicher übermitteln: Kunden laden angeforderte Unterlagen Schritt für Schritt hoch, in 8 Sprachen." },
-  { id:"einladung", name:"Einladung", cat:"Werkzeug",
-    url:"/einladung/demo.html", text:"Digitale Hochzeitseinladung mit eigenem Editor – hier als Beispiel-Einladung." },
-  { id:"blind-offer", name:"Blind-Offer", cat:"Verkauf",
-    url:"/blind-offer/", text:"Kunden bieten verdeckt, was ihnen ein Produkt wert ist – der Hersteller entscheidet, welche Angebote er annimmt." },
-  { id:"bigbuy", name:"BigBuy", cat:"Verkauf",
-    url:"/bigbuy/", text:"Gemeinsam günstiger kaufen: Hersteller nennen Zielmenge und Gruppenpreis – sobald genug mitmachen, gilt der Preis für alle." },
-  { id:"myloft", name:"MYLOFT Studio", cat:"Business",
-    url:"/myloft/", text:"Creative Studio in Frankfurt: Studio-Slots online buchen, per PayPal bezahlen, Türcode kommt automatisch." },
-  { id:"point", name:"Point", cat:"App",
-    url:"https://point-livekarte.netlify.app/", text:"Was passiert wo? Polizei, Feuerwehr, Warnungen und Leute vor Ort live auf einer Karte – dazu eigene Seiten für 684 Städte." },
-  { id:"aufgaben", name:"Aufgaben von Herrn Yilmaz", cat:"Schule",
-    url:"/aufgaben/", text:"Übungen für meine Schülerinnen und Schüler in Mathematik und Physik, sortiert nach Fach und Klassenstufe – mit Simulationen zum Ausprobieren, anklicken und direkt lernen."},
-  { id:"steckbrief", name:"Steckbrief", cat:"Schule",
-    url:"/steckbrief/", text:"Für meine Schülerinnen und Schüler: Schickt mir euren Steckbrief, damit ich mich noch in vielen Jahren an euch erinnere." },
-  { id:"tagebuch", name:"Tagebuch der Lernenden", cat:"Schule",
-    url:"/tagebuch/", text:"Nachrichten an das zukünftige Ich: Schülerinnen und Schüler schreiben an freigegebenen Tagen mit ihrem Code – am Ende der Schulzeit gibt es alles als eigenes Tagebuch." },
-  { id:"meldo", name:"Meldo", cat:"Schule",
-    url:"/meldo/", text:"Melden ohne Warten: Lernende tippen auf ✋ oder schreiben – nur die Lehrkraft sieht es. Pluspunkte mit einem Klick, A–D-Fragen werten sich selbst aus, Statistik und Notenvorschlag automatisch." },
-  { id:"tipp-app", name:"Tipp-Test", cat:"Spiel",
-    url:"/tipp-app/", text:"Wie schnell tippst du? 60 Sekunden deutsche Wörter schreiben, am Handy oder an der Tastatur. Mit offener Rangliste und eigenen Räumen für Schulklassen." },
-];
-const SOON = [
-  { name:"Fragen an mich", cat:"Blog", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
-];
-const IDEAS = [
-  { name:"iPhone Foto-Import", cat:"Windows-Programm · Testversion", text:"Kopiert alle Fotos und Videos per USB vom iPhone in einen Ordner auf dem PC. Bereits kopierte Dateien werden übersprungen, auf dem iPhone wird nichts gelöscht." },
-  { name:"Local Games", cat:"Spielesammlung · Testversion", text:"Eine Startseite für lokale Minispiele mit Ranglisten aus der Nähe. Online sind Focus, Patience und Rechenliga." },
-  { name:"Zombie-Basenspiel", cat:"Spiel · Idee", text:"2D von oben: eine Basis bauen, gegen Zombies verteidigen und die gespeicherten Basen anderer Spieler überfallen." },
+// ===== Kategorien: Reihenfolge wie im Reiter links =====
+const KATEGORIEN = [
+  { id:"lehre",              name:"Lehre",             satz:"Für meinen Unterricht und für alle, die selbst lernen wollen." },
+  { id:"geschaeftsprojekte", name:"Geschäftsprojekte", satz:"Buchen, kaufen, sammeln: Projekte mit geschäftlichem Hintergrund." },
+  { id:"spiele",             name:"Spiele",            satz:"Kleine Spiele für zwischendurch, meist mit Rangliste." },
+  { id:"tools",              name:"Tools",             satz:"Praktische Helfer für eine bestimmte Aufgabe." },
+  { id:"webprojekte",        name:"WebProjekte",       satz:"Webseiten und Plattformen zum Mitmachen." },
 ];
 
+// ===== Projektliste: hier neue Projekte eintragen =====
+// kat   = Kategorie (id aus der Liste oben)
+// kurz  = ein Satz für die Übersicht, text = Beschreibung für die Kategorieseite
+// stand = nur wenn nötig, zum Beispiel "Testversion"
+// Bild: utaz/vorschau/<id>.webp, 960 x 600. Fehlt es, steht dort der Name des Projekts.
+// Das erste Projekt einer Kategorie wird groß gezeigt. Im Reiter links wird alphabetisch sortiert.
+const PROJECTS = [
+  { id:"aufgaben", kat:"lehre", name:"Aufgaben von Herrn Yilmaz", url:"/aufgaben/",
+    kurz:"Mathe und Physik zum Üben, nach Klassen sortiert und mit Simulationen.",
+    text:"Übungen für meine Schülerinnen und Schüler in Mathematik und Physik, sortiert nach Fach und Klassenstufe. Mit Simulationen zum Ausprobieren: anklicken und direkt lernen." },
+  { id:"meldo", kat:"lehre", name:"Meldo", url:"/meldo/",
+    kurz:"Melden ohne Warten. Nur die Lehrkraft sieht es.",
+    text:"Melden ohne Warten: Lernende heben per Tipp die Hand oder schreiben, und nur die Lehrkraft sieht es. Pluspunkte mit einem Klick, A–D-Fragen werten sich selbst aus, Statistik und Notenvorschlag automatisch." },
+  { id:"einbuergerungstest", kat:"lehre", name:"Einbürgerungstest", url:"/einbuergerungstest/",
+    kurz:"Alle Fragen zum Test lernen, in 8 Sprachen.",
+    text:"Alle Fragen zum Einbürgerungstest lernen – mit Übersetzung in 8 Sprachen, Wiederholung falscher Antworten und Bestehens-Chance. Fürs Handy gemacht." },
+  { id:"tuerkisch", kat:"lehre", name:"Türkisch-Wortschatz", url:"/tuerkisch/",
+    kurz:"Über 1.300 türkische Verben und Nomen, jeden Tag ein paar neue.",
+    text:"Türkische Verben und Nomen lernen, über 1.300 Wörter: täglich ein paar neue, automatische Wiederholung und eine Sammlung aller gelernten Wörter. Als App fürs Handy, auch ohne Internet." },
+  { id:"tagebuch", kat:"lehre", name:"Tagebuch der Lernenden", url:"/tagebuch/",
+    kurz:"Nachrichten an das zukünftige Ich, gesammelt bis zum Ende der Schulzeit.",
+    text:"Nachrichten an das zukünftige Ich: Schülerinnen und Schüler schreiben an freigegebenen Tagen mit ihrem Code – am Ende der Schulzeit gibt es alles als eigenes Tagebuch." },
+  { id:"steckbrief", kat:"lehre", name:"Steckbrief", url:"/steckbrief/",
+    kurz:"Damit ich mich noch in vielen Jahren an meine Klassen erinnere.",
+    text:"Für meine Schülerinnen und Schüler: Schickt mir euren Steckbrief, damit ich mich noch in vielen Jahren an euch erinnere." },
+
+  { id:"myloft", kat:"geschaeftsprojekte", name:"MYLOFT Studio", url:"/myloft/",
+    kurz:"Mietstudio in Frankfurt: Termin online buchen und bezahlen.",
+    text:"Creative Studio in Frankfurt: Studio-Slots online buchen, per PayPal bezahlen, Türcode kommt automatisch." },
+  { id:"bigbuy", kat:"geschaeftsprojekte", name:"BigBuy", url:"/bigbuy/",
+    kurz:"Gemeinsam kaufen: Machen genug mit, gilt der Gruppenpreis für alle.",
+    text:"Gemeinsam günstiger kaufen: Hersteller nennen Zielmenge und Gruppenpreis – sobald genug mitmachen, gilt der Preis für alle." },
+  { id:"blind-offer", kat:"geschaeftsprojekte", name:"Blind-Offer", url:"/blind-offer/",
+    kurz:"Verdeckt bieten, der Hersteller entscheidet.",
+    text:"Kunden bieten verdeckt, was ihnen ein Produkt wert ist – der Hersteller entscheidet, welche Angebote er annimmt." },
+  { id:"gutschluss", kat:"geschaeftsprojekte", name:"Gutschluss", url:"/gutschluss/",
+    kurz:"Sammeln für Vereine, Moscheen und Klassen, ohne dass jemand mehr bezahlt.",
+    text:"Sammelseite für Moscheen, Vereine, Klassen und Projekte: Konto anlegen, Sammlung starten, Link teilen. Unterstützer schließen über den Link Verträge ab, ein Teil der Provision geht an die Sammlung. Auf Deutsch, Türkisch und Arabisch." },
+
+  { id:"schulfighter", kat:"spiele", name:"SchulFighter", stand:"Testversion", url:"/schulfighter/",
+    kurz:"Kampfspiel fürs Handy: mit 20 Kombos für die eigene Schule antreten.",
+    text:"2D-Kickbox-Kampfspiel fürs Handy: 20 Kombos, Griffe und Abwehrtechniken, Training am Sandsack, eigene Figur. Mit Kampfname für die eigene Schule antreten: Rangliste von 25 Schulen im Main-Taunus-Kreis, Statistik gegen jede Person und Taler für neue Ausrüstung." },
+  { id:"rechenliga", kat:"spiele", name:"Rechenliga", url:"/local-games/rechenliga/",
+    kurz:"Mathe-Rennen für Klasse 1 bis 4, Punkte für die eigene Schule.",
+    text:"Mathe-Rennen für Klasse 1 bis 4: 60 Sekunden rechnen, Punkte für die eigene Schule holen. Mit Karte der Grundschulen in Hofheim, Kriftel und Hattersheim, Schul-Liga, Pokalen und Lehrerbereich." },
+  { id:"tipp-app", kat:"spiele", name:"Tipp-Test", url:"/tipp-app/",
+    kurz:"60 Sekunden tippen, mit Rangliste und Räumen für Schulklassen.",
+    text:"Wie schnell tippst du? 60 Sekunden deutsche Wörter schreiben, am Handy oder an der Tastatur. Mit offener Rangliste und eigenen Räumen für Schulklassen." },
+  { id:"local-games", kat:"spiele", name:"Local Games", url:"/local-games/",
+    kurz:"Kleine Spiele mit Ranglisten für Hofheim, Hattersheim und Kriftel.",
+    text:"Kleine Spiele mit Ranglisten für Hofheim, Hattersheim und Kriftel. Spiele: Focus, Patience und Rechenliga." },
+
+  { id:"kalender-werkstatt", kat:"tools", name:"Kalender-Werkstatt", url:"/kalender-werkstatt/",
+    kurz:"Aus eigenen Bildern einen Wandkalender für 2027 machen, als PDF.",
+    text:"Eigene Bilder hochladen und einen fertigen Wandkalender für 2027 als PDF bekommen: drei Stile, Geburtstage von Freunden, gesetzliche Feiertage und Tage verschiedener Religionen zum Ein- und Ausschalten. Ohne Konto, die Bilder bleiben auf dem eigenen Gerät." },
+  { id:"fra-navi", kat:"tools", name:"FRA Navi", url:"/fra-navi/",
+    kurz:"Schritt für Schritt durch den Flughafen Frankfurt, auch offline.",
+    text:"Das Navi für den Flughafen Frankfurt: Gate eingeben und Schritt für Schritt zum Anschlussflug, zum Gepäck oder zur Bahn. Mit Karte, Zeitanzeige und in 8 Sprachen, auch offline. Live-Daten zu Gate-Wechseln und Verspätungen sind vorbereitet und als Vorführung zu sehen." },
+  { id:"einladung", kat:"tools", name:"Einladung", url:"/einladung/demo.html",
+    kurz:"Digitale Hochzeitseinladung, hier als Beispiel.",
+    text:"Digitale Hochzeitseinladung mit eigenem Editor – hier als Beispiel-Einladung." },
+  { id:"dezentrale-vereine", kat:"tools", name:"Dezentrale Vereine", url:"/dezentrale-vereine/",
+    kurz:"Anonym per Handy abstimmen und die eigene Stimme nachprüfen.",
+    text:"Abstimmen per Handy – anonym und nachprüfbar. Für Vereine, Konferenzen und Klassen: Stimmcode ziehen, abstimmen, danach selbst prüfen, ob die eigene Stimme richtig gezählt wurde." },
+  { id:"doupload", kat:"tools", name:"DoUpload", url:"/doupload/",
+    kurz:"Unterlagen anfordern und Schritt für Schritt hochladen lassen.",
+    text:"Dokumente sicher übermitteln: Kunden laden angeforderte Unterlagen Schritt für Schritt hoch, in 8 Sprachen." },
+
+  { id:"point", kat:"webprojekte", name:"Point", url:"https://point-livekarte.netlify.app/",
+    kurz:"Was passiert wo? Polizei, Feuerwehr, Warnungen und Leute vor Ort auf einer Karte.",
+    text:"Was passiert wo? Polizei, Feuerwehr, Warnungen und Leute vor Ort live auf einer Karte – dazu eigene Seiten für 684 Städte." },
+  { id:"duerust-istanbul", kat:"webprojekte", name:"Dürüst", url:"/duerust-istanbul/",
+    kurz:"Faire Preise für Touristen, Start in Istanbul.",
+    text:"Faire Preise für Touristen in der Türkei, Start in Istanbul: geprüfte Orte, Richtpreise, Taxi-Rechner und Touristen-Chat." },
+  { id:"bal", kat:"webprojekte", name:"BAL", url:"/bal-website/",
+    kurz:"Bund der Angestellten Lehrkräfte.",
+    text:"Bund der Angestellten Lehrkräfte – die Stimme der angestellten Lehrkräfte im öffentlichen Dienst." },
+  { id:"schulzeugnis", kat:"webprojekte", name:"Schulzeugnis", url:"/schulzeugnis/",
+    kurz:"Ehemalige und Eltern bewerten Schulen, geprüft und anonym.",
+    text:"Ehemalige und Eltern bewerten Schulen in Deutschland – geprüft, anonym und transparent." },
+];
+
+// ===== Noch nicht öffentlich: in Arbeit oder erst eine Idee =====
+const IDEEN = [
+  { kat:"webprojekte", name:"Fragen an mich", stand:"in Arbeit", text:"Stell mir eine Frage. Sie erscheint erst, wenn ich geantwortet habe." },
+  { kat:"tools", name:"iPhone Foto-Import", stand:"Testversion für Windows", text:"Kopiert alle Fotos und Videos per USB vom iPhone in einen Ordner auf dem PC. Bereits kopierte Dateien werden übersprungen, auf dem iPhone wird nichts gelöscht." },
+  { kat:"spiele", name:"Zombie-Basenspiel", stand:"Idee", text:"2D von oben: eine Basis bauen, gegen Zombies verteidigen und die gespeicherten Basen anderer Spieler überfallen." },
+];
+
+// ===== Ab hier muss für neue Projekte nichts geändert werden =====
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const katVon = p => KATEGORIEN.some(k => k.id === p.kat) ? p.kat : "webprojekte";
+const inKat = (liste, id) => liste.filter(p => katVon(p) === id);
+const nachName = (a, b) => a.name.localeCompare(b.name, "de");
 
-// Seitenleiste alphabetisch, auch neue Einträge werden automatisch einsortiert
-$("#nav-projects").innerHTML = [...PROJECTS].sort((a,b) => a.name.localeCompare(b.name,"de")).map(p =>
-  `<li><a class="nav-item" data-route="${p.id}" href="#/${p.id}">${esc(p.name)}</a></li>`).join("");
-$("#nav-soon").innerHTML = SOON.map(p =>
-  `<li><span class="nav-item soon">${esc(p.name)}<span class="tag">bald</span></span></li>`).join("");
-
-$("#grid-live").innerHTML = PROJECTS.map(p => `
-  <a class="card" href="#/${p.id}">
-    <div class="card-top">
-      <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
-    <p>${esc(p.text)}</p>
-    <span class="go">Öffnen →</span>
-  </a>`).join("");
-$("#grid-soon").innerHTML = SOON.map(p => `
-  <div class="card soon">
-    <div class="card-top">
-      <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
-    <p>${esc(p.text)}</p>
-    <span class="go">in Arbeit</span>
-  </div>`).join("");
-
-$("#grid-ideas").innerHTML = IDEAS.map(p => `
-  <div class="card soon">
-    <div class="card-top">
-      <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.cat)}</div></div></div>
-    <p>${esc(p.text)}</p>
-  </div>`).join("");
-
-$("#count-live").textContent = PROJECTS.length;
-$("#count-soon").textContent = SOON.length;
-$("#count-cat").textContent = new Set(PROJECTS.map(p => p.cat)).size;
-$("#year").textContent = new Date().getFullYear();
-
-function route(){
-  const id = location.hash.replace(/^#\/?/, "");
-  const p = PROJECTS.find(x => x.id === id);
-  document.querySelectorAll(".nav-item[data-route]").forEach(a =>
-    a.classList.toggle("active", a.dataset.route === (p ? p.id : "")));
-  if (p){
-    $("#home").style.display = "none";
-    $("#viewer").classList.add("open");
-    $("#v-title").textContent = p.name;
-    $("#v-url").textContent = /^https?:/.test(p.url) ? p.url : location.origin + p.url;
-    $("#v-open").href = p.url;
-    if ($("#v-frame").getAttribute("src") !== p.url) $("#v-frame").setAttribute("src", p.url);
-    document.title = p.name + " · Utaz";
-  } else {
-    $("#viewer").classList.remove("open");
-    $("#home").style.display = "";
-    $("#v-frame").removeAttribute("src");
-    document.title = "Utaz";
-  }
-  document.body.classList.remove("menu-open");
-  window.scrollTo(0,0);
+// Wurde Utaz über einen Link in einem Projekt innerhalb von Utaz geöffnet, übernimmt die äußere Seite.
+if (window.top !== window.self) {
+  try { if (window.top.document.getElementById("p-rahmen")) window.top.location.hash = "#/"; } catch (e) {}
 }
-window.addEventListener("hashchange", route);
-$("#menu-btn").onclick = () => document.body.classList.add("menu-open");
-$("#scrim").onclick = () => document.body.classList.remove("menu-open");
-route();
+
+// Breite Stücke so verteilen, dass keine Lücken entstehen: b3 bei drei Spalten, b2 bei zwei Spalten.
+function breite3(n) {
+  if (n === 1) return [0];
+  let dreier = Math.floor((n - 2) / 3);
+  while ((n - 3 * dreier) % 2) dreier--;
+  let paare = (n - 3 * dreier) / 2;
+  if (dreier < 0) return [];
+  const breit = []; let i = 0, vorn = true;
+  while (i < n) {
+    if (paare) { breit.push(vorn ? i : i + 1); vorn = !vorn; i += 2; paare--; }
+    if (dreier) { i += 3; dreier--; }
+  }
+  return breit;
+}
+const breite2 = n => n % 2 ? [0] : n >= 4 ? [0, 3] : [];
+
+function stueck(p, i, n, lang) {
+  const klassen = ["stueck", ...(lang ? [breite2(n).includes(i) && "weit"] : [breite3(n).includes(i) && "b3", breite2(n).includes(i) && "b2"])].filter(Boolean).join(" ");
+  const h = lang ? "h2" : "h3", stand = p.stand ? `<span class="stand">${esc(p.stand)}.</span> ` : "";
+  return `<li class="${klassen}"><a href="#/${esc(p.id)}">
+    <div class="bild" data-name="${esc(p.name)}"><img src="utaz/vorschau/${esc(p.id)}.webp" alt="" width="960" height="600" loading="lazy" decoding="async" onerror="this.remove()"></div>
+    <div class="wort"><${h} class="name"><b>${esc(p.name)}</b></${h}>${lang ? `<p>${stand}${esc(p.text || p.kurz)}</p>` : `<p class="kurz">${stand}${esc(p.kurz || p.text)}</p><p class="lang">${stand}${esc(p.text || p.kurz)}</p>`}</div>
+  </a></li>`;
+}
+const raster = (liste, lang) => `<ul class="raster${lang ? " gross" : ""}">${liste.map((p, i) => stueck(p, i, liste.length, lang)).join("")}</ul>`;
+const ideen = liste => `<section class="fach"><div class="kopf"><h2>In Arbeit und Ideen</h2></div><ul class="ideen">${liste.map(p =>
+  `<li><h3 class="name">${esc(p.name)}</h3><p>${esc(p.text)}</p><em>${esc(p.stand)}</em></li>`).join("")}</ul></section>`;
+
+// Reiter links
+$("#reiter").innerHTML = `<li data-id=""><a class="tab" href="#/"><b>Übersicht</b></a></li>` + KATEGORIEN.map(k => {
+  const liste = inKat(PROJECTS, k.id).sort(nachName);
+  return `<li data-id="${k.id}"><a class="tab" href="#/${k.id}"><b>${esc(k.name)}</b><span class="zahl" aria-label="${liste.length} Projekte">${liste.length}</span></a>
+    <ul class="inhalt">${liste.map(p => `<li><a href="#/${esc(p.id)}">${esc(p.name)}</a></li>`).join("")}${
+      inKat(IDEEN, k.id).sort(nachName).map(p => `<li><span>${esc(p.name)}, ${esc(p.stand)}</span></li>`).join("")}</ul></li>`;
+}).join("");
+
+// Übersicht
+$("#faecher").innerHTML = KATEGORIEN.map(k => {
+  const liste = inKat(PROJECTS, k.id);
+  return liste.length ? `<section class="fach reihe" aria-labelledby="h-${k.id}"><div class="kopf"><h2 id="h-${k.id}"><a href="#/${k.id}">${esc(k.name)}</a></h2>
+    <p>${esc(k.satz)}</p><a class="mehr" href="#/${k.id}" aria-label="Alle ${liste.length} ansehen, ${esc(k.name)}">Alle ${liste.length}<i> ansehen</i></a></div>${raster(liste)}</section>` : "";
+}).join("") + (IDEEN.length ? ideen(IDEEN) : "");
+$("#jahr").textContent = new Date().getFullYear();
+
+// Passen alle Projektnamen ohne Scrollen in den Reiter, stehen sie immer offen da.
+function passtAlles() {
+  const r = $("#register");
+  r.classList.add("voll");
+  if (r.scrollHeight > r.clientHeight) r.classList.remove("voll");
+}
+
+// Suche: findet auch ohne Umlaute und türkische Sonderzeichen
+const glatt = s => s.toLowerCase().replace(/ı/g, "i").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function suchen() {
+  const wort = $("#suche").value.trim(), teile = glatt(wort).split(/\s+/).filter(Boolean);
+  $("#faecher").hidden = teile.length > 0;
+  $("#treffer").hidden = !teile.length;
+  if (!teile.length) return;
+  const passt = p => { const t = glatt([p.name, p.kurz, p.text, p.stand, KATEGORIEN.find(k => k.id === katVon(p)).name].join(" ")); return teile.every(x => t.includes(x)); };
+  const liste = PROJECTS.filter(passt), vor = IDEEN.filter(passt);
+  $("#treffer").innerHTML = liste.length || vor.length
+    ? (liste.length ? `<section class="fach"><div class="kopf"><h2>${liste.length === 1 ? "1 Treffer" : liste.length + " Treffer"}</h2></div>${raster(liste)}</section>` : "") + (vor.length ? ideen(vor) : "")
+    : `<div class="leer"><p>Kein Projekt passt zu „${esc(wort)}“.</p><button type="button" id="leeren">Suche leeren</button></div>`;
+}
+$("#suche").addEventListener("input", suchen);
+$("#treffer").addEventListener("click", e => { if (e.target.id === "leeren") { $("#suche").value = ""; suchen(); $("#suche").focus(); } });
+
+// ===== Seitenwechsel über die Adresse: #/ , #/spiele , #/schulfighter =====
+let jetzt = null, liste = "", stelle = {}, vonHand = false;
+const ziel = () => { const id = location.hash.replace(/^#\/?/, ""); return PROJECTS.some(p => p.id === id) || KATEGORIEN.some(k => k.id === id) ? id : ""; };
+
+function zeige() {
+  const id = ziel(), p = PROJECTS.find(x => x.id === id), k = KATEGORIEN.find(x => x.id === (p ? katVon(p) : id));
+  const erster = jetzt === null, zurueck = !vonHand;
+  if (!erster && !PROJECTS.some(x => x.id === jetzt)) stelle[jetzt] = scrollY;
+
+  document.body.classList.toggle("offen", !!p);
+  $("#uebersicht").hidden = !!k;
+  $("#kategorie").hidden = !k || !!p;
+  $("#projekt").hidden = !p;
+
+  if (p) {
+    $("#p-name").textContent = p.name;
+    $("#p-neu").href = p.url;
+    $("#p-zurueck").href = "#/" + (erster ? k.id : liste);
+    const f = document.createElement("iframe");
+    f.title = p.name;
+    f.allow = "geolocation; fullscreen; clipboard-write; autoplay; accelerometer; gyroscope; web-share";
+    f.src = p.url;
+    const fertig = () => f.classList.add("da");
+    f.addEventListener("load", fertig); setTimeout(fertig, 5000);
+    const warte = document.createElement("p"); warte.textContent = p.name + " wird geladen";
+    $("#p-rahmen").replaceChildren(warte, f);
+  } else {
+    $("#p-rahmen").replaceChildren();
+    liste = id;
+    if (k) {
+      const vor = inKat(IDEEN, k.id);
+      $("#kategorie").innerHTML = `<h1>${esc(k.name)}</h1><p class="satz">${esc(k.satz)}</p>${raster(inKat(PROJECTS, k.id), true)}${vor.length ? ideen(vor) : ""}`;
+    }
+  }
+
+  document.querySelectorAll("#reiter > li").forEach(li => {
+    const vorn = li.dataset.id === (k ? k.id : "");
+    li.classList.toggle("vorn", vorn);
+    const tab = li.querySelector(".tab");
+    vorn ? tab.setAttribute("aria-current", p ? "true" : "page") : tab.removeAttribute("aria-current");
+    li.querySelectorAll(".inhalt a").forEach(a => a.getAttribute("href") === "#/" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  });
+  document.title = (p ? p.name + ", " : k ? k.name + ", " : "") + "Utaz";
+  scrollTo(0, zurueck && !p ? stelle[id] || 0 : 0);
+  if (!erster) $("#inhalt").focus({ preventScroll:true });
+  jetzt = id; vonHand = false;
+}
+function wechsel() {
+  if (ziel() === jetzt) return;
+  const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (!document.startViewTransition || ruhig || document.hidden) return zeige();
+  const v = document.startViewTransition(zeige);
+  v.ready.catch(() => {}); v.finished.catch(() => {}); // schneller Doppelklick bricht nur die Bewegung ab
+}
+
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+// Klick auf einen Link beginnt oben, "Zurück" landet wieder an der alten Stelle.
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (a) { vonHand = a.id !== "p-zurueck"; if (a.getAttribute("href") === "#/" + (jetzt || "")) { scrollTo(0, 0); vonHand = false; } }
+});
+$("#sprung").addEventListener("click", e => { e.preventDefault(); $("#inhalt").focus(); });
+addEventListener("hashchange", wechsel);
+addEventListener("resize", passtAlles);
+zeige();
+passtAlles();
+document.fonts && document.fonts.ready.then(passtAlles);
 </script>
 </body>
 </html>
