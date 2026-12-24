@@ -151,8 +151,8 @@ h2 a{text-decoration:none}
 .leiste a:last-child{margin-left:auto}
 .kurz-ansage{display:none}
 .rahmen{flex:1;position:relative;margin:0 14px 14px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--linie)}
-.rahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .2s}
-.rahmen iframe.da{opacity:1}
+.rahmen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rahmen iframe.da{background:#fff}
 .rahmen p{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:var(--leise);text-align:center;padding:24px}
 
 @media (hover:hover){
@@ -460,9 +460,9 @@ function zeige() {
     f.title = p.name;
     f.allow = "geolocation; fullscreen; clipboard-write; autoplay; accelerometer; gyroscope; web-share";
     f.src = p.url;
-    const fertig = () => f.classList.add("da");
-    f.addEventListener("load", fertig); setTimeout(fertig, 5000);
+    // Das Projekt baut sich sichtbar auf, der Hinweis liegt so lange dahinter.
     const warte = document.createElement("p"); warte.textContent = p.name + " wird geladen";
+    f.addEventListener("load", () => { f.classList.add("da"); warte.remove(); });
     $("#p-rahmen").replaceChildren(warte, f);
   } else {
     $("#p-rahmen").replaceChildren();
