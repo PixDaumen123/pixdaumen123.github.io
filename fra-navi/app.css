@@ -1,0 +1,257 @@
+/* =====================================================================
+   FRA Navi – Gestaltung
+   Vorbild ist die Beschilderung selbst: ein großes Schild, ein Satz,
+   ein Knopf. Farben aus den RAL-Verkehrsfarben, Schrift Overpass
+   (Straßenschilder). Farbe hat Bedeutung:
+   Gelb = gehen, Schwarz = Kontrolle, Blau = Bahn, Grün = Ziel.
+   ===================================================================== */
+@font-face { font-family: Overpass; src: url(schrift/overpass-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Overpass; src: url(schrift/overpass-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: Overpass; src: url(schrift/overpass-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+:root {
+  --gelb: #F7B500;      /* RAL 1023 Verkehrsgelb */
+  --blau: #005B8C;      /* RAL 5017 Verkehrsblau */
+  --gruen: #007A4D;     /* RAL 6024 Verkehrsgrün, etwas dunkler für Kontrast */
+  --rot: #BB1E10;       /* RAL 3020 Verkehrsrot */
+  --orange: #B84300;    /* RAL 2009 Verkehrsorange, dunkler für Text */
+  --schwarz: #000;
+  --weiss: #fff;
+  --stein: #4E5452;     /* RAL 7043 Verkehrsgrau B, Nebentext */
+  --linie: #8F9695;     /* RAL 7042 Verkehrsgrau A */
+  --boden: #DFE2E1;
+  --rand: 20px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font: 400 18px/1.45 Overpass, system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--schwarz); background: var(--weiss); min-height: 100vh; min-height: 100dvh; }
+h1, h2 { font-weight: 800; line-height: 1.14; text-wrap: balance; }
+h1:focus { outline: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.tafel :focus-visible { outline-color: var(--schwarz); }
+.pikto { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+/* ---- Rahmen ---- */
+.seite { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
+main { flex: 1 0 auto; }
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(6px + env(safe-area-inset-top)) var(--rand) 6px; min-height: 52px; }
+.marke { font-weight: 800; font-size: 20px; line-height: 1.15; }
+.marke small { display: block; font-weight: 500; font-size: 15px; color: var(--stein); }
+.kopf select { appearance: none; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z'/%3E%3C/svg%3E") no-repeat right 2px center / 10px 6px; min-height: 44px; padding-inline-end: 18px; text-align: end; text-align-last: end; font-weight: 600; font-size: 17px; border-radius: 0; }
+[dir=rtl] .kopf select { background-position: left 2px center; }
+.fuss { padding: 28px var(--rand) 24px; font-size: 15px; color: var(--stein); }
+.fuss p + p { margin-top: 8px; }
+.fuss a { color: inherit; }
+
+.offline { padding: 8px var(--rand); background: var(--boden); font-weight: 600; font-size: 16px; }
+
+/* ---- Tafel: das Schild ---- */
+.tafel { background: var(--gelb); color: var(--schwarz); padding: 18px var(--rand) 22px; }
+.tafel.kontrolle { background: var(--schwarz); color: var(--weiss); }
+.tafel.bahn { background: var(--blau); color: var(--weiss); }
+.tafel.ziel { background: var(--gruen); color: var(--weiss); }
+
+.schrittnr { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; font-size: 17px; }
+.zeichen { display: flex; align-items: center; gap: 20px; min-height: clamp(104px, 21vh, 176px); perspective: 700px; }
+.zeichen .pikto { font-size: clamp(88px, 19vh, 150px); }
+.zeichen b { font-weight: 800; line-height: .8; letter-spacing: -.02em; position: relative; top: .1em; }
+.zeichen b.eins { font-size: clamp(120px, 26vh, 200px); }
+.zeichen b.drei { font-size: clamp(96px, 20vh, 150px); }
+.zeichen b.terminal { display: grid; font-size: clamp(84px, 17vh, 128px); letter-spacing: 0; }
+.zeichen b.terminal small { font-size: 32px; line-height: 1.1; margin-bottom: .2em; }
+.zeichen .pikto + b.eins { font-size: clamp(100px, 21vh, 160px); }
+.ebene { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+.ebene .pikto { font-size: 24px; }
+
+/* ---- Fragen ---- */
+.frage h1 { font-size: 34px; margin-bottom: 14px; }
+.eingabe { display: flex; gap: 8px; }
+.eingabe input { flex: 1; min-width: 0; height: 60px; padding: 4px 14px 0; font-size: 24px; font-weight: 700; background: var(--weiss); border: 2px solid var(--schwarz); border-radius: 4px; text-transform: uppercase; }
+.eingabe input::placeholder { color: var(--stein); font-weight: 400; text-transform: none; opacity: 1; }
+.eingabe input[type=time] { text-transform: none; }
+.eingabe.doppelt { flex-direction: column; gap: 14px; }
+.eingabe.doppelt label span { display: block; font-weight: 600; margin-bottom: 4px; }
+.eingabe.doppelt input { width: 100%; }
+.oder { margin-top: 14px; font-size: 18px; max-width: 34ch; }
+.meldung { margin-top: 12px; background: var(--weiss); color: var(--schwarz); border-inline-start: 8px solid var(--schwarz); padding: 10px 12px; font-weight: 600; }
+.tasten { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 14px; }
+.tasten span { display: block; font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.tasten div div { display: flex; gap: 8px; }
+.taste { width: clamp(62px, 18.6vw, 76px); height: clamp(62px, 18.6vw, 76px); background: var(--schwarz); color: var(--weiss); font-size: 46px; font-weight: 800; line-height: 1; padding-top: 6px; border-radius: 4px; }
+.taste.nahe { outline: 5px solid var(--weiss); outline-offset: -9px; }
+.nummer-kopf { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.nummer-kopf .gross { font-size: 110px; font-weight: 800; line-height: .8; padding-top: .1em; }
+.nummer-kopf h1 { font-size: 26px; margin: 0; }
+.nummer .eingabe input { max-width: 180px; }
+.nummer .eingabe .knopf { flex: 1; }
+.flugzeile { font-size: 19px; }
+.flugzeile b { font-size: 26px; display: block; }
+
+.mehr { padding: 20px var(--rand) 0; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.mehr-titel { font-weight: 700; margin-top: 8px; }
+.zeilen { list-style: none; border-top: 1px solid var(--linie); }
+.zeilen li { border-bottom: 1px solid var(--linie); }
+.zeile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; text-align: start; font-size: 19px; font-weight: 600; }
+.zeile .pikto { font-size: 26px; }
+.anleitung { padding-inline-start: 26px; display: grid; gap: 18px; }
+.anleitung li::marker { font-weight: 800; }
+.anleitung .knopf { margin-top: 8px; }
+
+/* ---- Knöpfe ---- */
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 20px 6px; background: var(--schwarz); color: var(--weiss); font-weight: 700; font-size: 19px; line-height: 1.15; border: 2px solid var(--schwarz); border-radius: 4px; text-decoration: none; text-align: center; }
+.knopf.umriss { background: var(--weiss); color: var(--schwarz); min-height: 52px; font-size: 18px; }
+.knopf:active, .taste:active { transform: translateY(1px); }
+.knopf:disabled { opacity: .6; cursor: progress; }
+.textknopf { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; min-height: 44px; padding: 6px 0; text-align: start; }
+
+.streifen { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 4px var(--rand) 8px; }
+.streifen b { font-size: 20px; font-weight: 800; }
+.streifen .textknopf { margin-inline-start: auto; }
+.streifen.demo { background: var(--boden); padding-block: 2px; font-weight: 600; font-size: 16px; }
+
+/* ---- Anweisung ---- */
+.anweisung { padding: 20px var(--rand) 0; }
+.anweisung h1 { font-size: 30px; }
+.anweisung .text { margin-top: 10px; font-size: 19px; }
+.tipp { display: flex; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linie); font-size: 17px; }
+.tipp .pikto { font-size: 24px; margin-top: 1px; }
+.knopfreihe { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 8px; }
+.flugtafel { display: grid; grid-template-columns: auto 1fr; gap: 2px 18px; align-items: end; padding: 10px var(--rand) 12px; font-size: 17px; line-height: 1.3; }
+.flugtafel .zeiten b { display: block; font-size: 34px; font-weight: 800; line-height: 1; margin-bottom: -4px; }
+.flugtafel .zeiten s { font-size: 17px; color: var(--stein); }
+.flugtafel .nach b { display: block; font-size: 19px; }
+.flugtafel .nach small { display: block; font-size: 15px; color: var(--stein); }
+.hilfe { padding-bottom: 4px; }
+.alarm { padding: 14px var(--rand); background: var(--schwarz); color: var(--weiss); font-weight: 700; font-size: 20px; display: grid; gap: 4px; border-bottom: 1px solid var(--linie); }
+.alarm.a-aus { background: var(--rot); }
+.alarm.a-abholung { background: var(--blau); font-weight: 500; font-size: 18px; }
+.alarm.a-abholung b { font-size: 20px; font-weight: 800; }
+.alarm-ok { display: block; width: 100%; min-height: 50px; background: var(--schwarz); color: var(--weiss); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- Streckenplan: Farbe zeigt, was dich erwartet ---- */
+.karte-klein { padding: 22px var(--rand) 0; display: grid; gap: 10px; }
+.karte-klein .feld { height: 250px; border: 2px solid var(--schwarz); border-radius: 4px; overflow: hidden; cursor: pointer; }
+.strecke { padding: 26px var(--rand) 0; }
+.strecke h2 { font-size: 24px; }
+.strecke-kopf { margin: 6px 0 10px; color: var(--stein); }
+.strecke-kopf b { color: var(--schwarz); }
+.spaeter { color: var(--orange); font-weight: 700; }
+.strecke ol { list-style: none; }
+.strecke li { position: relative; }
+.strecke li::before { content: ""; position: absolute; inset-inline-start: 7px; top: -1px; bottom: -1px; width: 10px; background: var(--f); }
+.strecke li:first-child::before { top: 27px; }
+.strecke li:last-child::before { bottom: calc(100% - 27px); }
+.strecke li:only-child::before { display: none; }
+.strecke li::after { content: ""; position: absolute; inset-inline-start: 0; top: 15px; width: 24px; height: 24px; border-radius: 50%; background: var(--weiss); border: 5px solid var(--schwarz); }
+.strecke li { --f: var(--gelb); }
+.strecke li.kontrolle { --f: var(--schwarz); }
+.strecke li.bahn { --f: var(--blau); }
+.strecke li.ziel::after { border-radius: 3px; background: var(--gruen); border-color: var(--gruen); }
+.strecke li.jetzt::after { background: var(--schwarz); }
+.strecke li.fertig::after { background: var(--linie); border-color: var(--linie); }
+.strecke li.fertig button { color: var(--stein); }
+.strecke button { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; width: 100%; min-height: 54px; padding: 15px 0 13px; padding-inline-start: 42px; text-align: start; font-size: 18px; line-height: 1.25; }
+.strecke .jetzt button { font-weight: 800; }
+.strecke small { font-size: 16px; font-weight: 500; white-space: nowrap; color: var(--stein); }
+.schalter { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-block: 1px solid var(--linie); font-weight: 600; cursor: pointer; }
+.schalter small { display: block; font-size: 16px; font-weight: 400; color: var(--stein); }
+.schalter input { appearance: none; width: 30px; height: 30px; border: 2px solid var(--schwarz); border-radius: 4px; flex: none; }
+.schalter input:checked { background: var(--schwarz) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.500l2.700 2.700L10 3.500' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / 24px no-repeat; }
+
+/* ---- Leiste unten: Zeit und der nächste Handgriff ---- */
+.leiste { position: sticky; bottom: 0; z-index: 5; background: var(--weiss); border-top: 2px solid var(--schwarz); padding: 0 var(--rand) calc(12px + env(safe-area-inset-bottom)); }
+.leiste:empty { display: none; }
+.zeit { padding-top: 10px; font-size: 16px; line-height: 1.3; }
+.zeit p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.zeit b { flex: 1 0 100%; font-size: 18px; font-weight: 800; }
+.zeit .balken { height: 10px; background: var(--boden); margin-bottom: 7px; overflow: hidden; }
+.zeit .balken i { display: block; height: 100%; background: var(--gruen); }
+.zeit[data-ampel=gut] b { color: var(--gruen); }
+.zeit[data-ampel=knapp] b { color: var(--orange); }
+.zeit[data-ampel=knapp] i { background: var(--orange); }
+.zeit[data-ampel=spaet] b, .zeit[data-ampel=zu] b { color: var(--rot); }
+.zeit[data-ampel=spaet] i, .zeit[data-ampel=zu] i { background: var(--rot); }
+.danach { font-size: 16px; line-height: 1.3; margin-top: 4px; }
+.danach span { color: var(--stein); }
+.leiste-knoepfe { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 10px; }
+.leiste-knoepfe .umriss { min-height: 60px; padding-inline: 14px; }
+
+/* ---- Karte ---- */
+.plan { display: block; width: 100%; height: 100%; background: var(--boden); direction: ltr; user-select: none; -webkit-user-select: none; }
+.plan path { fill: none; stroke-linejoin: round; }
+.plan .pisten { stroke: #C9CECC; stroke-width: 48px; }
+.plan .gleis { stroke: var(--blau); stroke-width: calc(2.5px * var(--e)); opacity: .55; }
+.plan .rand path { stroke: var(--linie); stroke-width: calc(var(--b) * 1px + 3px * var(--e)); stroke-linecap: butt; }
+.plan .flaeche path { stroke: var(--weiss); stroke-width: calc(var(--b) * 1px); stroke-linecap: butt; }
+.plan .t2 { stroke: var(--linie); stroke-width: calc(var(--b) * 1px + 3px * var(--e)); }
+.plan .t2-innen { stroke: var(--boden); stroke-width: calc(var(--b) * 1px); }
+.plan text { font: 700 13px Overpass, sans-serif; text-anchor: middle; dominant-baseline: central; fill: var(--schwarz); }
+.plan .gates text { font-size: 11.500px; font-weight: 600; fill: var(--stein); }
+.plan .gates, .plan .namen .klein { display: none; }
+.plan.nah .gates { display: block; }
+.plan.nah .gates.weg-damit { display: none; }
+.plan:not(.fern) .namen .klein { display: block; }
+.plan .namen .gross text { font-size: 15px; font-weight: 800; }
+.plan.nah .namen .gross { display: none; }
+.plan .namen .grau text { fill: var(--stein); font-weight: 600; }
+.plan .tafel { fill: var(--schwarz); }
+.plan .tafel-t { fill: var(--weiss); font-size: 18px; font-weight: 800; dominant-baseline: auto; }
+.plan.nah .buchstaben { display: none; }
+.plan .halt { fill: var(--blau); }
+.plan .halt-z path { fill: var(--weiss); }
+.plan.fern .station, .plan.ohne-bahn .station:not(.zug), .plan .kachel.weg-damit { display: none; }
+.plan .anfangs text { text-anchor: start; }
+.plan .endlich text { text-anchor: end; }
+.plan .weg-jetzt { stroke: var(--gelb); stroke-width: calc(7px * var(--e)); stroke-linecap: round; }
+.plan .weg-jetzt-rand { stroke: var(--schwarz); stroke-width: calc(12px * var(--e)); stroke-linecap: round; }
+.plan .weg-neu { stroke: var(--schwarz); stroke-width: calc(4px * var(--e)); stroke-dasharray: calc(1px * var(--e)) calc(9px * var(--e)); stroke-linecap: round; }
+.plan .weg-alt { stroke: var(--linie); stroke-width: calc(5px * var(--e)); stroke-linecap: round; }
+.plan .anfang { fill: var(--weiss); stroke: var(--schwarz); stroke-width: 4px; }
+.plan .hier { fill: var(--gelb); stroke: var(--schwarz); stroke-width: 4px; }
+.plan .kontrolle { fill: var(--schwarz); stroke: var(--weiss); stroke-width: 2px; }
+.plan .kontrolle-z path, .plan .zieltafel-z path { fill: var(--weiss); }
+.plan .zieltafel { fill: var(--gruen); stroke: var(--weiss); stroke-width: 2px; }
+.plan .zieltafel-t { fill: var(--weiss); font-size: 18px; font-weight: 800; dominant-baseline: auto; }
+.plan .zielpunkt { fill: var(--gruen); stroke: var(--weiss); stroke-width: 2px; }
+.plan .fahne { stroke: var(--gruen); stroke-width: 4px; }
+.plan .ich-kreis { fill: var(--blau); opacity: .18; }
+.plan .ich-punkt { fill: var(--blau); stroke: var(--weiss); stroke-width: 3px; }
+
+.plan-feld { display: none; background: var(--boden); }
+.plan-feld.offen { display: block; position: fixed; inset: 0; z-index: 20; }
+#karte2 { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+#karte2:active { cursor: grabbing; }
+.plan-knoepfe { position: absolute; inset-inline: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-knoepfe .knopf { min-height: 50px; flex: 1 1 auto; font-size: 17px; padding-inline: 14px; }
+.plan-zoom { position: absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 12px; display: grid; }
+.plan-zoom button { width: 50px; height: 50px; background: var(--weiss); border: 2px solid var(--schwarz); font-size: 28px; font-weight: 700; line-height: 1; }
+.plan-zoom button + button { border-top: 0; }
+.plan-meldung { position: absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline: 12px 74px; font-weight: 700; }
+.plan-meldung:not(:empty) { background: var(--weiss); border: 2px solid var(--schwarz); padding: 8px 12px 6px; }
+
+/* ---- Großer Bildschirm: links das Navi, rechts die Karte ---- */
+@media (min-width: 960px) {
+  body { display: grid; grid-template-columns: minmax(420px, 480px) 1fr; }
+  .seite { margin: 0; max-width: none; width: 100%; }
+  .plan-feld, .plan-feld.offen { display: block; position: sticky; top: 0; height: 100vh; inset: auto; border-inline-start: 2px solid var(--schwarz); }
+  #plan-zu, .karte-klein { display: none; }
+  .plan-knoepfe { inset-inline-end: auto; }
+}
+@media (max-width: 350px) {
+  :root { --rand: 14px; }
+  .frage h1 { font-size: 29px; } .anweisung h1 { font-size: 26px; }
+  .knopf { padding-inline: 12px; font-size: 18px; }
+  .nummer-kopf { gap: 12px; } .nummer-kopf .gross { font-size: 84px; } .nummer-kopf h1 { font-size: 22px; }
+}
+
+/* ---- Wechsel wie bei einer Fallblatt-Anzeige ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .tafel .zeichen > * { animation: klappen .34s cubic-bezier(.2, .7, .3, 1) both; transform-origin: 50% 0; }
+  .zeit i { transition: inline-size .6s; }
+}
+@keyframes klappen { from { transform: rotateX(-88deg); } to { transform: none; } }
+@media (forced-colors: active) { .taste, .knopf { border: 2px solid; } }

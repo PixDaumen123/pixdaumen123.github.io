@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aushang für ein Gate, FRA Navi</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../bilder/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../app.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  body { display: block; background: var(--boden); }
+  .bedienung { background: var(--weiss); padding: 18px var(--rand); border-bottom: 2px solid #000; }
+  .bedienung > * { max-width: 760px; margin-inline: auto; }
+  .bedienung h1 { font-size: 26px; }
+  .bedienung p { margin-top: 6px; }
+  .bedienung form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .bedienung label { font-weight: 700; align-self: center; }
+  .bedienung input { width: 120px; height: 52px; padding: 4px 12px 0; border: 2px solid #000; border-radius: 4px; font-size: 22px; font-weight: 700; text-transform: uppercase; }
+  .bedienung .knopf { min-height: 52px; }
+  .blatt-rahmen { padding: 24px 12px 60px; overflow: hidden; }
+  .blatt { width: 210mm; height: 297mm; margin: 0 auto; background: var(--weiss); display: grid; grid-template-rows: auto 1fr auto; font-size: 5.4mm; line-height: 1.35; overflow: hidden; }
+  .blatt .oben { background: var(--gelb); display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 13mm 14mm 7mm; }
+  .blatt .oben p { font-size: 9mm; font-weight: 700; line-height: 1.25; }
+  .blatt .oben b { font-size: 66mm; font-weight: 800; line-height: .72; letter-spacing: -.02em; padding-top: .1em; }
+  .blatt .mitte { display: grid; grid-template-columns: 1fr 84mm; gap: 12mm; padding: 13mm 14mm; align-items: start; }
+  .blatt h2 { font-size: 13.5mm; line-height: 1.08; }
+  .blatt h2 + p { font-size: 8.4mm; font-weight: 700; margin-top: 3mm; line-height: 1.2; }
+  .blatt ul { list-style: none; margin-top: 9mm; display: grid; gap: 2.6mm; font-size: 6mm; font-weight: 600; }
+  .blatt .qr svg { width: 84mm; height: 84mm; display: block; }
+  .blatt .qr { padding-top: 2mm; }
+  .blatt .qr p { font-size: 4.4mm; margin-top: 11mm; overflow-wrap: anywhere; }
+  .blatt .unten { background: #000; color: #fff; padding: 7mm 14mm; display: flex; justify-content: space-between; align-items: baseline; gap: 10mm; }
+  .blatt .unten b { font-size: 10mm; font-weight: 800; white-space: nowrap; }
+  .blatt .unten p { font-size: 4.2mm; text-align: end; }
+  @media screen and (max-width: 840px) { .blatt { zoom: var(--z, .42); } }
+  @media print { .bedienung { display: none; } body { background: none; } .blatt-rahmen { padding: 0; } .blatt { zoom: 1; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<header class="bedienung">
+  <h1>Aushang für ein Gate</h1>
+  <p>Ankommende scannen den Code und die App kennt ihren Standort. Bitte nur mit Genehmigung des Flughafens aufhängen.</p>
+  <form>
+    <label for="gate">Gate</label>
+    <input id="gate" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="4" value="Z25" aria-describedby="fehler">
+    <button class="knopf umriss">Anzeigen</button>
+    <button type="button" class="knopf" id="drucken">Drucken oder als PDF sichern</button>
+  </form>
+  <p class="meldung" id="fehler" role="alert" hidden></p>
+</header>
+<main class="blatt-rahmen">
+  <article class="blatt" id="blatt" aria-label="Vorschau des Aushangs">
+    <div class="oben"><p>Du bist hier<br><span lang="en">You are here</span></p><b id="gross">Z25</b></div>
+    <div class="mitte">
+      <div>
+        <h2>Wohin jetzt?</h2>
+        <p lang="en">Where to next?</p>
+        <ul>
+          <li>Code scannen, Weg sehen.</li>
+          <li lang="en">Scan the code, see your way.</li>
+          <li lang="tr">Kodu okutun, yolunuzu görün.</li>
+          <li lang="ar" dir="rtl">امسح الرمز وشاهد طريقك.</li>
+          <li lang="zh">扫码查看路线。</li>
+          <li lang="es">Escanee el código y vea el camino.</li>
+          <li lang="fr">Scannez le code, voyez le chemin.</li>
+          <li lang="ru">Сканируйте код и смотрите путь.</li>
+        </ul>
+      </div>
+      <div class="qr"><div id="qr"></div><p id="adresse" dir="ltr"></p></div>
+    </div>
+    <div class="unten"><b>FRA Navi</b><p>Kostenlos, ohne Anmeldung. Free, no sign-up.<br>Unabhängiges Projekt, kein Angebot von Fraport.</p></div>
+  </article>
+</main>
+<script type="module" src="aushang.js"></script>
+</body>
+</html>
