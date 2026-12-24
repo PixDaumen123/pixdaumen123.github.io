@@ -1,0 +1,188 @@
+// Kopffrei: reine Logik ohne Oberfläche und ohne Speicher. Wird von app.js benutzt und in tests/ geprüft.
+// Tage sind immer Text im Format JJJJ-MM-TT in Ortszeit, damit keine Zeitzone den Tag verschiebt.
+
+export const WERTE = [
+  { w: -2, z: '−−', name: 'sehr schwach' },
+  { w: -1, z: '−', name: 'schwach' },
+  { w: 0, z: 'o', name: 'neutral' },
+  { w: 1, z: '+', name: 'gut' },
+  { w: 2, z: '++', name: 'sehr gut' },
+];
+export const ARTEN = [['erinnerung', 'Erinnerung'], ['termin', 'Termin'], ['frist', 'Frist']];
+export const WECKER_MIT_ZEIT = [
+  ['genau', 'Zur Uhrzeit'], ['15', '15 Minuten vorher'], ['60', '1 Stunde vorher'],
+  ['1440', '1 Tag vorher'], ['keine', 'Nicht benachrichtigen'],
+];
+export const WECKER_OHNE_ZEIT = [
+  ['tag', 'Am selben Tag um 7 Uhr'], ['vortag', 'Am Vortag um 16 Uhr'], ['keine', 'Nicht benachrichtigen'],
+];
+
+export const leer = () => ({ v: 1, klassen: [], noten: {}, listen: [], termine: [], gesichert: null });
+export const neueId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+// ---------- Tage ----------
+const zwei = n => String(n).padStart(2, '0');
+export const tagText = d => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
+export const istTag = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && tagText(datum(s)) === s;
+export const istZeit = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+export function datum(tag, zeit = '12:00', plusTage = 0) {
+  const [j, m, t] = tag.split('-').map(Number), [h, min] = zeit.split(':').map(Number);
+  return new Date(j, m - 1, t + plusTage, h, min);
+}
+export const plusTage = (tag, n) => tagText(datum(tag, '12:00', n));
+export const tageBis = (tag, heute) => Math.round((datum(tag) - datum(heute)) / 864e5);
+export function relativ(tag, heute) {
+  const n = tageBis(tag, heute);
+  return { 0: 'heute', 1: 'morgen', 2: 'übermorgen', [-1]: 'gestern' }[n] ?? (n > 0 ? `in ${n} Tagen` : `vor ${-n} Tagen`);
+}
+export const zeigeTag = (tag, form = { weekday: 'short', day: 'numeric', month: 'long' }) => datum(tag).toLocaleDateString('de-DE', form);
+
+// Schulhalbjahre: August bis Januar, Februar bis Juli
+export function halbjahr(tag) {
+  const j = +tag.slice(0, 4), m = +tag.slice(5, 7), erstes = m >= 8 || m === 1, start = m >= 8 ? j : j - 1;
+  const kurz = String((start + 1) % 100).padStart(2, '0');
+  return erstes
+    ? { von: `${start}-08-01`, bis: `${start + 1}-01-31`, name: `1. Halbjahr ${start}/${kurz}` }
+    : { von: `${start + 1}-02-01`, bis: `${start + 1}-07-31`, name: `2. Halbjahr ${start}/${kurz}` };
+}
+export function schuljahr(tag) {
+  const j = +tag.slice(0, 4), start = +tag.slice(5, 7) >= 8 ? j : j - 1;
+  return { von: `${start}-08-01`, bis: `${start + 1}-07-31`, name: `Schuljahr ${start}/${String((start + 1) % 100).padStart(2, '0')}` };
+}
+
+// ---------- Klassen ----------
+export const nachName = (a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base', numeric: true });
+
+// Ein Name je Zeile. Auch aus Excel kopiert (Tabulator) oder nummeriert ("1. Ali").
+export function namenLesen(text) {
+  let zeilen = String(text ?? '').split(/\r?\n/);
+  const voll = zeilen.filter(z => z.trim());
+  if (voll.length === 1 && (voll[0].match(/[,;]/g) || []).length >= 2) zeilen = voll[0].split(/[,;]/);
+  return zeilen.map(z => z.replace(/^\s*\d+\s*[.):\t]\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean);
+}
+export const klasseVon = (stand, id) => stand.klassen.find(k => k.id === id);
+
+export function klasseLoeschen(stand, id) {
+  for (const s of klasseVon(stand, id)?.schueler ?? []) delete stand.noten[s.id];
+  stand.klassen = stand.klassen.filter(k => k.id !== id);
+  stand.listen = stand.listen.filter(l => l.klasse !== id);
+}
+export function schuelerLoeschen(stand, klasseId, sid) {
+  const k = klasseVon(stand, klasseId);
+  k.schueler = k.schueler.filter(s => s.id !== sid);
+  delete stand.noten[sid];
+  for (const l of stand.listen) {
+    l.schueler = l.schueler.filter(x => x !== sid);
+    delete l.da[sid];
+  }
+}
+
+// ---------- Mündliche Mitarbeit ----------
+// Derselbe Wert noch einmal nimmt ihn zurück. Kein Eintrag heißt: nicht bewertet, zum Beispiel weil jemand fehlt.
+export function bewerten(stand, sid, tag, w) {
+  const n = (stand.noten[sid] ??= {});
+  if (n[tag] === w) delete n[tag]; else n[tag] = w;
+  if (!Object.keys(n).length) delete stand.noten[sid];
+}
+export function restNeutral(stand, klasse, tag) {
+  let zahl = 0;
+  for (const s of klasse.schueler) if (stand.noten[s.id]?.[tag] === undefined) { bewerten(stand, s.id, tag, 0); zahl++; }
+  return zahl;
+}
+export function auswertung(stand, klasse, { von = '0000', bis = '9999' } = {}) {
+  return klasse.schueler.map(s => {
+    const verlauf = Object.entries(stand.noten[s.id] ?? {}).filter(([d]) => d >= von && d <= bis)
+      .sort(([a], [b]) => a < b ? -1 : 1).map(([d, w]) => ({ d, w }));
+    const mittel = verlauf.length ? verlauf.reduce((x, e) => x + e.w, 0) / verlauf.length : null;
+    return { ...s, verlauf, mittel };
+  });
+}
+export const wert = w => WERTE.find(x => x.w === w);
+export function mittelText(m) {
+  if (m === null) return '';
+  const g = Math.round(m * 10) / 10;
+  return (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+// Halbe Schritte gehen auf beiden Seiten von der Mitte weg, damit plus und minus gleich behandelt werden
+export const tendenz = m => m === null ? null : wert(Math.sign(m) * Math.round(Math.abs(m)) || 0);
+
+// ---------- Listen zum Einsammeln ----------
+export const zahlDa = l => l.schueler.filter(s => l.da[s]).length;
+export const fehltText = l => { const n = l.schueler.length - zahlDa(l); return n ? `${n} ${n === 1 ? 'fehlt' : 'fehlen'} noch` : 'Alles da'; };
+export const listeOffen = l => !l.fertig && zahlDa(l) < l.schueler.length;
+
+// ---------- Termine und Wecker ----------
+export const abhakbar = t => t.art !== 'termin';
+export function weckzeit(t) {
+  if (!t.datum || !t.wecker || t.wecker === 'keine') return null;
+  if (!t.zeit) return t.wecker === 'vortag' ? +datum(t.datum, '16:00', -1) : +datum(t.datum, '07:00');
+  if (t.wecker === '1440') return +datum(t.datum, t.zeit, -1);
+  return +datum(t.datum, t.zeit) - (t.wecker === 'genau' ? 0 : +t.wecker * 6e4);
+}
+// Alles, was noch melden soll. Verpasstes bleibt zwölf Stunden drin und wird beim Öffnen nachgeholt.
+// Was beim Speichern schon vorbei war, meldet sich nicht.
+export function weckliste(stand, jetzt) {
+  const aus = [];
+  const dazu = (id, zeit, seit, titel, text, ziel) => {
+    if (zeit !== null && zeit > jetzt - 432e5 && zeit > (seit ?? 0)) aus.push({ id, zeit, titel, text, ziel });
+  };
+  for (const t of stand.termine) {
+    if (t.fertig) continue;
+    const wann = zeigeTag(t.datum) + (t.zeit ? `, ${t.zeit} Uhr` : '');
+    dazu(t.id, weckzeit(t), t.seit, t.titel, { termin: 'Termin: ', frist: 'Frist: ', erinnerung: '' }[t.art] + wann, 'heute');
+  }
+  for (const l of stand.listen) if (l.frist && l.wecker && listeOffen(l)) {
+    dazu(l.id, +datum(l.frist, '07:00'), l.seit, l.titel, `Heute einsammeln: ${fehltText(l)}`, 'liste-' + l.id);
+  }
+  return aus.sort((a, b) => a.zeit - b.zeit);
+}
+export const nachZeit = (a, b) => (a.datum + (a.zeit || '')).localeCompare(b.datum + (b.zeit || '')) || a.titel.localeCompare(b.titel, 'de');
+
+export function ueberblick(stand, heute) {
+  const t = [...stand.termine].sort(nachZeit);
+  const kommend = t.filter(x => x.datum > heute && !x.fertig);
+  const bald = kommend.filter(x => tageBis(x.datum, heute) <= 30).slice(0, 6);
+  return {
+    ueberfaellig: t.filter(x => x.datum < heute && !x.fertig && abhakbar(x)),
+    heute: t.filter(x => x.datum === heute),
+    demnaechst: bald.length ? bald : kommend.slice(0, 1),
+    weitere: kommend.length - (bald.length || Math.min(1, kommend.length)),
+    listen: stand.listen.filter(listeOffen).sort((a, b) => (a.frist || '9999').localeCompare(b.frist || '9999')),
+  };
+}
+
+// ---------- Sicherung ----------
+// Nimmt nur, was die App kennt. Kaputte oder fremde Dateien werden abgelehnt, einzelne kaputte Einträge weggelassen.
+export function pruefen(roh) {
+  if (!roh || typeof roh !== 'object' || roh.v !== 1 || !Array.isArray(roh.klassen)) throw new Error('Das ist keine Sicherung von Kopffrei.');
+  const text = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '';
+  const id = x => typeof x === 'string' && /^[\w-]{4,64}$/.test(x) ? x : null;
+  const feld = x => Array.isArray(x) ? x.filter(y => y && typeof y === 'object') : [];
+  const aus = leer(), alle = new Set();
+  for (const k of feld(roh.klassen)) {
+    if (!id(k.id) || !text(k.name, 40)) continue;
+    const schueler = feld(k.schueler).filter(s => id(s.id) && text(s.name, 80) && !alle.has(s.id)).map(s => { alle.add(s.id); return { id: s.id, name: text(s.name, 80) }; });
+    aus.klassen.push({ id: k.id, name: text(k.name, 40), schueler });
+  }
+  for (const sid of alle) {
+    const gut = Object.entries(roh.noten?.[sid] ?? {}).filter(([d, w]) => istTag(d) && wert(w));
+    if (gut.length) aus.noten[sid] = Object.fromEntries(gut);
+  }
+  for (const l of feld(roh.listen)) {
+    const k = klasseVon(aus, l.klasse);
+    if (!id(l.id) || !text(l.titel, 120) || !k) continue;
+    const drin = (Array.isArray(l.schueler) ? l.schueler : []).filter(s => k.schueler.some(x => x.id === s));
+    aus.listen.push({
+      id: l.id, titel: text(l.titel, 120), klasse: k.id, frist: istTag(l.frist) ? l.frist : null, wecker: !!l.wecker, seit: +l.seit || 0,
+      schueler: [...new Set(drin)], da: Object.fromEntries(drin.filter(s => istTag(l.da?.[s])).map(s => [s, l.da[s]])), fertig: !!l.fertig,
+    });
+  }
+  for (const t of feld(roh.termine)) {
+    if (!id(t.id) || !text(t.titel, 120) || !istTag(t.datum) || !ARTEN.some(a => a[0] === t.art)) continue;
+    const zeit = istZeit(t.zeit) ? t.zeit : null;
+    const wahl = (zeit ? WECKER_MIT_ZEIT : WECKER_OHNE_ZEIT).some(w => w[0] === t.wecker) ? t.wecker : 'keine';
+    aus.termine.push({ id: t.id, art: t.art, titel: text(t.titel, 120), datum: t.datum, zeit, notiz: text(t.notiz, 1000), wecker: wahl, seit: +t.seit || 0, fertig: !!t.fertig });
+  }
+  aus.gesichert = Number.isFinite(roh.gesichert) ? roh.gesichert : null;
+  return aus;
+}
