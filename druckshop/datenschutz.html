@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz – Schichtgut</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#CFB598">
+<link rel="icon" href="assets/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="assets/schrift/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/shop.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<div class="testhinweis" id="testhinweis" hidden>Testbetrieb: keine Abbuchung, keine Lieferung.</div>
+<header class="kopf"><div class="breite">
+  <a class="marke" href="./" data-ds="shop_name" data-leer="Schichtgut">Schichtgut</a>
+  <nav aria-label="Hauptmenü"><a href="./#produkte">Produkte</a><a href="./#ablauf">Ablauf</a></nav>
+  <a class="knopf zweit" href="./#/kasse">Warenkorb <span class="zahl" id="korbzahl">0</span></a>
+</div></header>
+<main id="inhalt" tabindex="-1">
+<div class="breite recht">
+<h1>Datenschutz</h1>
+<h2>Verantwortlich</h2>
+<p><span data-ds="inhaber"></span><br><span data-ds="anschrift"></span><br>E-Mail: <span data-ds="email"></span></p>
+<h2>Aufruf der Seite</h2>
+<p>Die Seite liegt bei GitHub Pages (GitHub Inc., USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie IP-Adresse, Zeitpunkt und Browser (Art. 6 Abs. 1 lit. f DSGVO). Schriften und Bilder kommen vom selben Server, es werden keine Inhalte von Google geladen. Es gibt keine Statistik, keine Werbung und keine Tracking-Cookies.</p>
+<h2>Warenkorb</h2>
+<p>Dein Warenkorb wird nur in deinem Browser gespeichert (§ 25 Abs. 2 Nr. 2 TDDDG). Die Angaben im Bestellformular bleiben bis zum Schließen des Tabs ebenfalls im Browser.</p>
+<h2>Bestellung</h2>
+<p>Für die Bestellung verarbeiten wir Name, E-Mail, Lieferadresse, Artikel und Zahlungsstatus, um den Vertrag zu erfüllen (Art. 6 Abs. 1 lit. b DSGVO). Die Daten liegen bei Supabase auf Servern in Frankfurt am Main. Für den Versand geben wir Name und Adresse an den Paketdienst weiter. Zum Schutz vor Missbrauch speichern wir einen aus der IP-Adresse berechneten Prüfwert für höchstens einen Tag (Art. 6 Abs. 1 lit. f DSGVO).</p>
+<h2>Bezahlung</h2>
+<p>Bezahlt wird bei PayPal (Europe) S.à r.l. et Cie, S.C.A., Luxemburg. Mit dem Klick auf „Zahlungspflichtig bestellen“ übermitteln wir Artikel, Betrag und Lieferadresse an PayPal und leiten dich dorthin weiter. Deine Bank- oder Kartendaten sehen wir nicht. Es gilt zusätzlich die Datenschutzerklärung von PayPal.</p>
+<h2>E-Mail</h2>
+<p>Bestätigung, Versandinfo und Antworten auf einen Widerruf schicken wir an die angegebene Adresse.</p>
+<h2>Speicherdauer</h2>
+<p>Bestelldaten bewahren wir so lange auf, wie es Handels- und Steuerrecht verlangen (Art. 6 Abs. 1 lit. c DSGVO). Abgebrochene Bestellungen löschen wir nach 14 Tagen, Testbestellungen ebenfalls.</p>
+<h2>Deine Rechte</h2>
+<p>Du kannst Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Übertragung deiner Daten verlangen, einer Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+</div>
+</main>
+<footer class="fuss"><div class="breite">
+  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a></nav>
+  <a class="knopf" href="widerruf.html#formular">Vertrag widerrufen</a>
+</div></footer>
+<script src="assets/gemeinsam.js"></script>
+<script>
+try { document.getElementById("korbzahl").textContent = JSON.parse(localStorage.getItem("ds_korb") || "[]").reduce((s, x) => s + x.m, 0); } catch { /* bleibt 0 */ }
+api("start").then(r => { shopAngaben(r.shop); }).catch(() => {});
+</script>
+</body>
+</html>

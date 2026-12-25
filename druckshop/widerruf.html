@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widerruf – Schichtgut</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#CFB598">
+<link rel="icon" href="assets/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="assets/schrift/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/shop.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<div class="testhinweis" id="testhinweis" hidden>Testbetrieb: keine Abbuchung, keine Lieferung.</div>
+<header class="kopf"><div class="breite">
+  <a class="marke" href="./" data-ds="shop_name" data-leer="Schichtgut">Schichtgut</a>
+  <nav aria-label="Hauptmenü"><a href="./#produkte">Produkte</a><a href="./#ablauf">Ablauf</a></nav>
+  <a class="knopf zweit" href="./#/kasse">Warenkorb <span class="zahl" id="korbzahl">0</span></a>
+</div></header>
+<main id="inhalt" tabindex="-1">
+<div class="breite recht">
+<h1>Widerruf</h1>
+<section class="kasten" id="formular">
+  <h2 style="margin-top:0" tabindex="-1">Vertrag widerrufen</h2>
+  <form id="wform" novalidate>
+    <p>Du kannst deine Bestellung innerhalb von 14 Tagen nach Erhalt ohne Angabe von Gründen widerrufen.</p>
+    <label class="feld"><span>Dein Name</span><input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
+    <label class="feld"><span>Bestellnummer</span><input name="nummer" required maxlength="30"></label>
+    <label class="feld"><span>E-Mail für die Eingangsbestätigung</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+    <label class="feld"><span>Nur einzelne Artikel? (sonst leer lassen)</span><input name="umfang" maxlength="500"></label>
+    <div class="fehlertext" id="wfehler" role="alert"></div>
+    <button class="knopf">Widerruf bestätigen</button>
+  </form>
+  <div id="wfertig" role="status" hidden></div>
+</section>
+<h2>Widerrufsbelehrung</h2>
+<h3>Widerrufsrecht</h3>
+<p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die letzte Ware in Besitz genommen haben bzw. hat.</p>
+<p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (<span data-ds="inhaber"></span>, <span data-ds="anschrift"></span>, Telefon: <span data-ds="telefon"></span>, E-Mail: <span data-ds="email"></span>) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können Ihr Widerrufsrecht auch online oben auf dieser Seite unter „Vertrag widerrufen“ ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.</p>
+<p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
+<h3>Folgen des Widerrufs</h3>
+<p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet. Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.</p>
+<p>Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden. Sie tragen die unmittelbaren Kosten der Rücksendung der Waren. Sie müssen für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.</p>
+<h2>Muster-Widerrufsformular</h2>
+<p>(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)</p>
+<p>An <span data-ds="inhaber"></span>, <span data-ds="anschrift"></span>, Telefon: <span data-ds="telefon"></span>, E-Mail: <span data-ds="email"></span>:</p>
+<ul>
+<li>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)</li>
+<li>Bestellt am (*)/erhalten am (*)</li>
+<li>Name des/der Verbraucher(s)</li>
+<li>Anschrift des/der Verbraucher(s)</li>
+<li>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</li>
+<li>Datum</li>
+</ul>
+<p class="klein">(*) Unzutreffendes streichen.</p>
+</div>
+</main>
+<footer class="fuss"><div class="breite">
+  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a></nav>
+  <a class="knopf" href="widerruf.html#formular">Vertrag widerrufen</a>
+</div></footer>
+<script src="assets/gemeinsam.js"></script>
+<script>
+try { document.getElementById("korbzahl").textContent = JSON.parse(localStorage.getItem("ds_korb") || "[]").reduce((s, x) => s + x.m, 0); } catch { /* bleibt 0 */ }
+api("start").then(r => { shopAngaben(r.shop); }).catch(() => {});
+</script>
+<script>
+const wform = $("#wform"), n = new URLSearchParams(location.search).get("nr"); if (n) wform.nummer.value = n;
+wform.addEventListener("submit", async e => {
+  e.preventDefault(); const f = $("#wfehler"), k = $("button", wform); f.textContent = "";
+  const falsch = [...wform.elements].find(x => x.willValidate && !x.checkValidity());
+  if (falsch) { f.textContent = "Bitte Name, Bestellnummer und eine gültige E-Mail-Adresse eintragen."; falsch.focus(); return; }
+  k.disabled = true;
+  try {
+    const r = await api("widerruf", Object.fromEntries(new FormData(wform)));
+    wform.hidden = true; const d = $("#wfertig"); d.hidden = false;
+    d.innerHTML = `<h3>Dein Widerruf ist eingegangen</h3><p>Eingang: ${esc(new Date(r.eingang).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "medium" }))} Uhr</p><p>${esc(r.inhalt)}</p><p>${r.mail ? "Die Eingangsbestätigung ist per E-Mail unterwegs." : "Bitte speichere oder drucke diese Bestätigung."}</p><button class="knopf zweit" onclick="print()">Bestätigung drucken</button>`;
+    $("#formular").scrollIntoView({ block: "center" }); $("#formular h2").focus({ preventScroll: true });
+  } catch (x) { f.textContent = x.message; k.disabled = false; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impressum – Schichtgut</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#CFB598">
+<link rel="icon" href="assets/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="assets/schrift/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/shop.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<div class="testhinweis" id="testhinweis" hidden>Testbetrieb: keine Abbuchung, keine Lieferung.</div>
+<header class="kopf"><div class="breite">
+  <a class="marke" href="./" data-ds="shop_name" data-leer="Schichtgut">Schichtgut</a>
+  <nav aria-label="Hauptmenü"><a href="./#produkte">Produkte</a><a href="./#ablauf">Ablauf</a></nav>
+  <a class="knopf zweit" href="./#/kasse">Warenkorb <span class="zahl" id="korbzahl">0</span></a>
+</div></header>
+<main id="inhalt" tabindex="-1">
+<div class="breite recht">
+<h1>Impressum</h1>
+<h2>Angaben gemäß § 5 DDG</h2>
+<p><span data-ds="shop_name">Schichtgut</span><br><span data-ds="inhaber"></span><br><span data-ds="anschrift"></span></p>
+<h2>Kontakt</h2>
+<p>E-Mail: <span data-ds="email"></span><br>Telefon: <span data-ds="telefon"></span></p>
+<div data-wenn="ust_id" hidden><h2>Umsatzsteuer-Identifikationsnummer</h2><p><span data-ds="ust_id"></span></p></div>
+<div data-steuer="kleinunternehmer" hidden><h2>Umsatzsteuer</h2><p>Kleinunternehmer nach § 19 UStG, es wird keine Umsatzsteuer ausgewiesen.</p></div>
+<h2>Verbraucherstreitbeilegung</h2>
+<p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+</div>
+</main>
+<footer class="fuss"><div class="breite">
+  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a></nav>
+  <a class="knopf" href="widerruf.html#formular">Vertrag widerrufen</a>
+</div></footer>
+<script src="assets/gemeinsam.js"></script>
+<script>
+try { document.getElementById("korbzahl").textContent = JSON.parse(localStorage.getItem("ds_korb") || "[]").reduce((s, x) => s + x.m, 0); } catch { /* bleibt 0 */ }
+api("start").then(r => { shopAngaben(r.shop); }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Werkstatt – Schichtgut</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4A3527">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="symbol-180.png">
+<meta name="apple-mobile-web-app-title" content="Werkstatt">
+<link rel="stylesheet" href="../assets/shop.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="oben"><div class="innen">
+  <strong class="marke">Werkstatt</strong>
+  <span id="modus" class="klein"></span>
+</div></header>
+<main id="inhalt" class="innen" tabindex="-1">
+  <form id="anmelden" class="kasten" hidden>
+    <h1>Anmelden</h1>
+    <p style="margin-top:1rem">Der Schlüssel bleibt auf diesem Gerät gespeichert.</p>
+    <label class="feld"><span>Werkstatt-Schlüssel</span><input name="k" type="password" autocomplete="current-password" required></label>
+    <div class="fehlertext" role="alert"></div>
+    <button class="knopf">Anmelden</button>
+  </form>
+  <div id="app" hidden>
+    <nav class="reiter" aria-label="Bereiche"><button data-r="auftraege">Aufträge</button><button data-r="filament">Filament</button><button data-r="produkte">Produkte</button><button data-r="einrichtung">Einrichtung</button></nav>
+    <div id="bereich"></div>
+  </div>
+</main>
+<div class="meldung" id="toast" role="status" hidden></div>
+<div id="zettel"></div>
+<script src="../assets/gemeinsam.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

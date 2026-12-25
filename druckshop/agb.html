@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGB – Schichtgut</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#CFB598">
+<link rel="icon" href="assets/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="assets/schrift/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/shop.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<div class="testhinweis" id="testhinweis" hidden>Testbetrieb: keine Abbuchung, keine Lieferung.</div>
+<header class="kopf"><div class="breite">
+  <a class="marke" href="./" data-ds="shop_name" data-leer="Schichtgut">Schichtgut</a>
+  <nav aria-label="Hauptmenü"><a href="./#produkte">Produkte</a><a href="./#ablauf">Ablauf</a></nav>
+  <a class="knopf zweit" href="./#/kasse">Warenkorb <span class="zahl" id="korbzahl">0</span></a>
+</div></header>
+<main id="inhalt" tabindex="-1">
+<div class="breite recht">
+<h1>Allgemeine Geschäftsbedingungen</h1>
+<h2>1. Geltung und Vertragspartner</h2>
+<p>Diese Bedingungen gelten für alle Bestellungen über diese Webseite. Vertragspartner ist <span data-ds="inhaber"></span>, <span data-ds="anschrift"></span>.</p>
+<h2>2. Vertragsschluss</h2>
+<p>Die Produkte im Shop sind noch kein bindendes Angebot. Du legst Artikel in den Warenkorb, trägst deine Daten ein, kannst alles auf der Kassenseite prüfen und ändern und gibst mit „Zahlungspflichtig bestellen“ ein verbindliches Angebot ab. Der Vertrag kommt zustande, wenn deine Zahlung bei PayPal abgeschlossen ist und wir dir die Bestellung bestätigen. Die Vertragssprache ist Deutsch. Den Vertragstext speichern wir und schicken ihn dir per E-Mail.</p>
+<h2>3. Preise und Versand</h2>
+<p>Es gelten die Preise zum Zeitpunkt der Bestellung, es sind Endpreise. <span data-steuer="regelbesteuert" hidden>Sie enthalten die gesetzliche Umsatzsteuer.</span><span data-steuer="kleinunternehmer" hidden>Nach § 19 UStG wird keine Umsatzsteuer ausgewiesen.</span> Die Versandkosten stehen vor der Bestellung auf der Kassenseite. Wir liefern nur innerhalb Deutschlands.</p>
+<h2>4. Bezahlung</h2>
+<p>Die Zahlung erfolgt im Voraus über PayPal.</p>
+<h2>5. Herstellung und Lieferung</h2>
+<p>Jedes Teil wird nach der Bestellung gedruckt. Lieferzeit: <span data-ds="lieferzeit"></span>. Feine Schichtlinien, kleine Punkte und leichte Farbunterschiede zwischen Filamentrollen gehören zum 3D-Druck und sind kein Mangel, solange sie den üblichen Gebrauch nicht beeinträchtigen.</p>
+<h2>6. Widerruf</h2>
+<p>Verbraucherinnen und Verbraucher haben ein gesetzliches Widerrufsrecht. Einzelheiten stehen in der <a href="widerruf.html">Widerrufsbelehrung</a>.</p>
+<h2>7. Eigentumsvorbehalt</h2>
+<p>Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</p>
+<h2>8. Mängel</h2>
+<p>Es gelten die gesetzlichen Rechte bei Mängeln.</p>
+<h2>9. Haftung</h2>
+<p>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz. Bei leichter Fahrlässigkeit haften wir nur für die Verletzung wesentlicher Vertragspflichten und nur für den vorhersehbaren, typischen Schaden.</p>
+<h2>10. Schluss</h2>
+<p>Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften des Staates, in dem du wohnst, bleiben unberührt. An Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle nehmen wir nicht teil.</p>
+</div>
+</main>
+<footer class="fuss"><div class="breite">
+  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a></nav>
+  <a class="knopf" href="widerruf.html#formular">Vertrag widerrufen</a>
+</div></footer>
+<script src="assets/gemeinsam.js"></script>
+<script>
+try { document.getElementById("korbzahl").textContent = JSON.parse(localStorage.getItem("ds_korb") || "[]").reduce((s, x) => s + x.m, 0); } catch { /* bleibt 0 */ }
+api("start").then(r => { shopAngaben(r.shop); }).catch(() => {});
+</script>
+</body>
+</html>
