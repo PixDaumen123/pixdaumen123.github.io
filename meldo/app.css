@@ -1,0 +1,304 @@
+/* Meldo. Grundidee: ein sauber geführtes Notenbuch. Linien statt Kästen; Gelb steht nur für eine erhobene Hand. */
+@font-face{font-family:"Public Sans";src:url(schrift/public-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Public Sans";src:url(schrift/public-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20C0}
+:root{color-scheme:light;
+  --papier:#fff;--grund:#eff3f1;--tinte:#16211e;--grau:#56645f;--linie:#d6dedb;--linie-stark:#8a9892;
+  --tafel:#1d5a48;--tafel-dunkel:#154638;--tafel-hell:#e2eee9;--gelb:#ffc53d;--gelb-hell:#fff3d1;--rot:#b3301f;--rot-hell:#fbe9e6;
+  --r:6px;--leiste:264px}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 16px/1.45 "Public Sans",system-ui,sans-serif;color:var(--tinte);background:var(--papier);min-height:100dvh;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum"}
+h1{font-size:1.6rem;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+h2{font-size:1.1rem;font-weight:700;letter-spacing:-.005em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+a{color:var(--tafel)}
+ul{list-style:none;padding:0}
+small,.neben{font-size:.875rem;color:var(--grau)}
+:focus-visible{outline:3px solid var(--tafel);outline-offset:2px}
+.sym{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Marke */
+.marke{display:inline-flex;align-items:center;gap:10px;font-weight:750;font-size:1.2rem;letter-spacing:-.02em}
+.marke-zeichen{width:34px;height:34px;border-radius:9px;background:var(--gelb);color:var(--tinte);display:grid;place-items:center;transform:rotate(-7deg)}
+.marke-zeichen .sym{width:21px;height:21px;stroke-width:2.2}
+
+/* Knöpfe */
+.k{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--linie-stark);background:var(--papier);font-weight:600;text-decoration:none;color:var(--tinte);white-space:nowrap}
+.k:hover{border-color:var(--tinte)}
+.k.haupt{background:var(--tafel);border-color:var(--tafel);color:#fff}
+.k.haupt:hover{background:var(--tafel-dunkel)}
+.k.rot{background:var(--rot);border-color:var(--rot);color:#fff}
+.k:disabled{opacity:.5;cursor:default}
+.k.klein{min-height:36px;padding:0 12px;font-size:.9375rem}
+.k.voll{width:100%}
+.sk{width:44px;height:44px;border-radius:var(--r);display:inline-grid;place-items:center;color:var(--grau);flex:none}
+.sk:hover{background:var(--grund);color:var(--tinte)}
+.link{color:var(--tafel);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;min-height:32px}
+.reiter{display:flex;gap:24px;border-bottom:1px solid var(--linie);margin:18px 0 0;overflow-x:auto;scrollbar-width:none}
+.reiter a,.reiter button{padding:10px 0;font-weight:600;color:var(--grau);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.reiter .aktiv{color:var(--tinte);border-color:var(--tafel)}
+.umschalter{display:inline-flex;border:1px solid var(--linie-stark);border-radius:var(--r);overflow:hidden}
+.umschalter button{min-height:36px;padding:0 14px;font-weight:600;font-size:.9375rem;color:var(--grau)}
+.umschalter button+button{border-left:1px solid var(--linie-stark)}
+.umschalter .aktiv{background:var(--tafel-hell);color:var(--tafel-dunkel)}
+
+/* Formulare */
+.feld{display:block;margin-top:14px}
+.feld>span{display:block;font-weight:600;font-size:.9375rem;margin-bottom:5px}
+.feld small{display:block;margin-top:4px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--linie-stark);border-radius:var(--r);background:var(--papier);font-size:16px}
+select{appearance:none;background:var(--papier) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2356645f' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
+textarea{resize:vertical;min-height:88px;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--tafel);outline-offset:-1px;border-color:var(--tafel)}
+.haken{display:flex;gap:12px;align-items:center;margin-top:16px;min-height:32px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--tafel);flex:none}
+.fehler{color:var(--rot);font-weight:600;font-size:.9375rem}
+.fehler:not(:empty){margin-top:12px}
+
+/* Dialog */
+dialog{border:0;padding:0;margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 32px);border-radius:12px;color:inherit;box-shadow:0 24px 60px rgba(12,30,24,.28)}
+dialog.breit{width:min(680px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(16,32,27,.45)}
+dialog form{padding:18px 22px 22px}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-right:-10px}
+dialog footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.dinhalt>p{margin-top:8px}
+.menue{margin:6px -10px -8px}
+.menue button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border-radius:var(--r);text-align:left;font-weight:550}
+.menue button:hover{background:var(--grund)}
+.menue small{margin-left:auto}
+.menue .gefahr{color:var(--rot)}
+.menue .aktiv{color:var(--tafel);font-weight:700}
+.hinweisband{position:fixed;z-index:50;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--tinte);color:#fff;border-radius:var(--r);padding:12px 16px;font-weight:550;display:flex;gap:16px;align-items:center}
+.hinweisband{animation:auf .16s ease-out}@keyframes auf{from{opacity:0}}
+@media (max-width:1000px){body:has(.schreiben) .hinweisband,body:has(.unten) .hinweisband{bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media (min-width:1001px){body:has(.app) .hinweisband{left:12px;bottom:76px;transform:none;max-width:calc(var(--leiste) - 24px);padding:10px 14px;justify-content:space-between}}
+.hinweisband button{font-weight:700;color:var(--gelb);white-space:nowrap}
+
+/* Anmeldung */
+.anmeldung{max-width:400px;margin:0 auto;padding:9vh 20px 40px}
+.anmeldung h1{margin:36px 0 4px}
+.anmeldung .k.haupt{margin-top:20px}
+.anmeldung .wechsel{margin-top:22px;padding-top:18px;border-top:1px solid var(--linie);display:grid;gap:8px;justify-items:start}
+
+/* Rahmen Lehrkraft */
+.app{display:grid;grid-template-columns:var(--leiste) minmax(0,1fr);min-height:100dvh}
+.leiste{background:var(--grund);border-right:1px solid var(--linie);padding:calc(16px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.leiste>.marke-link{padding:0 8px;color:inherit;text-decoration:none}
+.jahr{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:16px 0 6px;padding:0 10px;border:1px solid var(--linie-stark);border-radius:var(--r);background:var(--papier);font-weight:600}
+.jahr .sym{width:16px;height:16px}
+.nav-klasse{margin-top:14px}
+.nav-klasse>div{display:flex;align-items:center;justify-content:space-between;padding-left:8px;font-weight:700}
+.nav-klasse .sk{width:36px;height:36px}
+.nav-klasse a{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 8px;border-radius:var(--r);text-decoration:none;color:inherit}
+.nav-klasse a:hover{background:#e3eae7}
+.nav-klasse a.aktiv{background:var(--tafel);color:#fff;font-weight:600}
+.laeuft{width:10px;height:10px;border-radius:50%;background:var(--gelb);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.leiste .link{padding:0 8px;margin-top:14px;text-align:left}
+.leiste-fuss{margin-top:auto;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.leiste-fuss .konto{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;font-weight:600;min-width:0}
+.leiste-fuss .konto span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stand{font-size:.8125rem;color:var(--grau);padding:0 8px;display:flex;gap:6px;align-items:center;min-height:20px}
+.stand .sym{width:15px;height:15px}
+.inhalt{padding:calc(26px + env(safe-area-inset-top)) clamp(16px,3.2vw,44px) calc(48px + env(safe-area-inset-bottom));min-width:0;max-width:1240px}
+.zurueck{display:none}
+.kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.kopf>div:first-child{min-width:0}
+.kopf-knoepfe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.archivband{background:var(--grund);border-left:4px solid var(--linie-stark);padding:10px 14px;margin-bottom:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.leer{padding:40px 0;max-width:46ch;color:var(--grau)}
+.leer h2{color:var(--tinte);margin-bottom:4px}
+.leer .k{margin-top:16px}
+.werkzeug{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0 8px}
+.werkzeug>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Listen und Tabellen: Linien wie im Notenbuch */
+.liste>li{border-bottom:1px solid var(--linie)}
+.liste .zeile{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 4px;width:100%;text-align:left;text-decoration:none;color:inherit}
+.liste a.zeile:hover,.liste button.zeile:hover{background:var(--grund)}
+.zeile .wachs{flex:1;min-width:0}
+.zeile .haupttext{font-weight:600}
+.zeile .tag{width:92px;flex:none;color:var(--grau)}
+.schild{font-size:.8125rem;font-weight:650;border-radius:4px;padding:2px 8px;background:var(--grund);color:var(--grau);white-space:nowrap}
+.schild.jetzt{background:var(--gelb-hell);color:#5c4300}
+.tafel-rahmen{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-inline:-4px}
+table{border-collapse:collapse;width:100%}
+th{font-size:.8125rem;font-weight:600;color:var(--grau);text-align:left;vertical-align:bottom;padding:8px 10px;border-bottom:2px solid var(--tinte);white-space:nowrap}
+td{padding:4px 10px;height:50px;border-bottom:1px solid var(--linie);white-space:nowrap}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--papier);z-index:1;padding-left:4px}
+td.name a,td.name button{font-weight:600;color:inherit;text-decoration:none;text-align:left;min-height:42px;display:inline-flex;align-items:center}
+td.name :hover{text-decoration:underline;text-underline-offset:3px}
+.z{text-align:right}
+th button{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--linie-stark);min-height:0;padding:8px 0;margin:-8px 0}
+tr.fehlt td{color:var(--grau)}
+tr.fehlt td.name>*{font-weight:450}
+.note{min-width:52px;min-height:40px;padding:0 10px;border-radius:var(--r);border:1px solid var(--linie-stark);font-weight:700;font-size:1.0625rem}
+.note.vorschlag{border-style:dashed;font-weight:450;color:var(--grau)}
+.note:hover:not(:disabled){border-color:var(--tafel)}
+.note:disabled{cursor:default;border-color:transparent;padding:0}
+.notenwahl{display:grid;grid-template-columns:repeat(var(--sp,6),1fr);gap:8px;margin-top:14px}
+.notenwahl button{min-height:52px;border:1px solid var(--linie-stark);border-radius:var(--r);font-weight:700;font-size:1.125rem}
+.notenwahl button:hover{border-color:var(--tafel);background:var(--tafel-hell)}
+.notenwahl .aktiv{background:var(--tafel);border-color:var(--tafel);color:#fff}
+.striche{vertical-align:middle;overflow:visible}
+.striche path{stroke:var(--tinte);stroke-width:1.7;stroke-linecap:round;fill:none}
+
+/* Stunde */
+.stunde{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:36px;margin-top:18px;align-items:start}
+.stunde .reiter{display:none}
+.spalte-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-bottom:2px solid var(--tinte)}
+.haende{background:var(--gelb-hell);border:1px solid var(--gelb);border-radius:var(--r);padding:4px 6px 4px 14px;margin:14px 0}
+.haende li{display:flex;align-items:center;gap:10px;min-height:48px}
+.haende li+li{border-top:1px solid #f0d88f}
+.haende .wachs{flex:1;font-weight:650;min-width:0}
+.haende-kopf{display:flex;align-items:center;justify-content:space-between;font-weight:650;min-height:44px}
+.haende-kopf .sym{vertical-align:-4px;margin-right:6px}
+.verlauf>li{border-bottom:1px solid var(--linie);padding:12px 0}
+.eintrag{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
+.eintrag>div:first-child{display:contents}
+.eintrag>div:first-child>:is(p,.link){grid-column:1/-1;justify-self:start}
+.eintrag .schild{justify-self:start;margin-left:8px}
+.eintrag b{font-weight:650}
+.eintrag time{font-size:.8125rem;color:var(--grau);margin-left:6px}
+.eintrag p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}
+.antwort{border-left:3px solid var(--tafel);padding-left:10px;margin-top:6px;color:var(--grau);overflow-wrap:anywhere}
+.rueck{display:flex;grid-column:3;grid-row:1;margin:-8px -8px -6px 0}
+.rueck .sk{width:40px;color:#75847e}
+.rueck .sk:hover{color:var(--tinte)}
+.rueck .an{color:var(--tafel)}
+.rueck .an.stern svg{fill:currentColor}
+.doppel{display:flex}.doppel .sym{width:16px;height:16px}.doppel .sym+.sym{margin-left:-5px}
+.von-mir{background:var(--tafel-hell);border-radius:var(--r);padding:10px 14px}
+.von-mir p{white-space:pre-wrap;overflow-wrap:anywhere}
+.von-mir .fuss{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:.875rem;color:var(--grau)}
+.option{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0}
+.option .buchstabe{min-width:40px;min-height:40px;padding:0 10px;border-radius:var(--r);border:1px solid var(--linie-stark);background:var(--papier);font-weight:700}
+.option .buchstabe.richtig{background:var(--tafel);border-color:var(--tafel);color:#fff}
+.option .balken{height:6px;background:#cfdcd7;border-radius:3px;overflow:hidden;margin-top:4px}
+.option .balken i{display:block;height:100%;background:var(--tafel)}
+.option .wer{grid-column:2/4;font-size:.8125rem;color:var(--grau)}
+.schreiben{position:sticky;bottom:0;background:var(--papier);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linie);margin-top:-1px}
+.schreiben textarea{min-height:52px;max-height:200px;resize:none}
+.schreiben-fuss{display:flex;gap:8px;margin-top:8px;align-items:center}
+.schreiben-fuss select{flex:1;min-width:0;max-width:280px}
+.schreiben-fuss .k.haupt{margin-left:auto}
+.optionen-feld{display:grid;gap:6px;margin-top:8px}
+.optionen-feld>div{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center}
+.optionen-feld b{text-align:center}
+.optionen-feld label{display:flex;gap:6px;align-items:center;font-size:.9375rem}
+.vorbereitet{margin:12px 0}
+.vorbereitet li{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px dashed var(--linie-stark)}
+.vorbereitet .wachs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.klasse-tab td{padding:0 4px;height:48px}
+.klasse-tab th{padding:8px 4px}
+.klasse-tab td.name{white-space:normal;line-height:1.2;overflow-wrap:anywhere;width:40%}
+.klasse-tab .da{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f9e6e;margin-left:6px;vertical-align:1px}
+.zaehler{min-width:44px;min-height:44px;padding:0 6px;border-radius:var(--r);display:inline-flex;align-items:center;gap:6px;color:var(--grau);font-weight:600}
+button.zaehler:hover{background:var(--grund)}
+.zaehler .sym{width:18px;height:18px}
+.zaehler.hat{color:var(--tinte)}
+.zaehler.stern.hat{color:var(--tafel)}.zaehler.stern.hat .sym{fill:currentColor}
+.zaehler.minus.hat{color:var(--rot)}
+.verdeckt .wer-name,.verdeckt .wer{filter:blur(6px)}
+
+/* Person */
+.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-bottom:1px solid var(--linie);margin-top:6px}
+.werte div{padding:12px 12px 12px 0}
+.werte dt{font-size:.875rem;color:var(--grau)}
+.werte dd{margin:0;font-size:1.375rem;font-weight:700;min-height:32px}
+.werte dd small{font-weight:450}
+.abschnitt{margin-top:32px}
+.abschnitt>h2{padding-bottom:8px;border-bottom:2px solid var(--tinte)}
+.zweispaltig{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+
+/* Beitritt und Zugangsdaten */
+.beitritt{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:28px;align-items:center;padding:10px 0}
+.beitritt svg{width:100%;height:auto;display:block}
+.beitritt .code{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:750;letter-spacing:.08em;line-height:1.1}
+.zettel{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:12px;border-top:1px dashed var(--linie-stark)}
+.zettel li{border-bottom:1px dashed var(--linie-stark);padding:12px 8px 12px 0;break-inside:avoid}
+.zettel code{font:600 1rem/1.5 ui-monospace,Menlo,monospace}
+
+/* Lernende */
+.schueler{max-width:720px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px}
+.schueler>header{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 0 10px;gap:10px}
+.schueler .reiter{margin-top:4px}
+.sv{flex:1;padding:16px 0;display:flex;flex-direction:column;gap:10px}
+.blase{max-width:86%;border-radius:10px;padding:9px 13px;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start;background:var(--grund)}
+.blase.ich{align-self:flex-end;background:var(--tafel);color:#fff}
+.blase.wartet{opacity:.6}
+.blase .fuss{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:.8125rem;margin-top:3px;opacity:.85}
+.blase .fuss .sym{width:15px;height:15px}
+.blase .fuss .stern{fill:currentColor}
+.blase .wem{display:block;font-size:.8125rem;color:var(--grau);font-weight:600}
+.sv .ereignis{align-self:center;color:var(--grau);font-size:.875rem;display:flex;gap:6px;align-items:center}
+.sv .ereignis .sym{width:15px;height:15px;fill:currentColor}
+.fragekarte{border-top:3px solid var(--tafel);border-bottom:1px solid var(--linie);padding:14px 0 16px}
+.fragekarte h2{white-space:pre-wrap;font-size:1.2rem;margin-bottom:12px}
+.fragekarte .wahl{display:grid;gap:8px}
+.fragekarte .wahl.kurz{grid-template-columns:1fr 1fr}
+.fragekarte .wahl button{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 14px;border:1px solid var(--linie-stark);border-radius:var(--r);text-align:left}
+.fragekarte .wahl b{font-size:1.125rem}
+.fragekarte .wahl .gewaehlt{background:var(--tafel);border-color:var(--tafel);color:#fff}
+.fragekarte .wahl .loesung{outline:3px solid var(--tafel);outline-offset:2px}
+.fragekarte .wahl button:disabled{cursor:default}
+.fragekarte .wahl button:disabled:not(.gewaehlt,.loesung){opacity:.5}
+.ergebnis{margin-top:12px;font-weight:650}
+.ergebnis.falsch{color:var(--rot)}.ergebnis.richtig{color:var(--tafel)}
+.unten{position:sticky;bottom:0;background:var(--papier);padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linie)}
+.melden{width:100%;min-height:64px;border-radius:10px;background:var(--gelb);font-weight:700;font-size:1.25rem;display:flex;align-items:center;justify-content:center;gap:12px}
+.melden .sym{width:26px;height:26px}
+.melden.oben{background:var(--gelb-hell);box-shadow:inset 0 0 0 2px var(--gelb)}
+.melden.dran{background:var(--tafel);color:#fff}
+.melden:disabled{opacity:.45;cursor:default}
+.melden small{color:inherit;font-weight:500}
+.unten form{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
+.unten textarea{min-height:48px;max-height:140px;resize:none}
+.vergleich{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;margin-top:16px}
+.vergleich i{height:12px;border-radius:2px;background:var(--tafel);min-width:2px}
+.vergleich i.klasse{background:var(--linie-stark)}
+.vergleich b{text-align:right}
+.offline{font-size:.875rem;color:var(--grau);display:flex;gap:8px;align-items:center;padding:8px 0}
+.offline .sym{width:16px;height:16px}
+
+/* Laufende Stunde am Tisch: Meldungen bleiben oben, Schreibfeld unten, die Klassenliste daneben stehen */
+.stunde.live .haende{position:sticky;top:10px;z-index:3;max-height:46vh;overflow-y:auto}
+.fuss .link+.link{margin-left:16px}
+@media (min-width:701px){.stunde.live .teil-klasse{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto}}
+@media (max-width:1040px){.stunde{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px}:root{--leiste:228px}.striche{display:none}}
+@media (max-width:1000px){
+  .app{display:block}
+  .leiste{position:static;height:auto;min-height:100dvh;background:var(--papier);border:0;padding-inline:16px}
+  .leiste .nav-klasse a{min-height:52px;border-bottom:1px solid var(--linie);border-radius:0}
+  .leiste .nav-klasse a.aktiv{background:none;color:inherit}
+  .app.start .inhalt,.app:not(.start) .leiste{display:none}
+  .zurueck{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px 0 2px -4px;font-weight:600;text-decoration:none}
+  .app.start .leiste>*{width:100%;max-width:640px;margin-inline:auto}
+  .kopf{flex-wrap:nowrap}
+}
+.kurz-datum{display:none}
+@media (max-width:700px){
+  h1{font-size:1.4rem}
+  .kopf:has(.umschalter){flex-wrap:wrap}
+  .kurz-datum{display:inline}.lang-datum{display:none}
+  .stunde.live .haende{max-height:34vh}
+  .stunde{display:block;margin-top:0}
+  .stunde .reiter{display:flex;margin-bottom:6px}
+  .stunde[data-teil=verlauf] .teil-klasse,.stunde[data-teil=klasse] .teil-verlauf{display:none}
+  .spalte-kopf{border:0}
+  .zweispaltig{grid-template-columns:1fr}
+  .beitritt{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .beitritt svg{max-width:240px}
+}
+@media print{
+  .leiste,.kopf-knoepfe,.werkzeug,.reiter,.sk,.zurueck,dialog header button,dialog footer,.schreiben,.hinweisband{display:none!important}
+  .app{display:block}.inhalt{padding:0;max-width:none}.note{border:0!important;padding:0}
+  body:has(dialog[open])>:not(dialog){display:none}dialog{position:static;box-shadow:none;width:100%;max-height:none}dialog::backdrop{display:none}
+}
+
+a.haupttext{color:inherit;text-decoration:none}a.haupttext:hover{text-decoration:underline}
+.zurueck{font-weight:600;text-decoration:none;align-items:center;gap:4px;margin-left:-4px}.zurueck:hover{text-decoration:underline}
+.buchstabe.wort{min-width:76px}.optionen-feld.wort>div{grid-template-columns:auto 1fr auto}.optionen-feld.wort b{text-align:left}
