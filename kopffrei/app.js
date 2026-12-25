@@ -6,6 +6,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), dialog = $('#dialog'), meldung = $('#meldung');
 const heute = () => L.tagText(new Date());
+const FASSUNG = 2;                                // zusammen mit VERSION in sw.js hochzählen
 const LANG = { weekday: 'long', day: 'numeric', month: 'long' };
 
 let stand = L.leer();
@@ -20,10 +21,10 @@ async function laden() {
   stand = roh ? L.pruefen(roh) : L.leer();
 }
 async function sichern() {
+  pushAbgleich();
   try {
     await self.Wecker.speichern(stand, L.weckliste(stand, Date.now()));
     kanal?.postMessage('neu');
-    pushPlanen();
   } catch (e) {
     speicherOk = false; zeichnen();
     sagen('Das konnte nicht gespeichert werden. Ist der Speicher des Geräts voll?');
@@ -55,23 +56,29 @@ function sagen(text, zurueck, bleibt) {
 }
 
 // ---------- Benachrichtigungen ----------
-let registrierung = null, pushTimer, zuletzt = { zeiten: null, am: 0 };
-function pushPlanen(warten = 1200) {
-  clearTimeout(pushTimer);
-  if (P.erlaubnis() !== 'granted' || !registrierung) return;
-  pushTimer = setTimeout(async () => {
-    const jetzt = Date.now(), zeiten = [...new Set(L.weckliste(stand, jetzt).map(e => e.zeit).filter(z => z > jetzt))].slice(0, 200);
-    const vorher = pushAn;
-    if (pushAn && zuletzt.zeiten === zeiten.join() && jetzt - zuletzt.am < 864e5) return;
-    pushAn = await P.abgleichen(zeiten).catch(() => false);
-    zuletzt = { zeiten: zeiten.join(), am: jetzt };
+let registrierung = null, pushKette = Promise.resolve(), pushFehler = '', pushVersuch = 0;
+let bestaetigt = { zeiten: null, am: 0 }, unterwegs = null;   // was der Dienst sicher weiß, was gerade gesendet wird
+const weckzeiten = () => [...new Set(L.weckliste(stand, Date.now()).map(e => e.zeit).filter(z => z > Date.now()))].slice(0, 200);
+// Läuft ohne Verzögerung los: Am Handy friert die App ein, sobald sie geschlossen wird.
+// Mehrere Aufrufe kommen nacheinander dran, unveränderte Zeiten werden nicht noch einmal gesendet.
+function pushAbgleich() {
+  if (P.erlaubnis() !== 'granted' || !speicherOk) return Promise.resolve(false);
+  return pushKette = pushKette.then(async () => {
+    const zeiten = weckzeiten(), text = zeiten.join(), vorher = pushAn;
+    if (zeiten.length) merk('abgemeldet', ''); else if (merk('abgemeldet')) return false;
+    if (pushAn && bestaetigt.zeiten === text && Date.now() - bestaetigt.am < 864e5) return true;
+    unterwegs = text; pushVersuch = Date.now();
+    try { await P.abgleichen(zeiten); pushAn = true; pushFehler = ''; bestaetigt = { zeiten: text, am: Date.now() }; }
+    catch (e) { pushAn = false; pushFehler = e.message; }
+    unterwegs = null;
     if (vorher !== pushAn && location.hash === '#mehr') zeichnen();
-  }, warten);
+    return pushAn;
+  });
 }
 async function erlaubnisHolen() {
   if (P.erlaubnis() !== 'default') return P.erlaubnis();
   const e = await Notification.requestPermission();
-  if (e === 'granted') { zeichnen(); pushPlanen(0); }
+  if (e === 'granted') { merk('abgemeldet', ''); pushAbgleich(); zeichnen(); }
   return e;
 }
 // Solange die App offen ist, prüft sie selbst. Der Push-Dienst übernimmt, wenn sie zu ist.
@@ -80,6 +87,7 @@ async function pruefeFaellige() {
     if (notenTag === gezeigterTag) notenTag = heute();
     gezeigterTag = heute(); zeichnen();
   }
+  if (pushAn === false && !document.hidden && Date.now() - pushVersuch > 30000 && weckzeiten().length) pushAbgleich();
   const system = P.erlaubnis() === 'granted' && registrierung;
   if (!speicherOk || (!system && document.hidden)) return;
   const neu = await self.Wecker.faellige().catch(() => []);
@@ -204,20 +212,21 @@ function ansichtTermine() {
 
 function ansichtMehr() {
   const s = P.erlaubnis(), iphone = P.istIPhone() && !P.istInstalliert();
-  const text = s === 'granted' ? (pushAn ? 'Eingeschaltet. Erinnerungen kommen auch, wenn die App geschlossen ist.'
-      : pushAn === false && L.weckliste(stand, Date.now()).length ? 'Eingeschaltet, aber nur solange die App geöffnet ist. Der Dienst für geschlossene Apps ist gerade nicht erreichbar.' : 'Eingeschaltet.')
+  const text = s === 'granted' ? (pushAn ? 'Eingeschaltet. Dieses Gerät ist angemeldet, Erinnerungen kommen auch, wenn die App geschlossen ist.'
+      : pushAn === false ? `<span class="rot">Dieses Gerät ist noch nicht angemeldet.</span> ${esc(pushFehler)} Bis dahin kommen Erinnerungen nur solange die App geöffnet ist.`
+      : merk('abgemeldet') ? 'Eingeschaltet. Das Gerät meldet sich mit der nächsten Erinnerung wieder an.' : 'Dieses Gerät wird gerade angemeldet.')
     : s === 'denied' ? 'Gesperrt. Freigeben kannst du sie in den Einstellungen des Browsers für diese Seite.'
     : s === 'fehlt' ? (iphone ? 'Auf dem iPhone zuerst in Safari auf Teilen und dann auf „Zum Home-Bildschirm“ tippen. Danach von dort öffnen.' : 'Dieser Browser kann nicht benachrichtigen.')
     : 'Noch nicht eingeschaltet.';
   return kopf('Mehr', 'Klassen, Benachrichtigungen, Sicherung') + `<div class="inhalt text">
     <section><div class="titelzeile"><h2>Klassen</h2>${knopf('klasse', 'Neue Klasse', 'wort')}</div>${stand.klassen.length ? `<ul class="sammel">${stand.klassen.map(k => `<li><button type="button" class="zelle" data-a="klasse" data-id="${k.id}" id="kl-${k.id}"><b>${esc(k.name)}</b><span class="leise klein">${k.schueler.length} ${k.schueler.length === 1 ? 'Person' : 'Personen'}</span></button></li>`).join('')}</ul>` : '<p class="leise">Noch keine Klasse.</p>'}</section>
-    <section><h2 class="titelzeile">Benachrichtigungen</h2><p>${text}</p>${s === 'default' ? `<p style="margin-top:12px">${knopf('erlauben', 'Einschalten')}</p>` : s === 'granted' ? knopf('probe', 'Probe senden', 'wort') : ''}</section>
+    <section><h2 class="titelzeile">Benachrichtigungen</h2><p>${text}</p>${s === 'default' ? `<p style="margin-top:12px">${knopf('erlauben', 'Einschalten')}</p>` : s === 'granted' ? `<p style="margin-top:12px">${knopf('probe', 'Probe senden', 'knopf rand')}</p><p class="hinweis" style="margin-top:8px">Danach die App schließen. Die Probe kommt nach etwa zehn Sekunden.</p>` : ''}</section>
     <section><h2 class="titelzeile">Sicherung</h2><p>Alle Daten liegen nur auf diesem Gerät. Geht es verloren oder leerst du den Browser, sind sie weg. Sichere sie deshalb ab und zu als Datei. Darin stehen Namen und Bewertungen, bewahre sie also geschützt auf.</p>
       <p class="leise">${stand.gesichert ? `Letzte Sicherung ${L.relativ(L.tagText(new Date(stand.gesichert)), heute())}.` : 'Noch keine Sicherung.'}</p>
       <div class="wahl" style="gap:12px;margin-top:14px">${knopf('sichern', 'Sicherung speichern', 'knopf')}</div>
       <p><label class="wort" for="datei">Sicherung einspielen</label><input type="file" id="datei" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0;border:0"></p></section>
     <section><h2 class="titelzeile">Datenschutz</h2><p>Kein Konto, keine Werbung, keine Auswertung. Namen, Bewertungen und Titel verlassen dein Gerät nicht. Nur wenn du Benachrichtigungen einschaltest, speichert ein Dienst bei Supabase in Frankfurt die Push-Adresse deines Browsers und die Uhrzeiten. Zugestellt werden sie über den Push-Dienst des Browsers, also Apple, Google, Mozilla oder Microsoft. Mit „Alle Daten löschen“ verschwindet auch das.</p><p>Ob du Schülerdaten auf diesem Gerät führen darfst, regelt deine Schule.</p>
-      ${knopf('leeren', 'Alle Daten löschen', 'wort rot', 'data-sicher="Wirklich alles löschen?"')}</section></div>`;
+      ${knopf('leeren', 'Alle Daten löschen', 'wort rot', 'data-sicher="Wirklich alles löschen?"')}<p class="hinweis">Kopffrei, Version ${FASSUNG}</p></section></div>`;
 }
 
 // Kleine Merker, die nicht zur Sicherung gehören
@@ -288,7 +297,14 @@ function terminDialog(t) {
     const wort = L.ARTEN.find(a => a[0] === e.art)[1];
     const frage = kommt ? erlaubnisHolen() : Promise.resolve();   // muss direkt im Tipp passieren
     aendern(s => { const i = s.termine.findIndex(x => x.id === e.id); i < 0 ? s.termine.push(e) : s.termine[i] = e; }, `${wort} gespeichert.`);
-    if (kommt) frage.then(r => { if (!meldung.hidden) meldung.querySelector('p').textContent = r === 'granted' ? `${wort} gespeichert. ${weckHinweis(z)}` : `${wort} gespeichert, aber ohne Benachrichtigung. ${r === 'denied' ? 'Sie sind im Browser gesperrt.' : ''}`; });
+    if (!kommt) return;
+    // Erst wenn der Dienst die Zeit bestätigt hat, wird die Benachrichtigung versprochen
+    const p = meldung.querySelector('p'), schreib = t => { if (p.isConnected && !meldung.hidden) p.textContent = t; };
+    frage.then(async r => {
+      if (r !== 'granted') return schreib(`${wort} gespeichert, aber ohne Benachrichtigung. ${r === 'denied' ? 'Sie sind im Browser gesperrt.' : ''}`);
+      if (!pushAn) schreib(`${wort} gespeichert. Die Benachrichtigung wird eingerichtet, lass die App noch kurz offen.`);
+      schreib(await pushAbgleich() ? `${wort} gespeichert. ${weckHinweis(z)}` : `${wort} gespeichert, meldet sich aber nur bei geöffneter App. ${pushFehler}`);
+    });
   });
   f.titel.placeholder = 'Was willst du nicht vergessen?';
   const lesen = () => ({ ...t, art: f.art.value, titel: f.titel.value.trim(), datum: f.datum.value, zeit: L.istZeit(f.zeit.value) ? f.zeit.value : null, wecker: f.wecker.value, notiz: f.notiz.value.trim() });
@@ -430,9 +446,23 @@ const taten = {
   alle: d => { const f = dialog.querySelector('form'); f.querySelectorAll('[name=s]').forEach(x => { x.checked = !!d.v; }); geaendert = true; f.zaehlen(); },
   zu: () => dialog.close(),
   erlauben: () => erlaubnisHolen().then(zeichnen),
-  probe: () => registrierung && self.Wecker.zeigen(registrierung, { id: 'probe', titel: 'Kopffrei', text: 'So sieht eine Erinnerung aus.', ziel: 'heute' }),
+  // Geht den ganzen Weg über den Dienst, genau wie eine echte Erinnerung
+  probe: async () => {
+    let weg = false; const raus = () => { weg ||= document.hidden; };
+    merk('abgemeldet', ''); bestaetigt = { zeiten: null, am: 0 };
+    sagen('Einen Moment, das Gerät wird angemeldet.', null, true);
+    if (!await pushAbgleich()) return sagen(`Die Probe hat nicht geklappt. ${pushFehler}`, null, true);
+    document.addEventListener('visibilitychange', raus);
+    sagen('Schließ jetzt die App. Die Probe kommt in etwa zehn Sekunden.', null, true);
+    try {
+      await self.Wecker.schreiben('probe', Date.now());
+      const r = await P.probe();
+      sagen(r.ergebnis === 'da' ? 'Die Probe wurde verschickt. Ist nichts erschienen, prüfe in den Einstellungen des Handys die Mitteilungen für Kopffrei.' : `Der Push-Dienst des Handys hat die Probe abgelehnt (${r.status}).`, null, true);
+    } catch (e) { if (weg) schweigen(); else sagen(`Die Probe hat nicht geklappt. ${e.message}`, null, true); }
+    document.removeEventListener('visibilitychange', raus);
+  },
   sichern: sicherungSpeichern,
-  leeren: () => { P.abmelden().catch(() => {}); aendern(() => { stand = L.leer(); }, 'Alle Daten gelöscht.'); },
+  leeren: () => { merk('abgemeldet', '1'); pushAn = null; pushKette = pushKette.then(() => P.abmelden()).catch(() => {}); aendern(() => { stand = L.leer(); }, 'Alle Daten gelöscht.'); },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
@@ -454,14 +484,22 @@ app.addEventListener('change', e => {
 
 // ---------- Start ----------
 kanal?.addEventListener('message', () => laden().then(() => { schweigen(); zeichnen(); }).catch(() => {}));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { pruefeFaellige(); pushPlanen(); } });
-addEventListener('online', () => pushPlanen());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { pruefeFaellige(); pushAbgleich(); return; }
+  const zeiten = weckzeiten(), text = zeiten.join();
+  if (pushAn !== null && text !== bestaetigt.zeiten && text !== unterwegs) P.sofort(zeiten);
+});
+addEventListener('online', () => pushAbgleich());
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => { if (/^[\w-]+$/.test(e.data?.ziel)) location.hash = e.data.ziel; });
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { registrierung = r; pushPlanen(); pruefeFaellige(); }).catch(() => {});
+  // Neue Fassung geladen: einmal neu öffnen, damit Seite und Service Worker zusammenpassen
+  const gabSchon = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (gabSchon && !dialog.open) location.reload(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { registrierung = r; pruefeFaellige(); }).catch(() => {});
 }
 try { await laden(); } catch { speicherOk = false; }
 zeichnen();
+pushAbgleich();
 navigator.storage?.persist?.().catch(() => {});
 pruefeFaellige();
 setInterval(pruefeFaellige, 10000);

@@ -1,7 +1,7 @@
 // Macht die App ohne Internet nutzbar und zeigt Erinnerungen, auch wenn die App zu ist.
-// Bei Änderungen an den Dateien VERSION hochzählen.
+// Bei Änderungen an den Dateien VERSION hochzählen, ebenso FASSUNG in app.js.
 importScripts('wecker.js');
-const VERSION = 'kopffrei-1';
+const VERSION = 'kopffrei-2';
 const DATEIEN = ['./', 'stil.css', 'app.js', 'logik.js', 'push.js', 'wecker.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png',
   'schrift/hanken-grotesk-latin-wght-normal.woff2', 'schrift/hanken-grotesk-latin-ext-wght-normal.woff2'];
 
@@ -26,6 +26,11 @@ self.addEventListener('push', e => {
     const jetzt = Date.now() + 5000;
     const neu = await Wecker.faellige(jetzt).catch(() => []);
     if (neu.length) return Promise.all(neu.map(x => Wecker.zeigen(self.registration, x)));
+    const probe = await Wecker.lesen('probe').catch(() => 0);
+    if (probe && Date.now() - probe < 12e4) {
+      await Wecker.schreiben('probe', 0);
+      return Wecker.zeigen(self.registration, { id: 'probe', titel: 'Kopffrei', text: 'Geschafft. Erinnerungen kommen auch bei geschlossener App an.', ziel: 'mehr' });
+    }
     // Jeder Push muss etwas zeigen, sonst entzieht der Browser die Erlaubnis. Dann das zuletzt Fällige noch einmal, leise.
     const letzter = (await Wecker.liste().catch(() => [])).filter(x => x.zeit <= jetzt).sort((a, b) => b.zeit - a.zeit)[0];
     return Wecker.zeigen(self.registration, letzter || { id: 'leer', titel: 'Kopffrei', text: 'Diese Erinnerung ist schon erledigt.', ziel: 'heute' }, true);
