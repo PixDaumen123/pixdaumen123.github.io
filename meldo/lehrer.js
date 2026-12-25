@@ -1,1373 +1,430 @@
-// Meldo – Lehrkraft-Bereich (Klassen → Fächer → Stunden → Protokoll)
-let token = localStorage.getItem('dm_l_token') || '';
-let ichName = localStorage.getItem('dm_l_name') || '';
-let anonym = localStorage.getItem('dm_anonym') === '1';
-const VIEWS = ['v-login', 'v-kurse', 'v-kurs', 'v-stunde', 'v-auswertung', 'v-verlauf'];
+// Meldo Lehrkraft: Ansichten und Aktionen
+const D = () => Speicher.D, app = $('#app');
+const Z = { jahr: null, hj: null, teil: 'verlauf', person: null, unbeantwortet: false, verdeckt: false, art: 'text', regist: false }; // nur Anzeige
+const nachName = (a, b) => a.name.localeCompare(b.name, 'de', { numeric: true });
+const werte = (t, f) => { const r = []; for (const z of D()[t].values()) if (f(z)) r.push(z); return r; };
+const aendern = (...p) => Speicher.aendern(...p);
 
-function zeige(id) { VIEWS.forEach(v => $('#' + v).classList.toggle('versteckt', v !== id)); window.scrollTo(0, 0); }
-function setPfad(html) { $('#pfad').innerHTML = html || ''; }
-function pfadFach(k, rest) {
-  return `<a href="#/">Klassen</a> › <a href="#/klasse/${k.klasse_id}">${esc(k.klasse || '')}</a> › <a href="#/fach/${k.id}">${esc(k.name)}</a>${rest ? ' › ' + rest : ''}`;
-}
-function abmeldenLokal() { token = ''; localStorage.removeItem('dm_l_token'); localStorage.removeItem('dm_l_name'); ichName = ''; kopf(); }
-function kopf() {
-  if (ichName) localStorage.setItem('dm_l_name', ichName);
-  const b = $('#ich-btn'); b.classList.toggle('versteckt', !token || !ichName);
-  b.textContent = '👤 ' + ichName;
-}
-$('#ich-btn').onclick = async () => {
-  const w = await menue(ichName, [{ k: 'ab', text: '↩︎ Abmelden', gefahr: true }]);
-  if (w === 'ab') {
-    try { await rpc('dm_l_abmelden', { p_token: token }); } catch (e) {}
-    abmeldenLokal(); location.hash = '#/'; route();
+// ---------- Daten ----------
+const jahr = () => Z.jahr || Speicher.ich.schuljahr;
+const archiv = () => jahr() !== Speicher.ich.schuljahr;
+const folgejahr = j => { const a = +j.slice(0, 4) + 1; return `${a}/${String((a + 1) % 100).padStart(2, '0')}`; };
+const halbjahr = d => { const m = alsTag(d).getMonth() + 1; return m >= 8 || m === 1 ? 1 : 2; };
+const hj = () => Z.hj || (archiv() ? (imZweiten() ? 2 : 1) : halbjahr(heute()));
+const imZweiten = () => { const imJahr = f => D().klassen.get(D().faecher.get(f)?.klasse_id)?.schuljahr === jahr(); // Archiv öffnet mit dem letzten Halbjahr, das Einträge hat
+  return [...D().stunden.values()].some(s => halbjahr(s.datum) === 2 && imJahr(s.fach_id)) || [...D().leistungen.values(), ...D().endnoten.values()].some(l => l.halbjahr === 2 && imJahr(l.fach_id)); };
+const klassen = j => werte('klassen', k => k.schuljahr === j).sort(nachName);
+const faecher = k => werte('faecher', f => f.klasse_id === k).sort(nachName);
+const mitglieder = k => werte('mitglieder', m => m.klasse_id === k).sort(nachName);
+// Einträge und Verbindungen je Stunde, neu sortiert, sobald sich etwas geändert hat
+const ordnung = {}; const zu = (t, st) => { if (ordnung.v !== Speicher.version) { ordnung.v = Speicher.version; for (const n of ['beitraege', 'anwesenheit']) { ordnung[n] = new Map(); for (const z of D()[n].values()) (ordnung[n].get(z.stunde_id) || ordnung[n].set(z.stunde_id, []).get(z.stunde_id)).push(z); } } return ordnung[t].get(st) || []; };
+const stundenVon = f => werte('stunden', s => s.fach_id === f).sort((a, b) => b.datum.localeCompare(a.datum) || b.erstellt_am.localeCompare(a.erstellt_am));
+const klasseVon = f => D().klassen.get(f.klasse_id);
+const nameVon = (st, l) => D().mitglieder.get(D().faecher.get(st.fach_id).klasse_id + '|' + l)?.name || 'Nicht mehr in der Klasse';
+const nurLesen = f => klasseVon(f).schuljahr !== Speicher.ich.schuljahr;
+const laeuftHeute = s => s.status === 'offen' && s.datum === heute();
+
+// Zählt eine Stunde je Person zusammen. Anwesend ist während der Stunde, wer verbunden ist oder kein Konto hat;
+// beim Beenden wird das für alle festgeschrieben, damit spätere Änderungen an der Klasse alte Stunden nicht verschieben.
+function zaehle(st) {
+  const p = new Map(), hol = l => p.get(l) || p.set(l, { meld: 0, sterne: 0, minus: 0, offen: 0, richtig: 0, fragen: 0, da: false, auto: false, war: true }).get(l);
+  let geraete = false;
+  for (const a of zu('anwesenheit', st.id)) { hol(a.lernender_id).auto = true; geraete = true; }
+  for (const b of zu('beitraege', st.id)) {
+    const x = hol(b.lernender_id); x.auto = true;
+    if (b.zaehlt) x.meld++; x.sterne += b.sterne; x.minus += b.minus;
+    if ((b.art === 'text' || b.art === 'hand') && !b.gesehen && !b.sterne) x.offen++;
+    if (b.richtig != null) { x.fragen++; if (b.richtig) x.richtig++; }
   }
+  for (const m of mitglieder(D().faecher.get(st.fach_id).klasse_id)) {
+    const x = hol(m.lernender_id), t = D().tagesnoten.get(st.id + '|' + m.lernender_id);
+    if (st.status !== 'beendet' && (!geraete || !m.zugang)) x.auto = true;
+    x.da = t?.anwesend ?? x.auto; x.war = x.da || t?.anwesend === false; // war = gehörte damals schon zur Klasse
+  }
+  return p;
+}
+const beenden = st => { const z = zaehle(st); return [...mitglieder(D().faecher.get(st.fach_id).klasse_id).filter(m => D().tagesnoten.get(st.id + '|' + m.lernender_id)?.anwesend == null).map(m => ['tagesnote', { stunde_id: st.id, lernender_id: m.lernender_id, anwesend: z.get(m.lernender_id).da }]), ['stunde', { id: st.id, status: 'beendet' }]]; };
+const fortsetzen = st => { const offen = { ...st, status: 'offen' }, z = zaehle(offen); Z.art = 'text'; return [...z].filter(([l, x]) => { const t = D().tagesnoten.get(st.id + '|' + l); return t?.anwesend != null && t.anwesend === x.auto; }).map(([l]) => ['tagesnote', { stunde_id: st.id, lernender_id: l, anwesend: null }]).concat([['stunde', { id: st.id, status: 'offen', datum: heute() }]]); };
+
+// ---------- Noten ----------
+const SKALEN = {
+  noten: { name: 'Noten 1 bis 6', stufen: [1, 2, 3, 4, 5, 6].map(n => [String(n), n]), einheit: 1, grund: '4', schlecht: 5 },
+  tendenz: { name: 'Noten mit Plus und Minus', stufen: [['1+', .7], ['1', 1], ['1-', 1.3], ['2+', 1.7], ['2', 2], ['2-', 2.3], ['3+', 2.7], ['3', 3], ['3-', 3.3], ['4+', 3.7], ['4', 4], ['4-', 4.3], ['5+', 4.7], ['5', 5], ['5-', 5.3], ['6', 6]], einheit: 1, grund: '4', schlecht: 5 },
+  punkte: { name: 'Punkte 0 bis 15', stufen: Array.from({ length: 16 }, (_, i) => [String(15 - i), 15 - i]), einheit: -3, grund: '5', schlecht: 2 } };
+const wertVon = (f, n) => SKALEN[f.skala].stufen.find(s => s[0] === n)?.[1] ?? null;
+const stufe = (f, w) => w == null ? null : SKALEN[f.skala].stufen.reduce((b, s) => Math.abs(s[1] - w) < Math.abs(b[1] - w) - 1e-9 ? s : b)[0];
+const mittel = l => { const g = l.reduce((s, [, x]) => s + x, 0); return g ? l.reduce((s, [w, x]) => s + w * x, 0) / g : null; };
+const hatNoten = f => [...D().endnoten.values()].some(n => n.fach_id === f && n.note) || [...D().noten.values()].some(n => n.note && D().leistungen.get(n.leistung_id)?.fach_id === f) || [...D().tagesnoten.values()].some(n => n.note && D().stunden.get(n.stunde_id)?.fach_id === f);
+function stundenwert(f, x) { // Grundnote, je Stern besser, je Minuspunkt schlechter, nie von selbst schlechter als eine 5
+  const s = SKALEN[f.skala], w = (wertVon(f, f.grundnote) ?? wertVon(f, s.grund)) - (x.sterne - x.minus) * f.schritt * s.einheit;
+  const beste = s.stufen[0][1]; return s.einheit > 0 ? Math.max(beste, Math.min(w, Math.max(s.schlecht, wertVon(f, f.grundnote)))) : Math.min(beste, Math.max(w, Math.min(s.schlecht, wertVon(f, f.grundnote))));
+}
+// Alles zu einem Fach und Halbjahr, je Person
+function bilanz(f, h) {
+  const stunden = stundenVon(f.id).filter(s => s.status !== 'geplant' && halbjahr(s.datum) === h), zaehlung = stunden.map(s => [s, zaehle(s)]);
+  const leistungen = werte('leistungen', l => l.fach_id === f.id && l.halbjahr === h).sort((a, b) => a.datum.localeCompare(b.datum));
+  const zeilen = mitglieder(f.klasse_id).map(m => {
+    const r = { id: m.lernender_id, name: m.name, meld: 0, sterne: 0, minus: 0, offen: 0, richtig: 0, fragen: 0, da: 0, fehlt: 0, noten: {} }, mit = [];
+    for (const [s, p] of zaehlung) {
+      const x = p.get(m.lernender_id); if (!x.da) { if (x.war) r.fehlt++; continue; }
+      r.da++; for (const k of ['meld', 'sterne', 'minus', 'offen', 'richtig', 'fragen']) r[k] += x[k];
+      mit.push([D().tagesnoten.get(s.id + '|' + m.lernender_id)?.wert ?? stundenwert(f, x), 1]);
+    }
+    const ein = { schriftlich: [], muendlich: [] };
+    for (const l of leistungen) { const n = D().noten.get(l.id + '|' + m.lernender_id); if (n?.note) { r.noten[l.id] = n.note; ein[l.bereich].push([+n.wert, +l.gewicht]); } }
+    r.mitarbeit = mittel(mit);
+    r.muendlich = mittel([...(r.mitarbeit == null ? [] : [[r.mitarbeit, 2]]), ...ein.muendlich]);
+    r.schriftlich = mittel(ein.schriftlich);
+    r.eigenMuendlich = D().endnoten.get([f.id, m.lernender_id, h, 'muendlich'].join('|')); r.eigenVornote = D().endnoten.get([f.id, m.lernender_id, h, 'vornote'].join('|'));
+    const mu = r.eigenMuendlich?.note ? +r.eigenMuendlich.wert : r.muendlich;
+    r.vornote = mittel([...(mu == null ? [] : [[mu, f.anteil_muendlich]]), ...(r.schriftlich == null ? [] : [[r.schriftlich, 100 - f.anteil_muendlich]])]) ?? mu ?? r.schriftlich;
+    return r;
+  });
+  return { stunden, leistungen, zeilen };
+}
+
+// ---------- Rahmen ----------
+const weg = () => location.hash.replace(/^#\/?/, '').split('/');
+function zeichne() {
+  if (!Speicher.token) return zeichneAnmeldung();
+  if (!Speicher.ich) { einsetzen(app, `<div class="anmeldung">${MARKE}<p class="leer">${Speicher.offline ? 'Für das erste Laden brauchst du eine Internetverbindung.' : 'Deine Daten werden geladen.'}</p></div>`); return; }
+  const [ort = '', id, teil] = weg(); let inhalt = null, fach = null;
+  if (ort === 'fach' && (fach = D().faecher.get(id))) inhalt = ansichtFach(fach, teil || 'stunden');
+  else if (ort === 'stunde' && D().stunden.get(id) && (fach = D().faecher.get(D().stunden.get(id).fach_id))) inhalt = ansichtStunde(D().stunden.get(id), fach);
+  else if (ort === 'leistung' && D().leistungen.get(id) && (fach = D().faecher.get(D().leistungen.get(id).fach_id))) inhalt = ansichtLeistung(D().leistungen.get(id), fach);
+  else if (ort === 'person' && (fach = D().faecher.get(id)) && D().mitglieder.get(fach.klasse_id + '|' + teil)) inhalt = ansichtPerson(fach, teil);
+  if (fach) { const j = klasseVon(fach)?.schuljahr; Z.jahr = j === Speicher.ich.schuljahr ? null : j; }
+  const start = inhalt == null;
+  const chat = $('.verlauf'), unten = chat && innerHeight + scrollY > document.documentElement.scrollHeight - 90, schluessel = chat?.dataset.key;
+  einsetzen(app, `<div class="app ${start ? 'start' : ''}">${leiste(fach?.id)}<main class="inhalt ${Z.verdeckt ? 'verdeckt' : ''}" data-key="${esc(start ? 'start' : ort + id)}">${archiv() ? `<div class="archivband"><span>Archiv ${esc(jahr())}, nur zum Lesen</span><button type="button" class="link" data-a="jahrZeigen" data-j="">Zum aktuellen Schuljahr</button></div>` : ''}${inhalt ?? ansichtStart()}</main></div>`);
+  const jetzt = $('.verlauf'); if (jetzt && jetzt.dataset.live && (unten || schluessel !== jetzt.dataset.key) && Z.teil === 'verlauf') scrollTo(0, document.documentElement.scrollHeight);
+  document.title = start ? 'Meldo für Lehrkräfte' : `${klasseVon(fach).name} ${fach.name}, Meldo`;
+}
+Speicher.beiAenderung = () => { if (!zeichne.bald) zeichne.bald = requestAnimationFrame(() => { zeichne.bald = 0; zeichne(); }); };
+
+function leiste(aktiv) {
+  const S = Speicher, wartet = S.ablage.length;
+  const stand = S.abgemeldet ? `${sym('cloud-off')}<button type="button" class="link" data-a="neuAnmelden">Bitte neu anmelden</button>`
+    : S.offline ? `${sym('cloud-off')}<span>Offline${wartet ? `, ${mehrzahl(wartet, 'Änderung wartet', 'Änderungen warten')}` : ''}</span>` : '';
+  return `<nav class="leiste" aria-label="Klassen"><a class="marke-link" href="#/">${MARKE}</a>
+    <button type="button" class="jahr" data-a="jahrMenue"><span>Schuljahr ${esc(jahr())}</span>${sym('chevron-down')}</button>
+    ${klassen(jahr()).map(k => `<section class="nav-klasse" data-key="${k.id}"><div><span>${esc(k.name)}</span>${archiv() ? '' : symKnopf('more-horizontal', `Klasse ${k.name} bearbeiten`, `data-a="klasseMenue" data-id="${k.id}"`)}</div>
+      ${faecher(k.id).map(f => `<a href="#/fach/${f.id}" data-key="${f.id}" class="${f.id === aktiv ? 'aktiv' : ''}" ${f.id === aktiv ? 'aria-current="page"' : ''}><span>${esc(f.name)}</span>${stundenVon(f.id).some(laeuftHeute) ? '<span class="laeuft" title="Stunde läuft"></span>' : ''}</a>`).join('')}</section>`).join('')}
+    ${archiv() ? '' : '<button type="button" class="link" data-a="klasseNeu">Klasse anlegen</button>'}
+    <div class="leiste-fuss"><button type="button" class="konto" data-a="konto">${sym('user')}<span>${esc(S.ich.name)}</span></button></div><div class="stand" role="status">${stand}</div></nav>`;
+}
+
+function ansichtStart() {
+  const ks = klassen(jahr());
+  if (!ks.length) return `<h1>Schuljahr ${esc(jahr())}</h1><div class="leer"><h2>Noch keine Klasse</h2><p>Lege deine erste Klasse mit ihren Fächern an.</p><button type="button" class="k haupt" data-a="klasseNeu">Klasse anlegen</button></div>`;
+  return `<h1>Schuljahr ${esc(jahr())}</h1>${ks.map(k => `<section class="abschnitt" data-key="${k.id}"><h2>${esc(k.name)}</h2><ul class="liste">${faecher(k.id).map(f => { const s = stundenVon(f.id), l = s.find(laeuftHeute), z = s.find(x => x.status !== 'geplant');
+    return `<li><div class="zeile"><a class="wachs haupttext" href="#/fach/${f.id}">${esc(f.name)}</a><small>${z && !l ? 'zuletzt ' + datum(z.datum) : ''}</small>${archiv() ? '' : `<button type="button" class="k klein ${l ? 'haupt' : ''}" data-a="stundeStart" data-id="${f.id}">${l ? 'Zur Stunde' : 'Stunde starten'}</button>`}</div></li>`; }).join('') || '<li><p class="zeile neben">Noch kein Fach</p></li>'}</ul></section>`).join('')}`;
+}
+
+function kopfFach(f, teil) {
+  const lauf = stundenVon(f.id).find(laeuftHeute), k = klasseVon(f), t = (id, n) => `<a href="#/fach/${f.id}/${id}" class="${teil === id ? 'aktiv' : ''}" ${teil === id ? 'aria-current="page"' : ''}>${n}</a>`;
+  return `<a class="zurueck" href="#/">${sym('chevron-left')}Klassen</a><div class="kopf"><h1>${esc(k.name)} ${esc(f.name)}</h1>${nurLesen(f) ? '' : `<div class="kopf-knoepfe"><button type="button" class="k haupt" data-a="stundeStart" data-id="${f.id}">${lauf ? 'Zur Stunde' : 'Stunde starten'}</button>${symKnopf('settings', 'Einstellungen', `data-a="fachEinstellungen" data-id="${f.id}"`)}</div>`}</div>
+    <nav class="reiter" aria-label="Bereiche">${t('stunden', 'Stunden')}${t('noten', 'Noten')}${t('lernende', 'Lernende')}</nav>`;
+}
+const hjWahl = () => `<div class="umschalter" role="group" aria-label="Halbjahr">${[1, 2].map(n => `<button type="button" data-a="hj" data-n="${n}" class="${hj() === n ? 'aktiv' : ''}" aria-pressed="${hj() === n}">${n}. Halbjahr</button>`).join('')}</div>`;
+
+function ansichtFach(f, teil) {
+  if (teil === 'noten') return kopfFach(f, teil) + teilNoten(f);
+  if (teil === 'lernende') return kopfFach(f, teil) + teilLernende(f);
+  const s = stundenVon(f.id), lesen = nurLesen(f);
+  return kopfFach(f, 'stunden') + (s.length ? `<ul class="liste">${s.map(x => { let m = 0, st = 0; for (const b of zu('beitraege', x.id)) { m += b.zaehlt; st += b.sterne; }
+    return `<li data-key="${x.id}"><a class="zeile" href="#/stunde/${x.id}"><span class="tag">${datum(x.datum)}</span><span class="wachs haupttext">${esc(x.titel || '')}</span>${x.status === 'geplant' ? '<span class="schild">geplant</span>' : laeuftHeute(x) ? '<span class="schild jetzt">läuft</span>' : `<small>${mehrzahl(m, 'Meldung', 'Meldungen')}</small>`}</a></li>`; }).join('')}</ul>`
+    : '<div class="leer"><h2>Noch keine Stunde</h2><p>Jede Stunde wird hier mit Datum und Verlauf gespeichert.</p></div>')
+    + (lesen ? '' : `<div class="werkzeug"><button type="button" class="link" data-a="stundePlanen" data-id="${f.id}">Stunde vorbereiten</button></div>`);
+}
+
+const noteKnopf = (gesetzt, vorschlag, attr, lesen, was) => `<button type="button" class="note ${gesetzt ? '' : 'vorschlag'}" ${attr} ${lesen ? 'disabled' : ''} aria-label="${esc(was)}: ${gesetzt ? esc(gesetzt) : vorschlag ? 'Vorschlag ' + esc(vorschlag) : 'keine Note'}">${esc(gesetzt || vorschlag || '–')}</button>`;
+
+function teilNoten(f) {
+  const h = hj(), b = bilanz(f, h), lesen = nurLesen(f), offen = b.zeilen.some(z => !z.eigenVornote?.note && z.vornote != null);
+  return `<div class="werkzeug"><div>${hjWahl()}</div><div>${lesen ? '' : `<button type="button" class="k klein" data-a="leistungNeu" data-id="${f.id}">${sym('plus')}Noten eintragen</button>`}${symKnopf('download', 'Als Tabelle speichern', `data-a="csv" data-id="${f.id}"`)}${symKnopf('printer', 'Drucken', 'data-a="drucken"')}</div></div>
+  ${b.zeilen.length ? `<div class="tafel-rahmen"><table><thead><tr><th scope="col">Name</th><th scope="col">Vornote</th><th scope="col">Mündlich</th><th scope="col">Schriftlich</th>${b.leistungen.map(l => `<th scope="col"><button type="button" data-a="gehe" data-ziel="#/leistung/${l.id}">${esc(l.titel)}</button></th>`).join('')}<th scope="col" class="z">Meldungen</th></tr></thead><tbody>
+    ${b.zeilen.map(z => { const at = a => `data-a="endnote" data-art="${a}" data-id="${f.id}" data-l="${z.id}"`;
+      return `<tr data-key="${z.id}"><td class="name"><a href="#/person/${f.id}/${z.id}">${esc(z.name)}</a></td><td>${noteKnopf(z.eigenVornote?.note, stufe(f, z.vornote), at('vornote'), lesen, 'Vornote ' + z.name)}</td><td>${noteKnopf(z.eigenMuendlich?.note, stufe(f, z.muendlich), at('muendlich'), lesen, 'Mündlich ' + z.name)}</td><td>${z.schriftlich == null ? '–' : zahl(z.schriftlich)}</td>${b.leistungen.map(l => `<td>${esc(z.noten[l.id] || '–')}</td>`).join('')}<td class="z">${z.meld}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="werkzeug"><small>Gestrichelt ist ein Vorschlag. Antippen und wählen speichert die Note.</small>${lesen || !offen ? '' : `<button type="button" class="link" data-a="vornotenAlle" data-id="${f.id}">Alle Vornoten-Vorschläge übernehmen</button>`}</div>`
+  : `<div class="leer"><h2>Noch keine Lernenden</h2><p>Trage zuerst die Klassenliste ein.</p><a class="k" href="#/fach/${f.id}/lernende">Zur Klassenliste</a></div>`}`;
+}
+
+function teilLernende(f) {
+  const k = klasseVon(f), m = mitglieder(k.id), lesen = nurLesen(f), ohne = m.filter(x => x.eigen && !x.zugang && x.benutzer);
+  return `<div class="werkzeug"><span class="neben">${mehrzahl(m.length, 'Person', 'Personen')}</span>${lesen ? '' : `<div><button type="button" class="k klein" data-a="namenEintragen" data-id="${k.id}">${sym('plus')}Namen eintragen</button><button type="button" class="k klein" data-a="beitritt" data-id="${k.id}">${sym('qr-code')}Klassencode</button></div>`}</div>
+  ${m.length ? `<ul class="liste">${m.map(x => `<li data-key="${x.lernender_id}"><div class="zeile"><a class="wachs haupttext" href="#/person/${f.id}/${x.lernender_id}">${esc(x.name)}</a><small>${x.zugang ? '' : 'ohne Zugang'}</small>${lesen ? '' : symKnopf('more-horizontal', `${x.name} bearbeiten`, `data-a="personMenue" data-k="${k.id}" data-id="${x.lernender_id}"`)}</div></li>`).join('')}</ul>${!lesen && ohne.length ? `<div class="werkzeug"><button type="button" class="link" data-a="zugaenge" data-id="${k.id}">Zugangsdaten für ${mehrzahl(ohne.length, 'Person', 'Personen')} erstellen</button></div>` : ''}`
+  : '<div class="leer"><h2>Klassenliste ist leer</h2><p>Trage die Namen ein oder zeige den Klassencode, damit sich die Klasse selbst anmeldet.</p></div>'}`;
+}
+
+function ansichtLeistung(l, f) {
+  const lesen = nurLesen(f), m = mitglieder(f.klasse_id), alle = m.map(x => D().noten.get(l.id + '|' + x.lernender_id)).filter(n => n?.note);
+  return `<a class="zurueck" style="display:inline-flex" href="#/fach/${f.id}/noten">${sym('chevron-left')}Noten</a><div class="kopf"><div><h1>${esc(l.titel)}</h1><p class="neben">${esc(klasseVon(f).name)} ${esc(f.name)}, ${l.bereich === 'schriftlich' ? 'schriftlich' : 'mündlich'}, ${datum(l.datum, 'zahl')}</p></div>${lesen ? '' : `<div class="kopf-knoepfe">${symKnopf('pencil', 'Bearbeiten', `data-a="leistungBearbeiten" data-id="${l.id}"`)}${symKnopf('trash-2', 'Löschen', `data-a="leistungLoeschen" data-id="${l.id}"`)}</div>`}</div>
+  <div class="werkzeug"><small>${f.skala === 'tendenz' ? 'Zum Beispiel 2+ oder 3-. ' : ''}Enter springt weiter.</small><span class="neben">${alle.length ? `Schnitt ${zahl(mittel(alle.map(n => [+n.wert, 1])), 2)}, ${alle.length} von ${m.length}` : ''}</span></div>
+  <ul class="liste" id="noteneingabe">${m.map(x => `<li data-key="${x.lernender_id}"><label class="zeile"><span class="wachs haupttext">${esc(x.name)}</span><input style="width:84px;text-align:center;font-weight:700" ${f.skala === 'tendenz' ? '' : 'inputmode="numeric"'} maxlength="3" autocomplete="off" enterkeyhint="next" data-c="note" data-l="${x.lernender_id}" data-id="${l.id}" value="${esc(D().noten.get(l.id + '|' + x.lernender_id)?.note || '')}" ${lesen ? 'disabled' : ''}></label></li>`).join('')}</ul>`;
+}
+
+function ansichtPerson(f, l) {
+  const h = hj(), b = bilanz(f, h), z = b.zeilen.find(x => x.id === l), lesen = nurLesen(f), da = b.zeilen.filter(x => x.da), schnitt = da.length ? da.reduce((s, x) => s + x.meld, 0) / da.length : null;
+  const ids = new Set(b.stunden.map(s => s.id)), texte = werte('beitraege', x => x.lernender_id === l && ids.has(x.stunde_id) && x.text).sort((x, y) => y.erstellt_am.localeCompare(x.erstellt_am));
+  const at = a => `data-a="endnote" data-art="${a}" data-id="${f.id}" data-l="${l}"`;
+  return `<a class="zurueck" style="display:inline-flex" href="#/fach/${f.id}/noten">${sym('chevron-left')}${esc(klasseVon(f).name)} ${esc(f.name)}</a><div class="kopf"><h1>${esc(z.name)}</h1>${hjWahl()}</div>
+  <section class="abschnitt"><h2>Mitarbeit</h2><dl class="werte"><div><dt>Meldungen</dt><dd>${z.meld} <small>Klasse ${zahl(schnitt)}</small></dd></div><div><dt>Sterne</dt><dd>${z.sterne}</dd></div><div><dt>Minuspunkte</dt><dd>${z.minus}</dd></div><div><dt>Ohne Rückmeldung</dt><dd>${z.offen}</dd></div><div><dt>Anwesend</dt><dd>${z.da} <small>von ${z.da + z.fehlt}</small></dd></div>${z.fragen ? `<div><dt>Fragen richtig</dt><dd>${z.richtig} <small>von ${z.fragen}</small></dd></div>` : ''}</dl></section>
+  <div class="zweispaltig"><section class="abschnitt"><h2>Noten</h2><ul class="liste">
+    <li><div class="zeile"><span class="wachs haupttext">Vornote</span>${noteKnopf(z.eigenVornote?.note, stufe(f, z.vornote), at('vornote'), lesen, 'Vornote')}</div></li><li><div class="zeile"><span class="wachs haupttext">Mündlich</span>${noteKnopf(z.eigenMuendlich?.note, stufe(f, z.muendlich), at('muendlich'), lesen, 'Mündlich')}</div></li>
+    ${z.mitarbeit == null ? '' : `<li><div class="zeile"><span class="wachs">Mitarbeit <small>zählt mündlich doppelt</small></span><b>${zahl(z.mitarbeit)}</b></div></li>`}
+    ${b.leistungen.map(x => `<li><a class="zeile" href="#/leistung/${x.id}"><span class="wachs">${esc(x.titel)} <small>${x.bereich === 'schriftlich' ? 'schriftlich' : 'mündlich'}</small></span><b>${esc(z.noten[x.id] || '–')}</b></a></li>`).join('')}</ul></section>
+  <section class="abschnitt"><h2><label for="notiz">Notiz</label></h2><textarea id="notiz" style="margin-top:12px" rows="5" maxlength="1000" data-c="notiz" data-id="${f.id}" data-l="${l}" ${lesen ? 'disabled' : ''} placeholder="Nur für dich sichtbar">${esc(z.eigenVornote?.notiz || '')}</textarea></section></div>
+  ${texte.length ? `<section class="abschnitt"><h2>Geschrieben</h2><ul class="verlauf">${texte.slice(0, 60).map(x => `<li><div class="eintrag"><div><a href="#/stunde/${x.stunde_id}">${datum(D().stunden.get(x.stunde_id).datum)}</a><p>${esc(x.text)}</p></div>${lesen ? '' : rueck(x)}</div></li>`).join('')}</ul></section>` : ''}`;
+}
+
+// ---------- Stunde ----------
+const doppelstern = `<span class="doppel">${sym('star')}${sym('star')}</span>`;
+function rueck(b, antworten) {
+  const k = (n, an, inhalt, titel, kl = '') => `<button type="button" class="sk ${kl} ${an ? 'an' : ''}" data-a="rueck" data-id="${b.id}" data-w="${n}" aria-pressed="${an}" title="${titel}" aria-label="${titel}">${inhalt}</button>`;
+  return `<div class="rueck">${k('gesehen', b.gesehen && !b.sterne, sym('check'), 'Gesehen')}${k(1, b.sterne === 1, sym('star'), 'Stern', 'stern')}${k(2, b.sterne === 2, doppelstern, 'Zwei Sterne', 'stern')}${antworten ? symKnopf('corner-up-left', 'Antworten', `data-a="antworten" data-id="${b.id}"`) : ''}</div>`;
+}
+function eintrag(st, b, lesen) {
+  const n = `<b class="wer-name">${esc(nameVon(st, b.lernender_id))}</b><time>${uhrzeit(b.dran_am || b.erstellt_am)}</time>`;
+  if (b.art === 'lehrer') return `<li data-key="${b.id}"><div class="eintrag"><div>${n}<p class="neben">${b.minus ? 'Minuspunkt' : b.sterne ? (b.sterne === 2 ? 'Zwei Sterne' : 'Stern') + ' für einen Beitrag' : 'Meldung notiert'}</p></div>${lesen ? '' : `<div class="rueck">${symKnopf('trash-2', 'Entfernen', `data-a="beitragWeg" data-id="${b.id}"`)}</div>`}</div></li>`;
+  const antw = werte('nachrichten', x => x.bezug_id === b.id).sort((x, y) => x.erstellt_am.localeCompare(y.erstellt_am));
+  return `<li data-key="${b.id}"><div class="eintrag"><div>${n}<p ${b.art === 'hand' ? 'class="neben"' : ''}>${b.art === 'hand' ? (b.hand === 'dran' ? 'Ist dran' : b.dran_am ? 'Hat sich gemeldet und war dran' : 'Hat sich gemeldet') : esc(b.text)}</p>${antw.map(a => `<p class="antwort">${esc(a.text)}</p>`).join('')}</div>${lesen ? '' : rueck(b, b.art === 'text')}</div></li>`;
+}
+function frageBlock(st, f, lesen) {
+  const ant = werte('beitraege', b => b.frage_id === f.id), lauf = f.status === 'offen';
+  const knopf = (a, t) => `<button type="button" class="link" data-a="frageSetzen" data-id="${f.id}" data-w='${JSON.stringify(a)}'>${t}</button>`;
+  const inhalt = f.typ === 'auswahl' ? f.optionen.map(o => { const w = ant.filter(b => b.wahl === o.k), r = f.richtig.includes(o.k);
+    return `<div class="option"><button type="button" class="buchstabe ${r ? 'richtig' : ''} ${o.k.length > 1 ? 'wort' : ''}" data-a="loesung" data-id="${f.id}" data-k="${esc(o.k)}" aria-pressed="${r}" title="Als richtig markieren" ${lesen ? 'disabled' : ''}>${esc(o.k)}</button><div>${esc(o.t || '')}<div class="balken"><i style="width:${ant.length ? w.length / ant.length * 100 : 0}%"></i></div></div><b>${w.length}</b>${w.length ? `<span class="wer">${w.map(b => esc(nameVon(st, b.lernender_id))).sort().join(', ')}</span>` : ''}</div>`; }).join('')
+    : `<ul class="verlauf">${ant.map(b => `<li data-key="${b.id}"><div class="eintrag"><div><b class="wer-name">${esc(nameVon(st, b.lernender_id))}</b>${b.richtig == null ? '' : ` <span class="schild">${b.richtig ? 'richtig' : 'falsch'}</span>`}<p>${esc(b.text)}</p>${b.richtig == null || lesen ? '' : `<button type="button" class="link" data-a="richtigDrehen" data-id="${b.id}">Als ${b.richtig ? 'falsch' : 'richtig'} werten</button>`}</div>${lesen ? '' : rueck(b)}</div></li>`).join('')}</ul>`;
+  const wertbar = f.typ === 'auswahl' ? f.richtig.length : f.loesungen.length;
+  return `<li data-key="${f.id}"><div class="von-mir"><p><b>${esc(f.text || 'Mündlich gestellte Frage')}</b></p>${f.loesungen.length ? `<p class="neben">Lösung: ${esc(f.loesungen.join(' oder '))}</p>` : ''}${inhalt}<div class="fuss"><span>${mehrzahl(ant.length, 'Antwort', 'Antworten')}${f.typ === 'auswahl' && !wertbar && !lesen ? '. Tippe die richtige Antwort an.' : ''}</span>${lesen ? '' : `<span>${lauf ? knopf({ status: 'geschlossen' }, 'Schließen') : ''} ${wertbar && !f.aufgeloest ? knopf({ status: 'geschlossen', aufgeloest: true }, 'Lösung zeigen') : ''}</span>`}</div></div></li>`;
+}
+function ansichtStunde(st, f) {
+  const lesen = nurLesen(f), lauf = laeuftHeute(st), plan = st.status === 'geplant', z = zaehle(st), ms = mitglieder(f.klasse_id), alle = zu('beitraege', st.id);
+  const oben = lauf ? alle.filter(b => b.hand === 'oben').sort((a, b) => a.erstellt_am.localeCompare(b.erstellt_am)) : [], wann = b => b.dran_am || b.erstellt_am;
+  let ev = [...alle.filter(b => b.art !== 'antwort' && !oben.includes(b)).map(b => [wann(b), b.lernender_id, () => eintrag(st, b, lesen), b]),
+    ...werte('nachrichten', n => n.stunde_id === st.id && !n.an).map(n => [n.erstellt_am, null, () => `<li data-key="${n.id}"><div class="von-mir"><p>${esc(n.text)}</p><div class="fuss">An alle, ${uhrzeit(n.erstellt_am)}</div></div></li>`]),
+    ...werte('fragen', q => q.stunde_id === st.id && q.gestartet_am).map(q => [q.gestartet_am, null, () => frageBlock(st, q, lesen)])].sort((a, b) => a[0].localeCompare(b[0]));
+  const offen = ev.filter(e => e[3] && (e[3].art === 'text' || e[3].art === 'hand') && !e[3].gesehen && !e[3].sterne).length;
+  if (Z.person) ev = ev.filter(e => e[1] === Z.person); if (Z.unbeantwortet) ev = ev.filter(e => e[3] && !e[3].gesehen && !e[3].sterne && e[3].art !== 'lehrer');
+  const entwurf = werte('fragen', q => q.stunde_id === st.id && !q.gestartet_am).sort((a, b) => a.erstellt_am.localeCompare(b.erstellt_am));
+  const klasse = [...ms].map(m => { const x = z.get(m.lernender_id), t = D().tagesnoten.get(st.id + '|' + m.lernender_id), at = `data-l="${m.lernender_id}" data-id="${st.id}"`, zeig = (n, s, kl, a, titel) => lesen || plan || !x.da ? `<span class="zaehler ${kl} ${n ? 'hat' : ''}">${n || ''}</span>` : `<button type="button" class="zaehler ${kl} ${n ? 'hat' : ''}" data-a="${a}" ${at} title="${titel}" aria-label="${titel} für ${esc(m.name)}, bisher ${n}">${s}${n || ''}</button>`;
+    return `<tr data-key="${m.lernender_id}" class="${x.da ? '' : 'fehlt'}"><td class="name"><button type="button" class="wer-name" data-a="personStunde" ${at}>${esc(m.name)}</button>${Speicher.online.has(m.lernender_id) && lauf ? '<span class="da" title="verbunden"></span>' : ''}</td>${x.da ? `<td>${zeig(x.meld, striche(x.meld) || (x.meld ? '' : sym('hand')), '', 'strich', 'Meldung notieren')}</td><td>${zeig(x.sterne, sym('star'), 'stern', 'stern', 'Stern')}</td><td>${zeig(x.minus, sym('minus'), 'minus', 'minus', 'Minuspunkt')}</td>${lauf || plan ? '' : `<td>${noteKnopf(t?.note, stufe(f, stundenwert(f, x)), `data-a="tagesnote" ${at}`, lesen, 'Stundennote ' + m.name)}</td>`}` : `<td colspan="${lauf || plan ? 3 : 4}">fehlt${lesen ? '' : ` <button type="button" class="link" data-a="istDa" ${at}>ist da</button>`}</td>`}</tr>`; }).join('');
+  const da = ms.filter(m => z.get(m.lernender_id).da).length;
+  return `<a class="zurueck" style="display:inline-flex" href="#/fach/${f.id}">${sym('chevron-left')}${esc(klasseVon(f).name)} ${esc(f.name)}</a>
+  <div class="kopf"><div><h1><span class="lang-datum">${datum(st.datum, 'lang')}</span><span class="kurz-datum">${datum(st.datum)}</span></h1>${lesen ? `<p class="neben">${esc(st.titel || '')}</p>` : `<button type="button" class="link" data-a="stundeThema" data-id="${st.id}">${esc(st.titel || 'Thema eintragen')}</button>`}</div>
+    ${lesen ? '' : `<div class="kopf-knoepfe">${lauf ? `${symKnopf(Z.verdeckt ? 'eye' : 'eye-off', Z.verdeckt ? 'Namen zeigen' : 'Namen verbergen', 'data-a="verdecken"')}<button type="button" class="k" data-a="stundeStatus" data-s="beendet" data-id="${st.id}"><span class="lang-datum">Stunde beenden</span><span class="kurz-datum">Beenden</span></button>` : plan ? `<button type="button" class="k haupt" data-a="stundeStatus" data-s="offen" data-id="${st.id}">Stunde starten</button>` : ''}${symKnopf('more-horizontal', 'Mehr', `data-a="stundeMenue" data-id="${st.id}"`)}</div>`}</div>
+  <div class="stunde ${lauf ? 'live' : ''}" data-teil="${Z.teil}"><div class="reiter">${[['verlauf', 'Verlauf'], ['klasse', 'Klasse']].map(([t, n]) => `<button type="button" data-a="teil" data-t="${t}" class="${Z.teil === t ? 'aktiv' : ''}">${n}${t === 'verlauf' && oben.length ? ` (${oben.length})` : ''}</button>`).join('')}</div>
+    <section class="teil-verlauf" aria-label="Verlauf"><div class="spalte-kopf"><h2>Verlauf</h2>${Z.person ? `<button type="button" class="link" data-a="personFilter" data-l="">Alle zeigen</button>` : offen || Z.unbeantwortet ? `<button type="button" class="link" data-a="unbeantwortet" aria-pressed="${Z.unbeantwortet}">${Z.unbeantwortet ? 'Alle zeigen' : `${offen} ohne Rückmeldung`}</button>` : ''}</div>
+      ${oben.length ? `<div class="haende"><div class="haende-kopf"><span>${sym('hand')}${mehrzahl(oben.length, 'Meldung', 'Meldungen')}</span>${oben.length > 1 ? symKnopf('shuffle', 'Zufällig aufrufen, wer seltener dran war zuerst', `data-a="zufall" data-id="${st.id}"`) : ''}</div><ul>${oben.map(b => `<li data-key="${b.id}"><span class="wachs wer-name">${esc(nameVon(st, b.lernender_id))}</span><button type="button" class="k klein" data-a="aufrufen" data-id="${b.id}">Aufrufen</button></li>`).join('')}</ul></div>` : ''}
+      <ul class="verlauf" data-key="v${st.id}" ${lauf ? 'data-live="1"' : ''}>${ev.map(e => e[2]()).join('')}</ul>
+      ${ev.length || oben.length || entwurf.length ? '' : `<div class="leer"><p>${lauf ? 'Hier erscheint, was die Klasse meldet und schreibt. Nur du siehst es.' : plan ? 'Du kannst schon Fragen vorbereiten.' : 'In dieser Stunde gibt es keine Einträge.'}</p></div>`}
+      ${!lesen && (lauf || plan) ? `${entwurf.length ? `<ul class="vorbereitet">${entwurf.map(q => `<li data-key="${q.id}"><span class="wachs">${esc(q.text || 'Mündliche Frage')}</span>${lauf ? `<button type="button" class="k klein" data-a="frageSetzen" data-id="${q.id}" data-w='{"status":"offen"}'>Stellen</button>` : ''}${symKnopf('trash-2', 'Entfernen', `data-a="frageSetzen" data-id="${q.id}" data-w='{"weg":true}'`)}</li>`).join('')}</ul>` : ''}${schreibfeld(st, plan)}` : ''}</section>
+    <section class="teil-klasse" aria-label="Klasse"><div class="spalte-kopf"><h2>Klasse</h2><span class="neben">${plan ? '' : `${da} von ${ms.length} da`}</span></div>
+      ${ms.length ? `<table class="klasse-tab"><thead><tr><th scope="col">Name</th><th scope="col">Meldungen</th><th scope="col">Sterne</th><th scope="col">Minus</th>${lauf || plan ? '' : '<th scope="col">Note</th>'}</tr></thead><tbody>${klasse}</tbody></table>` : `<div class="leer"><p>Noch niemand in der Klasse.</p><a class="k" href="#/fach/${f.id}/lernende">Zur Klassenliste</a></div>`}</section></div>`;
+}
+const ANTWORTARTEN = [['text', 'Antworten im Chat'], ['kurz', 'Kurze Antwort'], ['abcd', 'A bis D'], ['abc', 'A bis C'], ['janein', 'Ja oder Nein'], ['rf', 'Richtig oder Falsch']];
+const OPTIONEN = { abcd: ['A', 'B', 'C', 'D'], abc: ['A', 'B', 'C'], janein: ['Ja', 'Nein'], rf: ['Richtig', 'Falsch'] };
+function schreibfeld(st, plan) {
+  const o = OPTIONEN[Z.art];
+  return `<form class="schreiben" data-f="senden" data-id="${st.id}"><textarea name="text" rows="1" maxlength="2000" data-halten="${plan ? 'p' : 'l'}" placeholder="${plan ? 'Frage vorbereiten' : 'An alle schreiben'}" aria-label="${plan ? 'Frage vorbereiten' : 'An alle schreiben'}"></textarea>
+    ${o ? `<div class="optionen-feld ${o[0] === 'A' ? '' : 'wort'}" data-halten="${Z.art}">${o.map((k, i) => `<div><b>${k}</b>${o[0] === 'A' ? `<input name="o${i}" maxlength="200" placeholder="Text, falls nötig" aria-label="Antwort ${k}">` : '<span></span>'}<label><input type="checkbox" name="r${i}">richtig</label></div>`).join('')}</div>` : Z.art === 'kurz' ? `<div class="optionen-feld" data-halten="kurz"><input name="loesung" maxlength="300" placeholder="Lösung, mehrere mit Komma trennen (freiwillig)" aria-label="Lösung"></div>` : ''}
+    <div class="schreiben-fuss"><select name="art" data-c="art" aria-label="Wie wird geantwortet?">${ANTWORTARTEN.filter(a => !plan || a[0] !== 'text').map(([w, t]) => `<option value="${w}" ${Z.art === w ? 'selected' : ''}>${t}</option>`).join('')}</select>${plan || Z.art === 'text' ? '' : '<button type="button" class="k" data-a="vorbereiten">Für später</button>'}<button type="submit" class="k haupt">${plan ? 'Vorbereiten' : 'Senden'}</button></div></form>`;
+}
+
+// ---------- Anmeldung ----------
+function zeichneAnmeldung() {
+  const r = Z.regist;
+  einsetzen(app, `<main class="anmeldung" data-key="anmeldung">${MARKE}<h1>${r ? 'Konto anlegen' : 'Anmelden'}</h1><p class="neben">Für Lehrkräfte</p>
+    <form data-f="anmelden" novalidate>${r ? feld('name', 'Name, den die Klasse sieht', 'maxlength="60" autocomplete="name" placeholder="Herr Yilmaz"') : ''}${feld('benutzer', 'Benutzername', 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required')}
+    ${feld('passwort', r ? 'Passwort (mindestens 10 Zeichen)' : 'Passwort', `type="password" autocomplete="${r ? 'new-password' : 'current-password'}" required`)}<p class="fehler" role="alert"></p><button type="submit" class="k haupt voll">${r ? 'Konto anlegen' : 'Anmelden'}</button></form>
+    <div class="wechsel"><button type="button" class="link" data-a="regist">${r ? 'Ich habe schon ein Konto' : 'Neues Konto anlegen'}</button><a class="link" href="./">Zur Seite für Lernende</a></div></main>`);
+}
+
+// ---------- Dialoge ----------
+function notenwahl(f, titel, gesetzt, vorschlagWert, fn) {
+  const s = SKALEN[f.skala], sp = f.skala === 'noten' ? 6 : 4;
+  dialog({ titel, ok: '', html: `${vorschlagWert == null ? '' : `<p class="neben">Berechnet: ${zahl(vorschlagWert, 2)}</p>`}<div class="notenwahl" style="--sp:${sp}">${s.stufen.map(([n]) => `<button type="button" data-n="${n}" class="${n === gesetzt ? 'aktiv' : ''}">${n}</button>`).join('')}</div>${gesetzt ? `<button type="button" class="link" style="margin-top:16px" data-n="">${vorschlagWert == null ? 'Note entfernen' : 'Zurück zum Vorschlag'}</button>` : ''}`,
+    bereit: d => { d.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) d.fertig({ n: b.dataset.n || null }); }); } }).then(r => r && 'n' in r && fn(r.n, r.n ? wertVon(f, r.n) : null));
+}
+function jahrDialog() {
+  const alt = Speicher.ich.schuljahr, vor = folgejahr(alt), ks = klassen(alt), hoch = n => n.replace(/\d+/, z => +z + 1);
+  dialog({ titel: 'Neues Schuljahr', ok: 'Schuljahr starten', breit: true, html: `<p>${esc(alt)} kommt ins Archiv und bleibt vollständig lesbar. Übernommene Klassen behalten Lernende und Fächer, die Noten beginnen neu.</p>${feld('name', 'Schuljahr', 'maxlength="7" required', vor)}
+    ${ks.length ? `<ul class="liste" style="margin-top:18px">${ks.map((k, i) => `<li><div class="zeile"><label class="haken wachs" style="margin:0"><input type="checkbox" name="k${i}" checked>${esc(k.name)} übernehmen als</label><input name="n${i}" value="${esc(hoch(k.name))}" maxlength="40" style="width:120px" aria-label="Neuer Name für ${esc(k.name)}"></div></li>`).join('')}</ul>` : ''}`,
+    pruefen: w => {
+      const m = w.name.trim().match(/^(\d{4})\/(\d{2})$/); if (!m || (+m[1] + 1) % 100 !== +m[2]) throw new Error('Schuljahr bitte so angeben: 2027/28');
+      if ([...D().klassen.values()].some(k => k.schuljahr === w.name.trim()) || w.name.trim() === alt) throw new Error('Dieses Schuljahr gibt es schon.');
+      return { name: w.name.trim(), klassen: ks.flatMap((k, i) => w['k' + i] ? [{ alt: k.id, id: neueId(), name: w['n' + i].trim() || k.name, faecher: faecher(k.id).map(f => ({ alt: f.id, id: neueId() })) }] : []) };
+    } }).then(d => { if (!d) return; Z.jahr = null; Z.hj = null; location.hash = '#/'; aendern(['schuljahr', d]); meldung(`Schuljahr ${d.name} gestartet`); });
+}
+function leistungDialog(f, l) {
+  return dialog({ titel: l ? 'Bearbeiten' : 'Noten eintragen', ok: l ? 'Speichern' : 'Weiter', html: feld('titel', 'Bezeichnung', 'maxlength="60" placeholder="Klassenarbeit 1" required', l?.titel) + `<div class="zweispaltig">${wahlfeld('bereich', 'Bereich', [['schriftlich', 'Schriftlich'], ['muendlich', 'Mündlich']], l?.bereich || 'schriftlich')}${wahlfeld('gewicht', 'Zählt', [['0.5', 'halb'], ['1', 'einfach'], ['2', 'doppelt'], ['3', 'dreifach']], l ? +l.gewicht : 1)}${feld('datum', 'Datum', 'type="date" required', l?.datum || heute())}${wahlfeld('halbjahr', 'Halbjahr', [[1, '1. Halbjahr'], [2, '2. Halbjahr']], l?.halbjahr || hj())}</div>`,
+    pruefen: w => { if (!w.titel.trim()) throw new Error('Bitte eine Bezeichnung eingeben.'); if (!w.datum) throw new Error('Bitte ein Datum wählen.'); return { ...w, titel: w.titel.trim(), gewicht: +w.gewicht, halbjahr: +w.halbjahr }; } });
+}
+async function zugaengeZeigen(k, ids) {
+  let l; try { l = await rpc('meldo_l_zugang', { p_token: Speicher.token, p_klasse: k, p_ids: ids }); } catch (e) { return meldung(e instanceof Offline ? 'Dafür brauchst du eine Internetverbindung.' : e.message); }
+  Speicher.abgleichen();
+  dialog({ titel: 'Zugangsdaten', ok: '', breit: true, html: `<p>Die Passwörter werden nur jetzt angezeigt.</p><ul class="zettel">${l.map(z => `<li><b>${esc(z.name)}</b><br><code>${esc(z.benutzer)}<br>${z.passwort ? esc(z.passwort) : 'eigenes Konto, Passwort nicht änderbar'}</code></li>`).join('')}</ul><p class="neben">pixdaumen123.github.io/meldo</p><button type="button" class="k" style="margin-top:14px" onclick="print()">${sym('printer')}Drucken</button>` });
+}
+function herunterladen(name, inhalt, typ) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhalt], { type: typ })); a.download = name.replace(/[^\p{L}\p{N} ._-]/gu, '-'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+
+// ---------- Aktionen ----------
+const mitRueck = (text, d) => { const id = neueId(); aendern(['beitrag', { id, ...d }]); meldung(text, () => aendern(['beitrag', { id, weg: true }])); };
+const AKTION = {
+  regist() { Z.regist = !Z.regist; zeichne(); },
+  gehe: d => { location.hash = d.ziel; },
+  hj(d) { Z.hj = +d.n; zeichne(); }, teil(d) { Z.teil = d.t; zeichne(); }, verdecken() { Z.verdeckt = !Z.verdeckt; zeichne(); },
+  unbeantwortet() { Z.unbeantwortet = !Z.unbeantwortet; zeichne(); }, personFilter(d) { Z.person = d.l || null; Z.teil = 'verlauf'; zeichne(); },
+  drucken: () => print(),
+  jahrZeigen(d) { Z.jahr = d.j || null; Z.hj = null; if (weg()[0]) location.hash = '#/'; else zeichne(); },
+  async jahrMenue() {
+    const jetzt = Speicher.ich.schuljahr, js = [...new Set([jetzt, ...[...D().klassen.values()].map(k => k.schuljahr)])].sort().reverse();
+    const w = await auswahl('Schuljahr', [...js.map(j => ({ w: 'z' + j, text: j, neben: j === jetzt ? 'aktuell' : 'Archiv', aktiv: j === jahr() })), archiv() ? { w: 'setzen', text: `${jahr()} wieder als aktuelles Schuljahr nutzen` } : { w: 'neu', text: 'Neues Schuljahr', sym: 'plus' }]);
+    if (w === 'neu') jahrDialog(); else if (w === 'setzen') { const j = jahr(); Z.jahr = null; aendern(['schuljahr', { name: j }]); } else if (w) AKTION.jahrZeigen({ j: w.slice(1) === jetzt ? '' : w.slice(1) });
+  },
+  async konto() {
+    const w = await auswahl(Speicher.ich.name, [{ w: 'name', text: 'Name ändern', sym: 'pencil' }, { w: 'pw', text: 'Passwort ändern', sym: 'key-round' }, { w: 'sichern', text: 'Sicherung herunterladen', sym: 'download' }, { w: 'ab', text: 'Abmelden', sym: 'log-out', gefahr: true }]);
+    if (w === 'name') { const r = await dialog({ titel: 'Name ändern', html: feld('name', 'Name, den die Klasse sieht', 'maxlength="60" required', Speicher.ich.name), pruefen: x => { if (!x.name.trim()) throw new Error('Bitte einen Namen eingeben.'); } }); if (r) aendern(['profil', { name: r.name.trim() }]); }
+    if (w === 'pw') passwortDialog((alt, neu) => rpc('meldo_l_passwort', { p_token: Speicher.token, p_alt: alt, p_neu: neu }).then(() => {}), 10);
+    if (w === 'sichern') herunterladen(`Meldo Sicherung ${heute()}.json`, JSON.stringify({ konto: Speicher.ich, ...Object.fromEntries(Object.entries(D()).map(([t, m]) => [t, [...m.values()]])) }, null, 1), 'application/json');
+    if (w === 'ab') {
+      await Speicher.abgleichen(); const n = Speicher.ablage.length;
+      if (!await frage('Abmelden', n ? `${mehrzahl(n, 'Änderung ist', 'Änderungen sind')} noch nicht übertragen und ${n === 1 ? 'geht' : 'gehen'} verloren.` : 'Die Daten werden von diesem Gerät entfernt und bleiben in deinem Konto gespeichert.', 'Abmelden')) return;
+      rpc('meldo_abmelden', { p_token: Speicher.token }).catch(() => {}); await Speicher.loeschen(); location.hash = ''; zeichne();
+    }
+  },
+  neuAnmelden() { dialog({ titel: 'Neu anmelden', ok: 'Anmelden', html: feld('passwort', `Passwort für ${Speicher.ich.benutzer}`, 'type="password" autocomplete="current-password" required'), pruefen: async w => { const r = await rpc('meldo_l_anmelden', { p_benutzer: Speicher.ich.benutzer, p_passwort: w.passwort }); await Speicher.tokenSetzen(r.token); } }).then(() => { zeichne(); Speicher.abgleichen(); }); },
+
+  async klasseNeu() {
+    const r = await dialog({ titel: 'Klasse anlegen', ok: 'Klasse anlegen', html: feld('name', 'Klasse', 'maxlength="40" placeholder="10b" required') + feld('faecher', 'Fächer, mit Komma getrennt', 'placeholder="Englisch, Ethik" required'),
+      pruefen: w => { const f = [...new Set(w.faecher.split(',').map(x => x.trim()).filter(Boolean))]; if (!w.name.trim()) throw new Error('Bitte einen Klassennamen eingeben.'); if (!f.length) throw new Error('Bitte mindestens ein Fach eingeben.'); return { name: w.name.trim(), f }; } });
+    if (!r) return; const id = neueId(), fs = r.f.map(name => ({ id: neueId(), klasse_id: id, name })); aendern(['klasse', { id, name: r.name }], ...fs.map(f => ['fach', f])); location.hash = `#/fach/${fs[0].id}/lernende`;
+  },
+  async klasseMenue({ id }) {
+    const k = D().klassen.get(id), w = await auswahl(k.name, [{ w: 'fach', text: 'Fach hinzufügen', sym: 'plus' }, { w: 'code', text: 'Klassencode zeigen', sym: 'qr-code' }, { w: 'name', text: 'Umbenennen', sym: 'pencil' }, { w: 'weg', text: 'Klasse löschen', sym: 'trash-2', gefahr: true }]);
+    if (w === 'code') AKTION.beitritt({ id });
+    if (w === 'fach' || w === 'name') { const r = await dialog({ titel: w === 'fach' ? 'Fach hinzufügen' : 'Klasse umbenennen', html: feld('n', w === 'fach' ? 'Fach' : 'Klasse', 'maxlength="40" required', w === 'fach' ? '' : k.name), pruefen: x => { if (!x.n.trim()) throw new Error('Bitte einen Namen eingeben.'); } }); if (r) aendern(w === 'fach' ? ['fach', { id: neueId(), klasse_id: id, name: r.n.trim() }] : ['klasse', { id, name: r.n.trim() }]); }
+    if (w === 'weg' && await frage(`${k.name} löschen`, 'Alle Fächer, Stunden und Noten dieser Klasse werden gelöscht.', 'Klasse löschen')) { location.hash = '#/'; aendern(['klasse', { id, weg: true }]); }
+  },
+  async fachEinstellungen({ id }) {
+    const f = D().faecher.get(id), skala = s => SKALEN[s].stufen.map(x => [x[0], x[0]]);
+    const r = await dialog({ titel: 'Einstellungen', html: feld('name', 'Fach', 'maxlength="40" required', f.name) + wahlfeld('skala', 'Notensystem', Object.entries(SKALEN).map(([k, v]) => [k, v.name]), f.skala) + `<div class="zweispaltig">${wahlfeld('grundnote', 'Grundnote jeder Stunde', skala(f.skala), f.grundnote)}${wahlfeld('schritt', 'Ein Stern oder Minuspunkt', [['0', 'ändert nichts'], ['0.25', 'eine viertel Note'], ['0.5', 'eine halbe Note'], ['1', 'eine ganze Note']], +f.schritt)}</div>`
+      + wahlfeld('anteil', 'Vornote aus mündlich und schriftlich', [[100, 'nur mündlich'], [75, '75 zu 25'], [67, 'zwei Drittel zu ein Drittel'], [60, '60 zu 40'], [50, '50 zu 50'], [40, '40 zu 60'], [0, 'nur schriftlich']], f.anteil_muendlich) + `<label class="haken"><input type="checkbox" name="sichtbar" ${f.rueck_sichtbar ? 'checked' : ''}>Lernende sehen Haken und Sterne</label><button type="button" class="link" style="color:var(--rot);margin-top:18px" data-w="weg">Fach löschen</button>`,
+      bereit: d => { $('[name=skala]', d).onchange = e => { const s = e.target.value; $('[name=grundnote]', d).innerHTML = skala(s).map(([w]) => `<option ${w === SKALEN[s].grund ? 'selected' : ''}>${w}</option>`).join(''); }; $('[data-w=weg]', d).onclick = () => d.fertig('weg'); },
+      pruefen: w => {
+        if (!w.name.trim()) throw new Error('Bitte einen Namen eingeben.');
+        if ((w.skala === 'punkte') !== (f.skala === 'punkte') && hatNoten(id)) throw new Error('Es sind schon Noten gespeichert. Zwischen Noten und Punkten kannst du deshalb erst im neuen Schuljahr wechseln.');
+      } });
+    if (r === 'weg') { if (await frage(`${f.name} löschen`, 'Alle Stunden und Noten dieses Fachs werden gelöscht.', 'Fach löschen')) { location.hash = '#/'; aendern(['fach', { id, weg: true }]); } }
+    else if (r) aendern(['fach', { id, name: r.name.trim(), skala: r.skala, grundnote: r.grundnote, schritt: +r.schritt, anteil_muendlich: +r.anteil, rueck_sichtbar: !!r.sichtbar }]);
+  },
+
+  async namenEintragen({ id }) {
+    const r = await dialog({ titel: 'Namen eintragen', ok: 'Hinzufügen', html: `<label class="feld"><span>Ein Name pro Zeile</span><textarea name="namen" rows="10" placeholder="Ada K.&#10;Ben S."></textarea></label>`,
+      pruefen: w => { const da = new Set(mitglieder(id).map(m => m.name.toLowerCase())), n = [...new Set(w.namen.split(/\n/).map(x => x.trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean))].filter(x => !da.has(x.toLowerCase())); if (!n.length) throw new Error('Bitte mindestens einen neuen Namen eingeben.'); return n; } });
+    if (r) { aendern(...r.map(name => ['mitglied', { klasse_id: id, id: neueId(), name }])); meldung(`${mehrzahl(r.length, 'Person', 'Personen')} hinzugefügt`); }
+  },
+  async personMenue({ k, id }) {
+    const m = D().mitglieder.get(k + '|' + id), w = await auswahl(m.name, [{ w: 'name', text: 'Umbenennen', sym: 'pencil' }, m.eigen && { w: 'pw', text: m.zugang ? 'Neues Passwort' : 'Zugangsdaten erstellen', sym: 'key-round', neben: m.benutzer || '' }, { w: 'weg', text: 'Aus der Klasse entfernen', sym: 'trash-2', gefahr: true }]);
+    if (w === 'name') { const r = await dialog({ titel: 'Umbenennen', html: feld('n', 'Name', 'maxlength="40" required', m.name), pruefen: x => { if (!x.n.trim()) throw new Error('Bitte einen Namen eingeben.'); } }); if (r) aendern(['mitglied', { klasse_id: k, id, name: r.n.trim() }]); }
+    if (w === 'pw' && (!m.zugang || await frage('Neues Passwort', `Das bisherige Passwort von ${m.name} gilt dann nicht mehr.`, 'Neues Passwort erstellen', false))) zugaengeZeigen(k, [id]);
+    if (w === 'weg' && await frage('Aus der Klasse entfernen', `${m.name} erscheint dann nicht mehr in Listen und Noten dieser Klasse.`, 'Entfernen')) aendern(['mitglied', { klasse_id: k, id, weg: true }]);
+  },
+  zugaenge({ id }) { zugaengeZeigen(id, mitglieder(id).filter(x => x.eigen && !x.zugang).map(x => x.lernender_id)); },
+  async beitritt({ id }) {
+    const k = D().klassen.get(id); if (!k.code) return meldung('Der Klassencode erscheint, sobald du online bist.');
+    const url = new URL('./?klasse=' + k.code, location.href).href, q = qrcode(0, 'M'); q.addData(url); q.make();
+    const r = await dialog({ titel: `Klasse ${k.name}`, ok: '', breit: true, html: `<div class="beitritt">${q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}<div><p class="neben">Code scannen oder öffnen:</p><p><b>${esc(location.host + location.pathname.replace(/[^/]*$/, ''))}</b></p><p class="code">${esc(k.code)}</p><button type="button" class="link" data-w="neu">Neuen Code erzeugen</button></div></div>`, bereit: d => { $('[data-w=neu]', d).onclick = () => d.fertig('neu'); } });
+    if (r === 'neu') { aendern(['klasse', { id, code_neu: true }]); meldung('Neuer Klassencode wird erzeugt'); }
+  },
+
+  stundeStart({ id }) {
+    const s = stundenVon(id), l = s.find(laeuftHeute), plan = s.find(x => x.status === 'geplant' && x.datum === heute()); Object.assign(Z, { teil: 'verlauf', person: null, unbeantwortet: false });
+    if (l) { location.hash = '#/stunde/' + l.id; return; }
+    Z.art = 'text'; const n = plan?.id || neueId(), k = D().faecher.get(id).klasse_id;
+    aendern(...faecher(k).flatMap(f => stundenVon(f.id)).filter(x => x.status === 'offen').flatMap(beenden), ['stunde', { id: n, fach_id: id, datum: heute(), status: 'offen' }]); location.hash = '#/stunde/' + n;
+  },
+  async stundePlanen({ id }) {
+    const r = await dialog({ titel: 'Stunde vorbereiten', ok: 'Anlegen', html: feld('datum', 'Datum', `type="date" min="${heute()}" required`, heute()) + feld('titel', 'Thema', 'maxlength="80"'), pruefen: w => { if (!w.datum) throw new Error('Bitte ein Datum wählen.'); } });
+    if (r) { const n = neueId(); Z.art = 'abcd'; aendern(['stunde', { id: n, fach_id: id, datum: r.datum, titel: r.titel.trim() || null, status: 'geplant' }]); location.hash = '#/stunde/' + n; }
+  },
+  async stundeThema({ id }) { const s = D().stunden.get(id), r = await dialog({ titel: 'Stunde', html: feld('titel', 'Thema', 'maxlength="80"', s.titel || '') + feld('datum', 'Datum', 'type="date" required', s.datum), pruefen: w => { if (!w.datum) throw new Error('Bitte ein Datum wählen.'); } }); if (r) aendern(['stunde', { id, titel: r.titel.trim() || null, datum: r.datum }]); },
+  stundeStatus({ id, s }) { const st = D().stunden.get(id); if (s === 'offen') AKTION.stundeOeffnen(st); else { Z.teil = 'klasse'; aendern(...beenden(st)); meldung('Stunde beendet', () => aendern(...fortsetzen(D().stunden.get(id)))); } },
+  stundeOeffnen(st) { aendern(...stundenVon(st.fach_id).filter(x => x.status === 'offen').flatMap(beenden), ...fortsetzen(st)); },
+  async stundeMenue({ id }) {
+    const s = D().stunden.get(id), k = D().faecher.get(s.fach_id).klasse_id, w = await auswahl(datum(s.datum, 'lang'), [{ w: 'code', text: 'Klassencode zeigen', sym: 'qr-code' }, s.status === 'beendet' && s.datum === heute() && { w: 'auf', text: 'Stunde fortsetzen' }, { w: 'thema', text: 'Thema und Datum ändern', sym: 'pencil' }, { w: 'druck', text: 'Drucken', sym: 'printer' }, { w: 'weg', text: 'Stunde löschen', sym: 'trash-2', gefahr: true }]);
+    if (w === 'code') AKTION.beitritt({ id: k }); if (w === 'auf') AKTION.stundeOeffnen(s); if (w === 'thema') AKTION.stundeThema({ id }); if (w === 'druck') print();
+    if (w === 'weg' && await frage('Stunde löschen', 'Der Verlauf und alle Einträge dieser Stunde werden gelöscht.', 'Stunde löschen')) { location.hash = '#/fach/' + s.fach_id; aendern(['stunde', { id, weg: true }]); }
+  },
+  rueck({ id, w }) { const b = D().beitraege.get(id), n = w === 'gesehen' ? { gesehen: !(b.gesehen && !b.sterne), sterne: 0 } : +w === b.sterne ? { gesehen: false, sterne: 0 } : { gesehen: true, sterne: +w }; aendern(['beitrag', { id, ...n, ...(b.hand === 'dran' ? { hand: 'runter' } : {}) }]); },
+  async antworten({ id }) { const b = D().beitraege.get(id), st = D().stunden.get(b.stunde_id), r = await dialog({ titel: `Antwort an ${nameVon(st, b.lernender_id)}`, ok: 'Senden', html: `<p class="antwort">${esc(b.text)}</p><label class="feld"><span>Antwort</span><textarea name="t" maxlength="2000" required></textarea></label>`, pruefen: w => { if (!w.t.trim()) throw new Error('Bitte etwas schreiben.'); } }); if (r) aendern(['nachricht', { id: neueId(), stunde_id: st.id, an: b.lernender_id, bezug_id: id, text: r.t.trim() }]); },
+  beitragWeg({ id }) { aendern(['beitrag', { id, weg: true }]); },
+  aufrufen({ id }) { const st = D().beitraege.get(id).stunde_id; aendern(...zu('beitraege', st).filter(b => b.hand === 'dran').map(b => ['beitrag', { id: b.id, hand: 'runter' }]), ['beitrag', { id, hand: 'dran' }]); },
+  zufall({ id }) { const alle = zu('beitraege', id).filter(b => b.art === 'hand'), oft = l => alle.filter(b => b.lernender_id === l && b.dran_am).length, oben = alle.filter(b => b.hand === 'oben'), min = Math.min(...oben.map(b => oft(b.lernender_id))), k = oben.filter(b => oft(b.lernender_id) === min), b = k[Math.floor(Math.random() * k.length)]; if (b) { AKTION.aufrufen(b); if (!Z.verdeckt) meldung(`${nameVon(D().stunden.get(id), b.lernender_id)} ist dran`); } },
+  strich({ id, l }) { mitRueck('Meldung notiert', { stunde_id: id, lernender_id: l, zaehlt: true }); }, stern({ id, l }) { mitRueck('Stern vergeben', { stunde_id: id, lernender_id: l, sterne: 1 }); }, minus({ id, l }) { mitRueck('Minuspunkt vergeben', { stunde_id: id, lernender_id: l, minus: 1 }); },
+  async personStunde({ id, l }) {
+    const s = D().stunden.get(id), f = D().faecher.get(s.fach_id), da = zaehle(s).get(l).da, lesen = nurLesen(f), w = await auswahl(nameVon(s, l), [{ w: 'nur', text: 'Einträge dieser Stunde', sym: 'list-checks' }, { w: 'person', text: 'Alle Werte und Noten', sym: 'user' }, !lesen && da && { w: 'zwei', text: 'Zwei Sterne geben', sym: 'star' }, !lesen && { w: 'da', text: da ? 'Fehlt heute' : 'Ist anwesend', sym: da ? 'x' : 'check' }]);
+    if (w === 'nur') AKTION.personFilter({ l }); if (w === 'person') location.hash = `#/person/${f.id}/${l}`; if (w === 'zwei') mitRueck('Zwei Sterne vergeben', { stunde_id: id, lernender_id: l, sterne: 2 }); if (w === 'da') aendern(['tagesnote', { stunde_id: id, lernender_id: l, anwesend: !da }]);
+  },
+  istDa({ id, l }) { aendern(['tagesnote', { stunde_id: id, lernender_id: l, anwesend: true }]); },
+  tagesnote({ id, l }) { const s = D().stunden.get(id), f = D().faecher.get(s.fach_id), t = D().tagesnoten.get(id + '|' + l); notenwahl(f, `Stundennote ${nameVon(s, l)}`, t?.note, stundenwert(f, zaehle(s).get(l)), (note, wert) => aendern(['tagesnote', { stunde_id: id, lernender_id: l, note, wert }])); },
+  frageSetzen({ id, w }) { aendern(['frage', { id, ...JSON.parse(w) }]); },
+  loesung({ id, k }) { const f = D().fragen.get(id); aendern(['frage', { id, richtig: f.richtig.includes(k) ? f.richtig.filter(x => x !== k) : [...f.richtig, k] }]); },
+  richtigDrehen({ id }) { aendern(['beitrag', { id, richtig: !D().beitraege.get(id).richtig }]); },
+  vorbereiten(d, el) { FORM.senden(el.closest('form'), true); },
+
+  endnote({ id, l, art }) { const f = D().faecher.get(id), h = hj(), z = bilanz(f, h).zeilen.find(x => x.id === l), e = art === 'vornote' ? z.eigenVornote : z.eigenMuendlich; notenwahl(f, `${art === 'vornote' ? 'Vornote' : 'Mündlich'} ${z.name}`, e?.note, art === 'vornote' ? z.vornote : z.muendlich, (note, wert) => aendern(['endnote', { fach_id: id, lernender_id: l, halbjahr: h, art, note, wert }])); },
+  async vornotenAlle({ id }) { const f = D().faecher.get(id), h = hj(), l = bilanz(f, h).zeilen.filter(z => !z.eigenVornote?.note && z.vornote != null); if (await frage('Vorschläge übernehmen', `${mehrzahl(l.length, 'Vornote wird', 'Vornoten werden')} gespeichert. Du kannst jede danach ändern.`, 'Übernehmen', false)) { aendern(...l.map(z => { const note = stufe(f, z.vornote); return ['endnote', { fach_id: id, lernender_id: z.id, halbjahr: h, art: 'vornote', note, wert: wertVon(f, note) }]; })); meldung('Vornoten gespeichert'); } },
+  async leistungNeu({ id }) { const r = await leistungDialog(D().faecher.get(id)); if (r) { const n = neueId(); Z.hj = r.halbjahr; aendern(['leistung', { id: n, fach_id: id, ...r }]); location.hash = '#/leistung/' + n; } },
+  async leistungBearbeiten({ id }) { const l = D().leistungen.get(id), r = await leistungDialog(D().faecher.get(l.fach_id), l); if (r) aendern(['leistung', { id, ...r }]); },
+  async leistungLoeschen({ id }) { const l = D().leistungen.get(id); if (await frage(`${l.titel} löschen`, 'Alle Noten dieser Leistung werden gelöscht.', 'Löschen')) { location.hash = `#/fach/${l.fach_id}/noten`; aendern(['leistung', { id, weg: true }]); } },
+  csv({ id }) {
+    const f = D().faecher.get(id), k = klasseVon(f), h = hj(), b = bilanz(f, h), c = x => { const s = String(x ?? ''); return '"' + (/^[=+@\t]|^-\D/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
+    const z = [['Name', 'Vornote', 'Vorschlag Vornote', 'Mündlich', 'Mündlich berechnet', 'Schriftlich berechnet', ...b.leistungen.map(l => l.titel), 'Meldungen', 'Sterne', 'Minuspunkte', 'Ohne Rückmeldung', 'Anwesend', 'Fehlt', 'Notiz'], ...b.zeilen.map(r => [r.name, r.eigenVornote?.note, stufe(f, r.vornote), r.eigenMuendlich?.note, r.muendlich == null ? '' : zahl(r.muendlich, 2), r.schriftlich == null ? '' : zahl(r.schriftlich, 2), ...b.leistungen.map(l => r.noten[l.id]), r.meld, r.sterne, r.minus, r.offen, r.da, r.fehlt, r.eigenVornote?.notiz])];
+    herunterladen(`${k.name} ${f.name} ${k.schuljahr.replace('/', '-')} ${h}. Halbjahr.csv`, '\ufeff' + z.map(r => r.map(c).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  },
 };
-function nm(name) { return `<span class="nm">${esc(name)}</span>`; }
-function pz(x) { return x == null ? '–' : Math.round(x * 100) + ' %'; }
-function zeitSeit(ts) {
-  const s = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 1000));
-  return s < 60 ? s + ' s' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min';
-}
-function toastRueck(text, fn) {
-  $$('.toast').forEach(t => t.remove());
-  const t = document.createElement('div'); t.className = 'toast';
-  t.innerHTML = `${esc(text)} <button class="klein" style="margin-left:10px;min-height:30px;background:#fff;color:var(--ink)">Rückgängig</button>`;
-  t.querySelector('button').onclick = () => { t.remove(); fn(); };
-  document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
-}
-// Rückmeldung eines Beitrags: 0 keine · 1 ✓ gesehen · 2 ⭐ · 3 ⭐⭐
-function rueckWert(b) { const p = Number(b.p || 0); return p === 2 ? 3 : p === 1 ? 2 : b.g ? 1 : 0; }
+const FORM = {
+  async anmelden(f) {
+    const w = Object.fromEntries(new FormData(f)), b = $('[type=submit]', f); b.disabled = true; $('.fehler', f).textContent = '';
+    try { const r = await rpc(Z.regist ? 'meldo_l_registrieren' : 'meldo_l_anmelden', { p_benutzer: w.benutzer, p_passwort: w.passwort, ...(Z.regist ? { p_name: w.name } : {}) }); await Speicher.loeschen(); await Speicher.tokenSetzen(r.token); navigator.storage?.persist?.(); zeichne(); await Speicher.abgleichen(); }
+    catch (e) { $('.fehler', f).textContent = e.message; } finally { b.disabled = false; }
+  },
+  senden(f, spaeter) {
+    const st = D().stunden.get(f.dataset.id), plan = spaeter === true || st.status === 'geplant', w = Object.fromEntries(new FormData(f)), text = w.text.trim(), o = OPTIONEN[w.art];
+    if (!text && !o) { $('textarea', f).focus(); return meldung('Bitte zuerst etwas schreiben.'); }
+    if (w.art === 'text' && !plan) aendern(['nachricht', { id: neueId(), stunde_id: st.id, text }]);
+    else aendern(['frage', { id: neueId(), stunde_id: st.id, typ: o ? 'auswahl' : 'kurz', text: text || null, optionen: (o || []).map((k, i) => ({ k, t: (w['o' + i] || '').trim() })), richtig: (o || []).filter((k, i) => w['r' + i]), loesungen: (w.loesung || '').split(',').map(x => x.trim()).filter(Boolean), status: plan ? 'geplant' : 'offen' }]);
+    f.reset(); $('textarea', f).style.height = ''; if (!plan) Z.art = 'text'; zeichne(); scrollTo(0, document.documentElement.scrollHeight);
+  },
+};
+const WECHSEL = {
+  art(el) { Z.art = el.value; zeichne(); },
+  notiz(el) { aendern(['endnote', { fach_id: el.dataset.id, lernender_id: el.dataset.l, halbjahr: hj(), art: 'vornote', notiz: el.value.trim() || null }]); },
+  note(el) {
+    const f = D().faecher.get(D().leistungen.get(el.dataset.id).fach_id), n = el.value.replace(/\s/g, '').replace('−', '-').replace(/^0(\d)$/, '$1'), wert = n ? wertVon(f, n) : null;
+    if (n && wert == null) { el.setAttribute('aria-invalid', 'true'); meldung(`„${n}“ gibt es im Notensystem nicht.`); el.value = D().noten.get(el.dataset.id + '|' + el.dataset.l)?.note || ''; el.focus(); return; }
+    aendern(['note', { leistung_id: el.dataset.id, lernender_id: el.dataset.l, note: n || null, wert }]);
+  },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && app.contains(el)) AKTION[el.dataset.a](el.dataset, el); });
+document.addEventListener('submit', e => { const f = e.target.closest('[data-f]'); if (f) { e.preventDefault(); FORM[f.dataset.f](f); } });
+document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el) WECHSEL[el.dataset.c](el); });
+document.addEventListener('input', e => { if (e.target.closest('.schreiben textarea')) { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 2 + 'px'; } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.dataset?.c === 'note') { e.preventDefault(); const l = $$('#noteneingabe input'), n = l[l.indexOf(e.target) + 1]; n ? (n.focus(), n.select()) : e.target.blur(); }
+  if (e.target.matches?.('.schreiben textarea') && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); e.target.form.requestSubmit(); }
+});
+addEventListener('hashchange', () => { Z.person = null; Z.unbeantwortet = false; $$('dialog').forEach(d => d.close()); zeichne(); scrollTo(0, weg()[0] === 'stunde' && laeuftHeute(D().stunden.get(weg()[1]) || {}) ? document.documentElement.scrollHeight : 0); });
 
-// ================= Anmeldung =================
-let regModus = false;
-function setModus(reg) {
-  regModus = reg;
-  $('#t-an').classList.toggle('aktiv', !reg); $('#t-neu').classList.toggle('aktiv', reg);
-  $('#reg-name').classList.toggle('versteckt', !reg); $('#reg-hinweis').classList.toggle('versteckt', !reg);
-  $('#l-los').textContent = reg ? 'Konto erstellen' : 'Anmelden';
-  $('#l-pw').autocomplete = reg ? 'new-password' : 'current-password';
-}
-$('#t-an').onclick = () => setModus(false);
-$('#t-neu').onclick = () => setModus(true);
-async function login() {
-  $('#l-fehler').textContent = ''; $('#l-los').disabled = true;
-  try {
-    const r = regModus
-      ? await rpc('dm_l_registrieren', { p_benutzer: $('#l-benutzer').value, p_passwort: $('#l-pw').value, p_name: $('#l-name').value })
-      : await rpc('dm_l_anmelden', { p_benutzer: $('#l-benutzer').value, p_passwort: $('#l-pw').value });
-    token = r.token; localStorage.setItem('dm_l_token', token); $('#l-pw').value = '';
-    route();
-  } catch (e) { $('#l-fehler').textContent = e.message; }
-  finally { $('#l-los').disabled = false; }
-}
-$('#l-los').onclick = login;
-$('#l-pw').onkeydown = e => { if (e.key === 'Enter') login(); };
-
-// ================= Routing =================
-async function route() {
-  LIVE.stop();
-  if (!token) { setPfad(''); kopf(); zeige('v-login'); return; }
-  const [art, id] = location.hash.replace(/^#\/?/, '').split('/');
-  try {
-    if (art === 'klasse' && id) await ansichtKlasse(id);
-    else if (art === 'fach' && id) await ansichtFach(id);
-    else if (art === 'kurs' && id) await ansichtEinstellungen(id);
-    else if (art === 'stunde' && id) await ansichtStunde(id);
-    else if (art === 'protokoll' && id) await ansichtProtokoll(id);
-    else if (art === 'auswertung' && id) await ansichtAuswertung(id);
-    else if (art === 'verlauf' && id) await ansichtVerlauf(id);
-    else await ansichtKlassen();
-  } catch (e) {
-    if (e.abgemeldet) { abmeldenLokal(); route(); return; }
-    toast(e.message, true);
-    if (art) { location.hash = '#/'; }
-  }
-}
-window.addEventListener('hashchange', route);
-
-// ================= Beamer / Beitritt =================
-function beamer(name, code) {
-  const url = DM_SEITE + '?kurs=' + code;
-  const el = document.createElement('div');
-  el.className = 'beamer';
-  el.innerHTML = `<button class="zu hell" aria-label="Schließen">✕ Schließen</button>
-    <div class="b-inhalt">
-      <div class="b-qr">${qrSvg(url)}</div>
-      <div>
-        <div class="b-titel">✋ Meldo · Klasse ${esc(name)}</div>
-        <div class="b-label">Klassencode</div>
-        <div class="b-code">${esc(code)}</div>
-        <div class="b-label">Seite</div>
-        <div class="b-url">pixdaumen123.github.io/meldo</div>
-        <ol class="b-schritte"><li>QR-Code scannen</li><li>„Neues Konto“ – Name, Benutzername, Passwort</li><li>Fertig – der Code ist schon eingetragen ✋</li></ol>
-      </div>
-    </div>`;
-  el.querySelector('.zu').onclick = () => el.remove();
-  document.addEventListener('keydown', function weg(e) { if (e.key === 'Escape') { el.remove(); document.removeEventListener('keydown', weg); } });
-  document.body.appendChild(el);
-}
-
-// Stunde starten (alte, nicht gespeicherte Stunde vorher automatisch speichern)
-async function stundeStarten(fach, heute) {
-  if (fach.offen) {
-    if (fach.offen.datum >= heute) { location.hash = '#/stunde/' + fach.offen.id; return; }
-    await autoSpeichern(fach.offen.id);
-    toast('Stunde vom ' + datumMittel(fach.offen.datum) + ' automatisch gespeichert');
-  }
-  const s = await rpc('dm_l_stunde_neu', { p_token: token, p_kurs: fach.id, p_datum: null, p_titel: null });
-  location.hash = '#/stunde/' + s.id;
-}
-async function autoSpeichern(stundeId) {
-  const d = await rpc('dm_l_stunde', { p_token: token, p_stunde: stundeId, p_seit: 0 });
-  const R = zeilenFuer(d, d.beitraege);
-  await rpc('dm_l_stunde_speichern', { p_token: token, p_stunde: stundeId, p_noten: R.map(r => notenZeile(r, d.kurs)) });
-}
-function fachKnopf(f, heute) {
-  const alt = f.offen && f.offen.datum < heute, zukunft = f.offen && f.offen.datum > heute;
-  const status = f.offen && !alt && !zukunft ? '<span class="chip live">läuft</span>' : zukunft ? '<span class="chip blau">vorbereitet</span>' : alt ? '<span class="chip half">nicht gespeichert</span>' : '';
-  return `<div class="fach-zeile">
-    <a class="wachs fach-link" href="#/fach/${f.id}"><b>${esc(f.name)}</b> ${status}<span class="sub">${f.stunden} ${f.stunden === 1 ? 'Stunde' : 'Stunden'} – Verlauf ansehen ›</span></a>
-    <button class="${f.offen && !alt ? 'gelb' : ''} klein" data-akt="start" data-f="${f.id}">${f.offen && !alt && !zukunft ? '▶ Zur Stunde' : '▶ Starten'}</button>
-  </div>`;
-}
-
-// ================= Klassenübersicht =================
-async function ansichtKlassen() {
-  const d = await rpc('dm_l_klassen', { p_token: token });
-  ichName = d.name; kopf(); setPfad('');
-  zeige('v-kurse');
-  const v = $('#v-kurse');
-  v.innerHTML = `
-    <div style="margin:4px 0 18px"><h1>Hallo, ${esc(d.name)}!</h1><div class="blass">${datumLang(d.heute)}</div></div>
-    <div class="kursgitter">
-      ${d.klassen.map(k => `
-        <div class="kurskarte">
-          <div class="reihe zw"><a href="#/klasse/${k.id}" style="text-decoration:none"><h2>Klasse ${esc(k.name)}</h2></a>
-            <a href="#/klasse/${k.id}" class="klein" style="font-weight:700">⚙️ Klasse</a></div>
-          <div class="blass klein">${k.lernende} Lernende</div>
-          <button class="code-knopf" data-akt="beamer" data-n="${esc(k.name)}" data-c="${esc(k.code)}"><span>Beitritt zeigen 📽</span><b>${esc(k.code)}</b></button>
-          <div class="fach-liste">${k.faecher.length ? k.faecher.map(f => fachKnopf(f, d.heute)).join('')
-            : '<div class="blass klein">Noch kein Fach.</div>'}</div>
-          <button class="zweit klein" data-akt="fach" data-k="${k.id}" style="align-self:flex-start">＋ Fach hinzufügen</button>
-        </div>`).join('')}
-      <button class="neu-karte" data-akt="neu">＋ Neue Klasse anlegen</button>
-    </div>
-    <details class="anleitung" ${d.klassen.length ? '' : 'open'}>
-      <summary>So funktioniert Meldo</summary>
-      <ol>
-        <li><b>Klasse anlegen</b> (z. B. 10b) mit ihren <b>Fächern</b> (Englisch, Ethik …). „Beitritt zeigen“ an den Beamer – die Lernenden scannen den QR-Code. Einmal pro Klasse, gilt für alle Fächer.</li>
-        <li>Beim Fach <b>▶ Starten</b>. Die Lernenden <b>melden sich per Knopf</b> oder <b>schreiben dir</b> – nur du siehst es.</li>
-        <li><b>📣 An alle</b>: Aufgabe oder Frage in den Chat – jede:r sieht sie einzeln, alle Antworten landen bei dir.</li>
-        <li>Rückmeldung mit einem Klick: <b>✓</b> gesehen, <b>⭐</b> gut, <b>⭐⭐</b> herausragend, <b>−</b> Minuspunkt (z. B. Störung). Auch keine Rückmeldung wird festgehalten.</li>
-        <li>Alles wird gespeichert: Beim Fach findest du jede Stunde mit Datum – mit dem ganzen Chat und der Statistik, auch zu Hause.</li>
-      </ol>
-    </details>`;
-  v.onclick = async e => {
-    const b = e.target.closest('[data-akt]'); if (!b) return;
-    const a = b.dataset.akt;
-    try {
-      if (a === 'beamer') beamer(b.dataset.n, b.dataset.c);
-      if (a === 'neu') {
-        const r = await dialog({ titel: 'Neue Klasse', ok: 'Anlegen', felder: [
-          { label: 'Klasse', platzhalter: 'z. B. 10b' },
-          { label: 'Fächer (mit Komma getrennt)', platzhalter: 'z. B. Englisch, Ethik', hinweis: 'Weitere Fächer kannst du jederzeit hinzufügen.' }] });
-        if (!r || !r[0].trim()) return;
-        const faecher = r[1].split(',').map(x => x.trim()).filter(Boolean);
-        const k = await rpc('dm_l_klasse_anlegen', { p_token: token, p_name: r[0], p_faecher: faecher });
-        toast('Klasse angelegt ✓'); route();
-        beamer(r[0].trim(), k.code);
-      }
-      if (a === 'fach') {
-        const r = await dialog({ titel: 'Fach hinzufügen', ok: 'Hinzufügen', felder: [{ label: 'Fach', platzhalter: 'z. B. Ethik' }] });
-        if (!r || !r[0].trim()) return;
-        await rpc('dm_l_fach_anlegen', { p_token: token, p_klasse: b.dataset.k, p_name: r[0] }); route();
-      }
-      if (a === 'start') {
-        const f = d.klassen.flatMap(k => k.faecher).find(x => x.id === b.dataset.f);
-        b.disabled = true; await stundeStarten(f, d.heute);
-      }
-    } catch (err) { toast(err.message, true); b.disabled = false; }
-  };
-}
-
-// ================= Klasse: Code, Fächer, Lernende =================
-async function ansichtKlasse(id) {
-  const d = await rpc('dm_l_klasse', { p_token: token, p_klasse: id });
-  ichName = d.lehrkraft; kopf();
-  const kl = d.klasse;
-  setPfad(`<a href="#/">Klassen</a> › Klasse ${esc(kl.name)}`);
-  zeige('v-kurs');
-  const v = $('#v-kurs');
-  const url = DM_SEITE + '?kurs=' + kl.code;
-  v.innerHTML = `
-    <a href="#/" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← Alle Klassen</a>
-    <h1 style="margin:6px 0 16px">Klasse ${esc(kl.name)}</h1>
-    <div class="karte">
-      <div class="reihe zw"><h2 style="margin:0">Fächer</h2><button class="zweit klein" data-akt="fach">＋ Fach</button></div>
-      <div class="fach-liste luft">${d.faecher.length ? d.faecher.map(f => fachKnopf(f, d.heute)).join('') : '<div class="blass">Noch kein Fach.</div>'}</div>
-    </div>
-    <div class="karte gelb">
-      <h2>Beitritt für Lernende</h2>
-      <div class="reihe" style="align-items:center;gap:18px">
-        <div class="mini-qr">${qrSvg(url)}</div>
-        <div class="wachs">
-          <div class="blass klein">Klassencode – gilt für alle Fächer</div>
-          <div class="code-gross">${esc(kl.code)}</div>
-          <div class="klein mono blass" style="word-break:break-all">${esc(url)}</div>
-        </div>
-      </div>
-      <div class="reihe luft">
-        <button class="gelb" data-akt="beamer">📽 Am Beamer zeigen</button>
-        <button class="rand" data-akt="kopieren">📋 Link kopieren</button>
-        <button class="rand" data-akt="code">🔄 Neuer Code</button>
-      </div>
-    </div>
-    <div class="karte">
-      <h2 style="margin:0">Lernende (${d.lernende.length})</h2>
-      <div class="liste luft">
-        ${d.lernende.length ? d.lernende.map(l => `
-          <div class="zeile">
-            <span class="ava" style="background:${farbe(l.id)}">${esc(initialen(l.name))}</span>
-            <div class="wachs"><div class="titel">${esc(l.name)}</div><div class="sub mono">${esc(l.benutzer)}</div></div>
-            <button class="zweit klein" data-akt="pw" data-l="${l.id}" data-n="${esc(l.name)}" title="Passwort zurücksetzen">🔑<span class="nur-breit">Passwort</span></button>
-            <button class="rot-text klein" data-akt="raus" data-l="${l.id}" data-n="${esc(l.name)}" title="Aus der Klasse entfernen">✕</button>
-          </div>`).join('') : '<div class="blass">Noch niemand beigetreten. Zeig den Code am Beamer.</div>'}
-      </div>
-    </div>
-    <div class="karte">
-      <h2>Klasse verwalten</h2>
-      <div class="reihe"><button class="rand" data-akt="umbenennen">✎ Umbenennen</button><button class="rot" data-akt="loeschen">Klasse löschen</button></div>
-      <p class="blass klein luft">Löschen entfernt die Klasse mit allen Fächern, Stunden, Chats und Noten. Die Konten der Lernenden bleiben bestehen.</p>
-    </div>`;
-  v.onclick = async e => {
-    const b = e.target.closest('[data-akt]'); if (!b) return;
-    const a = b.dataset.akt;
-    try {
-      if (a === 'beamer') beamer(kl.name, kl.code);
-      if (a === 'kopieren') { await navigator.clipboard.writeText(url); toast('Link kopiert ✓'); }
-      if (a === 'start') { b.disabled = true; await stundeStarten(d.faecher.find(x => x.id === b.dataset.f), d.heute); }
-      if (a === 'fach') {
-        const r = await dialog({ titel: 'Fach hinzufügen', ok: 'Hinzufügen', felder: [{ label: 'Fach', platzhalter: 'z. B. Ethik' }] });
-        if (!r || !r[0].trim()) return;
-        await rpc('dm_l_fach_anlegen', { p_token: token, p_klasse: kl.id, p_name: r[0] }); route();
-      }
-      if (a === 'code') {
-        if (!await dialog({ titel: 'Neuen Klassencode erzeugen?', text: 'Der bisherige Code funktioniert dann nicht mehr. Wer schon in der Klasse ist, bleibt drin.', ok: 'Neuer Code' })) return;
-        const r = await rpc('dm_l_klasse_aktion', { p_token: token, p_klasse: kl.id, p_aktion: 'code' }); route(); toast('Neuer Code: ' + r.code);
-      }
-      if (a === 'umbenennen') {
-        const r = await dialog({ titel: 'Klasse umbenennen', ok: 'Speichern', felder: [{ label: 'Klasse', wert: kl.name }] });
-        if (!r) return;
-        await rpc('dm_l_klasse_aktion', { p_token: token, p_klasse: kl.id, p_aktion: 'umbenennen', p_name: r[0] }); route();
-      }
-      if (a === 'pw') {
-        if (!await dialog({ titel: 'Passwort zurücksetzen?', text: `${esc(b.dataset.n)} bekommt ein neues Passwort und wird auf allen Geräten abgemeldet.`, ok: 'Zurücksetzen' })) return;
-        const r = await rpc('dm_l_klasse_lernende', { p_token: token, p_klasse: kl.id, p_lernender: b.dataset.l, p_aktion: 'passwort' });
-        dialog({ titel: 'Neues Passwort', abbrechen: '', ok: 'Fertig',
-          html: `<p>Für <b>${esc(b.dataset.n)}</b>:</p><div class="karte gelb luft" style="text-align:center">
-            <div class="blass klein">Benutzername</div><div class="mono" style="font-size:1.3rem;font-weight:800">${esc(r.benutzer)}</div>
-            <div class="blass klein luft">Neues Passwort</div><div class="mono" style="font-size:2rem;font-weight:800;letter-spacing:.1em">${esc(r.passwort)}</div></div>
-            <p class="blass klein">Bitte notieren und weitergeben. Unter 👤 → „Passwort ändern“ kann es selbst geändert werden.</p>` });
-      }
-      if (a === 'raus') {
-        if (!await dialog({ titel: 'Aus der Klasse entfernen?', text: `${esc(b.dataset.n)} kann mit dem Code wieder beitreten. Bisherige Einträge und Noten bleiben erhalten.`, ok: 'Entfernen', gefahr: true })) return;
-        await rpc('dm_l_klasse_lernende', { p_token: token, p_klasse: kl.id, p_lernender: b.dataset.l, p_aktion: 'entfernen' }); route();
-      }
-      if (a === 'loeschen') {
-        const r = await dialog({ titel: 'Klasse wirklich löschen?', text: 'Alle Fächer, Stunden, Chats und Noten dieser Klasse werden gelöscht. Das lässt sich nicht rückgängig machen.',
-          ok: 'Endgültig löschen', gefahr: true, felder: [{ label: 'Zur Bestätigung den Klassennamen eingeben', platzhalter: kl.name }] });
-        if (!r) return;
-        if (r[0].trim() !== kl.name) return toast('Name stimmt nicht – nichts gelöscht.', true);
-        await rpc('dm_l_klasse_aktion', { p_token: token, p_klasse: kl.id, p_aktion: 'loeschen' }); toast('Klasse gelöscht'); location.hash = '#/';
-      }
-    } catch (err) { toast(err.message, true); b.disabled = false; }
-  };
-}
-
-// ================= Fach: Stunden mit Datum (Historie) =================
-async function ansichtFach(id) {
-  const d = await rpc('dm_l_fach', { p_token: token, p_kurs: id });
-  ichName = d.lehrkraft; kopf();
-  const k = d.fach;
-  setPfad(pfadFach(k));
-  zeige('v-kurs');
-  const offen = d.stunden.find(s => s.status === 'offen');
-  const fachInfo = { id: k.id, offen: offen ? { id: offen.id, datum: offen.datum } : null };
-  const v = $('#v-kurs');
-  const zeilen = d.stunden.map(s => {
-    const pro = Object.values(s.stat.pro).filter(a => a.da);
-    const sum = key => pro.reduce((x, a) => x + Number(a[key] || 0), 0);
-    const ziel = s.status === 'offen' && s.datum === d.heute ? `#/stunde/${s.id}` : `#/protokoll/${s.id}`;
-    return `<a class="zeile stunden-zeile" href="${ziel}">
-      <div class="datum-block"><b>${new Date(s.datum + 'T12:00').getDate()}</b><span>${new Date(s.datum + 'T12:00').toLocaleDateString('de-DE', { month: 'short' })}</span></div>
-      <div class="wachs"><div class="titel">${esc(datumLang(s.datum))}${s.titel ? ' · ' + esc(s.titel) : ''}</div>
-        <div class="sub">${pro.length} da · ✋ ${sum('me')} Meldungen · ⭐ ${sum('pn') + sum('sn')} · ✓ ${sum('gn')} · ${sum('oh')} ohne Rückmeldung${sum('mi') ? ' · − ' + sum('mi') : ''}${s.stat.fn ? ' · ❓ ' + s.stat.fn : ''}${s.nachrichten ? ' · 📣 ' + s.nachrichten : ''}</div></div>
-      ${s.status === 'offen' ? (s.datum === d.heute ? '<span class="chip live">läuft</span>' : s.datum > d.heute ? '<span class="chip blau">vorbereitet</span>' : '<span class="chip half">offen</span>') : '<span class="chip ok">gespeichert</span>'}
-      <span class="blass">›</span></a>`;
-  }).join('');
-  v.innerHTML = `
-    <a href="#/klasse/${k.klasse_id}" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← Klasse ${esc(k.klasse)}</a>
-    <h1 style="margin:6px 0 4px">${esc(k.name)} <span class="blass" style="font-weight:700">· ${esc(k.klasse)}</span></h1>
-    <div class="blass" style="margin-bottom:16px">${d.lernende} Lernende</div>
-    <div class="reihe" style="margin-bottom:16px">
-      <button class="gelb gross" data-akt="start">${offen && offen.datum === d.heute ? '▶ Zur laufenden Stunde' : '▶ Stunde starten'}</button>
-      <a href="#/verlauf/${k.id}"><button class="rand gross">📊 Statistik &amp; Noten</button></a>
-      <a href="#/kurs/${k.id}"><button class="zweit gross">⚙️ Einstellungen</button></a>
-    </div>
-    <div class="karte">
-      <div class="reihe zw"><h2 style="margin:0">Unterrichtsstunden</h2>${offen ? '' : '<button class="linkbtn klein" data-akt="vorbereiten">📅 Stunde vorbereiten</button>'}</div>
-      <p class="blass klein" style="margin:4px 0 10px">Jede Stunde mit dem kompletten Chat, allen Meldungen und deinen Rückmeldungen – bleibt gespeichert.</p>
-      <div class="liste">${zeilen || '<div class="blass">Noch keine Stunden. Starte die erste mit „▶ Stunde starten“.</div>'}</div>
-    </div>`;
-  v.onclick = async e => {
-    const b = e.target.closest('[data-akt]'); if (!b) return;
-    try {
-      if (b.dataset.akt === 'start') { b.disabled = true; await stundeStarten(fachInfo, d.heute); }
-      if (b.dataset.akt === 'vorbereiten') {
-        const morgen = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-        const r = await dialog({ titel: 'Stunde vorbereiten', ok: 'Anlegen', felder: [
-          { label: 'Datum', typ: 'date', wert: morgen, hinweis: 'Die Lernenden sehen die Stunde erst an diesem Tag. Du kannst schon Fragen anlegen.' },
-          { label: 'Thema (optional)' }] });
-        if (!r) return;
-        const s = await rpc('dm_l_stunde_neu', { p_token: token, p_kurs: k.id, p_datum: r[0] || null, p_titel: r[1] });
-        location.hash = '#/stunde/' + s.id;
-      }
-    } catch (err) { toast(err.message, true); b.disabled = false; }
-  };
-}
-
-// ================= Einstellungen eines Fachs =================
-function noteZuWert(note) {
-  const m = String(note).trim().match(/^(\d+(?:[.,]\d+)?)\s*([+-]?)$/);
-  if (!m) return null;
-  let w = parseFloat(m[1].replace(',', '.'));
-  if (m[2] === '+') w -= 0.3; if (m[2] === '-') w += 0.3;
-  return Math.round(w * 10) / 10;
-}
-async function ansichtEinstellungen(id) {
-  const d = await rpc('dm_l_kurs', { p_token: token, p_kurs: id });
-  ichName = d.lehrkraft; kopf();
-  const k = d.kurs;
-  let ns = sortiert(k.notenschluessel).map(r => ({ ...r }));
-  setPfad(pfadFach(k, 'Einstellungen'));
-  zeige('v-kurs');
-  const v = $('#v-kurs');
-  v.innerHTML = `
-    <a href="#/fach/${k.id}" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← ${esc(k.name)}</a>
-    <h1 style="margin:6px 0 16px">Einstellungen · ${esc(k.name)} ${esc(k.klasse)}</h1>
-    <div class="karte">
-      <h2>Erfassung</h2>
-      <p class="blass klein">Meldo zählt automatisch: Meldungen (✋ und Nachrichten), deine Rückmeldungen ✓ / ⭐ / ⭐⭐, Einträge ohne Rückmeldung, Minuspunkte und die Antworten auf Fragen. Die Zahlen findest du in jedem Stundenprotokoll und unter „Statistik &amp; Noten“.</p>
-      <label class="schalter"><input type="checkbox" id="k-sicht" ${k.plus_sichtbar ? 'checked' : ''}>
-        <span><b>Lernende sehen deine Rückmeldungen (✓ / ⭐)</b><br><span class="blass klein">Zeigt: „Meine Meldung ist angekommen.“ Minuspunkte und Noten sehen sie nie.</span></span></label>
-    </div>
-    <div class="karte">
-      <h2>Grundnote (vorläufiger Vorschlag)</h2>
-      <p class="blass klein">Jede:r startet in jeder Stunde mit dieser Note. Jeder ⭐-Punkt (⭐⭐ = 2) macht eine halbe Note besser, jeder Minuspunkt eine halbe Note schlechter – automatisch nie schlechter als 5. Wer nichts sagt, bleibt bei der Grundnote. Die endgültige Bewertung entscheidest du.</p>
-      <label for="k-grund">Grundnote</label>
-      <select id="k-grund" style="max-width:200px"></select>
-    </div>
-    <div class="karte">
-      <h2>Notenschlüssel</h2>
-      <div class="hinweis" style="margin-top:0">Welche Noten es gibt (z. B. mit Tendenz oder Punkte 0–15). Die Prozentwerte werden erst in einer späteren Bewertungsphase wichtig.</div>
-      <div class="segment luft" id="ns-vorlagen">${Object.entries(VORLAGEN).map(([id, v]) => `<button data-v="${id}">${esc(v.name)}</button>`).join('')}</div>
-      <div class="ns-kopf luft"><span></span><span>ab</span><span></span><span>Note</span><span class="wert-zelle">Wert ⓘ</span><span></span></div>
-      <div class="ns-tabelle" id="ns"></div>
-      <div class="reihe luft"><button class="zweit klein" id="ns-plus">＋ Stufe</button><span class="blass klein" id="ns-bsp"></span></div>
-      <div class="hinweis">„Wert“ wird für Durchschnitte genutzt (z. B. 2+ = 1,7 · 2- = 2,3). Bei Punkten = Punktzahl.</div>
-    </div>
-    <div class="karte">
-      <label for="k-name" style="margin-top:0">Fach</label>
-      <input id="k-name" maxlength="40" value="${esc(k.name)}">
-      <div class="reihe end luft"><button id="k-speichern" class="gelb gross">💾 Einstellungen speichern</button></div>
-    </div>
-    <div class="karte">
-      <h2>Fach löschen</h2>
-      <p class="blass klein">Löscht das Fach mit allen Stunden, Chats und Noten. Die Klasse bleibt bestehen.</p>
-      <button class="rot luft" data-akt="loeschen">Fach endgültig löschen</button>
-    </div>`;
-  let grund = k.grundnote || '4';
-  function zeichneGrund() {
-    const noten = sortiert(ns.map(r => ({ ...r, ab: Number(r.ab) }))).map(r => String(r.note).trim()).filter(Boolean);
-    if (!noten.includes(grund)) grund = noten.includes('4') ? '4' : noten[Math.floor(noten.length / 2)] || '';
-    $('#k-grund').innerHTML = noten.map(n => `<option ${n === grund ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  }
-  function zeichneNs() {
-    $('#ns').innerHTML = ns.map((r, i) => `
-      <div class="ns-zeile">
-        <span class="klein-l">ab</span>
-        <input type="number" inputmode="decimal" step="0.1" min="0" max="100" data-i="${i}" data-f="ab" value="${r.ab}">
-        <span class="klein-l">% →</span>
-        <input data-i="${i}" data-f="note" maxlength="10" value="${esc(r.note)}">
-        <input class="wert-zelle" type="number" inputmode="decimal" step="0.1" data-i="${i}" data-f="wert" value="${r.wert}">
-        <button class="zweit icon" data-weg="${i}" title="Stufe entfernen">✕</button>
-      </div>`).join('');
-    beispiele();
-  }
-  function beispiele() {
-    const ok = ns.length && ns.some(r => Number(r.ab) === 0);
-    $('#ns-bsp').textContent = ok ? 'Beispiel: ' + [90, 70, 50, 30].map(p => p + ' % → ' + (noteFuer(p, ns.map(r => ({ ...r, ab: Number(r.ab) })))?.note ?? '?')).join(' · ')
-      : '⚠︎ Eine Stufe muss bei 0 % beginnen.';
-    zeichneGrund();
-  }
-  zeichneNs();
-  $('#k-grund').onchange = e => { grund = e.target.value; };
-  $('#ns').oninput = e => {
-    const i = e.target.dataset.i; if (i == null) return;
-    const f = e.target.dataset.f;
-    if (f === 'note') { ns[i].note = e.target.value; const w = noteZuWert(e.target.value); if (w != null) { ns[i].wert = w; const wi = $(`[data-i="${i}"][data-f="wert"]`); if (wi) wi.value = w; } }
-    else ns[i][f] = e.target.value === '' ? '' : Number(e.target.value);
-    beispiele();
-  };
-  $('#ns').onclick = e => { const b = e.target.closest('[data-weg]'); if (!b) return; ns.splice(+b.dataset.weg, 1); zeichneNs(); };
-  $('#ns-plus').onclick = () => { ns.push({ ab: 0, note: '', wert: 0 }); zeichneNs(); };
-  $('#ns-vorlagen').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; ns = vorlage(b.dataset.v); zeichneNs(); toast(VORLAGEN[b.dataset.v].name + ' übernommen – Speichern nicht vergessen'); };
-  $('#k-speichern').onclick = async () => {
-    const schluessel = ns.map(r => ({ ab: Number(r.ab), note: String(r.note).trim(), wert: Number(r.wert) }));
-    if (schluessel.some(r => isNaN(r.ab) || isNaN(r.wert))) return toast('Bitte alle Zahlen im Notenschlüssel ausfüllen.', true);
-    try {
-      const r = await rpc('dm_l_fach_speichern', { p_token: token, p_kurs: k.id, p_name: $('#k-name').value,
-        p_notenschluessel: schluessel, p_grundnote: $('#k-grund').value, p_plus_sichtbar: $('#k-sicht').checked });
-      ns = sortiert(r.notenschluessel); zeichneNs(); toast('Gespeichert ✓');
-    } catch (e) { toast(e.message, true); }
-  };
-  v.onclick = async e => {
-    const b = e.target.closest('[data-akt="loeschen"]'); if (!b) return;
-    const r = await dialog({ titel: 'Fach wirklich löschen?', text: 'Alle Stunden, Chats und Noten dieses Fachs werden gelöscht. Das lässt sich nicht rückgängig machen.',
-      ok: 'Endgültig löschen', gefahr: true, felder: [{ label: 'Zur Bestätigung den Fachnamen eingeben', platzhalter: k.name }] });
-    if (!r) return;
-    if (r[0].trim() !== k.name) return toast('Name stimmt nicht – nichts gelöscht.', true);
-    try { await rpc('dm_l_kurs_aktion', { p_token: token, p_kurs: k.id, p_aktion: 'loeschen' }); toast('Fach gelöscht'); location.hash = '#/klasse/' + k.klasse_id; }
-    catch (err) { toast(err.message, true); }
-  };
-}
-
-// ================= Auswertung je Stunde =================
-function zeilenFuer(D, beitraege) {
-  const L = aggregiere(D, beitraege);
-  const s = D.kurs.notenschluessel;
-  const online = new Map(D.anwesenheit.map(a => [a.id, a.online]));
-  return D.lernende.map(l => {
-    const a = L.pro[l.id] || leerAgg();
-    const w = wertung(a, L, D.kurs);
-    const v = vorschlagNote(a, D.kurs);
-    return { id: l.id, name: l.name, ...a, online: !!online.get(l.id), F: w.F, fm: w.fm, L,
-      vorschlag: v ? v.note : '', vorschlagWert: v ? v.wert : null };
-  }).sort((x, y) => x.name.localeCompare(y.name, 'de'));
-}
-function notenZeile(r, kurs) {
-  const note = r.note !== undefined ? r.note : r.vorschlag;
-  return { id: r.id, anwesend: r.da, beantwortet: r.fa, punkte: r.fp, moeglich: r.fm || 0,
-    quote: null, vorschlag: r.da ? r.vorschlag : null, note: r.da ? note : null,
-    wert: r.da && note ? wertVon(note, kurs.notenschluessel) : null, bemerkung: r.bemerkung || '',
-    meldungen: r.me, plus: r.pn, superplus: r.sn, fragen_quote: r.F, mitarbeit: null, minus: r.mi || 0 };
-}
-function frageStat(f, beitraege) {
-  const ant = beitraege.filter(b => b.f === f.id);
-  const pro = new Map((f.optionen || []).map(o => [o.k, []]));
-  let r = 0, x = 0, u = 0;
-  for (const b of ant) {
-    if (b.w != null && pro.has(b.w)) pro.get(b.w).push(b);
-    if (b.b == null) u++; else if (Number(b.b) >= 1) r++; else x++;
-  }
-  return { ant, pro, r, x, u, quote: bewertbar(f) && r + x ? r / (r + x) : null };
-}
-
-// ================= Gemeinsame Bausteine für Live und Protokoll =================
-let S = null;
-function name(id) { const l = S.D.lernende.find(x => x.id === id); return l ? l.name : '?'; }
-function gespeichert() { return S.D.stunde.status === 'gespeichert'; }
-function liste() { return [...S.beitraege.values()].sort((a, b) => a.e < b.e ? -1 : a.e > b.e ? 1 : 0); }
-function ava(id) { return `<span class="ava" style="background:${anonym ? '#b9b4a8' : farbe(id)}">${anonym ? '?' : esc(initialen(name(id)))}</span>`; }
-
-function rueckKnoepfe(b) {
-  const w = rueckWert(b);
-  if (b.art === 'lehrer' && Number(b.mi)) return `<div class="rk"><button class="rkb" data-akt="rueck" data-b="${b.id}" data-v="0" title="Minuspunkt entfernen">✕</button></div>`;
-  if (b.art === 'lehrer') return `<div class="rk">
-    <button class="rkb stern ${w === 2 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="2" title="Stern">⭐</button>
-    <button class="rkb stern ${w === 3 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="3" title="Superstern">⭐⭐</button></div>`;
-  return `<div class="rk">
-    <button class="rkb ok ${w === 1 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="1" title="✓ gesehen / vermerkt">✓</button>
-    <button class="rkb stern ${w === 2 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="2" title="⭐ gut">⭐</button>
-    <button class="rkb stern ${w === 3 ? 'an' : ''}" data-akt="rueck" data-b="${b.id}" data-v="3" title="⭐⭐ herausragend">⭐⭐</button></div>`;
-}
-function antwortenAuf(b) { return (S.D.nachrichten || []).filter(n => n.bezug === b.id); }
-function msgHtml(b, opt = {}) {
-  const f = b.f ? S.D.fragen.find(x => x.id === b.f) : null;
-  let inhalt, badge = '', rechts = '', antwortBtn = '';
-  if (b.art === 'hand') {
-    const st = b.h === 'oben' ? '<span class="chip live">meldet sich</span>' : b.h === 'dran' ? '<span class="chip ok">drangenommen</span>' : '<span class="chip grau">Hand runter</span>';
-    inhalt = `✋ hat sich gemeldet ${st}`;
-    rechts = (b.h === 'oben' && !opt.protokoll ? `<button class="gelb klein" data-akt="dran" data-b="${b.id}">🎤 Dran</button>` : '') + rueckKnoepfe(b);
-  } else if (b.art === 'lehrer') {
-    inhalt = Number(b.mi) ? `<span class="minus-text">➖ Minuspunkt (z. B. Störung)</span>` : `<span class="blass">Stern von dir für mündlichen Beitrag</span>`;
-    rechts = rueckKnoepfe(b);
-  } else if (b.art === 'antwort') {
-    badge = f ? `<span class="chip blau">F${f.nr}</span>` : '';
-    if (f && f.typ === 'auswahl') {
-      const i = f.optionen.findIndex(o => o.k === b.w); const o = f.optionen[i];
-      inhalt = `<span class="okey o${i % 6}">${esc(b.w)}</span> ${o && o.t ? esc(o.t) : ''}`;
-      rechts = b.b == null ? '' : `<span class="auto ${Number(b.b) >= 1 ? 'ok' : 'bad'}">${Number(b.b) >= 1 ? '✓' : '✗'}</span>`;
-    } else {
-      inhalt = esc(b.t);
-      rechts = (f && bewertbar(f) ? `<div class="bew">
-          <button class="bw ok ${b.b != null && Number(b.b) >= 1 ? (b.m ? 'an' : 'auto') : ''}" data-akt="bew" data-b="${b.id}" data-v="1" title="richtig">richtig</button>
-          <button class="bw bad ${b.b != null && Number(b.b) === 0 ? (b.m ? 'an' : 'auto') : ''}" data-akt="bew" data-b="${b.id}" data-v="0" title="nicht richtig">falsch</button></div>` : '') + rueckKnoepfe(b);
-      antwortBtn = `<button class="linkbtn klein" data-akt="antworten" data-b="${b.id}">↩︎ antworten</button>`;
-    }
-  } else {
-    badge = opt.kompakt ? '' : '<span class="chip">💬</span>';
-    inhalt = esc(b.t);
-    rechts = rueckKnoepfe(b);
-    antwortBtn = `<button class="linkbtn klein" data-akt="antworten" data-b="${b.id}">↩︎ antworten</button>`;
-  }
-  const neu = !S.erstesMal && !S.gesehen.has(b.id + ':' + b.a + ':' + b.h);
-  const antw = antwortenAuf(b).map(n => `<div class="lehrer-antwort">↩︎ Du: ${esc(n.t)} <time>${uhrzeit(n.e)}</time></div>`).join('');
-  const ohne = !opt.protokoll ? '' : (b.art === 'text' || b.art === 'hand') && rueckWert(b) === 0 ? '<span class="chip grau">ohne Rückmeldung</span>' : '';
-  return `<div class="msg ${neu ? 'frisch' : ''} ${b.art === 'lehrer' ? (Number(b.mi) ? 'minus' : 'lehrer') : ''}">
-    ${ava(b.l)}
-    <div class="wachs"><div class="msg-kopf"><b>${nm(name(b.l))}</b><time>${uhrzeit(b.e)}</time>${badge}${b.a > 0 ? '<span class="blass">· geändert</span>' : ''}${ohne}</div>
-      <div class="msg-text">${inhalt}</div>${antw}${antwortBtn ? `<div>${antwortBtn}</div>` : ''}</div>
-    <div class="msg-rechts">${rechts}</div>
-  </div>`;
-}
-function anAlleHtml(n, anzahl) {
-  const txt = anzahl == null ? '' : `${anzahl} ${anzahl === 1 ? 'Antwort' : 'Antworten'}`;
-  const zahlTeil = anzahl == null ? '' : S.protokoll ? ` · ${txt}` : ` · <button class="linkbtn klein" data-akt="filter" data-v="bc:${n.id}">${txt}</button>`;
-  return `<div class="an-alle-zeile"><div class="aa-kopf">📣 Du an alle · ${uhrzeit(n.e)}${zahlTeil}</div>${esc(n.t)}</div>`;
-}
-// Antworten auf eine Nachricht an alle = Text-Beiträge zwischen dieser und der nächsten Nachricht an alle
-function antwortenAufAlle(alle) {
-  const bcs = (S.D.nachrichten || []).filter(n => !n.an).sort((a, b) => a.e < b.e ? -1 : 1);
-  const map = new Map();
-  bcs.forEach((n, i) => {
-    const bis = bcs[i + 1] ? bcs[i + 1].e : '9999';
-    map.set(n.id, alle.filter(b => b.art === 'text' && b.e >= n.e && b.e < bis));
-  });
-  return { bcs, map };
-}
-
-// Aktionen, die in Live und Protokoll gleich sind
-async function gemeinsameAktion(a, b) {
-  if (a === 'rueck') {
-    const bt = S.beitraege.get(b.dataset.b); if (!bt) return true;
-    const v = Number(b.dataset.v);
-    const neu = Number(bt.mi) ? 0 : rueckWert(bt) === v ? 0 : v;
-    bt.g = neu > 0; bt.p = Math.max(neu - 1, 0);
-    S.chatSig = ''; S.sig = ''; S.meldeSig = '';
-    await rpc('dm_l_rueckmeldung', { p_token: token, p_beitrag: bt.id, p_wert: neu });
-    return true;
-  }
-  if (a === 'antworten') {
-    const bt = S.beitraege.get(b.dataset.b); if (!bt) return true;
-    const r = await dialog({ titel: 'Antwort an ' + name(bt.l), text: 'Nur ' + esc(name(bt.l)) + ' sieht diese Antwort.', ok: 'Senden',
-      html: bt.t ? `<div class="zitat-box">${esc(bt.t)}</div>` : '', felder: [{ label: 'Deine Antwort', typ: 'textarea', platzhalter: 'z. B. Guter Gedanke – erkläre das gleich der Klasse!' }] });
-    if (!r || !r[0].trim()) return true;
-    await rpc('dm_l_nachricht', { p_token: token, p_stunde: S.id, p_text: r[0], p_an: bt.l, p_bezug: bt.id });
-    toast('Antwort gesendet ✓');
-    return true;
-  }
-  if (a === 'bew') {
-    const bt = S.beitraege.get(b.dataset.b); if (!bt) return true;
-    const w = Number(b.dataset.v);
-    const zurueck = bt.m && bt.b != null && Number(bt.b) === w;
-    await rpc('dm_l_bewerten', { p_token: token, p_beitrag: bt.id, p_bewertung: zurueck ? null : w });
-    return true;
-  }
-  return false;
-}
-
-// ================= Live-Stunde =================
-const LIVE = poller(liveTick, 2000);
-
-async function ansichtStunde(id) {
-  const d = await rpc('dm_l_stunde', { p_token: token, p_stunde: id, p_seit: 0 });
-  S = { id, D: null, beitraege: new Map(), stand: 0, sel: null, filter: 'alle', tab: 'live', rechts: 'chat', sort: 'name',
-        gesehen: new Set(), erstesMal: true, sig: '', chatSig: '', meldeSig: '', aaSig: '' };
-  uebernehmen(d);
-  setPfad(pfadFach(d.kurs, 'Stunde'));
-  zeige('v-stunde');
-  baueLive();
-  zeichneLive();
-  S.erstesMal = false;
-  LIVE.start();
-}
-function uebernehmen(d) {
-  const alteNoten = S.D && S.D.noten;
-  S.D = d; if (d.noten == null) S.D.noten = alteNoten;
-  for (const b of d.beitraege) { const alt = S.beitraege.get(b.id); if (!alt || b.nr >= alt.nr) S.beitraege.set(b.id, b); }
-  const fids = new Set(d.fragen.map(f => f.id));
-  const lehrerIds = d.ids ? new Set(d.ids) : null;
-  for (const [id, b] of S.beitraege) {
-    if (b.f && !fids.has(b.f)) S.beitraege.delete(id);
-    if (lehrerIds && b.art === 'lehrer' && !lehrerIds.has(id)) S.beitraege.delete(id);
-  }
-  S.stand = Math.max(S.stand || 0, d.stand);
-}
-let anfrageNr = 0, angewandtNr = 0;
-async function liveTick() {
-  if (!S || S.protokoll) return;
-  const meine = ++anfrageNr, sid = S.id;
-  const d = await rpc('dm_l_stunde', { p_token: token, p_stunde: sid, p_seit: S.stand });
-  if (!S || S.id !== sid || S.protokoll || meine < angewandtNr) return;
-  angewandtNr = meine;
-  uebernehmen(d); zeichneLive();
-}
-function aktuelleFrage() {
-  const fr = S.D.fragen;
-  if (S.sel && fr.some(f => f.id === S.sel)) return fr.find(f => f.id === S.sel);
-  const offen = fr.find(f => f.status === 'offen'); if (offen) return offen;
-  const gest = fr.filter(f => f.gestartet_am).sort((a, b) => a.gestartet_am < b.gestartet_am ? 1 : -1);
-  if (gest.length) return gest[0];
-  return fr.find(f => f.status === 'geplant') || null;
-}
-
-function baueLive() {
-  const v = $('#v-stunde');
-  v.innerHTML = `
-    <div class="live-kopf">
-      <div class="wachs">
-        <div class="lk-titel" id="ls-titel"></div>
-        <div class="blass klein"><span id="ls-datum"></span> · <button class="linkbtn" data-akt="thema">✎ Thema/Datum</button></div>
-      </div>
-      <span class="chip" id="ls-online"></span>
-      <div class="reihe">
-        <button class="rand klein" data-akt="anonym" id="ls-anonym"></button>
-        <button class="rand klein" data-akt="beamer">📽 Beitritt</button>
-        <button class="gelb klein" data-akt="ende" id="ls-ende"></button>
-      </div>
-    </div>
-    <div id="ls-banner"></div>
-    <div class="segment live-tabs" id="ls-tabs">
-      <button data-akt="tab" data-t="live">📣 Live <span id="ls-haende"></span></button>
-      <button data-akt="tab" data-t="chat">📥 Eingang <span id="ls-neu"></span></button>
-      <button data-akt="tab" data-t="klasse">👥 Klasse</button>
-    </div>
-    <div class="lraster" id="live">
-      <div class="panel" id="p-live">
-        <div class="box analle">
-          <div class="box-kopf"><h3>📣 An alle</h3><span class="blass klein">jede:r sieht es einzeln · Antworten kommen in den Eingang</span></div>
-          <form id="aa-form" class="aa-form">
-            <textarea id="aa-text" rows="2" maxlength="2000" placeholder="Aufgabe oder Frage an alle, z. B. „Lest S. 12 und schreibt mir eure Meinung.“"></textarea>
-            <button type="submit" class="gelb">📣 Senden</button>
-          </form>
-          <div id="aa-liste" class="liste"></div>
-        </div>
-        <div id="meldeliste"></div>
-        <div id="buehne"></div>
-        <div class="box">
-          <div class="box-kopf"><h3>❓ Abstimmung / Frage</h3><span class="blass klein">alle tippen – wird automatisch ausgewertet</span></div>
-          <div class="schnell-gitter">
-            <button class="zweit" data-akt="schnell" data-v="abcd">A–D<small>4 Antworten</small></button>
-            <button class="zweit" data-akt="schnell" data-v="abc">A–C<small>3 Antworten</small></button>
-            <button class="zweit" data-akt="schnell" data-v="ab">A / B<small>2 Antworten</small></button>
-            <button class="zweit" data-akt="schnell" data-v="janein">Ja / Nein</button>
-            <button class="zweit" data-akt="schnell" data-v="rf">Richtig / Falsch</button>
-            <button class="zweit" data-akt="schnell" data-v="text">Freitext<small>schreiben</small></button>
-          </div>
-          <button class="rand voll luft" data-akt="neu">✎ Frage mit Text &amp; Lösung vorbereiten …</button>
-          <div id="fragen-liste" class="liste luft"></div>
-        </div>
-      </div>
-      <div class="panel" id="p-chat">
-        <div class="box">
-          <div class="box-kopf"><h3>📥 Eingang – nur du siehst das</h3>
-            <div class="segment" id="chat-filter" style="padding:3px">
-              <button data-akt="filter" data-v="alle">Alle</button><button data-akt="filter" data-v="meldung">Meldungen</button><button data-akt="filter" data-v="offen">ohne Rückm.</button>
-            </div></div>
-          <div id="chat-filter-info"></div>
-          <div class="chatliste" id="chatliste"></div>
-        </div>
-      </div>
-      <div class="panel" id="p-klasse">
-        <div class="box">
-          <div class="box-kopf"><h3>👥 Klasse heute</h3>
-            <div class="segment" style="padding:3px"><button data-akt="sort" data-v="name">A–Z</button><button data-akt="sort" data-v="meldungen">✋</button><button data-akt="sort" data-v="sterne">⭐</button><button data-akt="sort" data-v="minus">−</button></div></div>
-          <div class="hinweis" style="margin:-4px 0 8px">⭐ / ⭐⭐ = Stern für einen mündlichen Beitrag ohne Meldung · − = Minuspunkt (z. B. Störung). Jeder Klick lässt sich rückgängig machen.</div>
-          <div id="klasse"></div>
-        </div>
-      </div>
-    </div>`;
-  v.onclick = liveKlick;
-  $('#aa-form').onsubmit = async e => {
-    e.preventDefault();
-    const t = $('#aa-text').value.trim(); if (!t) return;
-    const btn = $('#aa-form button'); btn.disabled = true;
-    try {
-      await rpc('dm_l_nachricht', { p_token: token, p_stunde: S.id, p_text: t, p_an: null, p_bezug: null });
-      $('#aa-text').value = ''; toast('📣 An alle gesendet'); await liveTick();
-    } catch (err) { toast(err.message, true); }
-    btn.disabled = false;
-  };
-  $('#chatliste').addEventListener('scroll', () => {
-    const c = $('#chatliste');
-    if (c.scrollHeight - c.scrollTop - c.clientHeight < 40) { $('#ls-neu').textContent = ''; const r = $('#runter'); if (r) r.remove(); }
-  });
-}
-
-function zeichneLive() {
-  const D = S.D, alle = liste();
-  const zeilen = zeilenFuer(D, alle);
-  const online = zeilen.filter(z => z.online).length;
-  const haende = alle.filter(b => b.h === 'oben');
-  $('#v-stunde').classList.toggle('anonym', anonym);
-  $('#ls-anonym').textContent = anonym ? '👁 Namen zeigen' : '🙈 Namen verbergen';
-  $('#ls-titel').textContent = D.kurs.klasse + ' · ' + D.kurs.name + (D.stunde.titel ? ' · ' + D.stunde.titel : '');
-  $('#ls-datum').textContent = datumMittel(D.stunde.datum);
-  $('#ls-online').className = 'chip ' + (online ? 'ok' : 'grau');
-  $('#ls-online').innerHTML = `<span class="punkt ${online ? 'on' : ''}"></span> ${online} online · ${D.lernende.length} in der Klasse`;
-  $('#ls-haende').textContent = haende.length ? '✋' + haende.length : '';
-  const gesp = gespeichert();
-  $('#ls-ende').innerHTML = gesp ? 'Zum Protokoll →' : 'Stunde beenden →';
-  let banner = '';
-  if (gesp) banner = `<div class="warn" style="margin:0 0 12px">Diese Stunde ist gespeichert. Melden und Schreiben sind erst nach dem Öffnen wieder möglich.
-      <div class="reihe luft"><button class="klein" data-akt="oeffnen">Stunde wieder öffnen</button></div></div>`;
-  else if (D.stunde.datum > D.heute) banner = `<div class="info" style="margin:0 0 12px">📅 Vorbereitet für ${datumLang(D.stunde.datum)} – die Lernenden sehen die Stunde erst an diesem Tag.</div>`;
-  else if (D.stunde.datum < D.heute) banner = `<div class="warn" style="margin:0 0 12px">Diese Stunde ist vom ${datumLang(D.stunde.datum)} – die Lernenden sehen sie nicht mehr. Bitte beenden.</div>`;
-  $('#ls-banner').innerHTML = banner;
-
-  const live = $('#live'); live.dataset.tab = S.tab; live.dataset.rechts = S.rechts;
-  $$('#ls-tabs button').forEach(b => b.classList.toggle('aktiv', b.dataset.t === S.tab || (S.tab === 'live' && b.dataset.t === S.rechts && innerWidth >= 820)));
-  $$('#chat-filter button').forEach(b => b.classList.toggle('aktiv', b.dataset.v === S.filter));
-  $$('#p-klasse .segment button').forEach(b => b.classList.toggle('aktiv', b.dataset.v === S.sort));
-
-  zeichneAnAlle(alle);
-  zeichneMeldeliste(alle, zeilen);
-  const f = aktuelleFrage();
-  const sig = JSON.stringify([D.fragen, D.anwesenheit, S.stand, S.sel, anonym, D.lernende.length, S.sort, f && f.id, D.stunde, alle.length]);
-  if (sig !== S.sig) {
-    S.sig = sig;
-    zeichneBuehne(f, zeilen, alle);
-    zeichneFragenListe(f, alle);
-    zeichneKlasse(zeilen, f);
-  }
-  zeichneChat(alle);
-}
-
-function zeichneAnAlle(alle) {
-  const { bcs, map } = antwortenAufAlle(alle);
-  const sig = JSON.stringify(bcs.map(n => [n.id, (map.get(n.id) || []).length]));
-  if (sig === S.aaSig) return;
-  S.aaSig = sig;
-  const da = S.D.lernende.length;
-  $('#aa-liste').innerHTML = bcs.slice().reverse().slice(0, 4).map(n => {
-    const anz = new Set((map.get(n.id) || []).map(b => b.l)).size;
-    return `<div class="aa-eintrag" data-akt="filter" data-v="bc:${n.id}">
-      <div class="wachs"><div class="aa-text">${esc(n.t)}</div><div class="sub">${uhrzeit(n.e)}</div></div>
-      <span class="chip ${anz ? 'ok' : 'grau'}">${anz}/${da} geantwortet</span></div>`;
-  }).join('') + (bcs.length > 4 ? `<div class="blass klein">… und ${bcs.length - 4} frühere (im Protokoll)</div>` : '');
-}
-
-function zeichneMeldeliste(alle, zeilen) {
-  const box = $('#meldeliste');
-  const z = new Map(zeilen.map(r => [r.id, r]));
-  const dranHeute = id => alle.filter(b => b.l === id && b.h === 'dran').length;
-  const oben = alle.filter(b => b.h === 'oben').sort((a, b) => a.e < b.e ? -1 : 1);
-  const zuletzt = alle.filter(b => b.h === 'dran').sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1).slice(0, 3);
-  const sig = JSON.stringify([oben.map(b => [b.id, b.nr]), zuletzt.map(b => [b.id, b.p, b.g, b.nr]), anonym, gespeichert(),
-    [...new Set([...oben, ...zuletzt].map(b => b.l))].map(id => { const r = z.get(id) || {}; return [id, r.me, r.p, dranHeute(id)]; })]);
-  if (sig === S.meldeSig) { $$('[data-seit]', box).forEach(el => el.textContent = zeitSeit(el.dataset.seit)); return; }
-  S.meldeSig = sig;
-  const zeile = (b, i, art) => {
-    const r = z.get(b.l) || { me: 0, p: 0 };
-    return `<div class="mz ${art}">
-      ${art === 'oben' ? `<span class="mz-nr">${i + 1}</span>` : ''}
-      ${ava(b.l)}
-      <div class="wachs"><b>${nm(name(b.l))}</b>
-        <div class="sub">${art === 'oben' ? `wartet <span data-seit="${b.e}">${zeitSeit(b.e)}</span> · ` : 'drangenommen ' + uhrzeit(b.d) + ' · '}${r.me} ✋ heute${r.p ? ' · ' + r.p + ' ⭐' : ''}${art === 'oben' ? ' · ' + dranHeute(b.l) + '× dran' : ''}</div></div>
-      ${art === 'oben'
-        ? `<button class="gelb" data-akt="dran" data-b="${b.id}">🎤 Dran</button><button class="zweit icon" data-akt="runter" data-b="${b.id}" title="Hand runter">✕</button>`
-        : rueckKnoepfe(b)}
-    </div>`;
-  };
-  box.innerHTML = `<div class="box meldebox ${oben.length ? 'aktiv' : ''}">
-    <div class="box-kopf"><h3>✋ Meldungen ${oben.length ? `<span class="chip live">${oben.length}</span>` : ''}</h3>
-      ${oben.length ? `<div class="reihe"><button class="rand klein" data-akt="zufall" title="Zufällig – bevorzugt, wer heute seltener dran war">🎲 Zufall</button>
-        <button class="zweit klein" data-akt="alle-runter">Alle runter</button></div>` : ''}</div>
-    ${oben.length ? oben.map((b, i) => zeile(b, i, 'oben')).join('') : `<div class="blass klein">${gespeichert() ? 'Stunde gespeichert.' : 'Gerade meldet sich niemand. Die Lernenden tippen auf „✋ Melden“.'}</div>`}
-    ${zuletzt.length ? `<div class="mz-trenner">Zuletzt dran – Rückmeldung mit einem Klick:</div>${zuletzt.map(b => zeile(b, 0, 'dran')).join('')}` : ''}
-  </div>`;
-}
-
-function zeichneBuehne(f, zeilen, alle) {
-  const box = $('#buehne');
-  if (!f) { box.innerHTML = ''; return; }
-  const st = frageStat(f, alle);
-  const da = zeilen.filter(z => z.da);
-  const offen = f.status === 'offen';
-  const statusChip = offen ? '<span class="chip live">läuft</span>' : f.status === 'geplant' ? '<span class="chip grau">geplant</span>' : '<span class="chip">geschlossen</span>';
-  const bezug = Math.max(da.length, st.ant.length);
-  const pctAnt = bezug ? Math.round(st.ant.length / bezug * 100) : 0;
-  let inhalt = '';
-  if (f.typ === 'auswahl') {
-    const lang = f.optionen.some(o => o.k.length > 2);
-    inhalt = `<div class="b-opts">` + f.optionen.map((o, i) => {
-      const l = st.pro.get(o.k) || [];
-      const pct = st.ant.length ? Math.round(l.length / st.ant.length * 100) : 0;
-      const ri = f.richtig.includes(o.k);
-      return `<div class="b-opt o${i % 6}">
-        <button class="okey-btn o${i % 6} ${lang ? 'lang' : ''} ${ri ? 'ist-richtig' : ''}" data-akt="richtig" data-f="${f.id}" data-k="${esc(o.k)}" title="Als richtig markieren">${esc(o.k)}</button>
-        <div class="wachs">
-          <div class="b-opt-kopf"><span class="ot">${esc(o.t || '')}</span>${ri ? '<span class="chip ok">✓ richtig</span>' : ''}
-            <span class="b-zahl">${l.length} · ${pct} %</span></div>
-          <div class="balken"><div style="width:${pct}%"></div></div>
-          ${l.length ? `<div class="namen">${l.map(b => `<span>${esc(name(b.l))}</span>`).join('')}</div>` : ''}
-        </div></div>`;
-    }).join('') + `</div>`;
-    inhalt += f.richtig.length ? `<div class="hinweis">Richtige Antwort ändern: auf den Buchstaben tippen – alles wird neu ausgewertet.</div>`
-      : f.status !== 'geplant' ? `<div class="warn">👉 Tippe auf die richtige Antwort (${esc(f.optionen.map(o => o.k).join(' / '))}) – oder lass es offen, wenn es eine Meinungsumfrage ist.</div>` : '';
-  } else {
-    inhalt = (f.loesungen.length ? `<div class="info">Musterlösung: <b>${esc(f.loesungen.join(' / '))}</b> – passende Antworten zählen automatisch als richtig.</div>`
-        : `<div class="info">Offene Frage: nichts ist falsch. Gute Antworten mit ⭐ belohnen, ✓ = gesehen.</div>`)
-      + `<div class="liste luft">${st.ant.length ? st.ant.map(b => msgHtml(b, { kompakt: true })).join('') : '<div class="blass">Noch keine Antworten.</div>'}</div>`;
-  }
-  const fehlen = offen ? da.filter(z => !alle.some(b => b.f === f.id && b.l === z.id)) : [];
-  const knoepfe = gespeichert() ? '' : offen
-    ? `<button class="rand" data-akt="schliessen" data-f="${f.id}">■ Schließen</button>${bewertbar(f) ? `<button data-akt="aufloesen" data-f="${f.id}">Schließen &amp; Lösung zeigen</button>` : ''}`
-    : f.status === 'geplant'
-      ? `<button class="gelb gross" data-akt="starten" data-f="${f.id}">▶ Frage starten</button>`
-      : `${f.aufgeloest ? `<button class="rand" data-akt="verbergen" data-f="${f.id}">Lösung verbergen</button>` : bewertbar(f) ? `<button data-akt="aufloesen" data-f="${f.id}">Lösung zeigen</button>` : ''}
-         <button class="rand" data-akt="starten" data-f="${f.id}">↺ Wieder öffnen</button>`;
-  box.innerHTML = `<div class="buehne ${offen ? 'offen' : ''}">
-    <div class="b-kopf"><span class="b-nr">Frage ${f.nr}</span>${statusChip}<span class="chip grau">${esc(frageArt(f))}</span>
-      ${Number(f.gewicht) !== 1 ? `<span class="chip blau">×${zahl(f.gewicht)}</span>` : ''}
-      ${f.aufgeloest ? '<span class="chip ok">Lösung sichtbar</span>' : ''}
-      <span style="flex:1"></span>
-      <button class="zweit icon" data-akt="bearbeiten" data-f="${f.id}" title="Bearbeiten">✎</button>
-      <button class="zweit icon" data-akt="loeschen" data-f="${f.id}" title="Löschen">🗑</button></div>
-    ${f.text ? `<div class="b-text">${esc(f.text)}</div>` : '<div class="blass" style="margin-top:6px">🗣️ mündlich gestellt</div>'}
-    ${f.status !== 'geplant' ? `<div class="fortschritt"><span>${st.ant.length} von ${bezug} geantwortet</span><div class="bar"><div style="width:${pctAnt}%"></div></div><span>${pctAnt} %</span></div>` : ''}
-    ${inhalt}
-    ${st.ant.length && bewertbar(f) ? `<div class="stat-reihe"><span class="chip ok">✓ ${st.r}</span><span class="chip bad">✗ ${st.x}</span><span class="chip blau">${pz(st.quote)} richtig</span></div>` : ''}
-    ${fehlen.length ? `<div class="fehlen">Noch keine Antwort (${fehlen.length}): ${fehlen.map(z => `<b>${nm(z.name)}</b>`).join(', ')}</div>` : ''}
-    <div class="reihe luft">${knoepfe}</div>
-  </div>`;
-}
-
-function zeichneFragenListe(akt, alle) {
-  $('#fragen-liste').innerHTML = S.D.fragen.slice().reverse().map(f => {
-    const st = frageStat(f, alle);
-    const rechts = f.status === 'offen' ? '<span class="chip live">läuft</span>'
-      : f.status === 'geplant' ? (gespeichert() ? '<span class="chip grau">geplant</span>' : `<button class="gelb klein" data-akt="starten" data-f="${f.id}">▶ Start</button>`)
-      : `<span class="chip ${st.quote == null ? 'grau' : st.quote >= .67 ? 'ok' : st.quote >= .34 ? 'half' : 'bad'}">${st.ant.length} Antw.${st.quote == null ? '' : ' · ' + pz(st.quote)}</span>`;
-    return `<div class="fz ${akt && akt.id === f.id ? 'aktiv' : ''}" data-akt="sel" data-f="${f.id}">
-      <span class="fz-nr">F${f.nr}</span><span class="wachs"><b>${esc(frageArt(f))}</b> ${f.text ? '· ' + esc(f.text) : ''}</span>${rechts}</div>`;
-  }).join('');
-}
-
-function zeichneChat(alle) {
-  const { bcs, map } = antwortenAufAlle(alle);
-  let l = alle.filter(b => b.art === 'text' || b.art === 'hand' || b.art === 'lehrer');
-  let info = '';
-  if (S.filter === 'meldung') l = l.filter(b => b.art === 'text' || b.art === 'hand');
-  if (S.filter === 'offen') l = l.filter(b => (b.art === 'text' || b.art === 'hand') && rueckWert(b) === 0);
-  if (S.filter.startsWith('bc:')) {
-    const id = S.filter.slice(3), n = bcs.find(x => x.id === id);
-    l = map.get(id) || [];
-    info = n ? `<div class="filter-info">${anAlleHtml(n)}<button class="linkbtn klein" data-akt="filter" data-v="alle">× Filter aufheben</button></div>` : '';
-  }
-  const items = l.map(b => ({ e: b.e, b }));
-  if (S.filter === 'alle') bcs.forEach(n => items.push({ e: n.e, n }));
-  items.sort((x, y) => x.e < y.e ? -1 : x.e > y.e ? 1 : 0);
-  const sig = JSON.stringify([items.map(x => x.b ? [x.b.id, x.b.nr] : x.n.id), anonym, S.filter, (S.D.nachrichten || []).length]);
-  if (sig === S.chatSig) return;
-  S.chatSig = sig;
-  $('#chat-filter-info').innerHTML = info;
-  const c = $('#chatliste');
-  const unten = c.scrollHeight - c.scrollTop - c.clientHeight < 60;
-  const alt = c.scrollTop;
-  const key = b => b.id + ':' + b.a + ':' + b.h;
-  const neue = S.erstesMal ? 0 : l.filter(b => !S.gesehen.has(key(b))).length;
-  c.innerHTML = items.length ? items.map(x => x.b ? msgHtml(x.b) : anAlleHtml(x.n, new Set((map.get(x.n.id) || []).map(b => b.l)).size)).join('')
-    : `<div class="blass mitte" style="margin:auto;padding:20px">${S.filter === 'offen' ? 'Alles hat eine Rückmeldung 👍' : 'Noch nichts angekommen.'}<br><span class="klein">Hier erscheint alles, was die Lernenden melden oder schreiben – nur für dich.</span></div>`;
-  for (const b of alle) S.gesehen.add(key(b));
-  if (unten || S.erstesMal) c.scrollTop = c.scrollHeight;
-  else {
-    c.scrollTop = alt;
-    if (neue) {
-      const r = document.createElement('button'); r.className = 'runter'; r.id = 'runter'; r.textContent = '↓ ' + neue + ' neu';
-      r.onclick = () => { c.scrollTop = c.scrollHeight; r.remove(); };
-      c.appendChild(r);
-    }
-  }
-  if (neue && S.tab !== 'chat' && innerWidth < 820) $('#ls-neu').textContent = '•';
-}
-
-function zeichneKlasse(zeilen, f) {
-  const z = zeilen.slice().sort((a, b) => {
-    if (a.da !== b.da) return a.da ? -1 : 1;
-    if (S.sort === 'meldungen') return b.me - a.me || b.p - a.p || a.name.localeCompare(b.name, 'de');
-    if (S.sort === 'sterne') return b.p - a.p || b.me - a.me || a.name.localeCompare(b.name, 'de');
-    if (S.sort === 'minus') return (b.mi || 0) - (a.mi || 0) || a.name.localeCompare(b.name, 'de');
-    return a.name.localeCompare(b.name, 'de');
-  });
-  const anw = zeilen.filter(r => r.da);
-  const schnitt = anw.length ? anw.reduce((s, r) => s + r.me, 0) / anw.length : 0;
-  $('#klasse').innerHTML = (anw.length ? `<div class="klasse-schnitt">Ø ${zahl(schnitt)} Meldungen pro Person · ${anw.filter(r => r.me === 0).length} noch ohne Meldung</div>` : '') +
-    (z.length ? z.map(r => {
-      let akt = '';
-      if (f && f.status !== 'geplant' && r.da) {
-        const b = [...S.beitraege.values()].find(x => x.f === f.id && x.l === r.id);
-        akt = !b ? '<span class="blass">–</span>' : !bewertbar(f) || b.b == null ? '<span style="color:var(--blue)">•</span>'
-          : Number(b.b) >= 1 ? '<span style="color:var(--ok)">✓</span>' : '<span style="color:var(--bad)">✗</span>';
-      }
-      return `<div class="kz ${r.da ? '' : 'fehlt'}">
-        <span class="punkt ${r.online ? 'on' : ''}"></span>
-        <div class="wachs"><b>${nm(r.name)}</b>${r.da && r.me === 0 ? ' <span class="chip grau">still</span>' : ''}
-          <div class="sub">${r.da ? `✋ ${r.me}${r.pn || r.sn ? ` · ⭐ ${r.pn + r.sn}` : ''}${r.gn ? ` · ✓ ${r.gn}` : ''}${r.oh ? ` · ${r.oh} ohne Rückm.` : ''}${r.mi ? ` · <span class="minus-text">− ${r.mi}</span>` : ''}${r.fa ? ` · Fragen ${r.fm ? zahl(r.fp) + '/' + zahl(r.fm) : r.fa}` : ''}` : 'nicht da'}</div></div>
-        ${akt ? `<span class="kz-akt" title="aktuelle Frage">${akt}</span>` : ''}
-        ${r.da && !gespeichert() ? `<div class="rk"><button class="rkb stern" data-akt="sterndirekt" data-l="${r.id}" data-v="1" title="Stern für mündlichen Beitrag">⭐</button><button class="rkb stern" data-akt="sterndirekt" data-l="${r.id}" data-v="2" title="Superstern">⭐⭐</button><button class="rkb minus" data-akt="minus" data-l="${r.id}" title="Minuspunkt (z. B. Störung)">−</button></div>` : ''}
-      </div>`;
-    }).join('') : '<div class="blass">Noch keine Lernenden in der Klasse.</div>');
-}
-
-// ---------- Aktionen in der Live-Ansicht ----------
-const SCHNELL = { abcd: ['A', 'B', 'C', 'D'], abc: ['A', 'B', 'C'], ab: ['A', 'B'], janein: ['Ja', 'Nein'], rf: ['Richtig', 'Falsch'] };
-async function frageSpeichern(f, daten, starten) {
-  const r = await rpc('dm_l_frage_speichern', { p_token: token, p_stunde: S.id, p_frage: f ? f.id : null,
-    p_typ: daten.typ, p_text: daten.text || null, p_optionen: daten.optionen || [], p_richtig: daten.richtig || [],
-    p_loesungen: daten.loesungen || [], p_gewicht: daten.gewicht ?? 1, p_starten: !!starten });
-  return r.id;
-}
-async function liveKlick(e) {
-  const b = e.target.closest('[data-akt]'); if (!b) return;
-  const a = b.dataset.akt, fid = b.dataset.f;
-  const f = fid ? S.D.fragen.find(x => x.id === fid) : null;
-  try {
-    if (a === 'tab') { S.tab = b.dataset.t; if (S.tab !== 'live') S.rechts = S.tab; if (S.tab === 'chat') $('#ls-neu').textContent = ''; S.sig = ''; zeichneLive(); return; }
-    if (a === 'filter') { S.filter = b.dataset.v; S.chatSig = ''; if (S.filter.startsWith('bc:')) { S.tab = 'chat'; S.rechts = 'chat'; } zeichneLive(); return; }
-    if (a === 'sort') { S.sort = b.dataset.v; S.sig = ''; zeichneLive(); return; }
-    if (a === 'anonym') { anonym = !anonym; localStorage.setItem('dm_anonym', anonym ? '1' : '0'); S.sig = ''; S.chatSig = ''; S.meldeSig = ''; zeichneLive(); return; }
-    if (a === 'beamer') { beamer(S.D.kurs.klasse, S.D.kurs.code); return; }
-    if (a === 'ende') { location.hash = (gespeichert() ? '#/protokoll/' : '#/auswertung/') + S.id; return; }
-    if (a === 'sel') { S.sel = fid; S.sig = ''; zeichneLive(); return; }
-    if (await gemeinsameAktion(a, b)) { zeichneLive(); await liveTick(); return; }
-    if (a === 'thema') {
-      const r = await dialog({ titel: 'Thema & Datum', ok: 'Speichern', felder: [
-        { label: 'Thema', wert: S.D.stunde.titel || '', platzhalter: 'optional' }, { label: 'Datum', typ: 'date', wert: S.D.stunde.datum }] });
-      if (!r) return;
-      await rpc('dm_l_stunde_aktion', { p_token: token, p_stunde: S.id, p_aktion: 'aendern', p_titel: r[0], p_datum: r[1] || null });
-      S.D.stunde.titel = r[0]; if (r[1]) S.D.stunde.datum = r[1]; S.sig = ''; zeichneLive(); return;
-    }
-    if (a === 'oeffnen') { await rpc('dm_l_stunde_aktion', { p_token: token, p_stunde: S.id, p_aktion: 'oeffnen' }); S.D.stunde.status = 'offen'; toast('Stunde wieder geöffnet'); }
-    if (a === 'dran' || a === 'runter') {
-      const bt = S.beitraege.get(b.dataset.b);
-      if (bt) { bt.h = a; if (a === 'dran') bt.d = new Date().toISOString(); S.meldeSig = ''; zeichneLive(); }
-      await rpc('dm_l_hand', { p_token: token, p_stunde: S.id, p_beitrag: b.dataset.b, p_aktion: a });
-      if (a === 'dran' && bt) toast('🎤 ' + (anonym ? 'Jemand' : name(bt.l)) + ' ist dran');
-    }
-    if (a === 'alle-runter') await rpc('dm_l_hand', { p_token: token, p_stunde: S.id, p_beitrag: null, p_aktion: 'alle_runter' });
-    if (a === 'zufall') {
-      const alle = liste();
-      const oben = alle.filter(x => x.h === 'oben');
-      if (!oben.length) return;
-      const dran = id => alle.filter(x => x.l === id && x.h === 'dran').length;
-      const min = Math.min(...oben.map(x => dran(x.l)));
-      const kand = oben.filter(x => dran(x.l) === min);
-      const wahl = kand[Math.floor(Math.random() * kand.length)];
-      wahl.h = 'dran'; wahl.d = new Date().toISOString(); S.meldeSig = ''; zeichneLive();
-      await rpc('dm_l_hand', { p_token: token, p_stunde: S.id, p_beitrag: wahl.id, p_aktion: 'dran' });
-      toast('🎲 ' + (anonym ? 'Jemand' : name(wahl.l)) + ' ist dran');
-    }
-    if (a === 'sterndirekt') {
-      const v = Number(b.dataset.v), lid = b.dataset.l;
-      const r = await rpc('dm_l_plus_direkt', { p_token: token, p_stunde: S.id, p_lernender: lid, p_plus: v });
-      toastRueck(`${v === 2 ? '⭐⭐ Superstern' : '⭐ Stern'} für ${anonym ? 'diese Person' : name(lid)}`, async () => {
-        try { await rpc('dm_l_rueckmeldung', { p_token: token, p_beitrag: r.id, p_wert: 0 }); S.beitraege.delete(r.id); await liveTick(); } catch (err) { toast(err.message, true); }
-      });
-    }
-    if (a === 'minus') {
-      const lid = b.dataset.l;
-      const r = await rpc('dm_l_minus', { p_token: token, p_stunde: S.id, p_lernender: lid });
-      toastRueck(`− Minuspunkt für ${anonym ? 'diese Person' : name(lid)}`, async () => {
-        try { await rpc('dm_l_rueckmeldung', { p_token: token, p_beitrag: r.id, p_wert: 0 }); S.beitraege.delete(r.id); S.sig = ''; await liveTick(); } catch (err) { toast(err.message, true); }
-      });
-    }
-    if (a === 'schnell') {
-      const v = b.dataset.v;
-      const daten = v === 'text' ? { typ: 'text' } : { typ: 'auswahl', optionen: SCHNELL[v].map(k => ({ k })) };
-      b.disabled = true;
-      await frageSpeichern(null, daten, true);
-      b.disabled = false; S.sel = null;
-      toast(v === 'text' ? 'Freitext-Frage läuft' : 'Frage läuft – tippe danach auf die richtige Antwort');
-    }
-    if (a === 'neu' || a === 'bearbeiten') {
-      const r = await frageEditor(a === 'bearbeiten' ? f : null);
-      if (!r) return;
-      await frageSpeichern(a === 'bearbeiten' ? f : null, r, r.starten);
-      if (r.starten) S.sel = null;
-      toast(r.starten ? 'Frage gestartet' : 'Gespeichert ✓');
-    }
-    if (['starten', 'schliessen', 'aufloesen', 'verbergen'].includes(a)) {
-      await rpc('dm_l_frage_aktion', { p_token: token, p_frage: fid, p_aktion: a });
-      if (a === 'starten') S.sel = null;
-    }
-    if (a === 'loeschen') {
-      const n = frageStat(f, liste()).ant.length;
-      if (!await dialog({ titel: `Frage ${f.nr} löschen?`, text: n ? `Auch die ${n} Antworten werden gelöscht.` : '', ok: 'Löschen', gefahr: true })) return;
-      await rpc('dm_l_frage_aktion', { p_token: token, p_frage: fid, p_aktion: 'loeschen' });
-      if (S.sel === fid) S.sel = null;
-    }
-    if (a === 'richtig') {
-      const k = b.dataset.k;
-      const r = new Set(f.richtig); r.has(k) ? r.delete(k) : r.add(k);
-      f.richtig = [...r]; S.sig = ''; zeichneLive();
-      await frageSpeichern(f, { typ: f.typ, text: f.text, optionen: f.optionen, richtig: f.richtig, loesungen: f.loesungen, gewicht: f.gewicht }, false);
-    }
-    await liveTick();
-  } catch (err) { toast(err.message, true); b.disabled = false; try { await liveTick(); } catch (e2) {} }
-}
-
-// ---------- Frage-Editor ----------
-function frageEditor(f) {
-  return new Promise(resolve => {
-    let art = 'abcd', anzahl = 4, gewicht = 1;
-    const texte = {}; let richtig = new Set();
-    if (f) {
-      const k = f.optionen.map(o => o.k).join('|');
-      art = f.typ === 'text' ? 'text' : k === 'Ja|Nein' ? 'janein' : k === 'Richtig|Falsch' ? 'rf' : 'abcd';
-      if (art === 'abcd') anzahl = f.optionen.length;
-      f.optionen.forEach(o => texte[o.k] = o.t || '');
-      richtig = new Set(f.richtig); gewicht = Number(f.gewicht);
-    }
-    let fragText = f ? (f.text || '') : '', loes = f ? f.loesungen.join('\n') : '';
-    const keys = () => art === 'janein' ? ['Ja', 'Nein'] : art === 'rf' ? ['Richtig', 'Falsch'] : 'ABCDEF'.slice(0, anzahl).split('');
-    const hg = document.createElement('div'); hg.className = 'dialog-hg';
-    let gerendert = false;
-    function sichern() {
-      const t = $('#fe-text', hg); if (t) fragText = t.value;
-      const l = $('#fe-loes', hg); if (l) loes = l.value;
-      $$('[data-ot]', hg).forEach(i => texte[i.dataset.ot] = i.value);
-    }
-    function render() {
-      const ks = keys();
-      richtig = new Set([...richtig].filter(k => ks.includes(k)));
-      hg.innerHTML = `<div class="dialog breit ${gerendert ? 'still' : ''}" role="dialog" aria-modal="true">
-        <h2>${f ? `Frage ${f.nr} bearbeiten` : 'Neue Frage'}</h2>
-        <label>Art</label>
-        <div class="segment">${[['abcd', 'A–D Auswahl'], ['janein', 'Ja / Nein'], ['rf', 'Richtig / Falsch'], ['text', 'Freitext']].map(([v, t]) =>
-          `<button data-art="${v}" class="${art === v ? 'aktiv' : ''}">${t}</button>`).join('')}</div>
-        <label for="fe-text">Fragetext <span class="blass" style="font-weight:400">(optional – sonst mündlich stellen)</span></label>
-        <textarea id="fe-text" maxlength="1000" placeholder="z. B. Which statement fits the text best?">${esc(fragText)}</textarea>
-        ${art === 'text' ? `
-          <label for="fe-loes">Musterlösung(en) <span class="blass" style="font-weight:400">(optional, eine pro Zeile)</span></label>
-          <textarea id="fe-loes" placeholder="London">${esc(loes)}</textarea>
-          <div class="hinweis">Mit Musterlösung: passende Antworten zählen automatisch als richtig (Groß-/Kleinschreibung und Satzzeichen egal). Ohne Musterlösung: offene Frage – du gibst ✓ oder ⭐.</div>`
-        : `
-          ${art === 'abcd' ? `<label>Anzahl Antworten</label><div class="segment">${[2, 3, 4, 5, 6].map(n => `<button data-anz="${n}" class="${anzahl === n ? 'aktiv' : ''}">${n}</button>`).join('')}</div>` : ''}
-          <label>Antworten &amp; Lösung <span class="blass" style="font-weight:400">(Text optional – richtige antippen)</span></label>
-          <div class="fe-opts">${ks.map((k, i) => `<div class="fe-opt">
-            <span class="okey o${i % 6}" style="min-width:${k.length > 2 ? 74 : 38}px;height:38px">${esc(k)}</span>
-            ${art === 'abcd' ? `<input data-ot="${k}" maxlength="200" value="${esc(texte[k] || '')}" placeholder="Antworttext (optional)">` : '<span style="flex:1"></span>'}
-            <button class="fe-r ${richtig.has(k) ? 'an' : ''}" data-r="${esc(k)}">${richtig.has(k) ? '✓ richtig' : 'richtig?'}</button></div>`).join('')}</div>
-          <div class="hinweis">Ohne richtige Antwort ist es eine Umfrage – das zählt nicht in die Note.</div>`}
-        <label>Gewicht</label>
-        <div class="segment">${[[0.5, '½'], [1, '1×'], [2, '2×'], [3, '3×']].map(([w, t]) => `<button data-gew="${w}" class="${gewicht === w ? 'aktiv' : ''}">${t}</button>`).join('')}</div>
-        <div class="reihe end" style="margin-top:20px">
-          <button class="zweit" data-a="0">Abbrechen</button>
-          <button class="rand" data-a="1">Speichern</button>
-          ${!f || f.status !== 'offen' ? `<button class="gelb" data-a="2">▶ ${!f || f.status === 'geplant' ? 'Speichern &amp; starten' : 'Speichern &amp; wieder öffnen'}</button>` : ''}
-        </div></div>`;
-      gerendert = true;
-    }
-    hg.addEventListener('click', e => {
-      if (e.target === hg) { hg.remove(); return resolve(null); }
-      const t = e.target.closest('button'); if (!t) return;
-      sichern();
-      if (t.dataset.art) { art = t.dataset.art; render(); return; }
-      if (t.dataset.anz) { anzahl = +t.dataset.anz; render(); return; }
-      if (t.dataset.gew) { gewicht = +t.dataset.gew; render(); return; }
-      if (t.dataset.r) { const k = t.dataset.r; richtig.has(k) ? richtig.delete(k) : richtig.add(k); render(); return; }
-      if (t.dataset.a === '0') { hg.remove(); return resolve(null); }
-      if (t.dataset.a) {
-        const ks = keys();
-        const daten = art === 'text'
-          ? { typ: 'text', text: fragText, loesungen: loes.split('\n').map(s => s.trim()).filter(Boolean), gewicht }
-          : { typ: 'auswahl', text: fragText, optionen: ks.map(k => ({ k, t: art === 'abcd' ? (texte[k] || '') : '' })), richtig: [...richtig], gewicht };
-        daten.starten = t.dataset.a === '2';
-        hg.remove(); resolve(daten);
-      }
-    });
-    render();
-    document.body.appendChild(hg);
-  });
-}
-
-// ================= Protokoll einer Stunde (Chat-Aufzeichnung + Statistik) =================
-async function ansichtProtokoll(id, behalten) {
-  const d = await rpc('dm_l_stunde', { p_token: token, p_stunde: id, p_seit: 0 });
-  const person = behalten && S && S.protokoll && S.id === id ? S.person : '';
-  S = { id, D: d, beitraege: new Map(d.beitraege.map(b => [b.id, b])), stand: d.stand, gesehen: new Set(), erstesMal: true, protokoll: true, person };
-  setPfad(pfadFach(d.kurs, datumKurz(d.stunde.datum)));
-  zeige('v-auswertung');
-  zeichneProtokoll(behalten);
-}
-function zeichneProtokoll(behalten) {
-  const d = S.D, alle = liste();
-  const zeilen = zeilenFuer(d, alle);
-  const noten = new Map((d.noten || []).map(n => [n.id, n]));
-  const anw = zeilen.filter(r => r.da);
-  const sum = k => anw.reduce((x, r) => x + Number(r[k] || 0), 0);
-  const laeuft = d.stunde.status === 'offen' && d.stunde.datum === d.heute;
-  const { bcs, map } = antwortenAufAlle(alle);
-  const ev = [];
-  for (const b of alle) if (b.art !== 'antwort') ev.push({ e: b.e, b });
-  for (const n of bcs) ev.push({ e: n.e, n });
-  for (const f of d.fragen) if (f.gestartet_am) ev.push({ e: f.gestartet_am, f });
-  ev.sort((x, y) => x.e < y.e ? -1 : x.e > y.e ? 1 : 0);
-  const p = S.person;
-  const sichtbar = ev.filter(x => !p || (x.b && x.b.l === p) || x.n || x.f);
-  const v = $('#v-auswertung');
-  const vorher = behalten ? window.scrollY : 0;
-  v.innerHTML = `
-    <a href="#/fach/${d.kurs.id}" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← ${esc(d.kurs.name)} · alle Stunden</a>
-    <div class="reihe zw" style="margin:6px 0 14px">
-      <div><h1>${esc(datumLang(d.stunde.datum))}</h1><div class="blass">${esc(d.kurs.klasse)} · ${esc(d.kurs.name)}${d.stunde.titel ? ' · ' + esc(d.stunde.titel) : ''}</div></div>
-      <div class="reihe nodruck">
-        ${laeuft ? `<a href="#/stunde/${d.stunde.id}"><button class="gelb">▶ Live öffnen</button></a>` : ''}
-        <a href="#/auswertung/${d.stunde.id}"><button class="rand">${d.stunde.status === 'gespeichert' ? '📝 Tagesnoten' : '📝 Tagesnoten &amp; speichern'}</button></a>
-        <button class="zweit" data-akt="drucken">🖨</button>
-      </div>
-    </div>
-    <div class="kpi-reihe">
-      <div class="kpi"><b>${anw.length}</b><span>anwesend</span></div>
-      <div class="kpi"><b>${sum('ei')}</b><span>Einträge (✋ ${sum('me')} gezählte Meldungen)</span></div>
-      <div class="kpi"><b>${sum('pn') + sum('sn')}</b><span>⭐ Sterne (${sum('sn')}× ⭐⭐)</span></div>
-      <div class="kpi"><b>${sum('gn')}</b><span>✓ gesehen</span></div>
-      <div class="kpi"><b>${sum('oh')}</b><span>ohne Rückmeldung</span></div>
-      <div class="kpi"><b>${sum('mi')}</b><span>− Minuspunkte</span></div>
-    </div>
-    <div class="tab-wrap">
-      <table class="daten karten">
-        <thead><tr><th class="name">Name</th><th>Da</th><th>✋ Meldungen</th><th>⭐</th><th>⭐⭐</th><th>✓</th><th>ohne Rückm.</th><th>−</th><th>❓ Fragen</th><th>Tagesnote</th></tr></thead>
-        <tbody>${zeilen.map(r => `<tr class="${r.da ? '' : 'aus'} ${p === r.id ? 'gewaehlt' : ''}">
-          <td class="name"><button class="linkbtn" data-akt="person" data-l="${r.id}">${esc(r.name)}</button></td>
-          <td data-l="Anwesend">${r.da ? '✓' : '–'}</td>
-          <td class="zahl" data-l="Meldungen">${r.me}${r.ei > r.me ? ` <span class="blass klein">(${r.ei} Einträge)</span>` : ''}</td>
-          <td class="zahl" data-l="⭐">${r.pn || ''}</td><td class="zahl" data-l="⭐⭐">${r.sn || ''}</td>
-          <td class="zahl" data-l="✓ gesehen">${r.gn || ''}</td><td class="zahl" data-l="ohne Rückmeldung">${r.oh || ''}</td>
-          <td class="zahl" data-l="Minuspunkte">${r.mi || ''}</td>
-          <td class="zahl" data-l="Fragen">${r.F == null ? '–' : `${zahl(r.fp)}/${zahl(r.fm)}`}</td>
-          <td data-l="Tagesnote">${noten.get(r.id) && noten.get(r.id).note ? `<span class="nb">${esc(noten.get(r.id).note)}</span>` : '<span class="blass">–</span>'}</td>
-        </tr>`).join('')}</tbody>
-      </table>
-    </div>
-    <div class="karte luft">
-      <div class="reihe zw"><h2 style="margin:0">💬 Verlauf der Stunde</h2>
-        <select id="pr-person" style="max-width:240px"><option value="">Alle Lernenden</option>${zeilen.filter(r => r.da).map(r => `<option value="${r.id}" ${p === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
-      <p class="blass klein" style="margin:6px 0 12px">Alles bleibt gespeichert. Rückmeldungen (✓ ⭐ ⭐⭐) kannst du auch jetzt noch geben oder ändern.</p>
-      <div class="protokoll">${sichtbar.length ? sichtbar.map(x => {
-        if (x.n) return anAlleHtml(x.n, new Set((map.get(x.n.id) || []).map(b => b.l)).size);
-        if (x.f) {
-          const st = frageStat(x.f, alle);
-          const eig = p ? st.ant.filter(b => b.l === p) : st.ant;
-          return `<details class="pr-frage"><summary>❓ <b>Frage ${x.f.nr}</b> · ${esc(frageArt(x.f))}${x.f.text ? ' · ' + esc(x.f.text) : ''} <span class="blass">· ${uhrzeit(x.f.gestartet_am)} · ${st.ant.length} Antworten${st.quote == null ? '' : ' · ' + pz(st.quote) + ' richtig'}</span></summary>
-            <div class="liste luft">${eig.length ? eig.map(b => msgHtml(b, { protokoll: true, kompakt: true })).join('') : '<div class="blass">Keine Antworten.</div>'}</div></details>`;
-        }
-        return msgHtml(x.b, { protokoll: true });
-      }).join('') : '<div class="blass">In dieser Stunde wurde nichts geschrieben.</div>'}</div>
-    </div>`;
-  if (behalten) window.scrollTo(0, vorher);
-  $('#pr-person').onchange = e => { S.person = e.target.value; zeichneProtokoll(true); };
-  v.onclick = async e => {
-    const b = e.target.closest('[data-akt]'); if (!b) return;
-    const a = b.dataset.akt;
-    if (a === 'drucken') return window.print();
-    if (a === 'person') { S.person = S.person === b.dataset.l ? '' : b.dataset.l; zeichneProtokoll(true); return; }
-    if (a === 'filter') return;
-    try {
-      if (await gemeinsameAktion(a, b)) { zeichneProtokoll(true); await ansichtProtokoll(S.id, true); }
-    } catch (err) { toast(err.message, true); }
-  };
-}
-
-// ================= Tagesnoten einer Stunde =================
-function formelText(kurs) {
-  return `Vorläufiger Vorschlag: Alle starten mit der Grundnote <b>${esc(kurs.grundnote || '4')}</b>. Jeder ⭐-Punkt (⭐⭐ = 2) macht eine halbe Note besser, jeder Minuspunkt eine halbe Note schlechter – automatisch nie schlechter als 5. Wer nichts sagt, bleibt bei der Grundnote. Die eigentliche Bewertung entscheidest du.`;
-}
-async function ansichtAuswertung(id) {
-  const d = await rpc('dm_l_stunde', { p_token: token, p_stunde: id, p_seit: 0 });
-  setPfad(pfadFach(d.kurs, 'Tagesnoten'));
-  zeige('v-auswertung');
-  const s = d.kurs.notenschluessel;
-  const alt = new Map((d.noten || []).map(n => [n.id, n]));
-  const istGesp = d.stunde.status === 'gespeichert';
-  const R = zeilenFuer(d, d.beitraege).map(z => {
-    const n = alt.get(z.id);
-    const da = n ? n.anwesend : z.da;
-    return { ...z, da, note: n ? (n.note || '') : (da ? z.vorschlag : ''), bemerkung: n ? (n.bemerkung || '') : '' };
-  });
-  const L = R.length ? R[0].L : aggregiere(d, d.beitraege);
-  const gestellt = d.fragen.filter(f => f.status !== 'geplant');
-  const ohneLoesung = gestellt.filter(f => f.typ === 'auswahl' && !f.richtig.length);
-  const anw = R.filter(r => r.da);
-  const sum = k => anw.reduce((x, r) => x + Number(r[k] || 0), 0);
-  const notenOpts = sel => `<option value="">–</option>` + sortiert(s).map(r => `<option ${r.note === sel ? 'selected' : ''}>${esc(r.note)}</option>`).join('');
-  const v = $('#v-auswertung');
-  v.innerHTML = `
-    <a href="#/protokoll/${id}" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← Protokoll der Stunde</a>
-    <div class="reihe zw" style="margin:6px 0 14px">
-      <div><h1>Tagesnoten</h1><div class="blass">${esc(d.kurs.klasse)} · ${esc(d.kurs.name)} · ${datumLang(d.stunde.datum)}${d.stunde.titel ? ' · ' + esc(d.stunde.titel) : ''}</div></div>
-      <span class="chip ${istGesp ? 'ok' : 'live'}" style="align-self:flex-start">${istGesp ? 'gespeichert' : 'noch nicht gespeichert'}</span>
-    </div>
-    <div class="kpi-reihe">
-      <div class="kpi"><b>${anw.length}</b><span>anwesend</span></div>
-      <div class="kpi"><b>${sum('me')}</b><span>Meldungen (Ø ${zahl(anw.length ? sum('me') / anw.length : 0)})</span></div>
-      <div class="kpi"><b>${sum('pn') + sum('sn')}</b><span>⭐ vergeben (${sum('sn')}× ⭐⭐)</span></div>
-      <div class="kpi"><b>${sum('oh')}</b><span>ohne Rückmeldung</span></div>
-      <div class="kpi"><b>${sum('mi')}</b><span>− Minuspunkte</span></div>
-    </div>
-    ${ohneLoesung.length ? `<div class="info">Umfragen ohne richtige Antwort (zählen nicht): ${ohneLoesung.map(f => 'F' + f.nr).join(', ')}.</div>` : ''}
-    <div class="hinweis" style="margin:10px 0 12px">${formelText(d.kurs)} <a href="#/kurs/${d.kurs.id}">Einstellungen</a></div>
-    <div class="tab-wrap">
-      <table class="daten karten" id="at">
-        <thead><tr><th class="name">Name</th><th>Da</th><th>✋</th><th>⭐</th><th>✓ / ohne</th><th>−</th><th>❓ Fragen</th><th>Vorschlag</th><th>Tagesnote</th><th>Bemerkung</th></tr></thead>
-        <tbody>${R.map((r, i) => `
-          <tr class="${r.da ? '' : 'aus'}" data-i="${i}">
-            <td class="name">${esc(r.name)}</td>
-            <td class="da" data-l="Anwesend"><input type="checkbox" data-f="da" ${r.da ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--ink)"></td>
-            <td class="zahl" data-l="Meldungen">${r.me}</td>
-            <td class="zahl" data-l="Sterne">${r.pn || r.sn ? `${r.pn ? r.pn + '× ⭐' : ''}${r.pn && r.sn ? ' ' : ''}${r.sn ? r.sn + '× ⭐⭐' : ''}` : '–'}</td>
-            <td class="zahl" data-l="✓ / ohne">${r.gn} / ${r.oh}</td>
-            <td class="zahl" data-l="Minuspunkte">${r.mi || '–'}</td>
-            <td class="zahl" data-l="Fragen">${r.F == null ? '–' : `${zahl(r.fp)}/${zahl(r.fm)} <span class="blass">(${pz(r.F)})</span>`}</td>
-            <td data-l="Vorschlag"><span class="nb ${notenFarbe(r.vorschlagWert, s)}">${esc(r.vorschlag || '–')}</span></td>
-            <td data-l="Tagesnote"><select data-f="note" ${r.da ? '' : 'disabled'}>${notenOpts(r.note)}</select></td>
-            <td data-l="Bemerkung"><input type="text" data-f="bem" maxlength="300" value="${esc(r.bemerkung)}" placeholder="optional"></td>
-          </tr>`).join('')}</tbody>
-      </table>
-    </div>
-    ${R.length ? '' : '<div class="karte leer luft">Noch keine Lernenden in der Klasse.</div>'}
-    <div class="reihe zw luft nodruck">
-      <a href="#/stunde/${id}"><button class="rand">← Zur Stunde</button></a>
-      <button class="gelb gross" id="a-speichern">💾 ${istGesp ? 'Änderungen speichern' : 'Speichern &amp; Stunde beenden'}</button>
-    </div>`;
-  const handler = e => {
-    const tr = e.target.closest('tr[data-i]'); if (!tr) return;
-    const r = R[+tr.dataset.i];
-    if (e.target.dataset.f === 'da') {
-      if (r.da === e.target.checked) return;
-      r.da = e.target.checked; tr.classList.toggle('aus', !r.da);
-      const sel = $('select', tr); sel.disabled = !r.da;
-      if (r.da && !r.vorschlag) { const vv = vorschlagNote({ ...r, da: true }, d.kurs); r.vorschlag = vv ? vv.note : ''; r.vorschlagWert = vv ? vv.wert : null; }
-      r.note = r.da ? r.vorschlag : ''; sel.value = r.note;
-    }
-    if (e.target.dataset.f === 'note') r.note = e.target.value;
-    if (e.target.dataset.f === 'bem') r.bemerkung = e.target.value;
-  };
-  $('#at').addEventListener('input', handler); $('#at').addEventListener('change', handler);
-  $('#a-speichern').onclick = async () => {
-    try {
-      await rpc('dm_l_stunde_speichern', { p_token: token, p_stunde: id, p_noten: R.map(r => notenZeile(r, d.kurs)) });
-      toast('Gespeichert ✓');
-      location.hash = '#/protokoll/' + id;
-    } catch (e) { toast(e.message, true); }
-  };
-}
-
-// ================= Statistik & mündliche Note eines Fachs =================
-async function ansichtVerlauf(kid) {
-  const V = await rpc('dm_l_verlauf', { p_token: token, p_kurs: kid });
-  const kurs = V.kurs, s = kurs.notenschluessel;
-  setPfad(pfadFach(kurs, 'Statistik'));
-  zeige('v-verlauf');
-  const stunden = V.stunden;
-  const tage = stunden.filter(x => x.status === 'gespeichert');
-  const offen = stunden.filter(x => x.status === 'offen');
-  const R = V.lernende.map(l => {
-    let me = 0, ei = 0, pn = 0, sn = 0, gn = 0, oh = 0, mi = 0, p = 0, fp = 0, fm = 0, da = 0, sumW = 0, nW = 0;
-    for (const st of stunden) {
-      const a = st.stat.pro[l.id];
-      if (!a || !a.da) continue;
-      da++; me += a.me; ei += a.ei; pn += a.pn; sn += a.sn; gn += a.gn; oh += a.oh; p += a.p; mi += Number(a.mi || 0);
-      const w = wertung(a, st.stat, kurs);
-      fp += a.fp; fm += w.fm;
-    }
-    for (const t of tage) { const n = t.noten[l.id]; if (n && n.a && n.w != null) { sumW += Number(n.w); nW++; } }
-    const schnitt = nW ? sumW / nW : null;
-    const vs = schnitt != null ? noteNachWert(schnitt, s) : da ? vorschlagNote({ da: true, p: p / da, mi: mi / da }, kurs) : null;
-    const e = V.endnoten[l.id];
-    return { ...l, me, ei, pn, sn, gn, oh, mi, p, fp, fm, da, schnitt, proStunde: da ? me / da : null,
-      vorschlag: vs ? vs.note : '', vorschlagWert: vs ? vs.wert : null,
-      note: e ? (e.n || '') : (vs ? vs.note : ''), bemerkung: e ? (e.x || '') : '', gespeichert: !!e };
-  });
-  const aktiv = R.filter(r => r.da > 0);
-  const avg = k => aktiv.length ? aktiv.reduce((x, r) => x + (r[k] || 0), 0) / aktiv.length : 0;
-  const notenOpts = sel => `<option value="">–</option>` + sortiert(s).map(r => `<option ${r.note === sel ? 'selected' : ''}>${esc(r.note)}</option>`).join('');
-  const v = $('#v-verlauf');
-  v.innerHTML = `
-    <a href="#/fach/${kurs.id}" class="klein" style="text-decoration:none;font-weight:700;color:var(--muted)">← ${esc(kurs.name)} · alle Stunden</a>
-    <div class="reihe zw" style="margin:6px 0 14px">
-      <div><h1>Statistik &amp; mündliche Note</h1><div class="blass">${esc(kurs.klasse)} · ${esc(kurs.name)} · ${stunden.length} ${stunden.length === 1 ? 'Stunde' : 'Stunden'}</div></div>
-      <div class="reihe nodruck"><button class="rand klein" id="v-csv">⬇ CSV (Excel)</button><button class="rand klein" id="v-druck">🖨 Drucken</button></div>
-    </div>
-    ${offen.length ? `<div class="warn nodruck" style="margin:0 0 14px">Noch ohne Tagesnote: ${offen.map(o => datumMittel(o.datum)).join(', ')}. Meldungen und Sterne sind unten schon enthalten.
-      <a href="#/auswertung/${offen[0].id}">Tagesnoten speichern →</a></div>` : ''}
-    <div class="kpi-reihe">
-      <div class="kpi"><b>${zahl(avg('me'))}</b><span>Ø Meldungen pro Person</span></div>
-      <div class="kpi"><b>${zahl(avg('proStunde'))}</b><span>Ø Meldungen pro Stunde</span></div>
-      <div class="kpi"><b>${zahl(avg('pn') + avg('sn'))}</b><span>Ø Sterne pro Person</span></div>
-    </div>
-    <div class="tab-wrap luft">
-      <table class="daten" id="vt">
-        <thead><tr><th class="name">Name</th>
-          ${tage.map(t => `<th class="zelle-note" title="${esc(t.titel || '')}"><a href="#/protokoll/${t.id}" style="color:inherit">${esc(datumKurz(t.datum))}</a></th>`).join('')}
-          <th title="gezählte Meldungen">✋ Meldungen</th><th>pro Std.</th><th title="Meldungen mit Stern">⭐</th><th title="Superstern">⭐⭐</th><th title="nur gesehen">✓</th><th title="ohne Rückmeldung">ohne</th><th title="Minuspunkte">−</th><th>❓ Fragen</th>
-          <th>Ø Tagesnote</th><th>Vorschlag</th><th>Mündliche Note</th><th>Bemerkung</th></tr></thead>
-        <tbody>${R.map((r, i) => `
-          <tr data-i="${i}">
-            <td class="name">${esc(r.name)}${r.mitglied ? '' : ' <span class="chip grau">ausgetreten</span>'}</td>
-            ${tage.map(t => { const n = t.noten[r.id];
-              if (!n) return '<td class="zelle-note fehlt-txt">·</td>';
-              if (!n.a) return '<td class="zelle-note fehlt-txt">fehlt</td>';
-              return `<td class="zelle-note" title="Wert ${pz(n.q)}${n.x ? ' · ' + esc(n.x) : ''}"><span class="nb ${notenFarbe(n.w, s)}">${esc(n.n || '–')}</span></td>`; }).join('')}
-            <td class="zahl"><b>${r.me}</b> ${r.da ? `<span class="vgl ${r.me >= avg('me') ? 'hoch' : 'tief'}">${r.me >= avg('me') ? '▲' : '▼'}</span>` : ''}</td>
-            <td class="zahl">${r.proStunde == null ? '–' : zahl(r.proStunde)}</td>
-            <td class="zahl">${r.pn || ''}</td><td class="zahl">${r.sn || ''}</td><td class="zahl">${r.gn || ''}</td><td class="zahl">${r.oh || ''}</td><td class="zahl">${r.mi || ''}</td>
-            <td class="zahl">${r.fm ? pz(r.fp / r.fm) : '–'}</td>
-            <td class="zahl">${r.schnitt == null ? '–' : zahl(r.schnitt, 2)}</td>
-            <td><span class="nb ${notenFarbe(r.vorschlagWert, s)}">${esc(r.vorschlag || '–')}</span></td>
-            <td><select data-f="note">${notenOpts(r.note)}</select>${r.gespeichert ? '' : ' <span class="blass klein nodruck">Vorschlag</span>'}</td>
-            <td><input type="text" data-f="bem" maxlength="300" value="${esc(r.bemerkung)}" placeholder="optional"></td>
-          </tr>`).join('')}
-          ${aktiv.length ? `<tr class="schnitt-zeile"><td class="name">Ø Klasse</td>${tage.map(() => '<td></td>').join('')}
-            <td class="zahl">${zahl(avg('me'))}</td><td class="zahl">${zahl(avg('proStunde'))}</td><td class="zahl">${zahl(avg('pn'))}</td><td class="zahl">${zahl(avg('sn'))}</td><td class="zahl">${zahl(avg('gn'))}</td><td class="zahl">${zahl(avg('oh'))}</td><td class="zahl">${zahl(avg('mi'))}</td><td></td><td></td><td></td><td></td><td></td></tr>` : ''}
-        </tbody>
-      </table>
-    </div>
-    ${R.length ? '' : '<div class="karte leer luft">Noch keine Lernenden.</div>'}
-    <div class="reihe zw luft nodruck">
-      <span class="blass klein" style="max-width:560px">✋ = gezählte Meldungen · ⭐/⭐⭐ = deine Sterne · ✓ = nur gesehen · ohne = keine Rückmeldung · − = Minuspunkte. Vorschlag (vorläufig) = Ø der Tagesnoten, sonst Grundnote ± Sterne/Minuspunkte. ▲/▼ = über/unter dem Klassen-Ø.</span>
-      <button class="gelb gross" id="v-speichern">💾 Mündliche Noten speichern</button>
-    </div>`;
-  const handler = e => {
-    const tr = e.target.closest('tr[data-i]'); if (!tr) return;
-    const r = R[+tr.dataset.i];
-    if (e.target.dataset.f === 'note') r.note = e.target.value;
-    if (e.target.dataset.f === 'bem') r.bemerkung = e.target.value;
-  };
-  $('#vt').addEventListener('input', handler); $('#vt').addEventListener('change', handler);
-  $('#v-speichern').onclick = async () => {
-    try {
-      await rpc('dm_l_endnoten_speichern', { p_token: token, p_kurs: kid,
-        p_noten: R.map(r => ({ id: r.id, note: r.note, wert: r.note ? wertVon(r.note, s) : null, bemerkung: r.bemerkung })) });
-      toast('Mündliche Noten gespeichert ✓'); route();
-    } catch (e) { toast(e.message, true); }
-  };
-  $('#v-druck').onclick = () => window.print();
-  $('#v-csv').onclick = () => {
-    const zelle = x => '"' + String(x ?? '').replace(/"/g, '""') + '"';
-    const kopfz = ['Name', ...tage.map(t => datumZahl(t.datum) + (t.titel ? ' ' + t.titel : '')), 'Meldungen', 'Meldungen pro Stunde',
-      'Stern', 'Superstern', 'gesehen', 'ohne Rückmeldung', 'Minuspunkte', 'Fragen richtig', 'Ø Tagesnote', 'Vorschlag', 'Mündliche Note', 'Bemerkung'];
-    const zeilen = R.map(r => [r.name, ...tage.map(t => { const n = t.noten[r.id]; return !n ? '' : !n.a ? 'fehlt' : (n.n || ''); }),
-      r.me, r.proStunde == null ? '' : zahl(r.proStunde), r.pn, r.sn, r.gn, r.oh, r.mi, r.fm ? Math.round(r.fp / r.fm * 100) + ' %' : '',
-      r.schnitt == null ? '' : zahl(r.schnitt, 2), r.vorschlag, r.note, r.bemerkung]);
-    const csv = '﻿' + [kopfz, ...zeilen].map(z => z.map(zelle).join(';')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'Meldo ' + (kurs.klasse + ' ' + kurs.name).replace(/[^\p{L}\p{N} _-]/gu, '') + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-  };
-}
-
-route();
+// ---------- Start ----------
+(async () => {
+  await Speicher.oeffnen(); zeichne();
+  if (Speicher.stand) Speicher.stand = Math.max(1, Speicher.stand - 2000); // beim Start etwas Überlappung, falls auf einem anderen Gerät gearbeitet wurde
+  const aufraeumen = () => { const alt = Speicher.ich ? werte('stunden', s => s.status === 'offen' && s.datum < heute()) : []; if (alt.length) aendern(...alt.flatMap(beenden)); };
+  await Speicher.abgleichen(); aufraeumen();
+  let warten = 0; const takt = async () => { if (!document.hidden) { const live = weg()[0] === 'stunde' && laeuftHeute(D().stunden.get(weg()[1]) || {}); if (live || ++warten >= 15 || Speicher.offline || Speicher.ablage.length) { warten = 0; await Speicher.abgleichen(); aufraeumen(); } } setTimeout(takt, Speicher.offline ? 6000 : 2000); }; takt();
+  addEventListener('storage', e => { if (e.key === 'meldo.l.ab') location.reload(); }); // in einem anderen Fenster abgemeldet
+  addEventListener('online', () => Speicher.abgleichen()); addEventListener('visibilitychange', () => { if (!document.hidden) Speicher.abgleichen(); });
+})();
