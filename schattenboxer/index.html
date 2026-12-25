@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schattenboxer</title>
+<meta name="description" content="Boxen vor der Kamera: Deine Fäuste, dein Abstand und deine Deckung steuern das Spiel. Gegen den Computer oder online gegen Freunde. Testversion.">
+<meta name="theme-color" content="#D6E2D8">
+<meta property="og:title" content="Schattenboxer">
+<meta property="og:description" content="Boxen vor der Kamera, gegen den Computer oder gegen Freunde.">
+<meta property="og:url" content="https://pixdaumen123.github.io/schattenboxer/">
+<meta property="og:image" content="https://pixdaumen123.github.io/schattenboxer/vorschau.jpg">
+<link rel="icon" href="symbol.svg" type="image/svg+xml">
+<link rel="preload" href="schrift/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-seite="start">
+<canvas id="ring" aria-hidden="true"></canvas>
+
+<main id="start" class="seite">
+  <h1 aria-label="Schattenboxer">Schatten<br>boxer</h1>
+  <p class="satz">Stell dich vor die Kamera und box. Links, rechts, vor, zurück und Deckung: Das Spiel sieht, was du machst.</p>
+  <nav class="seile" aria-label="Spiel wählen">
+    <button class="seil rot" id="zuComputer"><span>Gegen den Computer</span></button>
+    <button class="seil weiss" id="zuFreund"><span>Gegen einen Freund</span></button>
+    <button class="seil blau" id="zuTraining"><span>Training</span></button>
+    <i class="polster" aria-hidden="true"></i>
+  </nav>
+  <div class="fuss"><button class="still" id="zuIch">Dein Gesicht</button><button class="still" id="zuEinstellung">Einstellungen</button><button class="still" id="zuDaten">Datenschutz</button><button class="still" id="tasten">Ohne Kamera ausprobieren</button></div>
+</main>
+
+<section id="gegner" class="seite tafel" aria-labelledby="h-gegner" hidden>
+  <h2 id="h-gegner">Gegner wählen</h2>
+  <div id="gegnerliste" role="radiogroup" aria-labelledby="h-gegner"></div>
+  <label class="schalter" id="spiegelZeile"><input type="checkbox" id="spiegel"><span>Gegner trägt mein Gesicht</span></label>
+  <div class="knoepfe"><button class="haupt" id="kaempfen">Kämpfen</button><button class="still zurueck">Zurück</button></div>
+</section>
+
+<section id="freund" class="seite tafel" aria-labelledby="h-freund" hidden>
+  <h2 id="h-freund">Gegen einen Freund</h2>
+  <div id="f-wahl">
+    <p>Jeder steht vor seiner eigenen Kamera. Ihr seht voneinander nur die Boxfigur.</p>
+    <button class="haupt" id="raumNeu">Raum erstellen</button>
+    <form id="raumForm"><label for="raumCode">Oder Code eingeben</label><div class="zeile"><input id="raumCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC23"><button class="zweit">Beitreten</button></div></form>
+  </div>
+  <div id="f-raum" hidden>
+    <p id="f-hinweis"></p>
+    <p class="code" id="f-code"></p>
+    <button class="zweit" id="teilen">Einladung teilen</button>
+    <p id="f-stand" role="status"></p>
+    <button class="haupt" id="bereit" data-hoch hidden>Bereit</button>
+  </div>
+  <p class="fehler" id="f-fehler" role="alert" hidden></p>
+  <div class="knoepfe"><button class="still zurueck">Zurück</button></div>
+</section>
+
+<section id="ich" class="seite tafel" aria-labelledby="h-ich" hidden>
+  <h2 id="h-ich">Dein Gesicht</h2>
+  <label class="feld" for="name">Name<input id="name" maxlength="16" autocomplete="nickname"></label>
+  <div id="selfieBereich">
+    <p id="selfieText"></p>
+    <div class="sucher" id="sucher" hidden><video id="selfieVideo" playsinline muted></video><svg viewBox="0 0 100 125" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h100v125H0zM50 6C28 6 18 28 18 56s14 60 32 60 32-32 32-60S72 6 50 6z"/><path class="l" d="M22 54h14M64 54h14"/></svg><b id="selfieZahl"></b></div>
+    <div class="knoepfe"><button class="haupt" id="selfieAn">Selfie aufnehmen</button><button class="zweit" id="selfieWeg" hidden>Selfie löschen</button></div>
+  </div>
+  <p class="klein">Das Selfie liegt nur auf diesem Gerät. Bei einem Online-Kampf wird es an deinen Gegner geschickt, damit er dein Gesicht auf der Figur sieht.</p>
+  <div class="knoepfe"><button class="still zurueck">Zurück</button></div>
+</section>
+
+<section id="einstellung" class="seite tafel" aria-labelledby="h-einstellung" hidden>
+  <h2 id="h-einstellung">Einstellungen</h2>
+  <label class="regler" for="e-schlag"><span>Schläge erkennen</span><b id="e-schlagT"></b><input type="range" id="e-schlag" min="0.6" max="1.6" step="0.1"></label>
+  <label class="regler" for="e-schritt"><span>Vor und zurück erkennen</span><b id="e-schrittT"></b><input type="range" id="e-schritt" min="0.6" max="1.8" step="0.1"></label>
+  <label class="feld" for="e-runden">Runden<select id="e-runden"><option value="1">1 Runde</option><option value="2">2 Runden</option><option value="3">3 Runden</option></select></label>
+  <label class="feld" for="e-dauer">Rundenlänge<select id="e-dauer"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label>
+  <label class="schalter"><input type="checkbox" id="e-ton"><span>Ton und Ansagen</span></label>
+  <div class="knoepfe"><button class="zweit" id="neuMessen">Kamera neu einrichten</button><button class="still zurueck">Zurück</button></div>
+</section>
+
+<section id="daten" class="seite tafel" aria-labelledby="h-daten" hidden>
+  <h2 id="h-daten">Datenschutz</h2>
+  <p><b>Kamera.</b> Das Bild wird nur in deinem Browser ausgewertet. Es wird nicht gespeichert und nicht verschickt.</p>
+  <p><b>Auf deinem Gerät.</b> Name, Selfie, Einstellungen und Messwerte bleiben im Browser gespeichert, dazu die Dateien für die Erkennung. Mit dem Knopf unten löschst du alles.</p>
+  <p><b>Online-Kampf.</b> Dein Gegner bekommt deinen Namen, dein Selfie und deine Bewegungen als Zahlen. Die Verbindung vermittelt der Dienst Supabase (Server in Frankfurt), gespeichert wird dort nichts. Danach verbinden sich beide Geräte möglichst direkt. Dabei erfahren dein Gegner und der Dienst Cloudflare deine IP-Adresse.</p>
+  <p><b>Sonst.</b> Es gibt keine Werbung, keine Cookies und keine Statistik. Die Seite liegt bei GitHub, dort fallen wie bei jeder Webseite Zugriffsdaten an.</p>
+  <div class="knoepfe"><button class="zweit" id="allesWeg">Alles auf diesem Gerät löschen</button><button class="still zurueck">Zurück</button></div>
+  <p id="wegText" role="status"></p>
+</section>
+
+<section id="kamera" class="seite" aria-labelledby="h-kamera" hidden>
+  <div class="spiegelbild"><video id="video" playsinline muted></video><canvas id="punkte" aria-hidden="true"></canvas><p id="k-laden" hidden><span id="k-ladeText">Erkennung wird geladen</span><i><b id="k-balken"></b></i></p></div>
+  <div class="anleitung">
+    <h2 id="h-kamera">Kamera einrichten</h2>
+    <p class="gross" id="k-text" role="status"></p>
+    <p id="k-hinweis"></p>
+    <div class="zaehler" id="k-zaehler" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+    <p class="fehler" id="k-fehler" role="alert" hidden></p>
+    <div class="knoepfe"><button class="haupt" id="k-start">Kamera einschalten</button><button class="zweit" id="k-weiter" hidden>Schritt überspringen</button><button class="still" id="k-zurueck">Abbrechen</button></div>
+  </div>
+</section>
+
+<section id="kampf" class="seite" aria-label="Kampf" hidden>
+  <div class="tafelOben">
+    <div class="seiteIch"><div class="leben"><i id="l-ich-alt"></i><i id="l-ich"></i></div><div class="puste"><i id="a-ich"></i></div><b id="n-ich"></b></div>
+    <div class="uhr"><b id="uhr" role="timer"></b><span id="runde"></span></div>
+    <div class="seiteEr"><div class="leben"><i id="l-er-alt"></i><i id="l-er"></i></div><div class="puste"><i id="a-er"></i></div><b id="n-er"></b></div>
+  </div>
+  <p id="ansage" role="status"></p>
+  <p id="meldung"></p>
+  <div id="blitz" aria-hidden="true"></div>
+  <div class="unten">
+    <button class="zweit" id="pauseKnopf">Pause</button>
+    <div class="abstand" id="abstand" aria-hidden="true"><span>Weit</span><span>Gerade</span><span>Haken</span><i id="marke"></i></div>
+    <div class="kleinbild" id="kleinbild"><canvas id="kleinPunkte" width="240" height="180"></canvas></div>
+  </div>
+  <div id="pause" class="tafel karte" role="dialog" aria-labelledby="h-pause" hidden>
+    <h2 id="h-pause">Pause</h2>
+    <div class="knoepfe hoch"><button class="haupt" id="weiter" data-hoch>Weiter</button><button class="zweit" id="p-messen">Kamera neu einrichten</button><button class="zweit" id="aufgeben">Kampf beenden</button></div>
+    <p class="klein" id="p-tasten" hidden></p>
+  </div>
+</section>
+
+<section id="ergebnis" class="seite tafel" aria-labelledby="h-ergebnis" hidden>
+  <h2 id="h-ergebnis"></h2>
+  <p class="gross" id="r-satz"></p>
+  <table id="r-tabelle"></table>
+  <p id="r-stand" role="status"></p>
+  <div class="knoepfe"><button class="haupt" id="nochmal" data-hoch>Noch einmal</button><button class="zweit" id="r-gegner">Anderer Gegner</button><button class="still" id="r-menue">Zum Menü</button></div>
+  <p class="klein" id="r-hoch">Beide Hände hoch und halten: noch einmal.</p>
+</section>
+
+<noscript><p class="seite tafel">Dieses Spiel braucht JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
