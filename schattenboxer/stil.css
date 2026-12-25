@@ -36,6 +36,8 @@ h2{font-size:clamp(30px,3.6vw,46px)}
 .seil span{position:relative;display:block;will-change:transform}
 .rot path{stroke:var(--rot)}.weiss path{stroke:var(--weiss)}.blau path{stroke:var(--blau)}.weiss .glanz{stroke:#8FA398}
 .rot,.blau{color:#fff}
+/* solange das Spiel lädt, sind die Seile noch einfache Flächen */
+html:not([data-da]) .seil{background:linear-gradient(var(--f),var(--f)) 0 50%/calc(100% - 34px) 68% no-repeat}.rot{--f:var(--rot)}.weiss{--f:var(--weiss)}.blau{--f:var(--blau)}
 .seil:focus-visible{outline-offset:-8px;outline-color:currentColor;border-radius:40px}
 .fuss{max-width:calc(min(50vw,900px) - var(--rand) - 30px);display:flex;flex-wrap:wrap;gap:4px 26px}
 

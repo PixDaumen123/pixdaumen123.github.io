@@ -308,7 +308,7 @@ $("zuFreund").onclick = () => { ton.wecke(); zeige("freund"); raumAnsicht(); };
 $("zuIch").onclick = () => { zeige("ich"); $("name").value = S.name; ichFigur(); };
 $("zuDaten").onclick = () => { $("wegText").textContent = ""; zeige("daten"); };
 $("tasten").onclick = () => { ohneKamera = !ohneKamera; tastenText(); };
-const tastenText = () => { $("tasten").textContent = ohneKamera ? "Mit Kamera spielen" : "Ohne Kamera ausprobieren"; document.querySelector("#start .satz").textContent = ohneKamera ? TASTENHILFE : satz; };
+const tastenText = () => { if (!buehne) return; $("tasten").textContent = ohneKamera ? "Mit Kamera spielen" : "Ohne Kamera ausprobieren"; document.querySelector("#start .satz").textContent = ohneKamera ? TASTENHILFE : satz; };
 const satz = document.querySelector("#start .satz").textContent;
 if (matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fine)").matches) $("tasten").hidden = true;
 
@@ -398,7 +398,7 @@ addEventListener("pagehide", () => { online?.netz.schliesse(true); kamera.stopp(
 
 // ---------- Los ----------
 meinBild = await ladeBild(S.gesicht);
-tastenText(); zeige("start"); requestAnimationFrame(bild);
-const eingeladen = saubererCode(frage.get("raum")); if (codeGueltig(eingeladen)) { zeige("freund"); $("raumCode").value = eingeladen; raumAnsicht(); }
+tastenText(); if (!buehne) $("tasten").hidden = true; zeige("start"); requestAnimationFrame(bild);
+const eingeladen = saubererCode(frage.get("raum")); if (buehne && codeGueltig(eingeladen)) { zeige("freund"); $("raumCode").value = eingeladen; raumAnsicht(); }
 if (frage.has("test")) Object.assign(window, { SB: { get kampf() { return kampf; }, get erkennung() { return erkennung; }, get seite() { return seite; }, get online() { return online; }, get gegner() { return gegner; }, kamera, buehne, S } });
 document.documentElement.dataset.da = "1";
