@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kopffrei</title>
+<meta name="description" content="Schlichter Organizer für Lehrkräfte: Tagesüberblick, mündliche Mitarbeit bewerten, Einsammeln abhaken, Erinnerungen. Ohne Konto, alle Daten bleiben auf dem eigenen Gerät.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ikjcmqlafpynogzirndz.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#23349C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A2570" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kopffrei">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<nav id="leiste" aria-label="Bereiche">
+  <strong>Kopffrei</strong>
+  <a href="#heute">Heute</a>
+  <a href="#muendlich">Mündlich</a>
+  <a href="#listen">Listen</a>
+  <a href="#termine">Termine</a>
+  <a href="#mehr">Mehr</a>
+</nav>
+<main id="app" tabindex="-1"></main>
+<dialog id="dialog" aria-labelledby="dialog-titel"></dialog>
+<div id="meldung" role="status" popover="manual" hidden></div>
+<noscript><p style="padding:24px">Kopffrei braucht JavaScript. Bitte im Browser einschalten.</p></noscript>
+<script src="wecker.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
