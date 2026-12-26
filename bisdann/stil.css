@@ -145,7 +145,7 @@ form.schmal .knopf{justify-self:stretch}
 .auftakt .knoepfe{margin-top:4px}
 .auftakt .knoepfe .knopf{margin:0}
 .buehne{position:relative;z-index:2}
-.wink{min-height:1.5em;margin-top:18px;text-align:center;font-weight:600}
+.buehne .wink{max-width:none;min-height:1.5em;margin-top:18px;text-align:center;font-weight:600}
 @media (min-width:760px){
   .auftakt{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:60px;min-height:min(620px,calc(100dvh - 240px))}
   .auftakt>div:first-child{gap:22px}
