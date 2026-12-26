@@ -1,7 +1,7 @@
 // Macht die App ohne Internet nutzbar und zeigt Erinnerungen, auch wenn die App zu ist.
 // Bei Änderungen an den Dateien VERSION hochzählen, ebenso FASSUNG in app.js.
 importScripts('wecker.js');
-const VERSION = 'kopffrei-3';
+const VERSION = 'kopffrei-4';
 const DATEIEN = ['./', 'stil.css', 'app.js', 'logik.js', 'push.js', 'wecker.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png',
   'schrift/sn-pro-latin-wght-normal.woff2', 'schrift/sn-pro-latin-ext-wght-normal.woff2'];
 

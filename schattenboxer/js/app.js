@@ -6,6 +6,8 @@ import { Gegner, GEGNER, TRAINER } from "./gegner.js";
 import { Netz, neuerCode, saubererCode, codeGueltig, packe, entpacke, pruefeKarte } from "./netz.js";
 import { Tastatur, TASTENHILFE } from "./tastatur.js";
 import { ton } from "./ton.js";
+import { Sprache, MikroFehler } from "./sprache.js";
+import { Zuschnitt, ausDatei, handlich } from "./foto.js";
 
 const $ = id => document.getElementById(id), frage = new URLSearchParams(location.search);
 
@@ -147,7 +149,7 @@ function beginneMessung() {
       $("k-hinweis").textContent = h; gut = ok ? gut || t : 0; if (gut && t - gut > 1100) { if (!allesNeu) return ende(t); weiter("wache", t); sag("Deckung hoch: beide Fäuste ans Kinn.", "Zwei Sekunden halten."); }
     } else if (stufe === "wache") {
       sag("Deckung hoch: beide Fäuste ans Kinn.", $("k-hinweis").textContent);
-      const tief = t - ab > 9000 ? -0.32 : -0.22, eil = t - ab > 9000 ? 1.4 : 0.8;    // nach einer Weile nachsichtiger, niemand soll hier hängen bleiben
+      const tief = t - ab > 9000 ? -0.32 : -0.22, eil = t - ab > 18000 ? 99 : t - ab > 9000 ? 1.4 : 0.8;    // nach einer Weile nachsichtiger, niemand soll hier hängen bleiben
       const hoch = z.sichtbar && z.haende.L.y > tief && z.haende.R.y > tief && z.haende.L.y < 0.35 && z.haende.R.y < 0.35, ruhig = erkennung.hand.L.tempo < eil && erkennung.hand.R.tempo < eil;
       $("k-hinweis").textContent = !hoch ? "Fäuste höher, auf Kinnhöhe." : !ruhig ? "Ruhig halten." : "Zwei Sekunden halten."; gut = hoch && ruhig && t > ab ? gut || t : 0;
       if (gut && t - gut > 1600 && erkennung.setzeWache() && erkennung.setzeGrund()) { weiter("links", t); }
@@ -271,6 +273,7 @@ function anzeige() {
 let zeit = performance.now(), sendeZeit = 0;
 function bild(jetzt) {
   requestAnimationFrame(bild); const dt = klemm((jetzt - zeit) / 1000, 0, 0.05); zeit = jetzt;
+  if (online) zeigePegel();
   if (seite === "kamera") return;
   if (seite === "kampf" && kampf) {
     if (ohneKamera) tastatur.update(dt);
@@ -301,11 +304,15 @@ function bild(jetzt) {
 let menueUhr = 1;
 
 // ---------- Menü ----------
-for (const k of document.querySelectorAll(".zurueck")) k.addEventListener("click", () => { if (seite === "freund") verlasseRaum(); zeige("start"); });
+for (const k of document.querySelectorAll(".zurueck")) k.addEventListener("click", () => { if (seite === "freund") verlasseRaum(); if (seite === "ich" && ichZurueck === "freund") { zeigeFreund(); return; } zeige("start"); });
 $("zuComputer").onclick = () => { ton.wecke(); oeffneGegner(); };
 $("zuTraining").onclick = () => mitEingabe(() => starteKampf("training"));
-$("zuFreund").onclick = () => { ton.wecke(); zeige("freund"); raumAnsicht(); };
-$("zuIch").onclick = () => { zeige("ich"); $("name").value = S.name; ichFigur(); };
+$("zuFreund").onclick = () => { ton.wecke(); zeigeFreund(); };
+function zeigeFreund() { zeige("freund"); if (online?.gegner) zeigeFigur(online.gegner.profil); else zeigeFigur({ ...ICH_PROFIL, foto: meinBild }); raumAnsicht(); }
+$("f-foto").onclick = () => oeffneIch("freund");
+let ichZurueck = "start";
+function oeffneIch(von) { ichZurueck = von; zeige("ich"); $("name").value = S.name; ichFigur(); }
+$("zuIch").onclick = () => oeffneIch("start");
 $("zuDaten").onclick = () => { $("wegText").textContent = ""; zeige("daten"); };
 $("tasten").onclick = () => { ohneKamera = !ohneKamera; tastenText(); };
 const tastenText = () => { if (!buehne) return; $("tasten").textContent = ohneKamera ? "Mit Kamera spielen" : "Ohne Kamera ausprobieren"; document.querySelector("#start .satz").textContent = ohneKamera ? TASTENHILFE : satz; };
@@ -327,28 +334,40 @@ $("kaempfen").onclick = () => mitEingabe(() => starteKampf("computer"));
 
 // ---------- Name und Selfie ----------
 const ICH_PROFIL = { farbe: "#2A59A3", haut: "#D9A583", haar: "#3A2A20", mund: "froh" };
-function ichFigur() { zeigeFigur({ ...ICH_PROFIL, foto: meinBild }); $("selfieWeg").hidden = !meinBild; $("selfieAn").textContent = meinBild ? "Neues Selfie" : "Selfie aufnehmen"; $("selfieText").textContent = meinBild ? "So sieht dich dein Gegner." : "Mit Selfie trägt deine Boxfigur dein Gesicht."; }
-$("name").oninput = e => { S.name = e.target.value.slice(0, 16); merke(); };
-let selfieStrom = null, selfieLauf = 0;
-function selfieAus() { selfieLauf++; selfieStrom?.getTracks().forEach(t => t.stop()); selfieStrom = null; $("selfieVideo").srcObject = null; $("sucher").hidden = true; $("selfieAn").disabled = false; }
+// Drei Zustände: Übersicht, Sucher mit laufender Kamera, Foto zuschneiden
+function ichFigur() { fotoZustand("wahl"); zeigeFigur({ ...ICH_PROFIL, foto: meinBild }); $("selfieWeg").hidden = !meinBild; $("fotoHoch").textContent = meinBild ? "Anderes Foto hochladen" : "Foto hochladen"; $("selfieText").textContent = meinBild ? "So sieht dich dein Gegner." : "Mit einem Foto trägt deine Boxfigur dein Gesicht."; }
+$("name").oninput = e => { S.name = e.target.value.slice(0, 16); merke(); online?.netz.neueKarte(meineKarte()); };
+let selfieStrom = null, selfieLauf = 0, fotoTun = null;
+const zuschnitt = new Zuschnitt($("schnitt"), $("zoom")), fotoFehler = t => { $("fotoFehler").textContent = t ?? ""; $("fotoFehler").hidden = !t; };
+function fotoZustand(z) {
+  fotoFehler(); $("sucher").hidden = z === "wahl"; $("selfieVideo").hidden = z !== "kamera"; $("schnitt").hidden = $("zoomZeile").hidden = z !== "schnitt"; $("fotoWahl").hidden = z !== "wahl"; $("fotoTun").hidden = z === "wahl"; $("fotoOk").disabled = false; $("selfieZahl").textContent = "";
+  if (z !== "schnitt") zuschnitt.schliesse(); requestAnimationFrame(() => { rahme(); if (z !== "wahl") $("sucher").scrollIntoView({ block: "center" }); });
+}
+function kameraAus() { selfieStrom?.getTracks().forEach(t => t.stop()); selfieStrom = null; $("selfieVideo").srcObject = null; }
+function selfieAus() { selfieLauf++; kameraAus(); fotoZustand("wahl"); }
+function schneide(bild) {
+  selfieLauf++; kameraAus(); fotoZustand("schnitt"); zuschnitt.oeffne(bild); $("selfieText").textContent = "Schieb dein Gesicht ins Oval und passe die Größe an. Augen auf die Linie."; $("fotoOk").textContent = "Übernehmen";
+  fotoTun = async () => { S.gesicht = zuschnitt.fertig(); meinBild = await ladeBild(S.gesicht); merke(); ton.gut(); online?.netz.neueKarte(meineKarte()); ichFigur(); };
+}
+$("fotoHoch").onclick = () => { ton.wecke(); $("fotoDatei").click(); };
+$("fotoDatei").onchange = async e => { const d = e.target.files[0]; e.target.value = ""; if (!d) return; const lauf = ++selfieLauf; try { const bild = await ausDatei(d); if (lauf === selfieLauf && seite === "ich") schneide(bild); } catch (f) { if (lauf === selfieLauf) fotoFehler(f.message); } };
 $("selfieAn").onclick = async () => {
-  ton.wecke(); const v = $("selfieVideo"), k = $("selfieAn"); k.disabled = true; const lauf = ++selfieLauf;
+  ton.wecke(); const v = $("selfieVideo"), lauf = ++selfieLauf; $("selfieAn").disabled = true;
   try {
-    if (!selfieStrom) {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error("keine Kamera");
-      const strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } } });
-      if (lauf !== selfieLauf || seite !== "ich") { strom.getTracks().forEach(t => t.stop()); return; }
-      selfieStrom = strom; v.srcObject = strom; $("sucher").hidden = false; await v.play(); $("selfieText").textContent = "Gesicht ins Oval, Augen auf die Linie."; k.textContent = "Auslösen"; k.disabled = false; $("sucher").scrollIntoView({ block: "center" }); return;
-    }
-    for (const n of [3, 2, 1]) { $("selfieZahl").textContent = n; ton.tick(false); await new Promise(r => setTimeout(r, 750)); if (lauf !== selfieLauf) return; }
-    $("selfieZahl").textContent = "";
-    // Ausschnitt genau wie im Sucher (Video füllt 4:5), davon das Oval
-    const b = v.videoWidth, h = v.videoHeight, ab = Math.min(b, h * 0.8), ah = ab / 0.8, x0 = (b - ab) / 2, y0 = (h - ah) / 2, c = document.createElement("canvas"); c.width = 256; c.height = 320;
-    c.getContext("2d").drawImage(v, x0 + ab * 0.16, y0 + ah * 0.05, ab * 0.68, ah * 0.88, 0, 0, 256, 320);
-    S.gesicht = c.toDataURL("image/jpeg", 0.82); meinBild = await ladeBild(S.gesicht); merke(); ton.gut(); selfieAus(); ichFigur();
-  } catch (f) { console.warn(f); selfieAus(); ichFigur(); $("selfieText").textContent = f.name === "NotAllowedError" ? "Die Kamera ist blockiert. Erlaube sie in den Einstellungen links neben der Adresse." : "Die Kamera lässt sich nicht öffnen. Ist sie angeschlossen und frei?"; }
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("keine Kamera");
+    const strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } } });
+    if (lauf !== selfieLauf || seite !== "ich") { strom.getTracks().forEach(t => t.stop()); return; }
+    selfieStrom = strom; v.srcObject = strom; fotoZustand("kamera"); await v.play(); $("selfieText").textContent = "Gesicht ins Oval, Augen auf die Linie."; $("fotoOk").textContent = "Auslösen";
+    fotoTun = async () => {
+      $("fotoOk").disabled = true; for (const n of [3, 2, 1]) { $("selfieZahl").textContent = n; ton.tick(false); await new Promise(r => setTimeout(r, 750)); if (lauf !== selfieLauf) return; }
+      schneide(handlich(v, v.videoWidth, v.videoHeight));
+    };
+  } catch (f) { console.warn(f); selfieAus(); ichFigur(); fotoFehler(f.name === "NotAllowedError" ? "Die Kamera ist blockiert. Erlaube sie in den Einstellungen links neben der Adresse oder lade ein Foto hoch." : "Die Kamera lässt sich nicht öffnen. Du kannst stattdessen ein Foto hochladen."); }
+  finally { $("selfieAn").disabled = false; }
 };
-$("selfieWeg").onclick = () => { S.gesicht = null; S.spiegel = false; meinBild = null; merke(); ichFigur(); };
+$("fotoOk").onclick = () => fotoTun?.();
+$("fotoAb").onclick = () => { selfieAus(); ichFigur(); };
+$("selfieWeg").onclick = () => { S.gesicht = null; S.spiegel = false; meinBild = null; merke(); online?.netz.neueKarte(meineKarte()); ichFigur(); };
 
 // ---------- Einstellungen ----------
 const stufe = v => v < 0.85 ? "weniger empfindlich" : v > 1.15 ? "empfindlicher" : "normal";
@@ -360,32 +379,67 @@ $("neuMessen").onclick = () => richteEin(() => { kamera.stopp(); zeige("start");
 $("allesWeg").onclick = async () => { try { localStorage.removeItem(ABLAGE); for (const k of await caches.keys()) if (k.startsWith("schattenboxer")) await caches.delete(k); } catch { /* nichts da */ } S = { ...VORGABE }; meinBild = null; ton.setze(true); neueErkennung(); $("wegText").textContent = "Alles gelöscht."; };
 
 // ---------- Online ----------
-function raumAnsicht() { requestAnimationFrame(rahme); const da = !!online; $("f-wahl").hidden = da; $("f-raum").hidden = !da; if (!da) return; const host = online.rolle === "host"; $("f-code").textContent = online.code; $("teilen").hidden = !host || !!online.gegner; $("f-hinweis").textContent = online.gegner ? `${online.gegner.name} ist da.` : host ? "Schick deinem Freund diesen Code oder teile die Einladung." : "Du trittst diesem Raum bei:"; $("bereit").hidden = !online.gegner; bereitText(); }
+function raumAnsicht() {
+  requestAnimationFrame(rahme); $("f-bild").hidden = !meinBild; if (meinBild) $("f-bild").src = meinBild.src; $("f-bildText").textContent = meinBild ? "Dein Gesicht für den Gegner" : "Dein Gegner sieht noch kein Foto von dir."; $("f-foto").textContent = meinBild ? "Ändern" : "Foto hinzufügen"; $("f-foto").disabled = !!online?.ichBereit;
+  sprechAnsicht(); const da = !!online; $("f-wahl").hidden = da; $("f-raum").hidden = !da; if (!da) return; const host = online.rolle === "host"; $("f-code").textContent = online.code; $("teilen").hidden = !host || !!online.gegner; $("f-hinweis").textContent = online.gegner ? `${online.gegner.name} ist da.` : host ? "Schick deinem Freund diesen Code oder teile die Einladung." : "Du trittst diesem Raum bei:"; $("bereit").hidden = !online.gegner; bereitText();
+}
 function bereitText() {
   if (!online) return; const { gegner: g, ichBereit: a, erBereit: b } = online; let t = online.offen ? (g ? "" : "Warte auf deinen Gegner.") : "Verbindung wird aufgebaut.";
   if (g) t = a ? `Warte auf ${g.name}.` : b ? `${g.name} ist bereit.` : "Drückt beide auf Bereit, dann geht es los.";
-  $("f-stand").textContent = t; $("r-stand").textContent = seite === "ergebnis" ? (a ? `Warte auf ${g?.name}.` : b ? `${g?.name} will eine Revanche.` : "") : ""; $("bereit").disabled = $("nochmal").disabled = false; if (a) { $("bereit").disabled = true; if (modus === "online") $("nochmal").disabled = true; }
+  $("f-foto").disabled = a; $("f-stand").textContent = t; $("r-stand").textContent = seite === "ergebnis" ? (a ? `Warte auf ${g?.name}.` : b ? `${g?.name} will eine Revanche.` : "") : ""; $("bereit").disabled = $("nochmal").disabled = false; if (a) { $("bereit").disabled = true; if (modus === "online") $("nochmal").disabled = true; }
 }
 const fehler = t => { $("f-fehler").textContent = t ?? ""; $("f-fehler").hidden = !t; };
 function oeffneRaum(code, rolle) {
   fehler(); const netz = new Netz({
     offen: () => { if (online) { online.offen = true; bereitText(); } },
-    verbunden: async karte => { const k = pruefeKarte(karte), o = online; const foto = await ladeBild(k.gesicht); if (online !== o || !o) return; o.gegner = { name: k.name, profil: { ...ICH_PROFIL, mund: "ernst", foto } }; ton.gut(); if (seite === "freund") { zeigeFigur(o.gegner.profil); raumAnsicht(); } },
+    verbunden: karte => gegnerKarte(karte, true),
+    leitung: stand => { if (stand !== "direkt") sprache.still(); if (stand === "umweg") sprache.ausschalten(); sprechAnsicht(); },
+    ton: spur => { sprache.empfange(spur); sprechAnsicht(); },
     nachricht: beiNachricht, weg: raumWeg, fehler: t => raumWeg(t),
   }, { lokal: frage.get("netz") === "lokal", nurVermittlung: frage.has("umweg") });
-  online = { netz, rolle, code, gegner: null, ichBereit: false, erBereit: false, offen: false, haltung: null }; netz.oeffne(code, rolle, { name: S.name.trim() || "Gast", gesicht: S.gesicht }); raumAnsicht();
+  online = { netz, rolle, code, gegner: null, ichBereit: false, erBereit: false, offen: false, haltung: null, erMikro: false }; netz.oeffne(code, rolle, meineKarte()); raumAnsicht();
 }
+const meineKarte = () => ({ name: S.name.trim() || "Gast", gesicht: S.gesicht });
+async function gegnerKarte(karte, neu) {
+  const k = pruefeKarte(karte), o = online, foto = await ladeBild(k.gesicht); if (!o || online !== o) return;
+  o.gegner = { name: k.name, profil: { ...ICH_PROFIL, mund: "ernst", foto } }; if (neu) { ton.gut(); if (sprache.an) o.netz.sende({ k: "mikro", ein: true }); }
+  if (seite === "freund") { zeigeFigur(o.gegner.profil); raumAnsicht(); }
+}
+
+// Sprechen: drei gleiche Schalter (Raum, Kampf, Ergebnis), einer gilt für alle
+const sprache = new Sprache({ ctx: () => ton.ctx(), beiSpur: spur => online?.netz.setzeSpur(spur), beiAbriss: () => { meldeMikro(); sprechAnsicht("Das Mikrofon wurde getrennt."); } });
+const mikros = [...document.querySelectorAll(".mikro input")];
+function meldeMikro() { ton.ansagenAus(sprache.an); if (online?.gegner) online.netz.sende({ k: "mikro", ein: sprache.an }); }
+function sprechAnsicht(hinweis = "") {
+  const o = online, zu = o?.netz.leitung === "umweg"; for (const id of ["f-sprechen", "k-sprechen", "r-sprechen"]) $(id).hidden = !o?.gegner; $("hoerenZeile").hidden = !o?.gegner;
+  for (const m of mikros) { m.checked = sprache.an; m.disabled = zu; }
+  if (!o?.gegner) return; const n = o.gegner.name;
+  const text = hinweis || (zu ? "Sprechen geht gerade nicht, weil eure Netze keine direkte Verbindung zulassen. Boxen könnt ihr trotzdem. Oft hilft ein anderes WLAN."
+    : o.netz.leitung !== "direkt" ? "Tonverbindung wird aufgebaut." : sprache.an ? (o.erMikro ? `Ihr könnt miteinander reden. Mit Kopfhörern hallt es nicht.` : `${n} hört dich, hat aber sein Mikrofon noch aus.`) : o.erMikro ? `${n} spricht mit dir. Schalte dein Mikrofon ein, um zu antworten.` : `Schalte das Mikrofon ein, um mit ${n} zu reden.`);
+  for (const p of document.querySelectorAll(".sprechtext")) if (p.textContent !== text) p.textContent = text;
+}
+for (const m of mikros) m.onchange = async () => {
+  ton.wecke(); let hinweis = ""; const an = m.checked; if (seite === "kampf") m.blur();
+  if (!an) sprache.ausschalten();
+  else { for (const x of mikros) x.disabled = true; try { await sprache.einschalten(); } catch (f) { hinweis = f instanceof MikroFehler ? f.message : "Das Mikrofon lässt sich nicht einschalten."; if (seite === "kampf") melde("Mikrofon blockiert"); } if (!online) sprache.schliesse(); }
+  meldeMikro(); sprechAnsicht(hinweis);
+};
+$("hoeren").onchange = e => sprache.setzeHoeren(e.target.checked);
+function zeigePegel() { if (!online) return; const p = sprache.lies(); for (const m of mikros) if (sprache.an) m.closest("label").style.setProperty("--pegel", p.ich.toFixed(2)); $("n-er").classList.toggle("spricht", p.er > 0.16); }
 function beiNachricht(m) {
   if (!online) return;
   if (m.k === "h") { online.haltung = entpacke(m) ?? online.haltung; return; }
-  if (m.k === "bereit") { online.erBereit = !!m.an; bereitText(); pruefeStart(); return; }
+  if (m.k === "karte") { gegnerKarte(m.karte, false); return; }
+  if (m.k === "mikro") { online.erMikro = m.ein === true; sprechAnsicht(); return; }
+  if (m.k === "bereit") { online.erBereit = true; bereitText(); pruefeStart(); return; }
   if (m.k === "phase" && online.rolle === "gast" && m.phase === "grund" && +m.runde === 1 && online.gegner && (!kampf || kampf.phase === "ende" || kampf.phase === "bereit")) { if (!online.ichBereit) return; starteOnline("gast", klemm(Math.round(+m.runden) || 3, 1, 12), klemm(+m.dauer || 60, 10, 600)); }
   if (modus === "online" && kampf) kampf.empfange(m);
 }
-function meldeBereit() { mitEingabe(() => { if (!online) return zeige("start"); online.ichBereit = true; online.netz.sende({ k: "bereit", an: true }); if (seite === "kamera") { zeige("freund"); if (online.gegner) zeigeFigur(online.gegner.profil); raumAnsicht(); } bereitText(); pruefeStart(); }); }
+function meldeBereit() { mitEingabe(() => { if (!online) return zeige("start"); online.ichBereit = true; online.netz.sende({ k: "bereit" }); if (seite === "kamera") { zeige("freund"); if (online.gegner) zeigeFigur(online.gegner.profil); raumAnsicht(); } bereitText(); pruefeStart(); }); }
 function pruefeStart() { if (online?.rolle === "host" && online.ichBereit && online.erBereit && online.gegner) starteOnline("host", S.runden, S.dauer); }
-function verlasseRaum() { online?.netz.schliesse(true); online = null; fehler(); raumAnsicht(); }
-function raumWeg(text) { const o = online; online = null; if (!o) return; verlasse(); if (modus === "online") kampf = null; if (["kampf", "ergebnis", "freund"].includes(seite)) { zeige("freund"); menueFigur(); } raumAnsicht(); fehler(text); }
+function sprachEnde() { sprache.schliesse(); ton.ansagenAus(false); $("n-er").classList.remove("spricht"); }
+function verlasseRaum() { sprachEnde(); online?.netz.schliesse(true); online = null; fehler(); raumAnsicht(); }
+function raumWeg(text) { const o = online; online = null; if (!o) return; sprachEnde(); verlasse(); if (modus === "online") kampf = null; if (["kampf", "ergebnis", "freund"].includes(seite)) { zeige("freund"); menueFigur(); } raumAnsicht(); fehler(text); }
 $("raumNeu").onclick = () => { ton.wecke(); oeffneRaum(neuerCode(), "host"); };
 $("raumForm").onsubmit = e => { e.preventDefault(); ton.wecke(); const c = saubererCode($("raumCode").value); if (!codeGueltig(c)) return fehler("Der Code hat 5 Zeichen, zum Beispiel ABC23. Die Ziffern 0 und 1 und die Buchstaben O, I und L kommen nicht vor."); oeffneRaum(c, "gast"); };
 $("bereit").onclick = meldeBereit;
@@ -394,11 +448,11 @@ $("teilen").onclick = async () => {
   try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({ title: "Schattenboxer", text, url: url.href }); else { await navigator.clipboard.writeText(url.href); $("teilen").textContent = "Link kopiert"; setTimeout(() => { $("teilen").textContent = "Einladung teilen"; }, 1800); } }
   catch (f) { if (f.name !== "AbortError") $("f-hinweis").textContent = "Kopieren ging nicht. Der Link: " + url.href; }
 };
-addEventListener("pagehide", () => { online?.netz.schliesse(true); kamera.stopp(); });
+addEventListener("pagehide", () => { sprache.schliesse(); online?.netz.schliesse(true); kamera.stopp(); });
 
 // ---------- Los ----------
 meinBild = await ladeBild(S.gesicht);
 tastenText(); if (!buehne) $("tasten").hidden = true; zeige("start"); requestAnimationFrame(bild);
-const eingeladen = saubererCode(frage.get("raum")); if (buehne && codeGueltig(eingeladen)) { zeige("freund"); $("raumCode").value = eingeladen; raumAnsicht(); }
-if (frage.has("test")) Object.assign(window, { SB: { get kampf() { return kampf; }, get erkennung() { return erkennung; }, get seite() { return seite; }, get online() { return online; }, get gegner() { return gegner; }, kamera, buehne, S } });
+const eingeladen = saubererCode(frage.get("raum")); if (buehne && codeGueltig(eingeladen)) { zeige("freund"); $("raumCode").value = eingeladen; zeigeFigur({ ...ICH_PROFIL, foto: meinBild }); raumAnsicht(); }
+if (frage.has("test")) Object.assign(window, { SB: { get kampf() { return kampf; }, get erkennung() { return erkennung; }, get seite() { return seite; }, get online() { return online; }, get gegner() { return gegner; }, kamera, buehne, S, sprache } });
 document.documentElement.dataset.da = "1";

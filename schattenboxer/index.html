@@ -47,9 +47,11 @@
     <p id="f-hinweis"></p>
     <p class="code" id="f-code"></p>
     <button class="zweit" id="teilen">Einladung teilen</button>
+    <div class="sprechen" id="f-sprechen" hidden><label class="schalter mikro"><input type="checkbox" role="switch"><span>Mikrofon</span><i class="pegel" aria-hidden="true"><b></b></i></label><p class="sprechtext klein" role="status"></p></div>
     <p id="f-stand" role="status"></p>
     <button class="haupt" id="bereit" data-hoch hidden>Bereit</button>
   </div>
+  <div class="fotozeile"><img id="f-bild" alt="Dein Foto" hidden><p id="f-bildText"></p><button class="still" id="f-foto"></button></div>
   <p class="fehler" id="f-fehler" role="alert" hidden></p>
   <div class="knoepfe"><button class="still zurueck">Zurück</button></div>
 </section>
@@ -59,10 +61,14 @@
   <label class="feld" for="name">Name<input id="name" maxlength="16" autocomplete="nickname"></label>
   <div id="selfieBereich">
     <p id="selfieText"></p>
-    <div class="sucher" id="sucher" hidden><video id="selfieVideo" playsinline muted></video><svg viewBox="0 0 100 125" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h100v125H0zM50 6C28 6 18 28 18 56s14 60 32 60 32-32 32-60S72 6 50 6z"/><path class="l" d="M22 54h14M64 54h14"/></svg><b id="selfieZahl"></b></div>
-    <div class="knoepfe"><button class="haupt" id="selfieAn">Selfie aufnehmen</button><button class="zweit" id="selfieWeg" hidden>Selfie löschen</button></div>
+    <div class="sucher" id="sucher" hidden><video id="selfieVideo" playsinline muted></video><canvas id="schnitt" tabindex="0" role="img" aria-label="Dein Foto. Mit den Pfeiltasten verschieben." hidden></canvas><svg viewBox="0 0 100 125" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h100v125H0zM13.8 61.4a36.2 50.3 0 1 0 72.4 0a36.2 50.3 0 1 0-72.4 0z"/><path class="l" d="M18 54.8h13M69 54.8h13"/></svg><b id="selfieZahl"></b></div>
+    <label class="regler" id="zoomZeile" for="zoom" hidden><span>Größe</span><input type="range" id="zoom" min="0" max="1" step="0.005"></label>
+    <input type="file" id="fotoDatei" accept="image/*" class="ueb" tabindex="-1" aria-label="Foto auswählen">
+    <div class="knoepfe" id="fotoWahl"><button class="haupt" id="fotoHoch">Foto hochladen</button><button class="zweit" id="selfieAn">Selfie aufnehmen</button><button class="still" id="selfieWeg" hidden>Foto löschen</button></div>
+    <div class="knoepfe" id="fotoTun" hidden><button class="haupt" id="fotoOk"></button><button class="still" id="fotoAb">Abbrechen</button></div>
+    <p class="fehler" id="fotoFehler" role="alert" hidden></p>
   </div>
-  <p class="klein">Das Selfie liegt nur auf diesem Gerät. Bei einem Online-Kampf wird es an deinen Gegner geschickt, damit er dein Gesicht auf der Figur sieht.</p>
+  <p class="klein">Nimm nur Fotos von dir selbst. Dein Foto bleibt auf diesem Gerät. Nur beim Online-Kampf bekommt es dein Gegner, damit er dein Gesicht auf der Figur sieht.</p>
   <div class="knoepfe"><button class="still zurueck">Zurück</button></div>
 </section>
 
@@ -79,8 +85,9 @@
 <section id="daten" class="seite tafel" aria-labelledby="h-daten" hidden>
   <h2 id="h-daten">Datenschutz</h2>
   <p><b>Kamera.</b> Das Bild wird nur in deinem Browser ausgewertet. Es wird nicht gespeichert und nicht verschickt.</p>
-  <p><b>Auf deinem Gerät.</b> Name, Selfie, Einstellungen und Messwerte bleiben im Browser gespeichert, dazu die Dateien für die Erkennung. Mit dem Knopf unten löschst du alles.</p>
-  <p><b>Online-Kampf.</b> Dein Gegner bekommt deinen Namen, dein Selfie und deine Bewegungen als Zahlen. Die Verbindung vermittelt der Dienst Supabase (Server in Frankfurt), gespeichert wird dort nichts. Danach verbinden sich beide Geräte möglichst direkt. Dabei erfahren dein Gegner und der Dienst Cloudflare deine IP-Adresse.</p>
+  <p><b>Auf deinem Gerät.</b> Name, der Ausschnitt deines Fotos, Einstellungen und Messwerte bleiben im Browser gespeichert, dazu die Dateien für die Erkennung. Mit dem Knopf unten löschst du alles.</p>
+  <p><b>Online-Kampf.</b> Dein Gegner bekommt deinen Namen, dein Foto und deine Bewegungen als Zahlen. Beim Verbinden läuft das über den Dienst Supabase (Server in Frankfurt), gespeichert wird dort nichts. Danach verbinden sich beide Geräte möglichst direkt. Dabei erfahren dein Gegner und der Dienst Cloudflare deine IP-Adresse.</p>
+  <p><b>Mikrofon.</b> Es ist aus, bis du es im Raum einschaltest. Der Ton geht verschlüsselt direkt zu deinem Gegner, nicht über einen Server, und wird vom Spiel nicht aufgenommen.</p>
   <p><b>Sonst.</b> Es gibt keine Werbung, keine Cookies und keine Statistik. Die Seite liegt bei GitHub, dort fallen wie bei jeder Webseite Zugriffsdaten an.</p>
   <div class="knoepfe"><button class="zweit" id="allesWeg">Alles auf diesem Gerät löschen</button><button class="still zurueck">Zurück</button></div>
   <p id="wegText" role="status"></p>
@@ -108,13 +115,14 @@
   <p id="meldung"></p>
   <div id="blitz" aria-hidden="true"></div>
   <div class="unten">
-    <button class="zweit" id="pauseKnopf">Pause</button>
+    <div class="links"><button class="zweit" id="pauseKnopf">Pause</button><div class="sprechen" id="k-sprechen" hidden><label class="schalter mikro"><input type="checkbox" role="switch"><span>Mikrofon</span><i class="pegel" aria-hidden="true"><b></b></i></label></div></div>
     <div class="abstand" id="abstand" aria-hidden="true"><span>Weit</span><span>Gerade</span><span>Haken</span><i id="marke"></i></div>
     <div class="kleinbild" id="kleinbild"><canvas id="kleinPunkte" width="240" height="180"></canvas></div>
   </div>
   <div id="pause" class="tafel karte" role="dialog" aria-labelledby="h-pause" hidden>
     <h2 id="h-pause">Pause</h2>
     <div class="knoepfe hoch"><button class="haupt" id="weiter" data-hoch>Weiter</button><button class="zweit" id="p-messen">Kamera neu einrichten</button><button class="zweit" id="aufgeben">Kampf beenden</button></div>
+    <label class="schalter" id="hoerenZeile" hidden><input type="checkbox" role="switch" id="hoeren" checked><span>Gegner hören</span></label>
     <p class="klein" id="p-tasten" hidden></p>
   </div>
 </section>
@@ -123,6 +131,7 @@
   <h2 id="h-ergebnis"></h2>
   <p class="gross" id="r-satz"></p>
   <table id="r-tabelle"></table>
+  <div class="sprechen" id="r-sprechen" hidden><label class="schalter mikro"><input type="checkbox" role="switch"><span>Mikrofon</span><i class="pegel" aria-hidden="true"><b></b></i></label><p class="sprechtext klein" role="status"></p></div>
   <p id="r-stand" role="status"></p>
   <div class="knoepfe"><button class="haupt" id="nochmal" data-hoch>Noch einmal</button><button class="zweit" id="r-gegner">Anderer Gegner</button><button class="still" id="r-menue">Zum Menü</button></div>
   <p class="klein" id="r-hoch">Beide Hände hoch und halten: noch einmal.</p>
