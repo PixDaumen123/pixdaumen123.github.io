@@ -4,7 +4,7 @@
 create table public.ds_einstellungen (
   id int primary key default 1 check (id = 1),
   shop_name text not null default 'Schichtgut',
-  modus text not null default 'test' check (modus in ('test','live')),
+  modus text not null default 'schau' check (modus in ('schau','test','live')),  -- schau: nur ansehen, Bestellen ist aus
   versand_cent int not null default 499 check (versand_cent >= 0),
   versand_frei_ab_cent int check (versand_frei_ab_cent > 0),
   lieferzeit text not null default '3 bis 6 Werktage',
@@ -37,6 +37,7 @@ create table public.ds_produkte (
   gramm int not null default 50 check (gramm between 1 and 20000),
   minuten int not null default 60 check (minuten between 1 and 20000),
   masse text not null default '',
+  kategorie text not null default 'sonstiges' check (kategorie in ('technik','haushalt','werkstatt','sonstiges')),
   farben text[] not null default '{}',
   bilder jsonb not null default '{}',
   datei text, datei_name text,

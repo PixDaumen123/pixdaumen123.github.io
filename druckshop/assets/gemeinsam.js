@@ -5,6 +5,14 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const eur = c => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const dauer = m => m < 60 ? `${m} Minuten` : `${Math.floor(m / 60)} Std.${m % 60 ? ` ${m % 60} Min.` : ""}`;
 
+// Kategorien in der Reihenfolge der Kacheln. farbe ist zugleich der Grund des Kachelbilds.
+const KATEGORIEN = [
+  { id: "technik", name: "Technik", farbe: "#4A3527", hell: true },
+  { id: "haushalt", name: "Haushalt", farbe: "#E6D6BF" },
+  { id: "werkstatt", name: "Werkstatt und Garten", farbe: "#8A4524", hell: true },
+  { id: "sonstiges", name: "Wohnen und Sonstiges", farbe: "#B08A66" },
+];
+
 async function api(aktion, daten = {}) {
   let r, d;
   try {
@@ -19,6 +27,7 @@ const steuerText = s => s.steuer === "regelbesteuert" ? "inkl. 19 % MwSt." : "En
 
 // Angaben aus den Einstellungen in die Seite schreiben, Testhinweis zeigen
 function shopAngaben(s) {
+  s.bestellen = s.modus !== "schau"; // Schaufenster: nur ansehen, nichts kaufen
   document.querySelectorAll("[data-ds]").forEach(e => {
     const v = s[e.dataset.ds];
     e.textContent = v || (e.dataset.leer ?? "[wird vor dem Verkaufsstart ergänzt]");
