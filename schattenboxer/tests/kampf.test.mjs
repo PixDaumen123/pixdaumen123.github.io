@@ -4,24 +4,24 @@ import assert from "node:assert/strict";
 import { werte, abstand, Kaempfer, Kampf, REGELN, pruefeSchlag } from "../js/kampf.js";
 import { Gegner, GEGNER, TRAINER } from "../js/gegner.js";
 
-const offen = { x: 0, z: 0, duck: 0, deckung: { L: false, R: false } }, zu = { ...offen, deckung: { L: true, R: true } };
-const nah = 1.0, g = (hand, art, kraft = 1) => ({ hand, art, kraft });
+const offen = { x: 0, n: 0, deckung: { L: false, R: false } }, zu = { ...offen, deckung: { L: true, R: true } };
+const nah = 0.9, vor = { ...offen, n: 1 }, zurueck = { ...offen, n: -1 }, g = (hand, art, kraft = 1) => ({ hand, art, kraft });
 const zufall = saat => () => { saat = (saat * 1664525 + 1013904223) >>> 0; return saat / 4294967296; };
 
-test("Abstand: aus der Grundstellung trifft nichts, nach einem Schritt vor schon", () => {
-  assert.equal(werte(g("L", "gerade"), offen, abstand(offen, offen)).wirkung, "weit");
-  assert.equal(werte(g("L", "gerade"), offen, abstand({ z: 0.7 }, offen)).wirkung, "treffer");
-  assert.equal(werte(g("L", "gerade"), offen, abstand({ z: 1 }, { z: -1 })).wirkung, "weit");
+test("Neigen macht den Abstand", () => {
+  assert.ok(abstand(vor, offen) < abstand(offen, offen)); assert.ok(abstand(zurueck, offen) > abstand(offen, offen));
+  const w = (art, ich, er) => werte(g("L", art), er, abstand(ich, er)).wirkung;
+  for (const art of ["gerade", "haken"]) assert.equal(w(art, offen, offen), "treffer", art + " trifft aufrecht");
+  assert.equal(w("aufwaerts", offen, offen), "weit", "Aufwärtshaken braucht Nähe"); assert.equal(w("aufwaerts", { ...offen, n: 0.5 }, offen), "treffer");
+  for (const art of ["gerade", "haken", "aufwaerts"]) for (const ich of [offen, vor]) assert.equal(w(art, ich, zurueck), "ausgewichen", art + " geht vorbei");
+  assert.equal(w("gerade", vor, { ...offen, n: -0.4 }), "treffer", "halb zurück reicht nicht gegen jemanden, der sich vorlehnt"); assert.equal(w("gerade", offen, { ...offen, n: -0.4 }), "ausgewichen");
 });
-test("Deckung, Ducken, Ausweichen", () => {
+test("Deckung und Wucht", () => {
   assert.equal(werte(g("L", "gerade"), zu, nah).wirkung, "block");
   assert.equal(werte(g("L", "haken"), { ...offen, deckung: { L: false, R: true } }, nah).wirkung, "block");
   assert.equal(werte(g("L", "haken"), { ...offen, deckung: { L: true, R: false } }, nah).wirkung, "treffer");
   assert.equal(werte(g("R", "aufwaerts"), zu, nah).wirkung, "halb");
-  assert.equal(werte(g("R", "gerade"), { ...offen, duck: 1 }, nah).wirkung, "geduckt");
-  assert.equal(werte(g("R", "aufwaerts"), { ...offen, duck: 1 }, nah).wirkung, "treffer");
-  assert.equal(werte(g("R", "gerade"), { ...offen, x: 0.8 }, nah).wirkung, "ausgewichen");
-  assert.equal(werte(g("R", "haken"), { ...offen, x: 0.8 }, nah).wirkung, "treffer");
+  const s = (von, ziel) => werte(g("R", "gerade"), ziel, nah, { von }).schaden; assert.ok(s(1, offen) > s(0, offen)); assert.ok(s(0, vor) > s(0, offen)); assert.ok(s(-1, offen) < s(0, offen));
 });
 test("müde Schläge sind schwächer", () => {
   const k = new Kaempfer("A"); let erster, letzter;
@@ -46,8 +46,8 @@ function simuliere(profil, koennen, saat) {
     if (kampf.phase === "runde") {
       const z = ich.zustand; naechster -= dt;
       if (warnung) { warnung.t -= dt; if (!warnung.reagiert && r() < koennen.reaktion * dt * 6) { warnung.reagiert = true; } if (warnung.t < -0.15) warnung = null; }
-      const schutz = warnung?.reagiert || r() < 0;
-      z.deckung.L = z.deckung.R = schutz; z.z += Math.max(-dt * 3, Math.min(dt * 3, (schutz ? -0.4 : koennen.vor) - z.z));
+      const schutz = warnung?.reagiert;
+      z.deckung.L = z.deckung.R = !!schutz; z.n += Math.max(-dt * 4, Math.min(dt * 4, (schutz ? (warnung.weg ??= r() < koennen.lehnen) ? -1 : 0 : koennen.vor) - z.n));
       if (naechster <= 0 && !schutz) { kampf.meinSchlag(g(r() < 0.5 ? "L" : "R", ["gerade", "gerade", "haken", "aufwaerts"][Math.floor(r() * 4)], 1)); naechster = koennen.takt * (0.6 + 0.8 * r()); }
       gegner.tick(dt, z, s => kampf.schlagGegenMich(s));
     }
@@ -56,11 +56,11 @@ function simuliere(profil, koennen, saat) {
   return { ...kampf.ergebnis, ich: ich.leben, er: er.leben, zeit, wurf: er.stat.geworfen.L + er.stat.geworfen.R };
 }
 const quote = (profil, koennen, n = 60) => { let s = 0; for (let i = 1; i <= n; i++) if (simuliere(profil, koennen, i * 977).sieger === "ich") s++; return s / n; };
-export const ANFAENGER = { reaktion: 0.35, vor: 0.5, takt: 1.3 }, GEUEBT = { reaktion: 0.9, vor: 0.7, takt: 0.8 };
+export const ANFAENGER = { reaktion: 0.35, lehnen: 0.3, vor: 0.1, takt: 1.3 }, GEUEBT = { reaktion: 0.9, lehnen: 0.5, vor: 0.4, takt: 0.8 }, WILD = { reaktion: 0.1, lehnen: 0.2, vor: 0.5, takt: 0.5 };
 
 test("Schwierigkeit steigt von Gegner zu Gegner", () => {
-  const a = GEGNER.map(p => quote(p, ANFAENGER)), b = GEGNER.map(p => quote(p, GEUEBT));
-  console.log("Siegquote Anfänger", a.map(x => x.toFixed(2)).join(" "), "| geübt", b.map(x => x.toFixed(2)).join(" "));
+  const a = GEGNER.map(p => quote(p, ANFAENGER)), b = GEGNER.map(p => quote(p, GEUEBT)), c = GEGNER.map(p => quote(p, WILD));
+  console.log("Siegquote Anfänger", a.map(x => x.toFixed(2)).join(" "), "| geübt", b.map(x => x.toFixed(2)).join(" "), "| wild", c.map(x => x.toFixed(2)).join(" "), "Dauer", GEGNER.map(p => Math.round(simuliere(p, GEUEBT, 5).zeit)).join(" "));
   assert.ok(a[0] >= 0.6, "Einstieg ist für Anfänger machbar"); assert.ok(a[2] <= 0.4, "Schwer ist für Anfänger schwer");
   assert.ok(b[0] > 0.85 && b[2] > 0.2, "Geübte können alle schlagen"); assert.ok(b[0] >= b[2]);
 });
@@ -69,7 +69,7 @@ test("jeder Kampf endet, wer nichts tut verliert", () => {
 });
 test("Trainer schlägt nie und geht nie zu Boden", () => {
   const ich = new Kaempfer("Ich"), er = new Kaempfer("T", 100), k = new Kampf({ ich, er, endlos: true }), t = new Gegner(TRAINER, er); k.start(); let schlaege = 0;
-  ich.zustand.z = 1;
+  ich.zustand.n = 0.6;
   for (let i = 0; i < 9000; i++) { t.tick(1 / 30, ich.zustand, () => schlaege++); if (i % 10 === 0) k.meinSchlag(g("R", "aufwaerts")); k.tick(1 / 30); }
   assert.equal(schlaege, 0); assert.equal(k.phase, "runde"); assert.equal(er.leben, 100); assert.ok(ich.stat.treffer.R > 100);
 });
@@ -80,7 +80,7 @@ test("online: beide Seiten sehen denselben Kampf", () => {
   const zustelle = () => { while (post.length) { const [von, m] = post.shift(); (von === "host" ? gast : host).empfange(m); } };
   host.start(); zustelle();
   for (let i = 0; i < 30 * 120 && host.phase !== "ende"; i++) {
-    for (const [a, b] of [[host, gast], [gast, host]]) { a.ich.zustand.z = 0.8; b.er.zustand.z = 0.8; if (r() < (a === host ? 0.05 : 0.03)) a.meinSchlag(g(r() < 0.5 ? "L" : "R", "gerade")); }
+    for (const [a, b] of [[host, gast], [gast, host]]) { a.ich.zustand.n = 0.3; b.er.zustand.n = 0.3; if (r() < (a === host ? 0.05 : 0.03)) a.meinSchlag(g(r() < 0.5 ? "L" : "R", "gerade")); }
     host.tick(1 / 30); gast.tick(1 / 30); zustelle();
   }
   assert.equal(host.phase, "ende"); assert.equal(gast.phase, "ende");

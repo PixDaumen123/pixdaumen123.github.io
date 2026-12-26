@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schattenboxer</title>
-<meta name="description" content="Boxen vor der Kamera: Deine Fäuste, dein Abstand und deine Deckung steuern das Spiel. Gegen den Computer oder online gegen Freunde. Testversion.">
-<meta name="theme-color" content="#D6E2D8">
+<meta name="description" content="Boxen vor der Kamera: Deine Fäuste schlagen, dein Oberkörper weicht aus. Gegen den Computer oder online gegen Freunde, mit Rangliste. Testversion.">
+<meta name="theme-color" content="#0B1226">
 <meta property="og:title" content="Schattenboxer">
 <meta property="og:description" content="Boxen vor der Kamera, gegen den Computer oder gegen Freunde.">
 <meta property="og:url" content="https://pixdaumen123.github.io/schattenboxer/">
@@ -19,13 +19,15 @@
 
 <main id="start" class="seite">
   <h1 aria-label="Schattenboxer">Schatten<br>boxer</h1>
-  <p class="satz">Stell dich vor die Kamera und box. Links, rechts, vor, zurück und Deckung: Das Spiel sieht, was du machst.</p>
+  <p class="satz">Stell dich vor die Kamera und box. Deine Fäuste schlagen, dein Oberkörper weicht aus.</p>
   <nav class="seile" aria-label="Spiel wählen">
     <button class="seil rot" id="zuComputer"><span>Gegen den Computer</span></button>
     <button class="seil weiss" id="zuFreund"><span>Gegen einen Freund</span></button>
+    <button class="seil weiss" id="zuRang"><span>Rangliste</span></button>
     <button class="seil blau" id="zuTraining"><span>Training</span></button>
     <i class="polster" aria-hidden="true"></i>
   </nav>
+  <p id="laden" role="status">Arena wird geladen<i aria-hidden="true"><b id="ladeBalken"></b></i></p>
   <div class="fuss"><button class="still" id="zuIch">Dein Gesicht</button><button class="still" id="zuEinstellung">Einstellungen</button><button class="still" id="zuDaten">Datenschutz</button><button class="still" id="tasten">Ohne Kamera ausprobieren</button></div>
 </main>
 
@@ -59,6 +61,7 @@
 <section id="ich" class="seite tafel" aria-labelledby="h-ich" hidden>
   <h2 id="h-ich">Dein Gesicht</h2>
   <label class="feld" for="name">Name<input id="name" maxlength="16" autocomplete="nickname"></label>
+  <fieldset class="auswahl"><legend>Boxfigur</legend><label><input type="radio" name="koerper" value="mann"><span>Mann</span></label><label><input type="radio" name="koerper" value="frau"><span>Frau</span></label></fieldset>
   <div id="selfieBereich">
     <p id="selfieText"></p>
     <div class="sucher" id="sucher" hidden><video id="selfieVideo" playsinline muted></video><canvas id="schnitt" tabindex="0" role="img" aria-label="Dein Foto. Mit den Pfeiltasten verschieben." hidden></canvas><svg viewBox="0 0 100 125" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h100v125H0zM13.8 61.4a36.2 50.3 0 1 0 72.4 0a36.2 50.3 0 1 0-72.4 0z"/><path class="l" d="M18 54.8h13M69 54.8h13"/></svg><b id="selfieZahl"></b></div>
@@ -75,21 +78,42 @@
 <section id="einstellung" class="seite tafel" aria-labelledby="h-einstellung" hidden>
   <h2 id="h-einstellung">Einstellungen</h2>
   <label class="regler" for="e-schlag"><span>Schläge erkennen</span><b id="e-schlagT"></b><input type="range" id="e-schlag" min="0.6" max="1.6" step="0.1"></label>
-  <label class="regler" for="e-schritt"><span>Vor und zurück erkennen</span><b id="e-schrittT"></b><input type="range" id="e-schritt" min="0.6" max="1.8" step="0.1"></label>
+  <label class="regler" for="e-neigung"><span>Neigen erkennen</span><b id="e-neigungT"></b><input type="range" id="e-neigung" min="0.6" max="1.8" step="0.1"></label>
   <label class="feld" for="e-runden">Runden<select id="e-runden"><option value="1">1 Runde</option><option value="2">2 Runden</option><option value="3">3 Runden</option></select></label>
   <label class="feld" for="e-dauer">Rundenlänge<select id="e-dauer"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label>
+  <label class="feld" for="e-grafik">Grafik<select id="e-grafik"><option value="auto">Automatisch</option><option value="hoch">Hoch</option><option value="mittel">Mittel</option><option value="niedrig">Niedrig, für ältere Geräte</option></select></label>
   <label class="schalter"><input type="checkbox" id="e-ton"><span>Ton und Ansagen</span></label>
   <div class="knoepfe"><button class="zweit" id="neuMessen">Kamera neu einrichten</button><button class="still zurueck">Zurück</button></div>
+</section>
+
+<section id="rang" class="seite tafel breit" aria-labelledby="h-rang" hidden>
+  <h2 id="h-rang">Rangliste</h2>
+  <div class="reiter" role="tablist" aria-label="Art der Kämpfe"><button role="tab" id="t-online" aria-controls="rangInhalt" aria-selected="true">Online-Kämpfe</button><button role="tab" id="t-computer" aria-controls="rangInhalt" aria-selected="false" tabindex="-1">Gegen den Computer</button></div>
+  <p id="rangStand" role="status"></p>
+  <div id="rangInhalt" role="tabpanel" aria-labelledby="t-online">
+    <table id="rangTabelle" hidden><thead><tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col">Siege</th><th scope="col"><abbr title="Unentschieden">Unent.</abbr></th><th scope="col"><abbr title="Niederlagen">Niederl.</abbr></th><th scope="col">K. o.</th></tr></thead><tbody></tbody></table>
+    <div id="letzte" hidden><h3>Letzte Kämpfe</h3><ul id="letzteListe"></ul></div>
+  </div>
+  <form id="rangForm" hidden>
+    <h3>Mitmachen</h3>
+    <label class="feld" for="rangName">Kampfname<input id="rangName" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <label class="haken"><input type="checkbox" id="rangOk"><span>Mein Kampfname und meine Ergebnisse dürfen öffentlich in der Rangliste stehen. Es ist nicht mein voller Name.</span></label>
+    <p class="fehler" id="rangFehler" role="alert" hidden></p>
+    <button class="haupt">In die Rangliste eintragen</button>
+  </form>
+  <p id="rangIch" hidden></p>
+  <div class="knoepfe"><button class="still zurueck">Zurück</button><button class="still" id="rangWeg" hidden>Meinen Eintrag löschen</button></div>
 </section>
 
 <section id="daten" class="seite tafel" aria-labelledby="h-daten" hidden>
   <h2 id="h-daten">Datenschutz</h2>
   <p><b>Kamera.</b> Das Bild wird nur in deinem Browser ausgewertet. Es wird nicht gespeichert und nicht verschickt.</p>
-  <p><b>Auf deinem Gerät.</b> Name, der Ausschnitt deines Fotos, Einstellungen und Messwerte bleiben im Browser gespeichert, dazu die Dateien für die Erkennung. Mit dem Knopf unten löschst du alles.</p>
+  <p><b>Auf deinem Gerät.</b> Name, der Ausschnitt deines Fotos, Einstellungen und Messwerte bleiben im Browser gespeichert, dazu die Dateien für die Erkennung. Mit dem Knopf unten löschst du alles, auch deinen Eintrag in der Rangliste.</p>
   <p><b>Online-Kampf.</b> Dein Gegner bekommt deinen Namen, dein Foto und deine Bewegungen als Zahlen. Beim Verbinden läuft das über den Dienst Supabase (Server in Frankfurt), gespeichert wird dort nichts. Danach verbinden sich beide Geräte möglichst direkt. Dabei erfahren dein Gegner und der Dienst Cloudflare deine IP-Adresse.</p>
   <p><b>Mikrofon.</b> Es ist aus, bis du es im Raum einschaltest. Der Ton geht verschlüsselt direkt zu deinem Gegner, nicht über einen Server, und wird vom Spiel nicht aufgenommen.</p>
-  <p><b>Sonst.</b> Es gibt keine Werbung, keine Cookies und keine Statistik. Die Seite liegt bei GitHub, dort fallen wie bei jeder Webseite Zugriffsdaten an.</p>
-  <div class="knoepfe"><button class="zweit" id="allesWeg">Alles auf diesem Gerät löschen</button><button class="still zurueck">Zurück</button></div>
+  <p><b>Rangliste.</b> Mitmachen ist freiwillig. Nur dann speichert der Dienst Supabase (Server in Frankfurt) deinen Kampfnamen und deine Ergebnisse, und jeder kann sie sehen. Gegen Massenanmeldung wird deine IP-Adresse verschlüsselt gezählt und nach zwei Tagen gelöscht. Deinen Eintrag löschst du in der Rangliste oder mit dem Knopf unten. Nach zwölf Monaten ohne Kampf wird er von selbst gelöscht.</p>
+  <p><b>Sonst.</b> Die Werbeflächen in der Arena sind nur gemalt und sammeln nichts. Es gibt keine Cookies und keine Statistik. Die Seite liegt bei GitHub, dort fallen wie bei jeder Webseite Zugriffsdaten an.</p>
+  <div class="knoepfe"><button class="zweit" id="allesWeg">Alles löschen</button><button class="still zurueck">Zurück</button></div>
   <p id="wegText" role="status"></p>
 </section>
 
@@ -111,12 +135,13 @@
     <div class="uhr"><b id="uhr" role="timer"></b><span id="runde"></span></div>
     <div class="seiteEr"><div class="leben"><i id="l-er-alt"></i><i id="l-er"></i></div><div class="puste"><i id="a-er"></i></div><b id="n-er"></b></div>
   </div>
+  <ul id="uebung" hidden><li data-art="gerade"><b>0</b>Frontstoß<small>gerade, etwas über die Kamera</small></li><li data-art="hakenL"><b>0</b>Schwinger links<small>von außen zur Mitte</small></li><li data-art="hakenR"><b>0</b>Schwinger rechts<small>von außen zur Mitte</small></li><li data-art="aufwaerts"><b>0</b>Aufwärtshaken<small>Faust von unten nach oben</small></li></ul>
   <p id="ansage" role="status"></p>
   <p id="meldung"></p>
   <div id="blitz" aria-hidden="true"></div>
   <div class="unten">
     <div class="links"><button class="zweit" id="pauseKnopf">Pause</button><div class="sprechen" id="k-sprechen" hidden><label class="schalter mikro"><input type="checkbox" role="switch"><span>Mikrofon</span><i class="pegel" aria-hidden="true"><b></b></i></label></div></div>
-    <div class="abstand" id="abstand" aria-hidden="true"><span>Weit</span><span>Gerade</span><span>Haken</span><i id="marke"></i></div>
+    <div class="lehne" id="lehne" aria-hidden="true"><span>Ausweichen</span><span>Aufrecht</span><span>Nah dran</span><i id="marke"></i></div>
     <div class="kleinbild" id="kleinbild"><canvas id="kleinPunkte" width="240" height="180"></canvas></div>
   </div>
   <div id="pause" class="tafel karte" role="dialog" aria-labelledby="h-pause" hidden>
@@ -133,6 +158,7 @@
   <table id="r-tabelle"></table>
   <div class="sprechen" id="r-sprechen" hidden><label class="schalter mikro"><input type="checkbox" role="switch"><span>Mikrofon</span><i class="pegel" aria-hidden="true"><b></b></i></label><p class="sprechtext klein" role="status"></p></div>
   <p id="r-stand" role="status"></p>
+  <div id="r-rang" hidden><p id="r-rangText" role="status"></p><button class="zweit" id="r-eintragen" hidden>In die Rangliste eintragen</button></div>
   <div class="knoepfe"><button class="haupt" id="nochmal" data-hoch>Noch einmal</button><button class="zweit" id="r-gegner">Anderer Gegner</button><button class="still" id="r-menue">Zum Menü</button></div>
   <p class="klein" id="r-hoch">Beide Hände hoch und halten: noch einmal.</p>
 </section>

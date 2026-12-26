@@ -2,9 +2,10 @@
 // Vermittlung: Supabase Realtime (nur Durchleitung, nichts wird gespeichert).
 // Danach möglichst direkt von Gerät zu Gerät (WebRTC). Klappt das nicht, läuft alles über die Vermittlung.
 // Übertragen werden Bewegungsdaten, Name, Foto und auf Wunsch der Ton des Mikrofons (nur direkt). Das Kamerabild nie.
-const URL_NETZ = "wss://igtyknjwbfytcrgibejq.supabase.co/realtime/v1/websocket", SCHLUESSEL = "sb_publishable_Dk941wRKpV5r-XbXtPm6PQ_6mmD7vJA";
+const URL_NETZ = "wss://igtyknjwbfytcrgibejq.supabase.co/realtime/v1/websocket";
+export const SCHLUESSEL = "sb_publishable_Dk941wRKpV5r-XbXtPm6PQ_6mmD7vJA";     // öffentlicher Schlüssel, darf im Browser stehen
 const STUN = [{ urls: "stun:stun.cloudflare.com:3478" }];
-const ZEICHEN = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", LAENGE = 5, STAND = 2;
+const ZEICHEN = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", LAENGE = 5, STAND = 3;
 
 export const neuerCode = () => Array.from(crypto.getRandomValues(new Uint32Array(LAENGE)), n => ZEICHEN[n % ZEICHEN.length]).join("");
 export const saubererCode = t => String(t ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, LAENGE);
@@ -135,16 +136,16 @@ export class Netz {
 // Haltung klein verpacken: ganze Zahlen statt langer Kommazahlen
 export function packe(z, wache) {
   const n = v => Math.round(v * 100), h = s => [n(z.haende[s].x - wache[s].x), n(z.haende[s].y - wache[s].y), n(z.haende[s].z - wache[s].z)];
-  return { k: "h", p: [n(z.x), n(z.z), n(z.duck), (z.deckung.L ? 1 : 0) + (z.deckung.R ? 2 : 0), ...h("L"), ...h("R"), Math.round(z.ausdauer ?? 100)] };
+  return { k: "h", p: [n(z.x), n(z.n), (z.deckung.L ? 1 : 0) + (z.deckung.R ? 2 : 0), ...h("L"), ...h("R"), Math.round(z.ausdauer ?? 100)] };
 }
 export function entpacke(m) {
-  const p = m?.p; if (!Array.isArray(p) || p.length < 10 || !p.every(Number.isFinite)) return null;
+  const p = m?.p; if (!Array.isArray(p) || p.length < 9 || !p.every(Number.isFinite)) return null;
   const c = (v, a, b) => Math.min(b, Math.max(a, v / 100)), h = i => ({ x: c(p[i], -1, 1), y: c(p[i + 1], -1, 1), z: c(p[i + 2], -1, 1) });
-  return { zustand: { x: c(p[0], -1, 1), z: c(p[1], -1, 1), duck: c(p[2], 0, 1), deckung: { L: !!(p[3] & 1), R: !!(p[3] & 2) } }, haende: { L: h(4), R: h(7) }, ausdauer: Math.min(100, Math.max(0, p[10] ?? 100)) };
+  return { zustand: { x: c(p[0], -1, 1), n: c(p[1], -1, 1), deckung: { L: !!(p[2] & 1), R: !!(p[2] & 2) } }, haende: { L: h(3), R: h(6) }, ausdauer: Math.min(100, Math.max(0, p[9] ?? 100)) };
 }
 // Name und Selfie der Gegenseite nur annehmen, wenn sie harmlos sind
 export function pruefeKarte(k) {
   const name = String(k?.name ?? "").replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g, "").trim().slice(0, 16) || "Gast";
   const bild = typeof k?.gesicht === "string" && k.gesicht.length < 60000 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(k.gesicht) ? k.gesicht : null;
-  return { name, gesicht: bild };
+  return { name, gesicht: bild, koerper: k?.koerper === "frau" ? "frau" : "mann" };
 }
