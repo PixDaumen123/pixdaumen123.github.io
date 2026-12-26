@@ -84,6 +84,7 @@ export function schuelerLoeschen(stand, klasseId, sid) {
   const k = klasseVon(stand, klasseId);
   k.schueler = k.schueler.filter(s => s.id !== sid);
   delete stand.noten[sid];
+  if (k.sitze) delete k.sitze[sid];
   for (const l of stand.listen) {
     l.schueler = l.schueler.filter(x => x !== sid);
     delete l.da[sid];
@@ -120,6 +121,29 @@ export function mittelText(m) {
 export const tendenz = m => m === null ? null : wert(Math.sign(m) * Math.round(Math.abs(m)) || 0);
 
 export const bewertetAm = (stand, klasse, tag) => klasse.schueler.some(s => stand.noten[s.id]?.[tag] !== undefined);
+
+// ---------- Sitzplan ----------
+// klasse.sitze: { schuelerId: [x, y] }, beides von 0 bis 1, gemessen am Foto. So passt der Platz auf jedem Bildschirm.
+// klasse.foto: { id, b, h } oder nichts
+const grenze = (w, a, b) => Math.round(Math.min(b, Math.max(a, w)) * 1000) / 1000;
+export const platz = (x, y) => [grenze(x, .07, .93), grenze(y, .12, .96)];
+export const ohnePlatz = klasse => klasse.schueler.filter(s => !klasse.sitze?.[s.id]);
+export const hatSitze = klasse => Object.keys(klasse?.sitze ?? {}).length > 0;
+export function setzen(klasse, sid, x, y) { (klasse.sitze ??= {})[sid] = platz(x, y); }
+// Alle ohne Platz in Reihen, ohne jemanden zu verdecken, der schon sitzt
+export function verteilen(klasse) {
+  const frei = ohnePlatz(klasse), besetzt = Object.values(klasse.sitze ?? {});
+  for (let n = klasse.schueler.length; frei.length; n += 4) {
+    const spalten = Math.min(8, Math.max(3, Math.ceil(Math.sqrt(n * 1.1)))), reihen = Math.ceil(n / spalten);
+    const plaetze = Array.from({ length: spalten * reihen }, (_, i) => [.03 + .94 * (i % spalten + .5) / spalten, .2 + .62 * (reihen > 1 ? Math.floor(i / spalten) / (reihen - 1) : .5)])
+      .filter(p => n > 400 || !besetzt.some(q => Math.abs(q[0] - p[0]) < .45 / spalten && Math.abs(q[1] - p[1]) < .3 / reihen));
+    if (plaetze.length < frei.length) continue;
+    frei.forEach((s, i) => setzen(klasse, s.id, ...plaetze[i]));
+    break;
+  }
+  return frei.length;
+}
+export const fotoIds = stand => new Set(stand.klassen.map(k => k.foto?.id).filter(Boolean));
 
 // ---------- Stundenplan ----------
 export const minuten = zeit => { const [h, m] = zeit.split(':').map(Number); return h * 60 + m; };
@@ -217,7 +241,11 @@ export function pruefen(roh) {
     if (!id(k.id) || !text(k.name, 40)) continue;
     const schueler = feld(k.schueler).filter(s => id(s.id) && text(s.name, 80) && !alle.has(s.id)).map(s => { alle.add(s.id); return { id: s.id, name: text(s.name, 80) }; });
     const farbe = Number.isInteger(k.farbe) && k.farbe >= 0 && k.farbe < FARBEN ? k.farbe : freieFarbe(aus.klassen);
-    aus.klassen.push({ id: k.id, name: text(k.name, 40), schueler, farbe });
+    const neu = { id: k.id, name: text(k.name, 40), schueler, farbe }, mass = x => Number.isInteger(x) && x > 0 && x <= 4000;
+    const sitze = schueler.map(s => [s.id, k.sitze?.[s.id]]).filter(([, p]) => Array.isArray(p) && p.length === 2 && p.every(x => Number.isFinite(x) && x >= 0 && x <= 1));
+    if (sitze.length) neu.sitze = Object.fromEntries(sitze.map(([s, p]) => [s, platz(...p)]));
+    if (id(k.foto?.id) && mass(k.foto.b) && mass(k.foto.h)) neu.foto = { id: k.foto.id, b: k.foto.b, h: k.foto.h };
+    aus.klassen.push(neu);
   }
   // Der Stundenplan kam später dazu, ältere Sicherungen haben keinen
   const zeiten = feld(roh.zeiten).map(z => ({ von: z.von, bis: z.bis }));

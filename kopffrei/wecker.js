@@ -1,5 +1,5 @@
 // Speicher und Benachrichtigungen. Läuft in der Seite und im Service Worker (deshalb ohne import).
-// Alles liegt in der IndexedDB dieses Geräts: stand (Klassen, Bewertungen, Listen, Termine),
+// Alles liegt in der IndexedDB dieses Geräts: stand (Klassen, Bewertungen, Listen, Termine, Fotos vom Raum),
 // wecker (was wann melden soll) und gemeldet (damit nichts doppelt kommt).
 self.Wecker = (() => {
   let offen;
@@ -24,6 +24,8 @@ self.Wecker = (() => {
   }
   const lesen = k => tx(['stand'], 'readonly', s => s.get(k));
   const schreiben = (k, w) => tx(['stand'], 'readwrite', s => { s.put(w, k); });
+  const loeschen = k => tx(['stand'], 'readwrite', s => { s.delete(k); });
+  const schluessel = () => tx(['stand'], 'readonly', s => s.getAllKeys());
   const speichern = (stand, liste) => tx(['stand', 'wecker'], 'readwrite', (s, w) => {
     s.put(stand, 'stand'); w.clear(); liste.forEach(e => w.put(e));
   });
@@ -39,5 +41,5 @@ self.Wecker = (() => {
   const zeigen = (reg, e, still) => reg.showNotification(e.titel, {
     body: e.text, tag: e.id, icon: 'icon-192.png', lang: 'de', data: { ziel: e.ziel }, silent: !!still,
   });
-  return { lesen, schreiben, speichern, liste, faellige, zeigen };
+  return { lesen, schreiben, loeschen, schluessel, speichern, liste, faellige, zeigen };
 })();

@@ -1,12 +1,13 @@
 // Kopffrei: Oberfläche. Rechnen steckt in logik.js, Speichern in wecker.js, der Push-Dienst in push.js.
 import * as L from './logik.js';
 import * as P from './push.js';
+import * as F from './fotos.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), dialog = $('#dialog'), meldung = $('#meldung');
 const heute = () => L.tagText(new Date());
-const FASSUNG = 4;                                // zusammen mit VERSION in sw.js hochzählen
+const FASSUNG = 5;                                // zusammen mit VERSION in sw.js hochzählen
 const KURZ = { day: 'numeric', month: 'short' };
 
 let stand = L.leer();
@@ -14,6 +15,11 @@ let speicherOk = true, pushAn = null;             // pushAn: true = weckt auch b
 let gezeigterTag = heute();                       // damit um Mitternacht neu gezeichnet wird
 let notenTag = heute(), modus = 'eintragen', zeitraum = 'halbjahr', nurOffene = false;
 let planOffen = false, pinsel = null;             // Stundenplan bearbeiten, gewählte Klasse
+let sitzOffen = null, sitzWahl = null, sitzGross = false;   // Klasse, deren Sitze gerade gesetzt werden, gewählte Person (oder 'neu')
+let ziehen = null, gezogen = false;               // eine Figur wird verschoben
+
+// Auf iPad und Computer stehen Tag, Stundenplan und eine Arbeitsfläche nebeneinander, am Handy eine Seite nach der anderen
+const breit = matchMedia('(min-width:740px) and (min-height:500px)');
 
 // ---------- Speichern ----------
 const kanal = 'BroadcastChannel' in self ? new BroadcastChannel('kopffrei') : null;
@@ -89,7 +95,7 @@ async function pruefeFaellige() {
     gezeigterTag = heute(); zeichnen();
   }
   // Wenn es klingelt, wechselt der Vorschlag auf der Startseite von selbst
-  if (['', '#', '#heute'].includes(location.hash) && dranText(L.jetztDran(stand, new Date())) !== gezeigterDran) zeichnen();
+  if ((breit.matches || ['', '#', '#heute'].includes(location.hash)) && !ziehen && dranText(L.jetztDran(stand, new Date())) !== gezeigterDran) zeichnen();
   if (pushAn === false && !document.hidden && Date.now() - pushVersuch > 30000 && weckzeiten().length) pushAbgleich();
   const system = P.erlaubnis() === 'granted' && registrierung;
   if (!speicherOk || (!system && document.hidden)) return;
@@ -112,7 +118,7 @@ function weckHinweis(zeit) {
 }
 
 // ---------- Bausteine ----------
-const kopf = (titel, satz = '', rechts = '', davor = '') => `<header class="kopf ${davor ? '' : 'flach'}">${davor}<div><h1 class="${titel.length > 10 ? 'lang' : ''}">${titel}</h1>${satz ? `<p>${satz}</p>` : ''}</div>${rechts}</header>`;
+const kopf = (titel, satz = '', rechts = '', davor = '') => `<header class="kopf ${davor ? '' : 'flach'} ${['Mündlich', 'Listen', 'Termine', 'Mehr'].includes(titel) ? 'haupt' : ''}">${davor}<div><h1 class="${titel.length > 10 ? 'lang' : ''}">${titel}</h1>${satz ? `<p>${satz}</p>` : ''}</div>${rechts}</header>`;
 const knopf = (a, text, art = '', mehr = '') => `<button type="button" class="${art || 'knopf'}" data-a="${a}" id="k-${a}" ${mehr}>${text}</button>`;
 const leer = (text, mehr = '') => `<div class="flaeche leer">${text}${mehr}</div>`;
 // Je näher, desto einfacher: Morgen, Donnerstag, 14. Jan.
@@ -148,17 +154,17 @@ function ansichtHeute() {
   const alt = (!stand.gesichert || Date.now() - stand.gesichert > 30 * 864e5) && Object.keys(stand.noten).length;
   const plan = L.stundenAm(stand, h), dran = L.jetztDran(stand, new Date()), klassen = plan.length ? [...new Set(plan.map(b => b.klasse))] : stand.klassen;
   gezeigterDran = dranText(dran);
-  return kopf(L.zeigeTag(h, { weekday: 'long' }), L.zeigeTag(h, { day: 'numeric', month: 'long' }), knopf('neu', 'Neu', 'knopf neu'), sonne()) + `<div class="inhalt">
+  return kopf(L.zeigeTag(h, { weekday: 'long' }), L.zeigeTag(h, { day: 'numeric', month: 'long' }), breit.matches ? '' : knopf('neu', 'Neu', 'knopf neu'), sonne()) + `<div class="inhalt">
     ${neuHier && P.istIPhone() && !P.istInstalliert() ? '<p class="info">Leg Kopffrei zuerst auf den Home-Bildschirm: in Safari auf Teilen tippen.</p>' : ''}
     <div class="spalten"><div>
       ${dran ? `<button type="button" class="dran" data-a="dran" data-id="${dran.klasse.id}" id="k-dran"><span><i>${dranText(dran)}</i><b>${esc(dran.klasse.name)}</b></span><span class="knopf hell">Bewerten</span></button>` : ''}
       ${jetzt.length ? `<section><h2 class="vh">Heute</h2>${zeilen(jetzt, t => t.zeit && t.datum === h ? `<b>${t.zeit}</b>` : '')}</section>` : dran ? '' : `<section>${leer(plan.length ? 'Heute steht nichts an.' : 'Heute ist frei.')}</section>`}
       ${u.demnaechst.length ? `<section><div class="titelzeile"><h2>Demnächst</h2>${u.weitere > 0 ? '<a class="wort" href="#termine">Alle</a>' : ''}</div>${zeilen(u.demnaechst, t => mitTag(t, gross(kurzTag(t.datum))))}</section>` : ''}
     </div><div>
-      <section><div class="titelzeile"><h2>Mündlich</h2>${stand.klassen.length ? `<a class="wort" href="#stundenplan">${Object.keys(stand.plan).length ? 'Stundenplan' : 'Stundenplan anlegen'}</a>` : ''}</div>${stand.klassen.length ? `<div class="wahl">${klassen.map(k => { const da = L.bewertetAm(stand, k, h); return `<a href="#klasse-${k.id}" class="${da ? 'bewertet' : ''}">${esc(k.name)}${da ? '<span class="vh">, heute bewertet</span>' : ''}</a>`; }).join('')}</div>` : knopf('klasse', 'Klassenliste eingeben', 'knopf sanft')}</section>
+      ${breit.matches ? '' : `<section><div class="titelzeile"><h2>Mündlich</h2>${stand.klassen.length ? `<a class="wort" href="#stundenplan">${Object.keys(stand.plan).length ? 'Stundenplan' : 'Stundenplan anlegen'}</a>` : ''}</div>${stand.klassen.length ? `<div class="wahl">${klassen.map(k => { const da = L.bewertetAm(stand, k, h); return `<a href="#klasse-${k.id}" class="${da ? 'bewertet' : ''}">${esc(k.name)}${da ? '<span class="vh">, heute bewertet</span>' : ''}</a>`; }).join('')}</div>` : knopf('klasse', 'Klassenliste eingeben', 'knopf sanft')}</section>`}
       ${u.listen.length ? `<section><h2>Einsammeln</h2>${listen(u.listen)}</section>` : ''}
       ${alt ? `<section>${knopf('sichern', 'Bewertungen sichern', 'knopf sanft')}</section>` : ''}
-    </div></div></div>`;
+    </div></div>${breit.matches ? `<div class="unten">${knopf('neu', 'Neu')}</div>` : ''}</div>`;
 }
 
 const LAGE = { jetzt: 'Jetzt', gleich: 'Gleich', eben: 'Eben' };
@@ -167,10 +173,17 @@ let gezeigterDran = '';
 // Der Reiter „Mündlich“ öffnet die Klasse, die laut Stundenplan dran ist. Danach steht die Klasse fest in der Adresse,
 // damit sie nicht mitten im Bewerten wechselt, wenn es klingelt.
 function vorschlagen() {
-  if (location.hash !== '#muendlich') return;
+  if (!(breit.matches ? ['', '#', '#heute', '#stundenplan', '#muendlich'] : ['#muendlich']).includes(location.hash)) return;
   const d = L.jetztDran(stand, new Date()), k = d?.klasse || L.klasseVon(stand, merk('klasse')) || stand.klassen[0];
-  if (d) { modus = 'eintragen'; notenTag = heute(); }
+  if (d) notenTag = heute();
+  if (k && (d || modus !== 'uebersicht')) modus = eintragArt(k);
   if (k) history.replaceState(null, '', '#klasse-' + k.id);
+}
+// Wer lieber im Sitzplan bewertet, landet dort, sobald die Klasse einen hat
+const eintragArt = k => merk('sitz') && L.hatSitze(k) ? 'sitzplan' : 'eintragen';
+function ankommen() {
+  if (location.hash.startsWith('#klasse-') && modus !== 'uebersicht') modus = eintragArt(L.klasseVon(stand, location.hash.slice(8)));
+  vorschlagen();
 }
 function ansichtMuendlich(id) {
   const k = L.klasseVon(stand, id) || L.klasseVon(stand, merk('klasse')) || stand.klassen[0];
@@ -179,19 +192,80 @@ function ansichtMuendlich(id) {
   const d = L.jetztDran(stand, new Date());
   return kopf(stand.klassen.length > 1 ? 'Mündlich' : esc(k.name), d?.klasse === k ? dranText(d) : '', knopf('klasse', 'Bearbeiten', 'wort', `data-id="${k.id}" aria-label="Klasse bearbeiten"`)) + `<div class="inhalt schmal"><div class="oben">
     ${stand.klassen.length > 1 ? `<nav class="wahl" aria-label="Klasse">${stand.klassen.map(x => `<a href="#klasse-${x.id}" ${x === k ? 'aria-current="page"' : ''}>${esc(x.name)}</a>`).join('')}</nav>` : ''}
-    <div class="schalter" role="group" aria-label="Ansicht">${[['eintragen', 'Eintragen'], ['uebersicht', 'Übersicht']].map(([m, t]) => `<button type="button" data-a="modus" data-m="${m}" id="m-${m}" aria-pressed="${modus === m}">${t}</button>`).join('')}</div></div>
-    ${!k.schueler.length ? leer('Noch keine Namen', knopf('klasse', 'Namen eintragen', 'knopf', `data-id="${k.id}"`)) : modus === 'eintragen' ? eintragen(k) : uebersicht(k)}</div>`;
+    <div class="schalter" role="group" aria-label="Ansicht">${[['eintragen', 'Eintragen'], ['sitzplan', 'Sitzplan'], ['uebersicht', 'Übersicht']].map(([m, t]) => `<button type="button" data-a="modus" data-m="${m}" id="m-${m}" aria-pressed="${modus === m}">${t}</button>`).join('')}</div></div>
+    ${modus === 'sitzplan' ? sitzplan(k) : !k.schueler.length ? leer('Noch keine Namen', knopf('klasse', 'Namen eintragen', 'knopf', `data-id="${k.id}"`)) : modus === 'eintragen' ? eintragen(k) : uebersicht(k)}</div>`;
 }
 const skala = (sid, name, tag, w) => `<div class="skala" role="group" aria-label="${esc(name)}">${L.WERTE.map(x =>
   `<button type="button" data-a="note" data-s="${sid}" data-d="${tag}" data-w="${x.w}" id="n-${sid}-${tag}-${x.w}" aria-pressed="${w === x.w}" aria-label="${x.name}">${x.z}</button>`).join('')}</div>`;
-function eintragen(k) {
-  const offen = k.schueler.some(s => stand.noten[s.id]?.[notenTag] === undefined), h = heute(), n = L.tageBis(notenTag, h);
-  return `<div class="flaeche"><div class="tagwahl"><button type="button" class="wort" data-a="tag" data-n="-1" id="tag-z">Vortag</button>
+const restOffen = k => k.schueler.some(s => stand.noten[s.id]?.[notenTag] === undefined);
+function tagwahl() {
+  const h = heute(), n = L.tageBis(notenTag, h);
+  return `<div class="tagwahl"><button type="button" class="wort" data-a="tag" data-n="-1" id="tag-z">Vortag</button>
       <label class="tagfeld"><span>${n > -2 ? gross(L.relativ(notenTag, h)) : L.zeigeTag(notenTag, { weekday: 'short', ...KURZ })}</span><input type="date" id="tag" aria-label="Tag" value="${notenTag}" max="${h}"></label>
-      ${notenTag < h ? '<button type="button" class="wort" data-a="tag" data-n="1" id="tag-v">Folgetag</button>' : '<span></span>'}</div>
-    <ul class="reihe">${k.schueler.map(s => `<li><button type="button" class="name" data-a="schueler" data-s="${s.id}" id="s-${s.id}">${esc(s.name)}</button>${skala(s.id, s.name, notenTag, stand.noten[s.id]?.[notenTag])}</li>`).join('')}</ul></div>
-    <div class="mitte">${offen ? knopf('rest', 'Rest neutral', 'knopf sanft', `data-id="${k.id}"`) : ''}${knopf('liste', 'Liste zum Abhaken', 'knopf sanft')}</div>`;
+      ${notenTag < h ? '<button type="button" class="wort" data-a="tag" data-n="1" id="tag-v">Folgetag</button>' : '<span></span>'}</div>`;
 }
+function eintragen(k) {
+  return `<div class="flaeche">${tagwahl()}
+    <ul class="reihe">${k.schueler.map(s => `<li><button type="button" class="name" data-a="schueler" data-s="${s.id}" id="s-${s.id}">${esc(s.name)}</button>${skala(s.id, s.name, notenTag, stand.noten[s.id]?.[notenTag])}</li>`).join('')}</ul></div>
+    <div class="mitte">${restOffen(k) ? knopf('rest', 'Rest neutral', 'knopf sanft', `data-id="${k.id}"`) : ''}${knopf('liste', 'Liste zum Abhaken', 'knopf sanft')}</div>`;
+}
+
+// ---------- Sitzplan ----------
+const dateiKnopf = (text, art, k, mehr = '') => `<label class="knopf ${art}">${text}<input type="file" class="vh" accept="image/*" data-foto="${k.id}" ${mehr}></label>`;
+function fotoKnoepfe(k) {
+  const amHandy = matchMedia('(pointer:coarse)').matches, andere = stand.klassen.filter((x, i, a) => x.foto && x.foto.id !== k.foto?.id && a.findIndex(y => y.foto?.id === x.foto.id) === i);
+  return `<div class="stapel">${amHandy ? dateiKnopf('Foto aufnehmen', '', k, 'capture="environment"') : ''}${dateiKnopf('Bild wählen', amHandy ? 'sanft' : '', k)}
+    ${andere.map(x => knopf('fotovon', `Raum von ${esc(x.name)}`, 'knopf sanft', `data-id="${k.id}" data-foto="${x.foto.id}"`)).join('')}</div>`;
+}
+const notenArt = s => { const w = stand.noten[s.id]?.[notenTag]; return w === undefined ? '' : `data-w="${w}"`; };
+const mensch = (s, [x, y], wahl) => { const w = stand.noten[s.id]?.[notenTag];
+  return `<button type="button" class="mensch" data-a="sitz" data-s="${s.id}" id="i-${s.id}" style="left:${x * 100}%;top:${y * 100}%" ${sitzOffen ? '' : notenArt(s)} aria-pressed="${wahl === s.id}" aria-label="${esc(s.name)}${sitzOffen || w === undefined ? '' : ', ' + L.wert(w).name}"><b>${esc(s.name)}</b></button>`; };
+// Beim Setzen ist immer schon die nächste Person ohne Platz gewählt
+function gewaehlt(k) {
+  if (sitzWahl === 'neu' || k.schueler.some(s => s.id === sitzWahl)) return sitzWahl;
+  return sitzOffen ? L.ohnePlatz(k)[0]?.id ?? (k.schueler.length ? null : 'neu') : null;
+}
+function sitzplan(k) {
+  const offen = sitzOffen === k.id, da = L.hatSitze(k), frei = L.ohnePlatz(k), wahl = gewaehlt(k), p = k.schueler.find(s => s.id === wahl);
+  if (!offen && !da && !k.foto) return `<div class="flaeche weit sitzstart"><div class="reihe-menschen" aria-hidden="true"><span class="mensch"><b>Ali</b></span><span class="mensch" data-w="2"><b>Lea</b></span><span class="mensch"><b>Can</b></span></div>
+    <h2>Wer sitzt wo?</h2><p class="leise">Am besten den leeren Raum fotografieren.</p>${fotoKnoepfe(k)}${knopf('sitzauf', 'Ohne Foto', 'wort', `data-id="${k.id}"`)}</div>`;
+  const verh = k.foto ? k.foto.b / k.foto.h : 4 / 3;
+  const figuren = Object.entries(k.sitze ?? {}).sort(([, a], [, b]) => a[1] - b[1]).map(([sid, xy]) => mensch(k.schueler.find(s => s.id === sid), xy, wahl)).join('');
+  const streifen = frei.length ? `<div class="streifen" role="group" aria-label="Ohne Platz">${frei.map(s => `<button type="button" data-a="sitz" data-s="${s.id}" id="i-${s.id}" ${offen ? '' : notenArt(s)} aria-pressed="${wahl === s.id}">${esc(s.name)}</button>`).join('')}</div>` : '';
+  const unten = offen ? (wahl === 'neu' ? '<b>Neuer Name</b><span class="leise">Platz antippen</span>' : !p ? '<b>Alle haben einen Platz</b>' : `<b>${esc(p.name)}</b>${k.sitze?.[p.id] ? knopf('sitzweg', 'Vom Platz nehmen', 'wort', `data-id="${k.id}" data-s="${p.id}"`) : '<span class="leise">Platz antippen</span>'}`)
+    : p ? `<button type="button" class="name" data-a="schueler" data-s="${p.id}" id="s-${p.id}">${esc(p.name)}</button>${skala(p.id, p.name, notenTag, stand.noten[p.id]?.[notenTag])}` : '<span class="leise">Person antippen</span>';
+  return `<div class="flaeche raumkarte">${offen ? streifen : tagwahl()}
+      <div class="rahmen ${sitzGross && !breit.matches ? 'gross' : ''}"><div class="raum ${offen ? 'offen' : ''} ${k.foto ? '' : 'ohne'}" data-a="raum" data-id="${k.id}" style="--verh:${verh.toFixed(4)}">${k.foto ? `<i data-bild="${k.foto.id}"></i>` : '<span class="pult">Pult</span>'}${figuren}</div></div>
+      <div class="sitzleiste" aria-live="polite">${unten}</div>${offen ? '' : streifen}</div>
+    <div class="mitte">${offen ? `${knopf('sitzzu', 'Fertig')}${frei.length ? knopf('verteilen', 'Rest verteilen', 'knopf sanft', `data-id="${k.id}"`) : ''}${knopf('sitzneu', 'Neuer Name', 'knopf sanft', `aria-pressed="${wahl === 'neu'}"`)}${knopf('foto', 'Foto', 'knopf sanft', `data-id="${k.id}"`)}`
+      : `${restOffen(k) ? knopf('rest', 'Rest neutral', 'knopf sanft', `data-id="${k.id}"`) : ''}${knopf('sitzauf', 'Plätze ändern', 'knopf sanft', `data-id="${k.id}"`)}`}${knopf('sitzgross', sitzGross ? 'Kleiner' : 'Größer', 'knopf sanft')}</div>`;
+}
+function fotoDialog(k) {
+  oeffnen(`<div><h2 id="dialog-titel">Foto vom Raum</h2><p class="leise">Am besten ohne Personen.</p></div>${fotoKnoepfe(k)}
+    <div class="ab"><button type="button" class="wort" data-a="zu">Abbrechen</button>${k.foto ? `<button type="button" class="wort rot" data-a="fotoweg" data-id="${k.id}">Foto entfernen</button>` : ''}</div>`, () => {});
+}
+async function fotoNehmen(id, datei) {
+  if (dialog.open) dialog.close();
+  sagen('Einen Moment.', null, true);
+  try {
+    const foto = await F.ausDatei(datei);
+    if (L.klasseVon(stand, id)) fotoSetzen(id, foto);
+  } catch (e) { sagen(e.message); }
+}
+function fotoSetzen(id, foto) {
+  const hatte = L.klasseVon(stand, id).foto;
+  modus = 'sitzplan'; sitzOffen = id; sitzWahl = null;
+  aendern(s => { L.klasseVon(s, id).foto = foto; }, hatte ? 'Foto gewechselt.' : '');
+}
+function platzNameDialog(k, x, y) {
+  const f = oeffnen(`<h2 id="dialog-titel">Wer sitzt hier?</h2><div><label class="vh" for="name">Name</label><input class="gross" id="name" name="titel" maxlength="80" autocomplete="off" placeholder="Name"></div>${fuss()}`, () => {
+    const name = f.titel.value.replace(/\s+/g, ' ').trim(), id = L.neueId();
+    if (!name) return fehlt(f.titel, 'Bitte einen Namen eingeben.');
+    aendern(s => { const kl = L.klasseVon(s, k.id); kl.schueler.push({ id, name }); kl.schueler.sort(L.nachName); L.setzen(kl, id, x, y); });
+  });
+  f.titel.focus();
+}
+
 const spanne = () => zeitraum === 'halbjahr' ? L.halbjahr(heute()) : zeitraum === 'schuljahr' ? L.schuljahr(heute()) : { name: 'Gesamter Zeitraum' };
 const zeichenKlasse = w => w > 0 ? 'p' : w < 0 ? 'm' : 'n';
 const mittel = m => `<span class="mittel ${zeichenKlasse(L.tendenz(m).w)}">${L.mittelText(m)}</span>`;
@@ -203,18 +277,18 @@ function uebersicht(k) {
 }
 
 function ansichtPlan() {
-  if (!stand.klassen.length) return kopf('Stundenplan') + `<div class="inhalt">${leer('Zuerst die Klassen', knopf('klasse', 'Klassenliste eingeben'))}</div>`;
+  if (!stand.klassen.length && !breit.matches) return kopf('Stundenplan') + `<div class="inhalt">${leer('Zuerst die Klassen', knopf('klasse', 'Klassenliste eingeben'))}</div>`;
   const nochLeer = !Object.keys(stand.plan).length;
-  if (nochLeer) planOffen = true;
-  if (!L.klasseVon(stand, pinsel)) pinsel = stand.klassen[0].id;
+  if (nochLeer) planOffen = !!stand.klassen.length;
+  if (!L.klasseVon(stand, pinsel)) pinsel = stand.klassen[0]?.id;
   const w = new Date().getDay(), d = L.jetztDran(stand, new Date());
-  const letzte = planOffen ? stand.zeiten.length : Math.max(...Object.keys(stand.plan).map(f => +f.split('-')[1]));
+  const letzte = nochLeer || planOffen ? stand.zeiten.length : Math.max(...Object.keys(stand.plan).map(f => +f.split('-')[1]));
   const feld = (t, n) => {
     const f = `${t + 1}-${n}`, k = L.klasseVon(stand, stand.plan[f]), dran = t + 1 === w && d?.lage === 'jetzt' && d.stunden.includes(n);
     if (!k && !planOffen) return '<td></td>';
     return `<td><button type="button" data-a="feld" data-f="${f}" id="p-${f}" class="${k ? 'f' + k.farbe : ''} ${dran ? 'laeuft' : ''}" aria-label="${L.TAGE[t]}, ${n}. Stunde, ${k ? esc(k.name) : 'frei'}"><span>${k ? esc(k.name) : ''}</span></button></td>`;
   };
-  return kopf('Stundenplan', '', knopf('plan', planOffen ? 'Fertig' : 'Ändern', 'wort')) + `<div class="inhalt schmal">
+  return kopf('Stundenplan', '', nochLeer ? '' : knopf('plan', planOffen ? 'Fertig' : 'Ändern', 'wort', 'aria-label="Stundenplan ' + (planOffen ? 'fertig' : 'ändern') + '"')) + `<div class="inhalt schmal">
     ${planOffen ? `<div class="oben">${nochLeer ? '<p class="tipp">Klasse wählen, dann ihre Stunden antippen.</p>' : ''}<div class="wahl pinsel" role="group" aria-label="Klasse">${stand.klassen.map(k => `<button type="button" class="f${k.farbe}" data-a="pinsel" data-id="${k.id}" id="q-${k.id}" aria-pressed="${k.id === pinsel}">${esc(k.name)}</button>`).join('')}${knopf('klasse', 'Neue Klasse', 'wort')}</div></div>` : ''}
     <div class="flaeche plan"><table><thead><tr><td></td>${L.TAGE.map((t, i) => `<th scope="col" class="${i + 1 === w ? 'heute' : ''}"><abbr title="${t}">${t.slice(0, 2)}</abbr></th>`).join('')}</tr></thead>
       <tbody>${stand.zeiten.slice(0, letzte).map((z, i) => `<tr><th scope="row"><b>${i + 1}</b><span>${z.von.replace(/^0/, '')}</span></th>${L.TAGE.map((_, t) => feld(t, i + 1)).join('')}</tr>`).join('')}</tbody></table></div>
@@ -260,12 +334,12 @@ function ansichtMehr() {
     : ['Aus', '', '', knopf('erlauben', 'Einschalten')];
   return kopf('Mehr') + `<div class="inhalt schmal">
     <section><div class="titelzeile"><h2>Klassen</h2>${stand.klassen.length ? knopf('klasse', 'Neue Klassenliste', 'wort') : ''}</div>${stand.klassen.length ? `<ul class="flaeche sammel">${stand.klassen.map(k => `<li><button type="button" data-a="klasse" data-id="${k.id}" id="kl-${k.id}"><b>${esc(k.name)}</b><span class="leise">${k.schueler.length}</span></button></li>`).join('')}</ul>` : knopf('klasse', 'Klassenliste eingeben', 'knopf sanft')}</section>
-    ${stand.klassen.length ? `<section><a class="flaeche weit zeilenlink" href="#stundenplan"><h2>Stundenplan</h2><span class="marke">${Object.keys(stand.plan).length ? 'Ansehen' : 'Anlegen'}</span></a></section>` : ''}
+    ${stand.klassen.length && !breit.matches ? `<section><a class="flaeche weit zeilenlink" href="#stundenplan"><h2>Stundenplan</h2><span class="marke">${Object.keys(stand.plan).length ? 'Ansehen' : 'Anlegen'}</span></a></section>` : ''}
     <section><div class="flaeche weit"><div class="status"><h2>Benachrichtigungen</h2><span class="marke ${art}">${marke}</span></div>${text ? `<p class="leise">${text}</p>` : ''}${tun ? `<div class="knoepfe">${tun}</div>` : ''}</div></section>
     <section><div class="flaeche weit"><div class="status"><h2>Sicherung</h2><span class="marke ${stand.gesichert ? 'an' : ''}">${stand.gesichert ? gross(L.relativ(L.tagText(new Date(stand.gesichert)), heute())) : 'Noch keine'}</span></div>
       <p class="leise">Alles liegt nur auf diesem Gerät.</p>
       <div class="knoepfe">${knopf('sichern', 'Sichern')}<label class="knopf sanft" for="datei">Einspielen</label><input type="file" id="datei" class="vh" accept=".json,application/json"></div></div></section>
-    <section><details><summary class="wort">Datenschutz</summary><p>Kein Konto, keine Werbung, keine Auswertung. Namen, Bewertungen und Titel verlassen dein Gerät nicht, außer du sicherst sie als Datei. Bewahre diese Datei geschützt auf.</p><p>Sind Benachrichtigungen an, speichert ein Dienst bei Supabase in Frankfurt die Push-Adresse deines Browsers und die Uhrzeiten. Zugestellt wird über Apple, Google, Mozilla oder Microsoft. „Alle Daten löschen“ entfernt auch das.</p><p>Ob du Schülerdaten auf diesem Gerät führen darfst, regelt deine Schule.</p></details>
+    <section><details><summary class="wort">Datenschutz</summary><p>Kein Konto, keine Werbung, keine Auswertung. Namen, Bewertungen, Fotos und Titel verlassen dein Gerät nicht, außer du sicherst sie als Datei. Bewahre diese Datei geschützt auf.</p><p>Sind Benachrichtigungen an, speichert ein Dienst bei Supabase in Frankfurt die Push-Adresse deines Browsers und die Uhrzeiten. Zugestellt wird über Apple, Google, Mozilla oder Microsoft. „Alle Daten löschen“ entfernt auch das.</p><p>Ob du Schülerdaten auf diesem Gerät führen darfst, regelt deine Schule.</p></details>
       ${knopf('leeren', 'Alle Daten löschen', 'wort rot', 'data-sicher="Wirklich alles löschen?"')}<p class="hinweis" style="padding:6px 8px">Version ${FASSUNG}</p></section></div>`;
 }
 
@@ -274,21 +348,54 @@ function merk(k, w) {
   try { if (w === undefined) return localStorage.getItem('kopffrei-' + k); localStorage.setItem('kopffrei-' + k, w); } catch { return null; }
 }
 
-let letzteAnsicht;
+// Das Gerüst wechselt nur, wenn das Fenster breit oder schmal wird. Die drei Flächen bleiben stehen und behalten ihre Scrollposition.
+const leiste = $('#leiste');
+let geruest = null, letzteAnsicht;
+function aufbauen() {
+  if (geruest === breit.matches) return;
+  geruest = breit.matches;
+  document.documentElement.classList.toggle('drei', geruest);
+  document.body.prepend(leiste);
+  app.innerHTML = geruest ? '<div class="links"><div class="feldtag" role="region" aria-label="Heute"></div><div class="feldplan" role="region" aria-label="Stundenplan"></div></div><div class="rechts" role="region" aria-label="Arbeitsfläche"><div id="seite" tabindex="-1"></div></div>' : '';
+  if (geruest) app.querySelector('.rechts').prepend(leiste);
+}
+const seite = () => geruest ? $('#seite') : app;
+const setze = (el, html) => { if (el.zuletzt !== html) el.innerHTML = el.zuletzt = html; };
 function zeichnen() {
   const [, wo, id] = (location.hash.slice(1) || 'heute').match(/^(klasse|liste)-(.+)$/) || [, location.hash.slice(1) || 'heute'];
-  const html = { muendlich: ansichtMuendlich, klasse: () => ansichtMuendlich(id), listen: ansichtListen, liste: () => ansichtListe(id), termine: ansichtTermine, mehr: ansichtMehr, stundenplan: ansichtPlan }[wo] || ansichtHeute;
-  const reiter = { klasse: 'muendlich', liste: 'listen', stundenplan: 'mehr' }[wo] || (['muendlich', 'listen', 'termine', 'mehr'].includes(wo) ? wo : 'heute');
   const fokus = app.contains(document.activeElement) ? document.activeElement.id : null, auf = !!app.querySelector('details[open]');
-  app.innerHTML = (speicherOk ? '' : '<p class="info" style="margin:calc(16px + var(--oben)) var(--luft) 0">Dieser Browser speichert gerade nichts. Eingaben gehen beim Schließen verloren.</p>') + html();
-  for (const a of document.querySelectorAll('#leiste a')) a.hash === '#' + reiter ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const strich = app.querySelector('.streifen')?.scrollLeft, rahmen = app.querySelector('.rahmen'), blick = rahmen && [rahmen.scrollLeft, rahmen.scrollTop];
+  aufbauen();
+  const html = { muendlich: ansichtMuendlich, klasse: () => ansichtMuendlich(id), listen: ansichtListen, liste: () => ansichtListe(id), termine: ansichtTermine, mehr: ansichtMehr, ...(!geruest && { stundenplan: ansichtPlan }) }[wo] || (geruest ? ansichtMuendlich : ansichtHeute);
+  const reiter = { klasse: 'muendlich', liste: 'listen', stundenplan: geruest ? 'muendlich' : 'mehr' }[wo] || (['muendlich', 'listen', 'termine', 'mehr'].includes(wo) ? wo : geruest ? 'muendlich' : 'heute');
+  seite().innerHTML = (speicherOk ? '' : '<p class="info" style="margin:calc(16px + var(--oben)) var(--luft) 0">Dieser Browser speichert gerade nichts. Eingaben gehen beim Schließen verloren.</p>') + html();
+  if (geruest) {
+    // Dieselben Knöpfe gibt es auch rechts, deshalb eigene Kennungen
+    setze(app.querySelector('.feldtag'), ansichtHeute().replaceAll(' id="', ' id="tag-')); setze(app.querySelector('.feldplan'), ansichtPlan().replaceAll(' id="', ' id="plan-'));
+  }
+  const sitz = !!app.querySelector('.raum');
+  app.classList.toggle('sitz', sitz); app.classList.toggle('voll', sitz && sitzGross);
+  for (const i of app.querySelectorAll('[data-bild]')) i.replaceWith(F.bild(i.dataset.bild));
+  for (const a of leiste.querySelectorAll('a')) a.hash === '#' + reiter ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   if (location.hash === letzteAnsicht) {
     if (auf) app.querySelector('details')?.setAttribute('open', '');
+    if (strich) app.querySelector('.streifen')?.scrollTo(strich, 0);
+    const w = app.querySelector('.streifen [aria-pressed=true]'), l = w?.parentElement;
+    if (l && (w.offsetLeft < l.scrollLeft + 10 || w.offsetLeft + w.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollTo(w.offsetLeft - 16, 0);
+    if (blick) app.querySelector('.rahmen')?.scrollTo(...blick);
     if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
   }
   letzteAnsicht = location.hash;
 }
-addEventListener('hashchange', () => { nurOffene = planOffen = false; if (dialog.open) dialog.close(); vorschlagen(); zeichnen(); scrollTo(0, 0); app.focus({ preventScroll: true }); });
+breit.addEventListener('change', () => { vorschlagen(); zeichnen(); });
+addEventListener('hashchange', () => {
+  nurOffene = sitzGross = false; sitzOffen = sitzWahl = null;
+  if (!breit.matches) planOffen = false;
+  if (dialog.open) dialog.close();
+  ankommen(); zeichnen();
+  if (geruest) seite().scrollTop = 0; else scrollTo(0, 0);
+  seite().focus({ preventScroll: true });
+});
 
 // ---------- Dialoge ----------
 function oeffnen(html, speichern) {
@@ -422,7 +529,8 @@ function klasseDialog(k) {
       kl.schueler.sort(L.nachName); s.klassen.sort(L.nachName);
     }, neu ? `${name} mit ${dazu.length} Namen angelegt.` : 'Klassenliste gespeichert.');
     if (!neu) return;
-    if (location.hash === '#stundenplan') { pinsel = id; zeichnen(); } else { modus = 'eintragen'; location.hash = 'klasse-' + id; }
+    pinsel = id;
+    if (location.hash === '#stundenplan') zeichnen(); else { modus = 'eintragen'; location.hash = 'klasse-' + id; }
   });
   f.namen.addEventListener('input', () => { const n = L.namenLesen(f.namen.value).length; $('#anzahl').hidden = !n; $('#anzahl').textContent = n; });
   if (neu) f.titel.focus();
@@ -462,10 +570,13 @@ dialog.addEventListener('close', () => { delete dialog.dataset.s; });
 // ---------- Sicherung ----------
 async function sicherungSpeichern() {
   const name = `kopffrei-sicherung-${heute()}.json`, jetzt = Date.now();
-  const datei = new File([JSON.stringify({ ...stand, gesichert: jetzt })], name, { type: 'application/json' });
+  const fotos = await F.alsText(L.fotoIds(stand)).catch(() => ({}));
+  const datei = new File([JSON.stringify({ ...stand, gesichert: jetzt, fotos })], name, { type: 'application/json' });
+  let geteilt = false;
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [datei] })) {
-    try { await navigator.share({ files: [datei] }); } catch { return; }
-  } else {
+    try { await navigator.share({ files: [datei] }); geteilt = true; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  if (!geteilt) {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(datei), download: name });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
@@ -474,12 +585,17 @@ async function sicherungSpeichern() {
 }
 async function sicherungEinspielen(datei) {
   try {
-    const neu = L.pruefen(JSON.parse(await datei.text()));
+    const roh = JSON.parse(await datei.text()), neu = L.pruefen(roh);
+    await F.ausText(roh.fotos, L.fotoIds(neu));
     aendern(() => { stand = neu; }, `Sicherung eingespielt: ${neu.klassen.length} ${neu.klassen.length === 1 ? 'Klasse' : 'Klassen'}, ${neu.termine.length} ${neu.termine.length === 1 ? 'Eintrag' : 'Einträge'}. Der bisherige Stand wurde ersetzt.`);
   } catch (e) { sagen(e instanceof SyntaxError ? 'Diese Datei ist keine Sicherung von Kopffrei.' : e.message); }
 }
 
 // ---------- Tippen und Klicken ----------
+function oeffneKlasse(id, tag) {
+  modus = eintragArt(L.klasseVon(stand, id)); notenTag = tag;
+  if (location.hash === '#klasse-' + id) { sitzOffen = sitzWahl = null; zeichnen(); } else location.hash = 'klasse-' + id;
+}
 const taten = {
   neu: () => terminDialog(),
   termin: d => terminDialog(stand.termine.find(t => t.id === d.id)),
@@ -490,17 +606,34 @@ const taten = {
   klasse: d => klasseDialog(L.klasseVon(stand, d.id)),
   'klasse-weg': d => { const n = L.klasseVon(stand, d.id).name; dialog.close(); aendern(s => L.klasseLoeschen(s, d.id), `Klasse ${n} gelöscht.`); },
   raus: (d, el) => { const li = el.closest('li'), weg = li.classList.toggle('weg'); li.querySelector('input').disabled = weg; el.textContent = weg ? 'Behalten' : 'Entfernen'; geaendert = true; },
-  dran: d => { modus = 'eintragen'; notenTag = heute(); location.hash = 'klasse-' + d.id; },
+  dran: d => oeffneKlasse(d.id, heute()),
   plan: () => { planOffen = !planOffen; zeichnen(); },
   pinsel: d => { pinsel = d.id; zeichnen(); },
   // Beim Bearbeiten malt der Tipp die gewählte Klasse, sonst öffnet er sie für diesen Tag der Woche
   feld: d => {
     if (planOffen) return aendern(s => L.planSetzen(s, d.f, pinsel));
     const tag = L.plusTage(heute(), +d.f[0] - (new Date().getDay() || 7));
-    modus = 'eintragen'; notenTag = tag < heute() ? tag : heute(); location.hash = 'klasse-' + stand.plan[d.f];
+    oeffneKlasse(stand.plan[d.f], tag < heute() ? tag : heute());
   },
   zeiten: () => zeitenDialog(),
-  modus: d => { modus = d.m; zeichnen(); },
+  modus: d => { modus = d.m; sitzOffen = sitzWahl = null; sitzGross = false; if (d.m !== 'uebersicht') merk('sitz', d.m === 'sitzplan' ? '1' : ''); zeichnen(); },
+  sitzauf: d => { sitzOffen = d.id; sitzWahl = null; zeichnen(); },
+  sitzzu: () => { sitzOffen = sitzWahl = null; zeichnen(); },
+  sitzneu: () => { sitzWahl = sitzWahl === 'neu' ? null : 'neu'; zeichnen(); },
+  sitzgross: () => { sitzGross = !sitzGross; zeichnen(); },
+  sitz: (d, el, e) => { if (gezogen && e.detail) return; sitzWahl = sitzWahl === d.s ? null : d.s; zeichnen(); },
+  sitzweg: d => { sitzWahl = null; aendern(s => { delete L.klasseVon(s, d.id).sitze[d.s]; }); },
+  raum: (d, el, e) => {
+    if (gezogen && e.detail) return;
+    const k = L.klasseVon(stand, d.id), r = el.getBoundingClientRect(), xy = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height], wahl = gewaehlt(k);
+    if (!sitzOffen) { sitzWahl = null; return zeichnen(); }
+    if (wahl === 'neu') return platzNameDialog(k, ...xy);
+    if (wahl) { sitzWahl = null; aendern(s => L.setzen(L.klasseVon(s, d.id), wahl, ...xy)); }
+  },
+  verteilen: d => { sitzWahl = null; aendern(s => { L.verteilen(L.klasseVon(s, d.id)); }, 'Alle haben einen Platz. Figuren lassen sich verschieben.'); },
+  foto: d => fotoDialog(L.klasseVon(stand, d.id)),
+  fotovon: d => { if (dialog.open) dialog.close(); const x = stand.klassen.find(k => k.foto?.id === d.foto); if (x) fotoSetzen(d.id, { ...x.foto }); },
+  fotoweg: d => { dialog.close(); aendern(s => { delete L.klasseVon(s, d.id).foto; }, 'Foto entfernt.'); },
   tag: d => { const t = L.plusTage(notenTag, +d.n); if (t <= heute()) { notenTag = t; zeichnen(); } },
   note: d => {
     aendern(s => L.bewerten(s, d.s, d.d, +d.w));
@@ -532,7 +665,7 @@ const taten = {
     document.removeEventListener('visibilitychange', raus);
   },
   sichern: sicherungSpeichern,
-  leeren: () => { merk('abgemeldet', '1'); pushAn = null; pushKette = pushKette.then(() => P.abmelden()).catch(() => {}); aendern(() => { stand = L.leer(); }, 'Alle Daten gelöscht.'); },
+  leeren: () => { merk('abgemeldet', '1'); pushAn = null; pushKette = pushKette.then(() => P.abmelden()).catch(() => {}); aendern(() => { stand = L.leer(); }, 'Alle Daten gelöscht.'); setTimeout(() => F.aufraeumen(L.fotoIds(stand), 0).catch(() => {}), 10000); },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
@@ -544,8 +677,38 @@ document.addEventListener('click', e => {
     setTimeout(() => { delete el.dataset.gefragt; el.textContent = alt; }, 4000);
     return;
   }
-  taten[el.dataset.a]?.(el.dataset, el);
+  taten[el.dataset.a]?.(el.dataset, el, e);
 });
+// Figuren verschieben, mit Finger, Stift oder Maus, sonst mit den Pfeiltasten
+const lage = m => [parseFloat(m.style.left) / 100, parseFloat(m.style.top) / 100];
+app.addEventListener('pointerdown', e => {
+  gezogen = false;
+  const m = e.target.closest('.offen .mensch');
+  if (!m || e.button || ziehen) return;
+  const r = m.parentElement.getBoundingClientRect();
+  ziehen = { m, r, zeiger: e.pointerId, x: e.clientX, y: e.clientY, von: lage(m) };
+  try { m.setPointerCapture(e.pointerId); } catch {}
+});
+app.addEventListener('pointermove', e => {
+  if (ziehen?.zeiger !== e.pointerId) return;
+  const { m, r, x, y, von } = ziehen, dx = e.clientX - x, dy = e.clientY - y;
+  if (!gezogen && Math.hypot(dx, dy) < 6) return;
+  gezogen = true; ziehen.nach = L.platz(von[0] + dx / r.width, von[1] + dy / r.height);
+  m.classList.add('schwebt'); m.style.left = ziehen.nach[0] * 100 + '%'; m.style.top = ziehen.nach[1] * 100 + '%';
+});
+app.addEventListener('pointerup', e => {
+  if (ziehen?.zeiger !== e.pointerId) return;
+  const { m, nach } = ziehen; ziehen = null;
+  if (nach) aendern(s => L.setzen(L.klasseVon(s, sitzOffen), m.dataset.s, ...nach));
+});
+app.addEventListener('pointercancel', () => { if (ziehen) { ziehen = null; zeichnen(); } });
+app.addEventListener('keydown', e => {
+  const m = e.target.closest?.('.offen .mensch'), r = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, -.02], ArrowDown: [0, .02] }[e.key];
+  if (!m || !r) return;
+  e.preventDefault(); const [x, y] = lage(m);
+  aendern(s => L.setzen(L.klasseVon(s, sitzOffen), m.dataset.s, x + r[0], y + r[1]));
+});
+document.addEventListener('change', e => { const x = e.target; if (x.matches('input[data-foto]') && x.files[0]) fotoNehmen(x.dataset.foto, x.files[0]); });
 app.addEventListener('change', e => {
   if (e.target.id === 'tag') { if (L.istTag(e.target.value) && e.target.value <= heute()) notenTag = e.target.value; zeichnen(); }
   if (e.target.id === 'zeitraum') { zeitraum = e.target.value; zeichnen(); }
@@ -554,7 +717,11 @@ app.addEventListener('change', e => {
 
 // ---------- Start ----------
 kanal?.addEventListener('message', () => laden().then(() => { schweigen(); zeichnen(); }).catch(() => {}));
+let wegSeit = 0;
 document.addEventListener('visibilitychange', () => {
+  // Nach einer längeren Pause zeigt die Arbeitsfläche wieder die Klasse, die jetzt dran ist
+  if (!document.hidden && geruest && wegSeit && Date.now() - wegSeit > 6e5 && !dialog.open && !sitzOffen && location.hash.startsWith('#klasse-') && L.jetztDran(stand, new Date())) location.hash = 'muendlich';
+  wegSeit = document.hidden ? Date.now() : 0;
   if (!document.hidden) { pruefeFaellige(); pushAbgleich(); return; }
   const zeiten = weckzeiten(), text = zeiten.join();
   if (pushAn !== null && text !== bestaetigt.zeiten && text !== unterwegs) P.sofort(zeiten);
@@ -567,8 +734,8 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (gabSchon && !dialog.open) location.reload(); });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { registrierung = r; pruefeFaellige(); }).catch(() => {});
 }
-try { await laden(); } catch { speicherOk = false; }
-vorschlagen();
+try { await laden(); F.aufraeumen(L.fotoIds(stand)).catch(() => {}); } catch { speicherOk = false; }
+ankommen();
 zeichnen();
 pushAbgleich();
 navigator.storage?.persist?.().catch(() => {});
