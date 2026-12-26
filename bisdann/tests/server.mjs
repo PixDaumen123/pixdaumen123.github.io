@@ -1,0 +1,27 @@
+// Bis dann zum Ausprobieren auf dem eigenen Rechner, mit echter Datenbank im Speicher:
+//   npm i --no-save @electric-sql/pglite && node bisdann/tests/server.mjs   dann http://localhost:8123/bisdann/
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { datenbank } from './db.mjs';
+
+const WURZEL = fileURLToPath(new URL('../../', import.meta.url)), PORT = +(process.env.PORT || 8123);
+const ART = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+const { db, ruf } = await datenbank();
+
+createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://x'), json = (s, d) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)); };
+  let roh = ''; for await (const t of req) roh += t;
+  try {
+    const rpc = u.pathname.match(/^\/rest\/v1\/rpc\/(bd_\w+)$/);
+    if (rpc) {
+      try { return json(200, await ruf(rpc[1], JSON.parse(roh || '{}'))); }
+      catch (e) { return json(400, { code: e.code, message: e.message }); }
+    }
+    if (u.pathname === '/test/sql') return json(200, (await db.query(roh)).rows);          // nur hier, zum Vorstellen der Uhr
+    let p = normalize(decodeURIComponent(u.pathname)); if (p.endsWith('/')) p += 'index.html';
+    const d = await readFile(join(WURZEL, p));
+    res.writeHead(200, { 'Content-Type': ART[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(d);
+  } catch { res.writeHead(404); res.end('nicht gefunden'); }
+}).listen(PORT, () => console.log(`http://localhost:${PORT}/bisdann/`));

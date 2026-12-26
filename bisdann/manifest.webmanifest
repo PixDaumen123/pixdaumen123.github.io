@@ -1,0 +1,20 @@
+{
+  "id": "/bisdann/",
+  "name": "Bis dann",
+  "short_name": "Bis dann",
+  "description": "Nachrichten, die sich erst zu einem bestimmten Zeitpunkt öffnen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E9EDF6",
+  "theme_color": "#E9EDF6",
+  "icons": [
+    { "src": "bilder/symbol-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "bilder/symbol-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "bilder/symbol-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Schreiben", "url": "./#/schreiben" }
+  ]
+}

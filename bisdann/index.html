@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bis dann</title>
+<meta name="description" content="Schick eine Nachricht, die sich erst später öffnet. Du wählst Tag und Uhrzeit, bis dann ist nur das Datum zu sehen.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ikjcmqlafpynogzirndz.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#E9EDF6">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bis dann">
+<link rel="canonical" href="https://pixdaumen123.github.io/bisdann/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Bis dann">
+<meta property="og:title" content="Eine Nachricht, die sich erst später öffnet">
+<meta property="og:description" content="Schau nach, wann es so weit ist. Bis dann ist nur das Datum zu sehen.">
+<meta property="og:url" content="https://pixdaumen123.github.io/bisdann/">
+<meta property="og:image" content="https://pixdaumen123.github.io/bisdann/bilder/teilen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ein Kalenderblatt, das sich gerade vom Block löst">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="bilder/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="bilder/symbol-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="schrift/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schrift/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt" id="sprung">Zum Inhalt springen</a>
+<header id="kopf">
+  <a class="marke" href="#/">Bis dann</a>
+  <nav id="leiste" aria-label="Bereiche" hidden>
+    <a href="#/">Für dich</a>
+    <a href="#/schreiben" class="schreiben">Schreiben</a>
+    <a href="#/von-dir">Von dir</a>
+  </nav>
+  <a id="rechts" href="#/anmelden">Anmelden</a>
+</header>
+<main id="inhalt" tabindex="-1"></main>
+<dialog id="frage" aria-labelledby="frage-titel"></dialog>
+<p id="meldung" role="status"></p>
+<noscript><p style="padding:24px">Bis dann braucht JavaScript. Bitte im Browser einschalten.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
