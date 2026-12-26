@@ -1,7 +1,10 @@
 // Alle Geräusche werden im Browser erzeugt, es gibt keine Tondateien.
-let ctx = null, aus = null, rausch = null, an = true;
+let ctx = null, aus = null, rausch = null, an = true, stumm = false;
 export const ton = {
   setze(v) { an = v; if (!v) globalThis.speechSynthesis?.cancel(); },
+  ctx: () => ctx,
+  // Bei offenem Mikrofon keine gesprochenen Ansagen, sonst hört sie der Gegner mit
+  ansagenAus(v) { stumm = v; if (v) globalThis.speechSynthesis?.cancel(); },
   // Browser erlauben Ton erst nach dem ersten Antippen
   wecke() {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
@@ -27,7 +30,7 @@ export const ton = {
   fall() { this.welle(90, 28, 0.6, 1, "sine", 0.55); this.wind(300, 90, 0.4, 0.7, 0.5, 0.55); },
   // Ansagen, weil man beim Einrichten weit weg vom Bildschirm steht
   sage(text) {
-    const s = globalThis.speechSynthesis; if (!s || !an) return;
+    const s = globalThis.speechSynthesis; if (!s || !an || stumm) return;
     try { s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = 1.08; const st = s.getVoices().find(v => v.lang?.startsWith("de")); if (st) u.voice = st; s.speak(u); } catch { /* ohne Ansage geht es auch */ }
   },
 };
