@@ -149,7 +149,7 @@ function beginneMessung() {
       $("k-hinweis").textContent = h; gut = ok ? gut || t : 0; if (gut && t - gut > 1100) { if (!allesNeu) return ende(t); weiter("wache", t); sag("Deckung hoch: beide Fäuste ans Kinn.", "Zwei Sekunden halten."); }
     } else if (stufe === "wache") {
       sag("Deckung hoch: beide Fäuste ans Kinn.", $("k-hinweis").textContent);
-      const tief = t - ab > 9000 ? -0.32 : -0.22, eil = t - ab > 9000 ? 1.4 : 0.8;    // nach einer Weile nachsichtiger, niemand soll hier hängen bleiben
+      const tief = t - ab > 9000 ? -0.32 : -0.22, eil = t - ab > 18000 ? 99 : t - ab > 9000 ? 1.4 : 0.8;    // nach einer Weile nachsichtiger, niemand soll hier hängen bleiben
       const hoch = z.sichtbar && z.haende.L.y > tief && z.haende.R.y > tief && z.haende.L.y < 0.35 && z.haende.R.y < 0.35, ruhig = erkennung.hand.L.tempo < eil && erkennung.hand.R.tempo < eil;
       $("k-hinweis").textContent = !hoch ? "Fäuste höher, auf Kinnhöhe." : !ruhig ? "Ruhig halten." : "Zwei Sekunden halten."; gut = hoch && ruhig && t > ab ? gut || t : 0;
       if (gut && t - gut > 1600 && erkennung.setzeWache() && erkennung.setzeGrund()) { weiter("links", t); }
