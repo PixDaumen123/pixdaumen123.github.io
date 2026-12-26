@@ -25,15 +25,15 @@ self.addEventListener('fetch', e => {
   })());
 });
 
-// Der Hinweis nennt Namen und Zeitpunkt, nie den Text der Nachricht
-const wann = z => { const d = new Date(z); return `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })} um ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} Uhr`; };
+// Der Hinweis nennt Namen und Tag, nie den Text der Nachricht. Titel und Text lesen sich zusammen als ein Satz.
+const tag = z => new Date(z).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch { /* ohne Inhalt */ }
   const [titel, text] = d.art === 'offen'
-    ? d.selbst ? ['Deine Nachricht an dich ist offen', 'Lies, was du dir geschrieben hast.'] : [`Die Nachricht von ${d.von} ist offen`, 'Jetzt kannst du sie lesen.']
+    ? d.selbst ? ['Deine Nachricht an dich ist offen', 'Lies, was du dir hinterlassen hast.'] : [d.von, 'hat dir für heute eine Nachricht hinterlassen. Jetzt kannst du sie lesen.']
     : d.art === 'neu'
-      ? [`${d.von} hat dir geschrieben`, d.anzahl > 1 ? `${d.anzahl} Nachrichten. Die erste öffnet sich am ${wann(d.zeit)}.` : `Die Nachricht öffnet sich am ${wann(d.zeit)}.`]
+      ? [d.von, d.anzahl > 1 ? `hat dir ${d.anzahl} Nachrichten hinterlassen. Die erste öffnet sich am ${tag(d.zeit)}.` : `hat dir für den ${tag(d.zeit)} eine Nachricht hinterlassen.`]
       : ['Bis dann', 'Es gibt etwas Neues für dich.'];
   e.waitUntil(self.registration.showNotification(titel, { body: text, tag: d.id || 'bisdann', renotify: !!d.id, icon: 'bilder/symbol-192.png', lang: 'de', data: { ziel: d.id && !(d.anzahl > 1) ? '#/n/' + d.id : '#/' } }));
 });

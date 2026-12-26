@@ -1,9 +1,9 @@
 // Bis dann: Seiten und Abläufe
 import { Fehler, kurz, merk, ruf } from './api.js';
-import { blattFest, blattGross, blattKlein, briefOffen, umblaettern, ziehbar } from './blatt.js';
+import { blattFest, blattGross, blattKlein, briefOffen, satz, ziehbar } from './blatt.js';
 import { html } from './html.js';
 import * as push from './push.js';
-import { alsTag, alsUhr, ausFeldern, datum, genau, himmel, noch, uhr, vorschlaege, wann } from './zeit.js';
+import { alsTag, ausFeldern, datum, genau, himmel, noch, uhr, vorschlaege, wann } from './zeit.js';
 
 const $ = (s, wo = document) => wo.querySelector(s);
 const haupt = $('#inhalt');
@@ -64,10 +64,11 @@ const feld = (titel, name, mehr, hinweis) => html`<label class="feld"><span>${ti
 const passwort = (titel, name, art, hinweis) => html`<div class="feld"><label for="f-${name}">${titel}</label><span class="mit-knopf"><input id="f-${name}" name="${name}" type="password" required autocomplete="${art}" ${art === 'new-password' && html`minlength="8"`}><button type="button" data-tun="passwortZeigen" aria-controls="f-${name}">Anzeigen</button></span>${hinweis && html`<small>${hinweis}</small>`}</div>`;
 const benutzerfeld = art => feld('Benutzername', 'benutzer', html`autocomplete="${art}" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"`);
 const absenden = text => html`<p class="fehler" role="alert" hidden></p><button class="knopf">${text}</button>`;
-const mini = (zeit, reif) => html`<span class="mini ${himmel(zeit)}${reif ? ' reif' : ''}" aria-hidden="true">${zeit.getDate()}</span>`;
+const mini = (zeit, gelesen) => html`<span class="mini ${himmel(zeit)}${gelesen && ' auf'}" aria-hidden="true"></span>`;
 const fuss = html`<footer class="fuss"><a href="datenschutz.html">Datenschutz</a><a href="../">Mehr von Utaz</a></footer>`;
 const wer = m => m.selbst ? 'Von dir selbst' : 'Von ' + m.von;
 const empfaenger = g => g.an ? 'An ' + g.an : 'Per Link';
+const satzVon = m => m.selbst ? satz.selbst(new Date(m.oeffnet_am)) : satz.von(m.von, new Date(m.oeffnet_am));
 const sichtbar = b => b.replace(/(.{4})(?=.)/g, '$1 ');
 
 // Aus „Mesut Yılmaz“ wird „mesut.yilmaz“
@@ -76,15 +77,15 @@ const alsBenutzer = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe
 
 // ===== Seiten für alle =====
 function willkommen(an) {
-  const n = jetzt();
+  const n = jetzt(), zeit = new Date(n.getFullYear() + 4, 2, 24, 18);
   return { titel: '', inhalt: html`<section class="auftakt"><div>
-      <h1>${an ? `Schreib ${an} eine Nachricht, die sich erst später öffnet.` : 'Schick eine Nachricht, die sich erst später öffnet.'}</h1>
-      <p>Du wählst Tag und Uhrzeit. Bis dann sieht die andere Person nur das Datum, nicht den Text.</p>
+      <h1>${an ? `Schick ${an} eine Nachricht in die Zukunft.` : 'Schick Nachrichten in die Zukunft.'}</h1>
+      <p>${!an && 'An deine Liebsten oder an dich selbst. '}Du bestimmst den Tag, bis dann bleibt der Text verschlossen.</p>
       <a class="knopf" href="#/registrieren">Konto anlegen</a></div>
-      <div class="buehne">${blattGross({ wer: 'Von Lena', zeit: new Date(n.getFullYear() + 1, 0, 1), jetzt: n })}<p class="wink" role="status">Zieh mal am Blatt.</p></div></section>${fuss}`,
+      <div class="buehne">${blattGross({ satz: satz.von('Lena', zeit), zeit, jetzt: n })}<p class="wink" role="status">Versuch mal, sie jetzt schon zu öffnen.</p></div></section>${fuss}`,
     danach() { if (an) kurz.setz('nachher', { ziel: '#/an/' + an }); nurSchauen(); } };
 }
-// Ein Blatt, das noch hält: Es federt zurück und sagt, warum
+// Noch verschlossen: Das Deckblatt federt zurück und sagt, warum
 function nurSchauen(reif = () => false, abreissen) {
   const block = $('.block.gross', haupt), wink = $('.wink', haupt);
   return ziehbar(block, { reif, abreissen, zuFrueh() { wink.textContent = ''; setTimeout(() => { wink.textContent = 'Noch nicht. Bis dann.'; }, 60); } });
@@ -131,13 +132,11 @@ function linkSeite(code) {
       <a class="knopf" href="${token ? '#/' : d.stand === 'vergeben' ? '#/anmelden' : '#/'}">${token ? 'Zu deinen Nachrichten' : d.stand === 'vergeben' ? 'Anmelden' : 'Was ist Bis dann?'}</a></section>`);
     const zeit = new Date(d.oeffnet_am), offen = () => zeit <= jetzt();
     if (!token) kurz.setz('nachher', { annehmen: code });
-    haupt.innerHTML = html`<section class="auftakt"><div>
-        <h1>${d.von} hat dir geschrieben.</h1>
-        <p>${offen() ? 'Die Nachricht ist offen. Nimm sie an, dann kannst du sie lesen.' : `Lesen kannst du es am ${wann(zeit)}. Nimm die Nachricht an, damit sie dir gehört.`}</p>
-        ${token ? html`<button class="knopf" data-tun="annehmen" data-code="${code}">Nachricht annehmen</button>`
-          : html`<a class="knopf" href="#/registrieren">Nachricht annehmen</a><p class="klein">Dafür legst du ein kostenloses Konto an. <a href="#/anmelden">Ich habe schon eins</a></p>`}</div>
-        <div class="buehne">${blattGross({ wer: 'Von ' + d.von, zeit, jetzt: jetzt() })}<p class="wink" role="status"></p></div></section>${!token && fuss}`;
-    const griff = nurSchauen(offen, async () => { $('.auftakt .knopf', haupt).click(); return false; });
+    haupt.innerHTML = html`<article class="einzeln"><h1 class="unsichtbar">Nachricht von ${d.von}</h1>
+        <div class="buehne">${blattGross({ satz: satz.von(d.von, zeit), zeit, jetzt: jetzt() })}<p class="wink" role="status">${offen() && 'Es ist so weit.'}</p></div>
+        <div class="daneben"><div class="knoepfe">${token ? html`<button class="knopf" data-tun="annehmen" data-code="${code}">Nachricht annehmen</button>` : html`<a class="knopf" id="annehmen" href="#/registrieren">Nachricht annehmen</a>`}</div>
+        <p class="klein">${token ? 'Danach gehört sie dir, und der Link gilt für niemanden sonst.' : html`Dafür legst du ein kostenloses Konto an. <a href="#/anmelden">Ich habe schon eins</a>`}</p></div></article>${!token && fuss}`;
+    const griff = nurSchauen(offen, async () => { $('.daneben .knopf', haupt).click(); return false; });
     setTimeout(griff.zupfen, 700);
   } };
 }
@@ -146,11 +145,11 @@ function linkSeite(code) {
 function fuerDich() {
   const alle = stand?.fuer_dich ?? [], zu = alle.filter(m => !m.geoeffnet_am).sort((a, b) => a.oeffnet_am < b.oeffnet_am ? -1 : 1), gelesen = alle.filter(m => m.geoeffnet_am).sort((a, b) => a.geoeffnet_am < b.geoeffnet_am ? 1 : -1);
   return { titel: 'Für dich', inhalt: html`<h1>Für dich</h1>
-    ${!stand ? html`<p class="wartet">Einen Moment</p>` : !alle.length && html`<div class="leer"><p>Noch wartet nichts auf dich. Wenn dir jemand schreibt, hängt hier ein Kalenderblatt mit dem Tag, an dem du lesen darfst.</p>
+    ${!stand ? html`<p class="wartet">Einen Moment</p>` : !alle.length && html`<div class="leer"><p>Noch hat dir niemand eine Nachricht hinterlassen. Sobald eine da ist, steht hier, von wem sie ist und ab wann du sie lesen kannst.</p>
       <div class="knoepfe"><a class="knopf" href="#/schreiben">Nachricht schreiben</a><button class="knopf leicht" data-tun="meinLink">Meinen Link teilen</button></div></div>`}
-    ${zu.length > 0 && html`<div class="wand">${zu.map(m => blattKlein({ id: m.id, wer: wer(m), zeit: new Date(m.oeffnet_am), jetzt: jetzt() }))}</div>`}
+    ${zu.length > 0 && html`<div class="wand">${zu.map(m => blattKlein({ id: m.id, satz: satzVon(m), zeit: new Date(m.oeffnet_am), jetzt: jetzt() }))}</div>`}
     ${alle.length > 0 && installHinweis()}
-    ${gelesen.length > 0 && html`<h2>Gelesen</h2><ul class="liste">${gelesen.map(m => html`<li><a href="#/n/${m.id}">${mini(new Date(m.oeffnet_am))}<span><b>${wer(m)}</b><span class="anfang">${m.anfang}</span></span></a></li>`)}</ul>`}` };
+    ${gelesen.length > 0 && html`<h2>Gelesen</h2><ul class="liste">${gelesen.map(m => html`<li><a href="#/n/${m.id}">${mini(new Date(m.oeffnet_am), true)}<span><b>${m.selbst ? 'Du an dich' : m.von}</b><span class="anfang">${m.anfang}</span><span class="lage">Geschrieben am ${datum(new Date(m.geschickt_am))}</span></span></a></li>`)}</ul>`}` };
 }
 const installHinweis = () => !push.istApp() && !merk.lies('ohne-app') && matchMedia('(pointer:coarse)').matches && (push.installierbar() || push.istIPhone())
   && html`<div class="tipp"><p>Leg Bis dann auf deinen Startbildschirm, dann bekommst du Bescheid, wenn sich etwas öffnet.</p><div><button data-tun="installieren">So geht es</button><button data-tun="ohneApp">Nein danke</button></div></div>`;
@@ -163,7 +162,7 @@ function lage(g) {
 }
 const vonDir = () => ({ titel: 'Von dir', inhalt: html`<h1>Von dir</h1>
   ${!stand ? html`<p class="wartet">Einen Moment</p>` : stand.von_dir.length
-    ? html`<ul class="liste">${stand.von_dir.map(g => html`<li><a href="#/n/${g.id}">${mini(new Date(g.oeffnet_am))}<span><b>${empfaenger(g)}</b><span class="anfang">${g.anfang}</span><span class="lage">${lage(g)}</span></span></a></li>`)}</ul>`
+    ? html`<ul class="liste">${stand.von_dir.map(g => html`<li><a href="#/n/${g.id}">${mini(new Date(g.oeffnet_am), g.geoeffnet_am)}<span><b>${empfaenger(g)}</b><span class="anfang">${g.anfang}</span><span class="lage">${lage(g)}</span></span></a></li>`)}</ul>`
     : html`<div class="leer"><p>Du hast noch nichts verschickt.</p><a class="knopf" href="#/schreiben">Nachricht schreiben</a></div>`}` });
 
 function nachricht(id) {
@@ -189,8 +188,8 @@ function empfangen(m) {
     ${!m.geoeffnet_am && !m.selbst && html`<p class="klein">Geschickt von ${m.benutzer} am ${datum(new Date(m.geschickt_am))}</p>`}
     <div class="still"><button data-tun="loeschen" data-id="${m.id}">Löschen</button>${!m.selbst && html`<button data-tun="blockieren" data-id="${m.id}">Blockieren</button>`}</div>`;
   const seite = { titel: wer(m), inhalt: html`<article class="einzeln"><h1 class="unsichtbar">${wer(m)}</h1>
-      <div class="buehne">${m.geoeffnet_am ? briefOffen({ id: m.id, zeit }, html`${briefkopf(m)}<p class="wartet">Einen Moment</p>`) : blattGross({ id: m.id, wer: wer(m), zeit, jetzt: jetzt() })}
-      ${!m.geoeffnet_am && html`<p class="wink" role="status">${offen() && 'Es ist so weit. Reiß das Blatt ab.'}</p>`}</div>
+      <div class="buehne">${m.geoeffnet_am ? briefOffen({ id: m.id, zeit }, html`${briefkopf(m)}<p class="wartet">Einen Moment</p>`) : blattGross({ id: m.id, satz: satzVon(m), zeit, jetzt: jetzt() })}
+      ${!m.geoeffnet_am && html`<p class="wink" role="status">${offen() && 'Es ist so weit. Reiß die Nachricht auf.'}</p>`}</div>
       <div class="daneben">${daneben()}</div></article>` };
 
   seite.danach = async () => {
@@ -223,7 +222,7 @@ function empfangen(m) {
       } });
     addEventListener('reif', () => {
       if (location.hash !== pfad || !block.isConnected || m.geoeffnet_am) return;
-      block.classList.add('reif'); $('.wink', haupt).textContent = 'Es ist so weit. Reiß das Blatt ab.';
+      block.classList.add('reif'); $('.wink', haupt).textContent = 'Es ist so weit. Reiß die Nachricht auf.';
       $('.daneben', haupt).innerHTML = daneben(); griff.zupfen();
     }, { once: true });
     if (offen()) setTimeout(griff.zupfen, 600);
@@ -236,7 +235,7 @@ function empfangen(m) {
 function geschickt(g) {
   const zeit = new Date(g.oeffnet_am), offenerLink = g.link && !g.an;
   return { titel: empfaenger(g), inhalt: html`<article class="einzeln"><h1 class="unsichtbar">${empfaenger(g)}</h1>
-      <div class="buehne">${blattFest({ id: g.id, wer: empfaenger(g), zeit, jetzt: jetzt(), gross: true, gelesen: !!g.geoeffnet_am })}</div>
+      <div class="buehne">${blattFest({ id: g.id, satz: satz.fuer(g.an, zeit), zeit, jetzt: jetzt(), gross: true, gelesen: !!g.geoeffnet_am })}</div>
       <div class="daneben"><p>${lage(g)}.</p>
         ${offenerLink && linkKnoepfe(g)}
         <div class="eigener"><h2>Dein Text</h2><p class="brief wartet">${g.anfang}</p></div>
@@ -253,10 +252,10 @@ function abgeschickt(id) {
   if (!n) return vonDir();
   const zeit = new Date(n.oeffnet_am), link = g?.link && !g.an;
   return { titel: 'Abgeschickt', inhalt: html`<section class="auftakt"><div>
-      <h1>${link ? 'Jetzt den Link verschicken.' : m ? 'Für dich weggelegt.' : 'Abgeschickt.'}</h1>
-      <p>${link ? 'Wer ihn zuerst annimmt, bekommt die Nachricht. Bis dann ist nur das Datum zu sehen.' : m ? `Lesen kannst du sie am ${wann(zeit)}. Vorher auch du nicht.` : `${g.an} sieht ab jetzt das Datum, den Text erst am ${wann(zeit)}.`}</p>
+      <h1>${link ? 'Jetzt den Link verschicken.' : m ? 'Für dich aufgehoben.' : 'Abgeschickt.'}</h1>
+      <p>${link ? 'Wer ihn zuerst annimmt, bekommt die Nachricht.' : m ? 'Lesen kannst du sie erst dann. Vorher auch du nicht.' : `${g.an} sieht ab jetzt, dass sie da ist, den Text aber erst, wenn es so weit ist.`}</p>
       ${link ? linkKnoepfe(g) : html`<div class="knoepfe"><a class="knopf" href="#/schreiben">Noch eine schreiben</a><a class="knopf leicht" href="${m ? '#/' : '#/von-dir'}">Fertig</a></div>`}</div>
-      <div class="buehne">${blattFest({ id: n.id, wer: m ? 'Von dir selbst' : empfaenger(g), zeit, jetzt: jetzt(), gross: true })}</div></section>` };
+      <div class="buehne">${blattFest({ id: n.id, satz: m ? satz.selbst(zeit) : satz.von(stand.ich.name, zeit), zeit, jetzt: jetzt(), gross: true })}</div></section>` };
 }
 
 // ===== Schreiben =====
@@ -265,25 +264,33 @@ function schreiben(an) {
   if (an && an === stand?.ich.benutzer) an = '';
   if (an && !kontakte.some(k => k.benutzer === an)) kontakte.unshift({ name: an, benutzer: an });
   const wahl = an ? '@' + an : ['link', 'name', 'ich'].includes(e.wahl) || kontakte.some(k => '@' + k.benutzer === e.wahl) ? e.wahl : kontakte.length ? '' : 'link';
-  const zeit = e.zeit && new Date(e.zeit) > jetzt() ? new Date(e.zeit) : vorschlaege(jetzt())[1][1];
   const marke = (w, text) => html`<label><input type="radio" name="an" value="${w}" ${w === wahl && html`checked`}><span>${text}</span></label>`;
   return { titel: 'Schreiben', inhalt: html`<form class="schreibtisch" data-form="schreiben" novalidate><h1>Schreiben</h1>
     <div class="links"><fieldset class="marken"><legend>An</legend><div>${kontakte.map(k => marke('@' + k.benutzer, kontakte.some(x => x !== k && x.name === k.name) ? `${k.name} (${k.benutzer})` : k.name))}${marke('link', 'Per Link')}${marke('name', 'Per Name')}${marke('ich', 'Mich selbst')}</div></fieldset>
       <div class="an-name" hidden><input name="benutzer" aria-label="Benutzername" placeholder="Benutzername" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="25" value="${e.benutzer}"></div>
       <p class="hinweis" id="an-hinweis" aria-live="polite"></p>
-      <label class="feld"><span>Nachricht</span><textarea name="text" rows="5" maxlength="5000" placeholder="Was soll dann da stehen?">${e.text}</textarea></label></div>
-    <fieldset class="wann"><legend>Öffnet sich</legend><div class="vorschau"></div>
-      <div class="felder"><label class="feld"><span>Tag</span><input type="date" name="tag" min="${alsTag(jetzt())}" value="${alsTag(zeit)}"></label><label class="feld"><span>Uhrzeit</span><input type="time" name="uhrzeit" value="${alsUhr(zeit)}"></label></div>
-      <div class="vorschlaege">${vorschlaege(jetzt()).map(([t], i) => html`<button type="button" data-tun="vorschlag" data-nr="${i}">${t}</button>`)}</div></fieldset>
-    <div class="abschluss">${absenden('Abschicken')}</div></form>`,
+      <label class="feld"><span>Nachricht</span><textarea name="text" rows="5" maxlength="5000" placeholder="Was möchtest du hinterlassen?">${e.text}</textarea></label></div>
+    <div class="rechts"><fieldset class="wann"><legend>Öffnet sich</legend>
+      <div class="vorschlaege">${vorschlaege(jetzt()).map(({ text }, i) => html`<button type="button" data-tun="vorschlag" data-nr="${i}">${text}</button>`)}</div>
+      <div class="felder"><label class="feld"><span>Tag</span><input type="date" name="tag" min="${alsTag(jetzt())}" value="${e.tag}"></label><label class="feld"><span>Uhrzeit</span><input type="time" name="uhrzeit" value="${e.uhrzeit || '08:00'}"></label></div></fieldset>
+      <div class="vorschau" hidden><p></p><div></div></div>
+    <div class="abschluss">${absenden('Abschicken')}</div></div></form>`,
   danach() {
     const f = $('form', haupt), hinweis = $('#an-hinweis'), name = $('.an-name', f);
     let suche = 0;
-    const anText = () => { const w = f.elements.an.value; return w === 'link' ? 'Per Link' : w === 'ich' ? 'An dich selbst' : w === 'name' ? (f.dataset.name ? 'An ' + f.dataset.name : '') : w ? 'An ' + (kontakte.find(k => '@' + k.benutzer === w)?.name ?? '') : ''; };
+    // Zeigt beim Schreiben schon, was die andere Person bis dahin sieht
     function malen() {
-      const z = ausFeldern(f.elements.tag.value, f.elements.uhrzeit.value);
-      if (z) umblaettern($('.vorschau', f), { wer: anText(), zeit: z, jetzt: jetzt() });
-      merk.setz('entwurf', { wahl: f.elements.an.value, benutzer: f.elements.benutzer.value, text: f.elements.text.value, zeit: z });
+      const { an, tag, uhrzeit, benutzer, text } = f.elements, z = ausFeldern(tag.value, uhrzeit.value), w = an.value, v = $('.vorschau', f);
+      const wer = w === 'name' ? f.dataset.name : kontakte.find(k => '@' + k.benutzer === w)?.name;
+      v.hidden = !z;
+      if (z) {
+        v.firstElementChild.textContent = w === 'ich' ? 'Das siehst du bis dann:' : w === 'link' ? 'Das sieht, wer den Link öffnet:' : wer ? `Das sieht ${wer} bis dann:` : 'Das ist bis dann zu sehen:';
+        const neu = document.createElement('div'), platz = v.lastElementChild;
+        neu.innerHTML = blattFest({ satz: w === 'ich' ? satz.selbst(z) : satz.von(stand.ich.name, z), zeit: z, jetzt: jetzt(), still: true });
+        if (!platz.firstElementChild) platz.append(neu.firstElementChild);
+        else { platz.firstElementChild.className = neu.firstElementChild.className; $('.blatt', platz).innerHTML = $('.blatt', neu).innerHTML; }   // so geht die Farbe weich über
+      }
+      merk.setz('entwurf', { wahl: w, benutzer: benutzer.value, text: text.value, tag: tag.value, uhrzeit: uhrzeit.value });
     }
     async function suchen() {
       const wen = alsBenutzer(f.elements.benutzer.value), nr = ++suche;
@@ -358,7 +365,7 @@ function zeige() {
   s.danach?.();
   $('#frage').open && $('#frage').close();
 }
-// Beim Antippen wächst das kleine Blatt zum großen, und beim Zurückgehen wieder in die Liste
+// Beim Antippen wächst die Nachricht aus der Liste heraus, beim Zurückgehen wieder hinein
 function wechsel() {
   const vorher = $('.block.gross', haupt)?.dataset.id, [name, id] = weg(), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fertig = () => { scrollTo(0, 0); if (!zuerst) haupt.focus({ preventScroll: true }); zuerst = false; };
@@ -384,14 +391,14 @@ const tun = {
   kopieren: k => kopieren(k.dataset.text, k.dataset.sagt),
   nochmal: () => zeige(),
   weiter() { kurz.setz('ersatz', null); return nachher('#/schreiben'); },
-  meinLink: () => teilen('Schreib mir eine Nachricht, die ich erst später lesen darf.', `${heim}#/an/${stand.ich.benutzer}`),
-  linkTeilen(k) { const { g } = finde(k.dataset.id); return teilen(`Ich habe dir etwas geschrieben. Lesen kannst du es am ${wann(new Date(g.oeffnet_am))}. Bis dann!`, `${heim}#/l/${g.link}`); },
+  meinLink: () => teilen('Hinterlass mir eine Nachricht, die ich erst in der Zukunft lesen kann.', `${heim}#/an/${stand.ich.benutzer}`),
+  linkTeilen(k) { const { g } = finde(k.dataset.id); return teilen(`Ich habe dir für den ${datum(new Date(g.oeffnet_am))} eine Nachricht hinterlassen. Bis dann!`, `${heim}#/l/${g.link}`); },
   annehmen: k => versuche(async () => { const { id } = await ruf('annehmen', { p_token: token, p_code: k.dataset.code }); kurz.setz('nachher', null); await laden(); location.replace('#/n/' + id); }),
-  vorschlag(k) { const f = k.form, z = vorschlaege(jetzt())[k.dataset.nr][1]; f.elements.tag.value = alsTag(z); f.elements.uhrzeit.value = alsUhr(z); f.dispatchEvent(new Event('malen')); },
+  vorschlag(k) { const f = k.form, v = vorschlaege(jetzt())[k.dataset.nr]; f.elements.tag.value = v.tag; if (v.uhrzeit) f.elements.uhrzeit.value = v.uhrzeit; f.dispatchEvent(new Event('malen')); },
   async erinnern(k) {
     const { m } = finde(k.dataset.id);
     if (k.dataset.art === 'kalender') {
-      const a = document.createElement('a'), t = push.kalendereintrag({ id: m.id, titel: `Nachricht lesen: ${wer(m)}`, zeit: new Date(m.oeffnet_am), adresse: `${heim}#/n/${m.id}` });
+      const a = document.createElement('a'), t = push.kalendereintrag({ id: m.id, titel: m.selbst ? 'Meine Nachricht an mich lesen' : `Nachricht von ${m.von} lesen`, zeit: new Date(m.oeffnet_am), adresse: `${heim}#/n/${m.id}` });
       a.href = URL.createObjectURL(new Blob([t], { type: 'text/calendar' })); a.download = 'bis-dann.ics'; a.click();
       return setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
@@ -454,7 +461,7 @@ const formular = {
     const z = ausFeldern(f.elements.tag.value, f.elements.uhrzeit.value), w = f.elements.an.value;
     if (!w || (w === 'name' && !alsBenutzer(f.elements.benutzer.value))) throw new Fehler('Wähl aus, an wen die Nachricht geht.');
     if (!f.elements.text.value.trim()) { f.elements.text.focus(); throw new Fehler('Schreib erst etwas hinein.'); }
-    if (!z) throw new Fehler('Gib einen Tag und eine Uhrzeit an.');
+    if (!z) throw new Fehler('Wähl aus, an welchem Tag und um wie viel Uhr sie sich öffnet.');
     if (z <= jetzt()) throw new Fehler('Der Zeitpunkt liegt in der Vergangenheit. Wähl einen späteren.');
     const an = w === 'link' ? null : w === 'ich' ? stand.ich.benutzer : w === 'name' ? alsBenutzer(f.elements.benutzer.value) : w.slice(1);
     // Bricht die Verbindung ab, wird derselbe Versuch wiederholt, statt die Nachricht doppelt zu schicken

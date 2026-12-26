@@ -1,49 +1,30 @@
-// Das Kalenderblatt: zeigt, wann sich eine Nachricht öffnet, und lässt sich erst dann abreißen.
+// Die verschlossene Nachricht: Auf dem Deckblatt steht, von wem sie ist und für wann. Abreißen lässt es sich erst dann.
 import { html } from './html.js';
-import { genau, himmel, monat, noch, seiten, uhr, wochentag } from './zeit.js';
+import { datum, genau, himmel, noch, uhr, wochentag } from './zeit.js';
 
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function vorne({ zeit, jetzt, wer, gross, gelesen }) {
-  const offen = zeit <= jetzt;
-  return html`<span class="wer">${wer}</span>
-    <span class="tag">${zeit.getDate()}</span>
-    <span class="monat">${monat(zeit)}</span>
-    <span class="uhr">${gross && (gross === 'vorschau' ? wochentag(zeit).slice(0, 2) : wochentag(zeit)) + ', '}${uhr(zeit)}</span>
-    ${gelesen ? html`<span class="noch">gelesen</span>` : gross !== 'vorschau' && html`<span class="noch" data-bis="${+zeit}" ${gross && html`data-genau`}>${offen ? 'jetzt offen' : (gross ? genau : noch)(zeit, jetzt)}</span>`}`;
-}
-const huelle = d => `block ${himmel(d.zeit)}${d.zeit <= d.jetzt ? ' reif' : ''}`;
+const tag = z => html`<b>${datum(z).replace('. ', '.\u00a0')}</b>`;
+export const satz = {
+  von: (name, zeit) => html`<b>${name}</b> hat dir für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
+  selbst: zeit => html`Du hast dir für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
+  fuer: (name, zeit) => html`Du hast ${name ? html`<b>${name}</b>` : 'jemandem per Link'} für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
+};
 
-// Kleines Blatt in der Liste, führt zur Nachricht
-export const blattKlein = d => html`<a class="${huelle(d)}" style="--seiten:${seiten(d.zeit, d.jetzt)}" href="#/n/${d.id}" data-blatt="${d.id}">
-  <span class="bogen" aria-hidden="true"></span><span class="blatt">${vorne(d)}</span><span class="binder" aria-hidden="true"></span></a>`;
+const vorne = ({ satz, zeit, jetzt, gross, gelesen, still }) => html`<span class="satz">${satz}</span>
+  <span class="unten"><span>${gross && wochentag(zeit) + ', '}${uhr(zeit)}</span>${gelesen ? html`<span class="noch">gelesen</span>`
+    : !still && html`<span class="noch" data-bis="${+zeit}" ${gross && html`data-genau`}>${zeit <= jetzt ? 'jetzt offen' : (gross ? genau : noch)(zeit, jetzt)}</span>`}</span>`;
+const huelle = d => `block ${himmel(d.zeit)}${d.zeit <= d.jetzt ? ' reif' : ''}${d.gross ? ' gross' : ''}`;
+const ruecken = html`<span class="streifen" aria-hidden="true"></span>`;
 
-// Großes Blatt zum Ziehen. Dahinter liegt der Bogen mit dem Brief.
-export const blattGross = d => html`<div class="${huelle(d)} gross" style="--seiten:${seiten(d.zeit, d.jetzt)}" data-id="${d.id}">
-  <div class="bogen"></div><button type="button" class="blatt">${vorne({ ...d, gross: true })}<span class="unsichtbar">Blatt abreißen</span></button><span class="binder" aria-hidden="true"></span></div>`;
-
+// In der Liste, führt zur Nachricht
+export const blattKlein = d => html`<a class="${huelle(d)}" href="#/n/${d.id}" data-blatt="${d.id}"><span class="bogen" aria-hidden="true"></span><span class="blatt">${vorne(d)}</span>${ruecken}</a>`;
+// Groß, zum Ziehen. Dahinter liegt der Bogen mit dem Brief.
+export const blattGross = d => html`<div class="${huelle({ ...d, gross: true })}" data-id="${d.id}"><div class="bogen"></div><button type="button" class="blatt">${vorne({ ...d, gross: true })}<span class="unsichtbar">Aufreißen</span></button>${ruecken}</div>`;
 // Nur zum Ansehen: groß bei geschickten Nachrichten, klein als Vorschau beim Schreiben
-export const blattFest = d => html`<div class="${huelle(d)}${d.gross && ' gross'}" style="--seiten:${seiten(d.zeit, d.jetzt)}" data-id="${d.id}">
-  <span class="bogen" aria-hidden="true"></span><div class="blatt">${vorne({ ...d, gross: d.gross || 'vorschau' })}</div><span class="binder" aria-hidden="true"></span></div>`;
-// Blättert die Vorschau um: Das alte Blatt fällt ab, darunter liegt schon das neue
-export function umblaettern(platz, d) {
-  const da = platz.firstElementChild, tag = +d.zeit;
-  if (!da) { platz.innerHTML = blattFest(d); platz.dataset.zeit = tag; return; }
-  const altesBlatt = da.querySelector('.blatt').cloneNode(true), alteFarbe = getComputedStyle(da.querySelector('.blatt')), farbe = [alteFarbe.backgroundColor, alteFarbe.color];
-  const neu = document.createElement('div'); neu.innerHTML = blattFest(d);
-  da.className = neu.firstElementChild.className; da.style.cssText = neu.firstElementChild.style.cssText;
-  da.querySelector('.blatt').innerHTML = neu.querySelector('.blatt').innerHTML;
-  if (platz.dataset.zeit === String(tag) || ruhig()) return void (platz.dataset.zeit = tag);
-  platz.dataset.zeit = tag;
-  altesBlatt.setAttribute('aria-hidden', 'true');
-  Object.assign(altesBlatt.style, { position: 'absolute', top: 0, left: 0, backgroundColor: farbe[0], color: farbe[1] });
-  da.append(altesBlatt);
-  altesBlatt.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(8%) rotate(7deg)', opacity: 1, offset: .35 }, { transform: 'translate(-6%, 70%) rotate(20deg)', opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.4,0,.8,.7)' })
-    .finished.catch(() => {}).then(() => altesBlatt.remove());
-}
-
-// Abgerissen: Der Brief liegt frei
-export const briefOffen = ({ id, zeit }, brief) => html`<div class="block gross ab ${himmel(zeit)}" data-id="${id}"><div class="bogen">${brief}</div><span class="binder" aria-hidden="true"></span></div>`;
+export const blattFest = d => html`<div class="${huelle(d)}" data-id="${d.id}"><span class="bogen" aria-hidden="true"></span><div class="blatt">${vorne(d)}</div>${ruecken}</div>`;
+// Aufgerissen: Der Brief liegt frei
+export const briefOffen = ({ id, zeit }, brief) => html`<div class="block gross ab ${himmel(zeit)}" data-id="${id}"><div class="bogen">${brief}</div>${ruecken}</div>`;
 
 // Ziehen in jede Richtung. reif() sagt, ob das Blatt schon ab darf. Zu früh federt es zurück.
 export function ziehbar(huelle, { reif, abreissen, zuFrueh }) {
