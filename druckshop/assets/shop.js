@@ -1,8 +1,9 @@
-// Shop: Startseite, Produktansicht, Warenkorb mit Kasse
+// Shop: Startseite mit Kacheln, Produktansicht, Warenkorb mit Kasse
 let shop, produkte = [], farben = [], laeuft = false;
 const ansicht = $("#ansicht"), start = $("#start");
 const farbe = id => farben.find(f => f.id === id);
 const produkt = id => produkte.find(p => p.id === id);
+const kategorie = id => KATEGORIEN.find(k => k.id === id);
 const bild = (p, f) => p.bilder[f] || p.bilder.alle || Object.values(p.bilder)[0] || "";
 const korbLesen = () => { try { const k = JSON.parse(localStorage.getItem("ds_korb")); return Array.isArray(k) ? k.filter(x => x && x.p && x.f && x.m > 0) : []; } catch { return []; } };
 let korb = korbLesen();
@@ -24,17 +25,24 @@ function melden(text) {
 const farbwahl = (p, gewaehlt, name, namen) => `<fieldset class="farben${namen ? " namen" : ""}"><legend class="${namen ? "" : "sprung"}">Farbe</legend>${p.farben.map(id => { const f = farbe(id);
   return `<label title="${esc(f.name)}"><input type="radio" name="${name}" value="${esc(id)}"${id === gewaehlt ? " checked" : ""}${namen ? "" : ` aria-label="${esc(f.name)}"`}><i style="--f:${esc(f.hex)}"></i>${namen ? `<span>${esc(f.name)}</span>` : ""}</label>`; }).join("")}</fieldset>`;
 
-function regal() {
-  $("#regal").innerHTML = produkte.map(p => `<article class="ware" data-p="${esc(p.id)}">
+// Kacheln und Menü stehen sofort, die Anzahl kommt mit den Produkten
+$("#kacheln").innerHTML = KATEGORIEN.map(k => `<a class="kachel${k.hell ? " hell" : ""}" href="#/k/${k.id}" data-k="${k.id}" style="--k:${k.farbe}"><img src="assets/bilder/kachel-${k.id}.webp" alt="" width="800" height="800"><strong>${esc(k.name)}</strong><span class="klein">&nbsp;</span></a>`).join("");
+$("#menue").innerHTML = KATEGORIEN.map(k => `<a href="#/k/${k.id}" data-k="${k.id}">${esc(k.name)}</a>`).join("") + `<a href="#ablauf" data-wenn="bestellen" hidden>Ablauf</a>`;
+
+const karte = (p, wo) => `<article class="ware" data-p="${esc(p.id)}">
     <a class="bild" href="#/p/${esc(p.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(bild(p, p.farben[0]))}" alt="" width="900" height="1125" loading="lazy"></a>
     <div class="kopfzeile"><h3><a href="#/p/${esc(p.id)}">${esc(p.name)}</a></h3><span class="preis">${eur(p.preis_cent)}</span></div>
     <p class="leise">${esc(p.kurz)}</p>
-    <div class="unten">${farbwahl(p, p.farben[0], "f-" + p.id)}<button class="knopf" data-rein aria-label="${esc(p.name)} in den Warenkorb">In den Warenkorb</button></div>
-  </article>`).join("") || `<p>Gerade ist nichts im Regal. Schau bald wieder vorbei.</p>`;
-  $("#preisnotiz").textContent = `${shop.steuer === "regelbesteuert" ? "Alle Preise inkl. 19 % MwSt." : "Endpreise, keine MwSt. ausgewiesen (§ 19 UStG)"}, zzgl. ${eur(shop.versand_cent)} Versand${shop.versand_frei_ab_cent ? `, ab ${eur(shop.versand_frei_ab_cent)} versandfrei` : ""}. Lieferung nur innerhalb Deutschlands, Zahlung mit PayPal.`;
+    <div class="unten">${farbwahl(p, p.farben[0], `${wo}-${p.id}`)}${shop.bestellen ? `<button class="knopf" data-rein aria-label="${esc(p.name)} in den Warenkorb">In den Warenkorb</button>` : ""}</div>
+  </article>`;
+const ausKategorie = k => produkte.filter(p => (kategorie(p.kategorie) || KATEGORIEN.at(-1)) === k);
+function regal() {
+  $("#regal").innerHTML = KATEGORIEN.map(k => { const l = ausKategorie(k), kachel = $(`.kachel[data-k="${k.id}"]`); kachel.hidden = !l.length; $("span", kachel).textContent = l.length === 1 ? "1 Produkt" : `${l.length} Produkte`;
+    return l.length ? `<section data-k="${k.id}" aria-labelledby="h-${k.id}"><div class="reihentitel"><h2 id="h-${k.id}" tabindex="-1">${esc(k.name)}</h2><a href="#/" hidden>Alle Produkte zeigen</a></div><div class="regal">${l.map(p => karte(p, "r")).join("")}</div></section>` : ""; }).join("") || `<p>Gerade ist nichts im Regal. Schau bald wieder vorbei.</p>`;
+  $("#preisnotiz").textContent = `${shop.bestellen ? "" : "Bestellen ist noch nicht möglich. "}${shop.steuer === "regelbesteuert" ? "Alle Preise inkl. 19 % MwSt." : "Endpreise, keine MwSt. ausgewiesen (§ 19 UStG)"}, zzgl. ${eur(shop.versand_cent)} Versand${shop.versand_frei_ab_cent ? `, ab ${eur(shop.versand_frei_ab_cent)} versandfrei` : ""}.${shop.bestellen ? " Lieferung nur innerhalb Deutschlands, Zahlung mit PayPal." : ""}`;
 }
-$("#regal").addEventListener("change", e => { const w = e.target.closest(".ware"); if (w) $("img", w).src = bild(produkt(w.dataset.p), e.target.value); });
-$("#regal").addEventListener("click", e => {
+$("#inhalt").addEventListener("change", e => { const w = e.target.closest(".ware"); if (w) $("img", w).src = bild(produkt(w.dataset.p), e.target.value); });
+$("#inhalt").addEventListener("click", e => {
   if (!e.target.closest("[data-rein]")) return;
   const w = e.target.closest(".ware"), f = $("input:checked", w).value, p = produkt(w.dataset.p);
   hinein(p.id, f); melden(`${p.name} in ${farbe(f).name} liegt im Warenkorb.`);
@@ -44,18 +52,21 @@ const mengenwahl = (m, was) => `<span class="menge"><button type="button" data-m
 
 function zeigeProdukt(p) {
   let f = p.farben[0], m = 1;
-  const hersteller = [shop.inhaber, shop.anschrift, shop.email].filter(Boolean).join("\n");
-  ansicht.innerHTML = `<a class="zurueck" href="#/">Alle Produkte</a><div class="zwei">
-    <img class="gross haft" src="${esc(bild(p, f))}" alt="${esc(p.name)} in ${esc(farbe(f).name)}" width="900" height="900">
+  const hersteller = [shop.inhaber, shop.anschrift, shop.email].filter(Boolean).join("\n"), k = kategorie(p.kategorie) || KATEGORIEN.at(-1), l = ausKategorie(k), i = l.indexOf(p);
+  const weitere = [...l.slice(i + 1), ...l.slice(0, i)].slice(0, 3);
+  ansicht.innerHTML = `<a class="zurueck" href="${letzteListe}">Zurück zur Übersicht</a><div class="zwei">
+    <img class="gross haft" src="${esc(bild(p, f))}" alt="${esc(p.name)} in ${esc(farbe(f).name)}" width="900" height="1125">
     <div class="stapel"><div><h1 tabindex="-1">${esc(p.name)}</h1></div>
       <div><span class="preis" style="font-size:1.9rem">${eur(p.preis_cent)}</span><div class="leise klein">${esc(steuerText(shop))}, zzgl. ${eur(shop.versand_cent)} Versand</div></div>
       <p style="white-space:pre-line">${esc(p.beschreibung || p.kurz)}</p>
       ${farbwahl(p, f, "farbe", true)}
-      <div class="reihe" id="menge">${mengenwahl(1, "Menge")}</div>
-      <div class="reihe"><button class="knopf" id="kaufen">Jetzt kaufen</button><button class="knopf zweit" id="rein">In den Warenkorb</button></div>
-      <dl class="daten"><dt>Größe</dt><dd>${esc(p.masse || "siehe Beschreibung")}</dd><dt>Material</dt><dd>${esc(farbe(f).material)}</dd><dt>Druckzeit</dt><dd>etwa ${dauer(p.minuten)}</dd><dt>Lieferzeit</dt><dd>${esc(shop.lieferzeit)}</dd>${hersteller ? `<dt>Hersteller</dt><dd>${esc(hersteller)}</dd>` : ""}</dl>
-      ${p.ist_muster ? `<p class="klein leise">Testprodukt. Das Bild ist aus dem 3D-Modell berechnet.</p>` : ""}</div></div>`;
-  $(".farben", ansicht).addEventListener("change", e => { f = e.target.value; const b = $(".gross", ansicht); b.src = bild(p, f); b.alt = `${p.name} in ${farbe(f).name}`; });
+      ${shop.bestellen ? `<div class="reihe" id="menge">${mengenwahl(1, "Menge")}</div>
+      <div class="reihe"><button class="knopf" id="kaufen">Jetzt kaufen</button><button class="knopf zweit" id="rein">In den Warenkorb</button></div>` : `<p><strong>Bestellen ist noch nicht möglich.</strong></p>`}
+      <dl class="daten"><dt>Größe</dt><dd>${esc(p.masse || "siehe Beschreibung")}</dd><dt>Material</dt><dd>${esc(farbe(f).material)}</dd><dt>Druckzeit</dt><dd>etwa ${dauer(p.minuten)}</dd>${shop.bestellen ? `<dt>Lieferzeit</dt><dd>${esc(shop.lieferzeit)}</dd>` : ""}${hersteller ? `<dt>Hersteller</dt><dd>${esc(hersteller)}</dd>` : ""}</dl>
+      ${bild(p, f).startsWith("assets/") ? `<p class="klein leise">${p.ist_muster && shop.bestellen ? "Testprodukt. " : ""}Das Bild ist aus dem 3D-Modell berechnet. Dekoration gehört nicht dazu.</p>` : ""}</div></div>
+    ${weitere.length ? `<section class="weitere"><div class="reihentitel"><h2>Mehr aus ${esc(k.name)}</h2><a href="#/k/${k.id}">Alle zeigen</a></div><div class="regal">${weitere.map(x => karte(x, "w")).join("")}</div></section>` : ""}`;
+  $(".zwei .farben", ansicht).addEventListener("change", e => { f = e.target.value; const b = $(".gross", ansicht); b.src = bild(p, f); b.alt = `${p.name} in ${farbe(f).name}`; });
+  if (!shop.bestellen) return;
   $("#menge").addEventListener("click", e => { const d = e.target.closest("[data-m]"); if (!d) return; m += +d.dataset.m; $("#menge").innerHTML = mengenwahl(m, "Menge"); ($(`#menge [data-m="${d.dataset.m}"]:not(:disabled)`) || $("#menge button:not(:disabled)")).focus(); });
   $("#rein").addEventListener("click", () => { hinein(p.id, f, m); melden(`${m} x ${p.name} in ${farbe(f).name} ${m > 1 ? "liegen" : "liegt"} im Warenkorb.`); });
   $("#kaufen").addEventListener("click", () => { hinein(p.id, f, m); location.hash = "#/kasse"; });
@@ -117,15 +128,29 @@ function zeigeKasse() {
   });
 }
 
+// Übersicht (alle oder eine Kategorie), Produkt oder Kasse. Zurück zur Übersicht landet an derselben Stelle.
+let letzteListe = "#/", stelle = 0;
+history.scrollRestoration = "manual";
 function zeige(ersterAufruf) {
-  const [, art, id] = location.hash.split("/"), p = art === "p" && produkt(decodeURIComponent(id || ""));
-  const istStart = !(p || art === "kasse");
+  const [, art, id] = location.hash.split("/"), p = art === "p" && produkt(id), k = art === "k" && kategorie(id), kasse = art === "kasse" && shop.bestellen;
+  const liste = !p && !kasse, vorherListe = !start.hidden;
+  if (vorherListe) stelle = scrollY;
   $("#meldung").hidden = true;
-  start.hidden = !istStart; ansicht.hidden = istStart;
-  document.title = (p ? p.name + " – " : art === "kasse" ? "Kasse – " : "") + shop.shop_name + (istStart ? ": 3D-Druck auf Bestellung" : "");
-  if (istStart) { ansicht.innerHTML = ""; const z = location.hash.match(/^#(produkte|ablauf)$/); if (z) $("#" + z[1]).scrollIntoView(); else if (!ersterAufruf) scrollTo({ top: 0, behavior: "instant" }); return; }
-  if (p) zeigeProdukt(p); else zeigeKasse();
-  scrollTo({ top: 0, behavior: "instant" }); $("h1", ansicht)?.focus({ preventScroll: true });
+  start.hidden = !liste; ansicht.hidden = liste;
+  document.title = `${p ? p.name + " – " : kasse ? "Kasse – " : k ? k.name + " – " : ""}${shop.shop_name}${liste && !k ? ": Nützliches aus dem 3D-Drucker" : ""}`;
+  document.querySelectorAll("a[data-k]").forEach(a => k && a.dataset.k === k.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  if (!liste) {
+    if (p) zeigeProdukt(p); else zeigeKasse();
+    scrollTo({ top: 0, behavior: "instant" }); $("h1", ansicht)?.focus({ preventScroll: true }); return;
+  }
+  ansicht.innerHTML = "";
+  document.querySelectorAll("#regal section").forEach(s => { s.hidden = !!k && s.dataset.k !== k.id; $(".reihentitel a", s).hidden = !k; });
+  const hash = k ? "#/k/" + k.id : "#/", zurueck = !vorherListe && hash === letzteListe, anker = location.hash.match(/^#(produkte|ablauf)$/);
+  letzteListe = hash;
+  if (anker && !$("#" + anker[1]).hidden) $("#" + anker[1]).scrollIntoView();
+  else if (zurueck) scrollTo({ top: stelle, behavior: "instant" });
+  else if (k) { const h = $("#h-" + k.id); (h || $("#produkte")).scrollIntoView(ersterAufruf || !vorherListe ? { behavior: "instant" } : {}); h?.focus({ preventScroll: true }); }
+  else if (!ersterAufruf) scrollTo({ top: 0, behavior: "instant" });
 }
 async function laden() {
   $("#regal").innerHTML = `<p class="leise" role="status">Produkte werden geladen …</p>`;

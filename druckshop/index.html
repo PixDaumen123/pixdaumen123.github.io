@@ -3,39 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schichtgut: 3D-Druck auf Bestellung</title>
-<meta name="description" content="Vasen, Töpfe und Halter aus dem 3D-Drucker. Bestellt, gedruckt, verschickt.">
+<title>Schichtgut: Nützliches aus dem 3D-Drucker</title>
+<meta name="description" content="Halter, Haken und Helfer für Schreibtisch, Küche, Werkstatt und Fensterbank. Schicht für Schicht gedruckt, in drei Erdtönen.">
 <meta name="theme-color" content="#CFB598">
 <link rel="icon" href="assets/symbol.svg" type="image/svg+xml">
 <link rel="preload" href="assets/schrift/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/shop.css">
-<meta property="og:title" content="Schichtgut: 3D-Druck auf Bestellung">
-<meta property="og:description" content="Vasen, Töpfe und Halter aus dem 3D-Drucker. Bestellt, gedruckt, verschickt.">
-<meta property="og:image" content="https://pixdaumen123.github.io/druckshop/assets/bilder/held.webp">
-<link rel="preload" href="assets/bilder/held.webp" as="image">
+<meta property="og:title" content="Schichtgut: Nützliches aus dem 3D-Drucker">
+<meta property="og:description" content="Halter, Haken und Helfer für Schreibtisch, Küche, Werkstatt und Fensterbank. Schicht für Schicht gedruckt, in drei Erdtönen.">
+<meta property="og:image" content="https://pixdaumen123.github.io/druckshop/assets/bilder/vorschau.jpg">
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 <div class="testhinweis" id="testhinweis" hidden>Testbetrieb: keine Abbuchung, keine Lieferung.</div>
 <header class="kopf"><div class="breite">
   <a class="marke" href="./" data-ds="shop_name" data-leer="Schichtgut">Schichtgut</a>
-  <nav aria-label="Hauptmenü"><a href="#produkte">Produkte</a><a href="#ablauf">Ablauf</a></nav>
-  <a class="knopf zweit" href="#/kasse">Warenkorb <span class="zahl" id="korbzahl">0</span></a>
+  <nav aria-label="Hauptmenü" id="menue"></nav>
+  <a class="knopf zweit" href="#/kasse" data-wenn="bestellen" hidden>Warenkorb <span class="zahl" id="korbzahl">0</span></a>
 </div></header>
 <main id="inhalt" tabindex="-1">
 <div id="start">
   <section class="auftakt breite">
-    <div><h1>Gedruckt, sobald du bestellst.</h1>
-      <p>Vasen, Töpfe und Halter aus mattem PLA. Schicht für Schicht für dich gemacht, in drei Erdtönen.</p>
-      <a class="knopf" href="#produkte">Produkte ansehen</a></div>
-    <img src="assets/bilder/held.webp" width="1500" height="1080" alt="Drei 3D-gedruckte Stücke nebeneinander: gewellte Vase in Ton, kantiger Topf in Sand, geschwungener Handyständer in Schlammbraun">
+    <h1>Kleine Helfer, Schicht für Schicht gedruckt.</h1>
+    <p>Praktisches für Schreibtisch, Küche, Werkstatt und Fensterbank. Aus mattem PLA, in drei Erdtönen.</p>
   </section>
-  <section class="breite" id="produkte" aria-labelledby="h-produkte">
-    <h2 id="h-produkte">Produkte</h2>
-    <p class="klein leise" id="preisnotiz" style="margin-top:.5rem"></p>
-    <div class="regal" id="regal"></div>
-  </section>
-  <section class="breite" id="ablauf" aria-labelledby="h-ablauf">
+  <nav class="kacheln breite" id="kacheln" aria-label="Kategorien"></nav>
+  <div class="breite" id="produkte">
+    <p class="klein leise" id="preisnotiz"></p>
+    <div id="regal"></div>
+  </div>
+  <section class="breite" id="ablauf" aria-labelledby="h-ablauf" data-wenn="bestellen" hidden>
     <h2 id="h-ablauf">So läuft es ab</h2>
     <ol class="schichten">
       <li><h3>Du bestellst</h3><p>Farbe wählen, Adresse eintragen, mit PayPal bezahlen.</p></li>
@@ -46,11 +43,11 @@
 </div>
 <div id="ansicht" class="breite" hidden></div>
 <div class="meldung" id="meldung" role="status" hidden><span></span><a href="#/kasse">Zur Kasse</a></div>
-<noscript><p class="breite">Der Shop braucht JavaScript, um Warenkorb und Bezahlung anzuzeigen.</p></noscript>
+<noscript><p class="breite">Der Shop braucht JavaScript, um die Produkte anzuzeigen.</p></noscript>
 </main>
 <footer class="fuss"><div class="breite">
-  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a></nav>
-  <a class="knopf" href="widerruf.html#formular">Vertrag widerrufen</a>
+  <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html" data-wenn="vertraege" hidden>AGB</a><a href="widerruf.html" data-wenn="vertraege" hidden>Widerrufsbelehrung</a></nav>
+  <a class="knopf" href="widerruf.html#formular" data-wenn="vertraege" hidden>Vertrag widerrufen</a>
 </div></footer>
 <script src="assets/gemeinsam.js"></script>
 <script src="assets/shop.js"></script>

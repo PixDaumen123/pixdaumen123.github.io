@@ -187,16 +187,19 @@ const kunde: Record<string, (c: Ctx) => Promise<unknown>> = {
   async start() {
     const e = await einst();
     const [p, f] = await Promise.all([
-      db.from("ds_produkte").select("id,name,kurz,beschreibung,preis_cent,minuten,masse,farben,bilder,ist_muster").eq("aktiv", true).order("reihenfolge").order("name"),
+      db.from("ds_produkte").select("id,name,kurz,beschreibung,preis_cent,minuten,masse,farben,bilder,kategorie,ist_muster").eq("aktiv", true).order("reihenfolge").order("name"),
       db.from("ds_filament").select("id,name,hex,material").eq("aktiv", true).order("reihenfolge"),
     ]);
     const farben = ok(f), ids = farben.map((x: any) => x.id);
-    const produkte = ok(p).filter((x: any) => e.modus === "test" || !x.ist_muster).map((x: any) => ({ ...x, farben: x.farben.filter((y: string) => ids.includes(y)) })).filter((x: any) => x.farben.length);
-    return { shop: { ...oeffentlich(e), testkauf: e.modus === "test" && !(await geheim("ds_paypal_sandbox")) }, produkte, farben };
+    const produkte = ok(p).filter((x: any) => e.modus !== "live" || !x.ist_muster).map((x: any) => ({ ...x, farben: x.farben.filter((y: string) => ids.includes(y)) })).filter((x: any) => x.farben.length);
+    // Auch wenn der Verkauf angehalten ist: Wer bezahlt hat, muss AGB und Widerruf weiter finden.
+    const vertraege = e.modus !== "schau" || !!ok(await db.from("ds_bestellungen").select("id").eq("ist_test", false).in("status", ["bezahlt", "versendet"]).limit(1)).length;
+    return { shop: { ...oeffentlich(e), vertraege, testkauf: e.modus === "test" && !(await geheim("ds_paypal_sandbox")) }, produkte, farben };
   },
 
   async bestellen({ body, ip }) {
     const e = await einst(), test = e.modus === "test";
+    if (e.modus === "schau") throw new Fehler("Bestellen ist noch nicht möglich.", 403);
     const k = body.kunde ?? {};
     const name = text(k.name, 100), email = text(k.email, 200), strasse = text(k.strasse, 120), zusatz = text(k.zusatz, 120) || null, plz = text(k.plz, 5), ort = text(k.ort, 80);
     if (name.length < 2) throw new Fehler("Bitte Vor- und Nachnamen eintragen.");
@@ -368,11 +371,13 @@ const admin: Record<string, (c: Ctx) => Promise<unknown>> = {
     const basis = `${env("DS_STORAGE_PUBLIC") || env("SUPABASE_URL")}/storage/v1/object/public/ds-bilder/`;
     const bilder: Record<string, string> = {};
     for (const [k, v] of Object.entries(p.bilder ?? {})) if (["alle", ...farben].includes(k) && typeof v === "string" && (v.startsWith(basis) || /^assets\/bilder\/[\w.-]+$/.test(v))) bilder[k] = v;
+    const kategorie = text(p.kategorie, 20) || "sonstiges";
+    if (!["technik", "haushalt", "werkstatt", "sonstiges"].includes(kategorie)) throw new Fehler("Bitte eine Kategorie wählen.");
     const datei = p.datei ? text(p.datei, 200) : null;
     if (datei && !/^(produkte|modelle)\/[\w./-]+$/.test(datei)) throw new Fehler("Ungültige Druckdatei.");
     ok(await db.from("ds_produkte").upsert({
       id, name, kurz: text(p.kurz, 160), beschreibung: text(p.beschreibung, 3000), masse: text(p.masse, 80), preis_cent: ganz(p.preis_cent, 1, 500000, "Preis in Cent"), gramm: ganz(p.gramm, 1, 20000, "Filament in Gramm"), minuten: ganz(p.minuten, 1, 20000, "Druckzeit in Minuten"),
-      farben: gewaehlt, bilder, datei, datei_name: datei ? text(p.datei_name, 100) : null, aktiv: !!p.aktiv, ist_muster: !!p.ist_muster, reihenfolge: ganz(p.reihenfolge ?? 0, 0, 9999, "Reihenfolge"),
+      kategorie, farben: gewaehlt, bilder, datei, datei_name: datei ? text(p.datei_name, 100) : null, aktiv: !!p.aktiv, ist_muster: !!p.ist_muster, reihenfolge: ganz(p.reihenfolge ?? 0, 0, 9999, "Reihenfolge"),
     }).select("id"));
     // Wartende Aufträge ohne druckbare Datei bekommen die neue Datei gleich mit.
     if (istDruckbar(datei)) {
@@ -396,7 +401,7 @@ const admin: Record<string, (c: Ctx) => Promise<unknown>> = {
     if ("versand_cent" in x) patch.versand_cent = ganz(x.versand_cent, 0, 100000, "Versandkosten in Cent");
     if ("versand_frei_ab_cent" in x) patch.versand_frei_ab_cent = x.versand_frei_ab_cent ? ganz(x.versand_frei_ab_cent, 1, 10000000, "Versandfrei ab (Cent)") : null;
     if (["kleinunternehmer", "regelbesteuert"].includes(x.steuer)) patch.steuer = x.steuer;
-    if (["test", "live"].includes(x.modus)) {
+    if (["schau", "test", "live"].includes(x.modus)) {
       if (x.modus === "live") { const r = await bereit({ ...(await einst()), ...patch }); if (!r.angaben || !r.paypal_live || !r.email) throw new Fehler("Für echte Verkäufe fehlen noch Schritte unter Einrichtung.", 409); }
       patch.modus = x.modus;
     }
