@@ -84,6 +84,40 @@ input[type=checkbox]:checked::after{content:"";width:8px;height:14px;margin-top:
 .schalter>:has(:focus-visible){outline:3px solid var(--blau);outline-offset:2px}
 .oben{display:grid;gap:12px;margin-bottom:14px}
 
+/* Was laut Stundenplan gerade dran ist */
+.dran{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:16px 16px 18px 20px;margin-bottom:14px;border-radius:var(--rund);background:var(--blau);color:#fff;box-shadow:0 10px 26px rgba(26,107,220,.3)}
+.dran i{display:block;font-style:normal;font-weight:600;font-size:16px}
+.dran b{display:block;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.knopf.hell{background:#fff;color:#0f56b8;flex:none}
+.wahl .bewertet{background:var(--gruen-hell);color:var(--gruen-tief)}
+.wahl .bewertet::after{content:"";width:7px;height:12px;margin:-3px 0 0 11px;border:solid;border-width:0 3px 3px 0;border-radius:2px;transform:rotate(42deg)}
+
+/* Stundenplan */
+.f0{--f:#c9e0fd}.f1{--f:#c4eed5}.f2{--f:#ffe48f}.f3{--f:#ffd0c5}.f4{--f:#e2d6fb}.f5{--f:#bfecee}.f6{--f:#ffd6a3}.f7{--f:#f9cde2}
+.tipp{padding:0 8px;font-weight:600;color:#2f5173}
+.pinsel button[class^=f]{background:var(--f);box-shadow:0 0 0 2px #fff}
+.pinsel button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--blau)}
+.pinsel{gap:12px;padding:3px 6px}
+.pinsel .wort{background:none;box-shadow:none;padding:6px 10px}
+.plan{padding:8px 10px 10px}
+.plan table{width:100%;table-layout:fixed;border-spacing:4px;border-collapse:separate}
+.plan thead td{width:38px}
+.plan th{font-size:15px;font-weight:700;color:var(--leise);padding:4px 0}
+.plan abbr{text-decoration:none}
+.plan .heute{color:#0f56b8;background:var(--blau-hell);border-radius:99px}
+.plan tbody th{text-align:left;line-height:1.15}
+.plan tbody th b{display:block;color:var(--tinte);font-size:16px}
+.plan tbody th span{font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.plan tbody td{padding:0;height:52px;border-radius:15px;background:#f5fafe}
+.plan button{display:grid;place-items:center;width:100%;height:52px;border-radius:15px;background:var(--f,#e6f2fc)}
+.plan button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 3px;font-size:14.5px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+.plan .laeuft{outline:3px solid var(--blau);outline-offset:-1px}
+.zeiten{display:grid;gap:8px}
+.zeiten li{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;align-items:center}
+.zeiten .fehler{grid-column:2/-1;margin:0!important}
+.zeilenlink{display:flex;align-items:center;justify-content:space-between;text-decoration:none}
+.feld>.paar{display:flex;align-items:center;justify-content:space-between;min-height:34px}
+
 /* Einträge */
 .zeilen>li{display:flex;align-items:center;min-height:64px}
 .zeilen>li+li,.sammel>li+li,.reihe>li+li,.haken-liste li+li{border-top:1px solid var(--linie)}

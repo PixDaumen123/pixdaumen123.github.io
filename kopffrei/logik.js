@@ -17,7 +17,13 @@ export const WECKER_OHNE_ZEIT = [
   ['tag', 'Am selben Tag um 7 Uhr'], ['vortag', 'Am Vortag um 16 Uhr'], ['keine', 'Nicht benachrichtigen'],
 ];
 
-export const leer = () => ({ v: 1, klassen: [], noten: {}, listen: [], termine: [], gesichert: null });
+// Übliche Zeiten als Vorschlag, jede Schule kann sie ändern
+export const ZEITEN = [['08:00', '08:45'], ['08:45', '09:30'], ['09:50', '10:35'], ['10:35', '11:20'], ['11:40', '12:25'], ['12:25', '13:10'], ['13:30', '14:15'], ['14:15', '15:00']];
+export const TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+export const FARBEN = 8;
+
+// plan: { '1-3': id } heißt Montag, dritte Stunde
+export const leer = () => ({ v: 1, klassen: [], noten: {}, listen: [], termine: [], zeiten: ZEITEN.map(([von, bis]) => ({ von, bis })), plan: {}, gesichert: null });
 export const neueId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 // ---------- Tage ----------
@@ -66,6 +72,13 @@ export function klasseLoeschen(stand, id) {
   for (const s of klasseVon(stand, id)?.schueler ?? []) delete stand.noten[s.id];
   stand.klassen = stand.klassen.filter(k => k.id !== id);
   stand.listen = stand.listen.filter(l => l.klasse !== id);
+  for (const f of Object.keys(stand.plan)) if (stand.plan[f] === id) delete stand.plan[f];
+}
+// Jede Klasse behält ihre Farbe im Stundenplan. Vergeben wird die, die am seltensten vorkommt.
+export function freieFarbe(klassen) {
+  const zahl = Array(FARBEN).fill(0);
+  for (const k of klassen) zahl[k.farbe]++;
+  return zahl.indexOf(Math.min(...zahl));
 }
 export function schuelerLoeschen(stand, klasseId, sid) {
   const k = klasseVon(stand, klasseId);
@@ -105,6 +118,47 @@ export function mittelText(m) {
 }
 // Halbe Schritte gehen auf beiden Seiten von der Mitte weg, damit plus und minus gleich behandelt werden
 export const tendenz = m => m === null ? null : wert(Math.sign(m) * Math.round(Math.abs(m)) || 0);
+
+export const bewertetAm = (stand, klasse, tag) => klasse.schueler.some(s => stand.noten[s.id]?.[tag] !== undefined);
+
+// ---------- Stundenplan ----------
+export const minuten = zeit => { const [h, m] = zeit.split(':').map(Number); return h * 60 + m; };
+export const uhrzeit = min => `${zwei(Math.floor(min / 60))}:${zwei(min % 60)}`;
+// Dieselbe Klasse noch einmal macht das Feld wieder frei
+export function planSetzen(stand, feld, klasseId) {
+  if (stand.plan[feld] === klasseId) delete stand.plan[feld]; else stand.plan[feld] = klasseId;
+}
+export function zeitenFehler(zeiten) {
+  for (const [i, z] of zeiten.entries()) {
+    if (!istZeit(z.von) || !istZeit(z.bis)) return { i, text: 'Bitte Beginn und Ende eintragen.' };
+    if (z.von >= z.bis) return { i, text: 'Das Ende muss nach dem Beginn liegen.' };
+    if (i && z.von < zeiten[i - 1].bis) return { i, text: `Beginnt vor dem Ende der ${i}. Stunde.` };
+  }
+  return null;
+}
+export function zeitenSetzen(stand, zeiten) {
+  stand.zeiten = zeiten;
+  for (const f of Object.keys(stand.plan)) if (+f.split('-')[1] > zeiten.length) delete stand.plan[f];
+}
+// Unterricht an einem Tag. Doppelstunden werden zu einem Block.
+export function stundenAm(stand, tag) {
+  const w = datum(tag).getDay(), aus = [];
+  stand.zeiten.forEach((z, i) => {
+    const klasse = klasseVon(stand, stand.plan[`${w}-${i + 1}`]), davor = aus.at(-1);
+    if (!klasse) return;
+    if (davor?.klasse === klasse && davor.stunden.at(-1) === i) { davor.stunden.push(i + 1); davor.bis = z.bis; }
+    else aus.push({ klasse, von: z.von, bis: z.bis, stunden: [i + 1] });
+  });
+  return aus;
+}
+// Welche Klasse passt gerade? Läuft Unterricht, dann diese. In der Pause noch die letzte, damit man nachtragen kann,
+// kurz vor dem Klingeln schon die nächste.
+export function jetztDran(stand, jetzt) {
+  const m = jetzt.getHours() * 60 + jetzt.getMinutes(), alle = stundenAm(stand, tagText(jetzt)).map(b => ({ ...b, a: minuten(b.von), e: minuten(b.bis) }));
+  const jetztB = alle.find(b => b.a <= m && m < b.e), vor = alle.filter(b => b.e <= m).at(-1), nach = alle.find(b => b.a > m);
+  const wahl = jetztB ? [jetztB, 'jetzt'] : nach && nach.a - m <= 5 ? [nach, 'gleich'] : vor && m - vor.e < 30 ? [vor, 'eben'] : nach && nach.a - m <= 20 ? [nach, 'gleich'] : null;
+  return wahl && { klasse: wahl[0].klasse, von: wahl[0].von, bis: wahl[0].bis, stunden: wahl[0].stunden, lage: wahl[1] };
+}
 
 // ---------- Listen zum Einsammeln ----------
 export const zahlDa = l => l.schueler.filter(s => l.da[s]).length;
@@ -162,7 +216,15 @@ export function pruefen(roh) {
   for (const k of feld(roh.klassen)) {
     if (!id(k.id) || !text(k.name, 40)) continue;
     const schueler = feld(k.schueler).filter(s => id(s.id) && text(s.name, 80) && !alle.has(s.id)).map(s => { alle.add(s.id); return { id: s.id, name: text(s.name, 80) }; });
-    aus.klassen.push({ id: k.id, name: text(k.name, 40), schueler });
+    const farbe = Number.isInteger(k.farbe) && k.farbe >= 0 && k.farbe < FARBEN ? k.farbe : freieFarbe(aus.klassen);
+    aus.klassen.push({ id: k.id, name: text(k.name, 40), schueler, farbe });
+  }
+  // Der Stundenplan kam später dazu, ältere Sicherungen haben keinen
+  const zeiten = feld(roh.zeiten).map(z => ({ von: z.von, bis: z.bis }));
+  if (zeiten.length && zeiten.length <= 12 && !zeitenFehler(zeiten)) aus.zeiten = zeiten;
+  for (const [f, k] of Object.entries(roh.plan ?? {})) {
+    const [, n] = /^[1-5]-([1-9]\d?)$/.exec(f) || [];
+    if (n && +n <= aus.zeiten.length && klasseVon(aus, k)) aus.plan[f] = k;
   }
   for (const sid of alle) {
     const gut = Object.entries(roh.noten?.[sid] ?? {}).filter(([d, w]) => istTag(d) && wert(w));

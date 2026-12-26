@@ -6,13 +6,14 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), dialog = $('#dialog'), meldung = $('#meldung');
 const heute = () => L.tagText(new Date());
-const FASSUNG = 3;                                // zusammen mit VERSION in sw.js hochzählen
+const FASSUNG = 4;                                // zusammen mit VERSION in sw.js hochzählen
 const KURZ = { day: 'numeric', month: 'short' };
 
 let stand = L.leer();
 let speicherOk = true, pushAn = null;             // pushAn: true = weckt auch bei geschlossener App
 let gezeigterTag = heute();                       // damit um Mitternacht neu gezeichnet wird
 let notenTag = heute(), modus = 'eintragen', zeitraum = 'halbjahr', nurOffene = false;
+let planOffen = false, pinsel = null;             // Stundenplan bearbeiten, gewählte Klasse
 
 // ---------- Speichern ----------
 const kanal = 'BroadcastChannel' in self ? new BroadcastChannel('kopffrei') : null;
@@ -87,6 +88,8 @@ async function pruefeFaellige() {
     if (notenTag === gezeigterTag) notenTag = heute();
     gezeigterTag = heute(); zeichnen();
   }
+  // Wenn es klingelt, wechselt der Vorschlag auf der Startseite von selbst
+  if (['', '#', '#heute'].includes(location.hash) && dranText(L.jetztDran(stand, new Date())) !== gezeigterDran) zeichnen();
   if (pushAn === false && !document.hidden && Date.now() - pushVersuch > 30000 && weckzeiten().length) pushAbgleich();
   const system = P.erlaubnis() === 'granted' && registrierung;
   if (!speicherOk || (!system && document.hidden)) return;
@@ -109,7 +112,7 @@ function weckHinweis(zeit) {
 }
 
 // ---------- Bausteine ----------
-const kopf = (titel, satz = '', rechts = '', davor = '') => `<header class="kopf ${davor ? '' : 'flach'}">${davor}<div><h1 class="${titel.length > 14 ? 'lang' : ''}">${titel}</h1>${satz ? `<p>${satz}</p>` : ''}</div>${rechts}</header>`;
+const kopf = (titel, satz = '', rechts = '', davor = '') => `<header class="kopf ${davor ? '' : 'flach'}">${davor}<div><h1 class="${titel.length > 10 ? 'lang' : ''}">${titel}</h1>${satz ? `<p>${satz}</p>` : ''}</div>${rechts}</header>`;
 const knopf = (a, text, art = '', mehr = '') => `<button type="button" class="${art || 'knopf'}" data-a="${a}" id="k-${a}" ${mehr}>${text}</button>`;
 const leer = (text, mehr = '') => `<div class="flaeche leer">${text}${mehr}</div>`;
 // Je näher, desto einfacher: Morgen, Donnerstag, 14. Jan.
@@ -143,23 +146,38 @@ function ansichtHeute() {
   const h = heute(), u = L.ueberblick(stand, h), jetzt = [...u.ueberfaellig, ...u.heute];
   const neuHier = !stand.klassen.length && !stand.termine.length;
   const alt = (!stand.gesichert || Date.now() - stand.gesichert > 30 * 864e5) && Object.keys(stand.noten).length;
+  const plan = L.stundenAm(stand, h), dran = L.jetztDran(stand, new Date()), klassen = plan.length ? [...new Set(plan.map(b => b.klasse))] : stand.klassen;
+  gezeigterDran = dranText(dran);
   return kopf(L.zeigeTag(h, { weekday: 'long' }), L.zeigeTag(h, { day: 'numeric', month: 'long' }), knopf('neu', 'Neu', 'knopf neu'), sonne()) + `<div class="inhalt">
     ${neuHier && P.istIPhone() && !P.istInstalliert() ? '<p class="info">Leg Kopffrei zuerst auf den Home-Bildschirm: in Safari auf Teilen tippen.</p>' : ''}
     <div class="spalten"><div>
-      <section><h2 class="vh">Heute</h2>${jetzt.length ? zeilen(jetzt, t => t.zeit && t.datum === h ? `<b>${t.zeit}</b>` : '') : leer('Heute ist frei.')}</section>
+      ${dran ? `<button type="button" class="dran" data-a="dran" data-id="${dran.klasse.id}" id="k-dran"><span><i>${dranText(dran)}</i><b>${esc(dran.klasse.name)}</b></span><span class="knopf hell">Bewerten</span></button>` : ''}
+      ${jetzt.length ? `<section><h2 class="vh">Heute</h2>${zeilen(jetzt, t => t.zeit && t.datum === h ? `<b>${t.zeit}</b>` : '')}</section>` : dran ? '' : `<section>${leer(plan.length ? 'Heute steht nichts an.' : 'Heute ist frei.')}</section>`}
       ${u.demnaechst.length ? `<section><div class="titelzeile"><h2>Demnächst</h2>${u.weitere > 0 ? '<a class="wort" href="#termine">Alle</a>' : ''}</div>${zeilen(u.demnaechst, t => mitTag(t, gross(kurzTag(t.datum))))}</section>` : ''}
     </div><div>
-      <section><h2>Mündlich</h2>${stand.klassen.length ? `<div class="wahl">${stand.klassen.map(k => `<a href="#klasse-${k.id}">${esc(k.name)}</a>`).join('')}</div>` : knopf('klasse', 'Klasse anlegen', 'knopf sanft')}</section>
+      <section><div class="titelzeile"><h2>Mündlich</h2>${stand.klassen.length ? `<a class="wort" href="#stundenplan">${Object.keys(stand.plan).length ? 'Stundenplan' : 'Stundenplan anlegen'}</a>` : ''}</div>${stand.klassen.length ? `<div class="wahl">${klassen.map(k => { const da = L.bewertetAm(stand, k, h); return `<a href="#klasse-${k.id}" class="${da ? 'bewertet' : ''}">${esc(k.name)}${da ? '<span class="vh">, heute bewertet</span>' : ''}</a>`; }).join('')}</div>` : knopf('klasse', 'Klassenliste eingeben', 'knopf sanft')}</section>
       ${u.listen.length ? `<section><h2>Einsammeln</h2>${listen(u.listen)}</section>` : ''}
       ${alt ? `<section>${knopf('sichern', 'Bewertungen sichern', 'knopf sanft')}</section>` : ''}
     </div></div></div>`;
 }
 
+const LAGE = { jetzt: 'Jetzt', gleich: 'Gleich', eben: 'Eben' };
+const dranText = d => d ? `${LAGE[d.lage]}, ${d.stunden.length > 1 ? `${d.stunden[0]}. ${d.stunden.length > 2 ? 'bis' : 'und'} ${d.stunden.at(-1)}.` : d.stunden[0] + '.'} Stunde` : '';
+let gezeigterDran = '';
+// Der Reiter „Mündlich“ öffnet die Klasse, die laut Stundenplan dran ist. Danach steht die Klasse fest in der Adresse,
+// damit sie nicht mitten im Bewerten wechselt, wenn es klingelt.
+function vorschlagen() {
+  if (location.hash !== '#muendlich') return;
+  const d = L.jetztDran(stand, new Date()), k = d?.klasse || L.klasseVon(stand, merk('klasse')) || stand.klassen[0];
+  if (d) { modus = 'eintragen'; notenTag = heute(); }
+  if (k) history.replaceState(null, '', '#klasse-' + k.id);
+}
 function ansichtMuendlich(id) {
   const k = L.klasseVon(stand, id) || L.klasseVon(stand, merk('klasse')) || stand.klassen[0];
-  if (!k) return kopf('Mündlich') + `<div class="inhalt">${leer('Noch keine Klasse', knopf('klasse', 'Klasse anlegen'))}</div>`;
+  if (!k) return kopf('Mündlich') + `<div class="inhalt">${leer('Noch keine Klasse', knopf('klasse', 'Klassenliste eingeben'))}</div>`;
   merk('klasse', k.id);
-  return kopf(stand.klassen.length > 1 ? 'Mündlich' : esc(k.name), '', knopf('klasse', 'Bearbeiten', 'wort', `data-id="${k.id}" aria-label="Klasse bearbeiten"`)) + `<div class="inhalt schmal"><div class="oben">
+  const d = L.jetztDran(stand, new Date());
+  return kopf(stand.klassen.length > 1 ? 'Mündlich' : esc(k.name), d?.klasse === k ? dranText(d) : '', knopf('klasse', 'Bearbeiten', 'wort', `data-id="${k.id}" aria-label="Klasse bearbeiten"`)) + `<div class="inhalt schmal"><div class="oben">
     ${stand.klassen.length > 1 ? `<nav class="wahl" aria-label="Klasse">${stand.klassen.map(x => `<a href="#klasse-${x.id}" ${x === k ? 'aria-current="page"' : ''}>${esc(x.name)}</a>`).join('')}</nav>` : ''}
     <div class="schalter" role="group" aria-label="Ansicht">${[['eintragen', 'Eintragen'], ['uebersicht', 'Übersicht']].map(([m, t]) => `<button type="button" data-a="modus" data-m="${m}" id="m-${m}" aria-pressed="${modus === m}">${t}</button>`).join('')}</div></div>
     ${!k.schueler.length ? leer('Noch keine Namen', knopf('klasse', 'Namen eintragen', 'knopf', `data-id="${k.id}"`)) : modus === 'eintragen' ? eintragen(k) : uebersicht(k)}</div>`;
@@ -172,7 +190,7 @@ function eintragen(k) {
       <label class="tagfeld"><span>${n > -2 ? gross(L.relativ(notenTag, h)) : L.zeigeTag(notenTag, { weekday: 'short', ...KURZ })}</span><input type="date" id="tag" aria-label="Tag" value="${notenTag}" max="${h}"></label>
       ${notenTag < h ? '<button type="button" class="wort" data-a="tag" data-n="1" id="tag-v">Folgetag</button>' : '<span></span>'}</div>
     <ul class="reihe">${k.schueler.map(s => `<li><button type="button" class="name" data-a="schueler" data-s="${s.id}" id="s-${s.id}">${esc(s.name)}</button>${skala(s.id, s.name, notenTag, stand.noten[s.id]?.[notenTag])}</li>`).join('')}</ul></div>
-    ${offen ? `<div class="mitte">${knopf('rest', 'Rest neutral', 'knopf sanft', `data-id="${k.id}"`)}</div>` : ''}`;
+    <div class="mitte">${offen ? knopf('rest', 'Rest neutral', 'knopf sanft', `data-id="${k.id}"`) : ''}${knopf('liste', 'Liste zum Abhaken', 'knopf sanft')}</div>`;
 }
 const spanne = () => zeitraum === 'halbjahr' ? L.halbjahr(heute()) : zeitraum === 'schuljahr' ? L.schuljahr(heute()) : { name: 'Gesamter Zeitraum' };
 const zeichenKlasse = w => w > 0 ? 'p' : w < 0 ? 'm' : 'n';
@@ -184,9 +202,28 @@ function uebersicht(k) {
       ${v.length ? `<span class="verlauf" role="img" aria-label="${v.map(e => L.wert(e.w).name).join(', ')}">${v.map(e => `<i class="${zeichenKlasse(e.w)}" style="--w:${e.w}"></i>`).join('')}</span>` : ''}</button>${v.length ? mittel(s.mittel) : ''}</li>`; }).join('')}</ul>`;
 }
 
+function ansichtPlan() {
+  if (!stand.klassen.length) return kopf('Stundenplan') + `<div class="inhalt">${leer('Zuerst die Klassen', knopf('klasse', 'Klassenliste eingeben'))}</div>`;
+  const nochLeer = !Object.keys(stand.plan).length;
+  if (nochLeer) planOffen = true;
+  if (!L.klasseVon(stand, pinsel)) pinsel = stand.klassen[0].id;
+  const w = new Date().getDay(), d = L.jetztDran(stand, new Date());
+  const letzte = planOffen ? stand.zeiten.length : Math.max(...Object.keys(stand.plan).map(f => +f.split('-')[1]));
+  const feld = (t, n) => {
+    const f = `${t + 1}-${n}`, k = L.klasseVon(stand, stand.plan[f]), dran = t + 1 === w && d?.lage === 'jetzt' && d.stunden.includes(n);
+    if (!k && !planOffen) return '<td></td>';
+    return `<td><button type="button" data-a="feld" data-f="${f}" id="p-${f}" class="${k ? 'f' + k.farbe : ''} ${dran ? 'laeuft' : ''}" aria-label="${L.TAGE[t]}, ${n}. Stunde, ${k ? esc(k.name) : 'frei'}"><span>${k ? esc(k.name) : ''}</span></button></td>`;
+  };
+  return kopf('Stundenplan', '', knopf('plan', planOffen ? 'Fertig' : 'Ändern', 'wort')) + `<div class="inhalt schmal">
+    ${planOffen ? `<div class="oben">${nochLeer ? '<p class="tipp">Klasse wählen, dann ihre Stunden antippen.</p>' : ''}<div class="wahl pinsel" role="group" aria-label="Klasse">${stand.klassen.map(k => `<button type="button" class="f${k.farbe}" data-a="pinsel" data-id="${k.id}" id="q-${k.id}" aria-pressed="${k.id === pinsel}">${esc(k.name)}</button>`).join('')}${knopf('klasse', 'Neue Klasse', 'wort')}</div></div>` : ''}
+    <div class="flaeche plan"><table><thead><tr><td></td>${L.TAGE.map((t, i) => `<th scope="col" class="${i + 1 === w ? 'heute' : ''}"><abbr title="${t}">${t.slice(0, 2)}</abbr></th>`).join('')}</tr></thead>
+      <tbody>${stand.zeiten.slice(0, letzte).map((z, i) => `<tr><th scope="row"><b>${i + 1}</b><span>${z.von.replace(/^0/, '')}</span></th>${L.TAGE.map((_, t) => feld(t, i + 1)).join('')}</tr>`).join('')}</tbody></table></div>
+    ${planOffen ? `<div class="mitte">${knopf('zeiten', 'Uhrzeiten ändern', 'knopf sanft')}</div>` : ''}</div>`;
+}
+
 function ansichtListen() {
   const offen = L.ueberblick(stand, heute()).listen, zu = stand.listen.filter(l => !L.listeOffen(l)).reverse();
-  if (!stand.klassen.length) return kopf('Listen') + `<div class="inhalt">${leer('Noch keine Klasse', knopf('klasse', 'Klasse anlegen'))}</div>`;
+  if (!stand.klassen.length) return kopf('Listen') + `<div class="inhalt">${leer('Noch keine Klasse', knopf('klasse', 'Klassenliste eingeben'))}</div>`;
   return kopf('Listen', '', knopf('liste', 'Neu', 'knopf neu', 'aria-label="Neue Liste"')) + `<div class="inhalt schmal">
     ${offen.length ? listen(offen) : leer('Nichts offen')}
     ${zu.length ? `<details><summary class="wort">Erledigt</summary>${listen(zu)}</details>` : ''}</div>`;
@@ -222,7 +259,8 @@ function ansichtMehr() {
     : s === 'fehlt' ? ['Aus', 'zu', iphone ? 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“ und von dort öffnen.' : 'Dieser Browser kann nicht benachrichtigen.', '']
     : ['Aus', '', '', knopf('erlauben', 'Einschalten')];
   return kopf('Mehr') + `<div class="inhalt schmal">
-    <section><div class="titelzeile"><h2>Klassen</h2>${stand.klassen.length ? knopf('klasse', 'Neue Klasse', 'wort') : ''}</div>${stand.klassen.length ? `<ul class="flaeche sammel">${stand.klassen.map(k => `<li><button type="button" data-a="klasse" data-id="${k.id}" id="kl-${k.id}"><b>${esc(k.name)}</b><span class="leise">${k.schueler.length}</span></button></li>`).join('')}</ul>` : knopf('klasse', 'Klasse anlegen', 'knopf sanft')}</section>
+    <section><div class="titelzeile"><h2>Klassen</h2>${stand.klassen.length ? knopf('klasse', 'Neue Klassenliste', 'wort') : ''}</div>${stand.klassen.length ? `<ul class="flaeche sammel">${stand.klassen.map(k => `<li><button type="button" data-a="klasse" data-id="${k.id}" id="kl-${k.id}"><b>${esc(k.name)}</b><span class="leise">${k.schueler.length}</span></button></li>`).join('')}</ul>` : knopf('klasse', 'Klassenliste eingeben', 'knopf sanft')}</section>
+    ${stand.klassen.length ? `<section><a class="flaeche weit zeilenlink" href="#stundenplan"><h2>Stundenplan</h2><span class="marke">${Object.keys(stand.plan).length ? 'Ansehen' : 'Anlegen'}</span></a></section>` : ''}
     <section><div class="flaeche weit"><div class="status"><h2>Benachrichtigungen</h2><span class="marke ${art}">${marke}</span></div>${text ? `<p class="leise">${text}</p>` : ''}${tun ? `<div class="knoepfe">${tun}</div>` : ''}</div></section>
     <section><div class="flaeche weit"><div class="status"><h2>Sicherung</h2><span class="marke ${stand.gesichert ? 'an' : ''}">${stand.gesichert ? gross(L.relativ(L.tagText(new Date(stand.gesichert)), heute())) : 'Noch keine'}</span></div>
       <p class="leise">Alles liegt nur auf diesem Gerät.</p>
@@ -239,8 +277,8 @@ function merk(k, w) {
 let letzteAnsicht;
 function zeichnen() {
   const [, wo, id] = (location.hash.slice(1) || 'heute').match(/^(klasse|liste)-(.+)$/) || [, location.hash.slice(1) || 'heute'];
-  const html = { muendlich: ansichtMuendlich, klasse: () => ansichtMuendlich(id), listen: ansichtListen, liste: () => ansichtListe(id), termine: ansichtTermine, mehr: ansichtMehr }[wo] || ansichtHeute;
-  const reiter = { klasse: 'muendlich', liste: 'listen' }[wo] || (['muendlich', 'listen', 'termine', 'mehr'].includes(wo) ? wo : 'heute');
+  const html = { muendlich: ansichtMuendlich, klasse: () => ansichtMuendlich(id), listen: ansichtListen, liste: () => ansichtListe(id), termine: ansichtTermine, mehr: ansichtMehr, stundenplan: ansichtPlan }[wo] || ansichtHeute;
+  const reiter = { klasse: 'muendlich', liste: 'listen', stundenplan: 'mehr' }[wo] || (['muendlich', 'listen', 'termine', 'mehr'].includes(wo) ? wo : 'heute');
   const fokus = app.contains(document.activeElement) ? document.activeElement.id : null, auf = !!app.querySelector('details[open]');
   app.innerHTML = (speicherOk ? '' : '<p class="info" style="margin:calc(16px + var(--oben)) var(--luft) 0">Dieser Browser speichert gerade nichts. Eingaben gehen beim Schließen verloren.</p>') + html();
   for (const a of document.querySelectorAll('#leiste a')) a.hash === '#' + reiter ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
@@ -250,7 +288,7 @@ function zeichnen() {
   }
   letzteAnsicht = location.hash;
 }
-addEventListener('hashchange', () => { nurOffene = false; if (dialog.open) dialog.close(); zeichnen(); scrollTo(0, 0); app.focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { nurOffene = planOffen = false; if (dialog.open) dialog.close(); vorschlagen(); zeichnen(); scrollTo(0, 0); app.focus({ preventScroll: true }); });
 
 // ---------- Dialoge ----------
 function oeffnen(html, speichern) {
@@ -364,16 +402,16 @@ function listeDialog(l) {
 
 function klasseDialog(k) {
   const neu = !k;
-  const f = oeffnen(`<h2 id="dialog-titel">${neu ? 'Neue Klasse' : 'Klasse'}</h2>
-    <div><label class="vh" for="name">Name der Klasse</label><input class="gross" id="name" name="titel" maxlength="40" autocomplete="off" placeholder="7b Mathematik" value="${esc(k?.name)}"></div>
+  const f = oeffnen(`<h2 id="dialog-titel">${neu ? 'Neue Klassenliste' : 'Klassenliste'}</h2>
+    <div><label class="vh" for="name">Name der Klasse</label><input class="gross" id="name" name="titel" maxlength="40" autocomplete="off" placeholder="Klasse, zum Beispiel 7b" value="${esc(k?.name)}"></div>
     ${neu || !k.schueler.length ? '' : `<div><ul class="namen" aria-label="Schülerinnen und Schüler">${k.schueler.map(s => `<li data-s="${s.id}"><input value="${esc(s.name)}" maxlength="80" aria-label="Name" autocomplete="off"><button type="button" class="wort" data-a="raus" aria-label="${esc(s.name)} entfernen">Entfernen</button></li>`).join('')}</ul><p class="hinweis rot" style="margin:8px 4px 0">Die Bewertungen werden mit gelöscht.</p></div>`}
-    <div><label class="vh" for="namen">Schülerinnen und Schüler</label><textarea id="namen" name="namen" rows="${neu ? 7 : 2}" placeholder="${neu ? 'Ein Name pro Zeile, auch als ganze Liste einfügen' : 'Weitere Namen'}"></textarea></div>
+    <div class="feld"><label for="namen" class="paar">${neu ? 'Namen' : 'Weitere Namen'}<span class="marke an" id="anzahl" aria-live="polite" hidden></span></label><textarea id="namen" name="namen" rows="${neu ? 8 : 2}" placeholder="Ganze Liste einfügen oder einen Namen pro Zeile tippen"></textarea></div>
     ${fuss(neu ? '' : `<button type="button" class="wort rot" data-a="klasse-weg" data-id="${k.id}" data-sicher="Mit allen Bewertungen löschen?">Löschen</button>`)}`, () => {
     const name = f.titel.value.trim(), dazu = L.namenLesen(f.namen.value).map(n => ({ id: L.neueId(), name: n }));
     if (!name) return fehlt(f.titel, 'Bitte einen Namen eingeben.');
     const id = k?.id || L.neueId();
     aendern(s => {
-      if (neu) s.klassen.push({ id, name, schueler: dazu });
+      if (neu) s.klassen.push({ id, name, schueler: dazu, farbe: L.freieFarbe(s.klassen) });
       const kl = L.klasseVon(s, id);
       kl.name = name;
       for (const li of f.querySelectorAll('.namen li')) {
@@ -382,10 +420,30 @@ function klasseDialog(k) {
       }
       if (!neu) kl.schueler.push(...dazu);
       kl.schueler.sort(L.nachName); s.klassen.sort(L.nachName);
-    }, neu ? `Klasse ${name} angelegt.` : 'Klasse gespeichert.');
-    if (neu) { modus = 'eintragen'; location.hash = 'klasse-' + id; }
+    }, neu ? `${name} mit ${dazu.length} Namen angelegt.` : 'Klassenliste gespeichert.');
+    if (!neu) return;
+    if (location.hash === '#stundenplan') { pinsel = id; zeichnen(); } else { modus = 'eintragen'; location.hash = 'klasse-' + id; }
   });
+  f.namen.addEventListener('input', () => { const n = L.namenLesen(f.namen.value).length; $('#anzahl').hidden = !n; $('#anzahl').textContent = n; });
   if (neu) f.titel.focus();
+}
+
+function zeitenDialog() {
+  const zeile = (z, i) => `<li><b>${i + 1}.</b><input type="time" value="${z.von}" aria-label="${i + 1}. Stunde, Beginn"><input type="time" value="${z.bis}" aria-label="${i + 1}. Stunde, Ende"></li>`;
+  const f = oeffnen(`<h2 id="dialog-titel">Uhrzeiten</h2><ul class="zeiten">${stand.zeiten.map(zeile).join('')}</ul>
+    <div class="kurz"><button type="button" id="z-dazu">Stunde dazu</button><button type="button" id="z-weg">Letzte weg</button></div>${fuss()}`, () => {
+    const neu = lesen(), falsch = L.zeitenFehler(neu);
+    if (falsch) return fehlt(ul.children[falsch.i].lastElementChild, falsch.text);
+    aendern(s => L.zeitenSetzen(s, neu), 'Uhrzeiten gespeichert.');
+  });
+  const ul = f.querySelector('.zeiten'), knoepfe = () => { f.querySelector('#z-dazu').disabled = ul.children.length >= 12; f.querySelector('#z-weg').disabled = ul.children.length < 2; };
+  const lesen = () => [...ul.children].map(li => { const [von, bis] = [...li.querySelectorAll('input')].map(x => x.value); return { von, bis }; });
+  f.querySelector('#z-dazu').onclick = () => {
+    const ende = lesen().at(-1).bis, ab = Math.min(L.istZeit(ende) ? L.minuten(ende) : 900, 1390);
+    ul.insertAdjacentHTML('beforeend', zeile({ von: L.uhrzeit(ab), bis: L.uhrzeit(Math.min(ab + 45, 1439)) }, ul.children.length)); geaendert = true; knoepfe();
+  };
+  f.querySelector('#z-weg').onclick = () => { ul.lastElementChild.remove(); geaendert = true; knoepfe(); };
+  knoepfe();
 }
 
 function schuelerDialog(sid) {
@@ -432,6 +490,16 @@ const taten = {
   klasse: d => klasseDialog(L.klasseVon(stand, d.id)),
   'klasse-weg': d => { const n = L.klasseVon(stand, d.id).name; dialog.close(); aendern(s => L.klasseLoeschen(s, d.id), `Klasse ${n} gelöscht.`); },
   raus: (d, el) => { const li = el.closest('li'), weg = li.classList.toggle('weg'); li.querySelector('input').disabled = weg; el.textContent = weg ? 'Behalten' : 'Entfernen'; geaendert = true; },
+  dran: d => { modus = 'eintragen'; notenTag = heute(); location.hash = 'klasse-' + d.id; },
+  plan: () => { planOffen = !planOffen; zeichnen(); },
+  pinsel: d => { pinsel = d.id; zeichnen(); },
+  // Beim Bearbeiten malt der Tipp die gewählte Klasse, sonst öffnet er sie für diesen Tag der Woche
+  feld: d => {
+    if (planOffen) return aendern(s => L.planSetzen(s, d.f, pinsel));
+    const tag = L.plusTage(heute(), +d.f[0] - (new Date().getDay() || 7));
+    modus = 'eintragen'; notenTag = tag < heute() ? tag : heute(); location.hash = 'klasse-' + stand.plan[d.f];
+  },
+  zeiten: () => zeitenDialog(),
   modus: d => { modus = d.m; zeichnen(); },
   tag: d => { const t = L.plusTage(notenTag, +d.n); if (t <= heute()) { notenTag = t; zeichnen(); } },
   note: d => {
@@ -500,6 +568,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { registrierung = r; pruefeFaellige(); }).catch(() => {});
 }
 try { await laden(); } catch { speicherOk = false; }
+vorschlagen();
 zeichnen();
 pushAbgleich();
 navigator.storage?.persist?.().catch(() => {});
