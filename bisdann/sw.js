@@ -1,7 +1,7 @@
 // Startet die App auch ohne Internet und zeigt Benachrichtigungen.
 // Code kommt frisch aus dem Netz, ersatzweise aus dem Speicher. Schriften und Bilder zuerst aus dem Speicher.
 const LAGER = 'bisdann-1';
-const DATEIEN = ['./', 'stil.css', 'app.js', 'api.js', 'blatt.js', 'html.js', 'push.js', 'zeit.js', 'manifest.webmanifest', 'bilder/symbol.svg', 'bilder/symbol-192.png',
+const DATEIEN = ['./', 'stil.css', 'app.js', 'adresse.js', 'api.js', 'blatt.js', 'html.js', 'push.js', 'zeit.js', 'manifest.webmanifest', 'bilder/symbol.svg', 'bilder/symbol-192.png',
   'schrift/besley-latin-wght-normal.woff2', 'schrift/besley-latin-ext-wght-normal.woff2', 'schrift/schibsted-grotesk-latin-wght-normal.woff2', 'schrift/schibsted-grotesk-latin-ext-wght-normal.woff2'];
 
 self.addEventListener('install', e => {
@@ -35,11 +35,11 @@ self.addEventListener('push', e => {
     : d.art === 'neu'
       ? [d.von, d.anzahl > 1 ? `hat dir ${d.anzahl} Nachrichten hinterlassen. Die erste öffnet sich am ${tag(d.zeit)}.` : `hat dir für den ${tag(d.zeit)} eine Nachricht hinterlassen.`]
       : ['Bis dann', 'Es gibt etwas Neues für dich.'];
-  e.waitUntil(self.registration.showNotification(titel, { body: text, tag: d.id || 'bisdann', renotify: !!d.id, icon: 'bilder/symbol-192.png', lang: 'de', data: { ziel: d.id && !(d.anzahl > 1) ? '#/n/' + d.id : '#/' } }));
+  e.waitUntil(self.registration.showNotification(titel, { body: text, tag: d.id || 'bisdann', renotify: !!d.id, icon: 'bilder/symbol-192.png', lang: 'de', data: { ziel: d.code && !(d.anzahl > 1) ? '#/l/' + d.code : '#/nachrichten' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const ziel = e.notification.data?.ziel || '#/';
+  const ziel = e.notification.data?.ziel || '#/nachrichten';
   e.waitUntil((async () => {
     const offen = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find(c => c.url.startsWith(self.registration.scope));
     if (!offen) return self.clients.openWindow('./' + ziel);

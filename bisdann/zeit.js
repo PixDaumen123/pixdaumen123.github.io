@@ -17,11 +17,11 @@ function jahre(von, bis) {
   const j = bis.getFullYear() - von.getFullYear(), d = new Date(von); d.setFullYear(von.getFullYear() + j);
   return d > bis ? j - 1 : j;
 }
-// Kurz, für die Liste: „noch 5 Tage“
+// Kurz, für Liste und Vorschau: „noch 5 Tage“. Jahre sind gerundet, damit „In 5 Jahren“ nicht „noch 4 Jahre“ heißt.
 export function noch(bis, jetzt) {
-  const ms = bis - jetzt, h = Math.floor(ms / STUNDE), j = ms > 0 ? jahre(new Date(jetzt), new Date(bis)) : 0;
+  const ms = bis - jetzt, h = Math.floor(ms / STUNDE);
   if (ms <= 0) return 'jetzt offen';
-  if (j >= 2) return `noch ${j} Jahre`;
+  if (h >= 700 * 24) return `noch ${Math.round(h / 8766)} Jahre`;
   if (h >= 48) return `noch ${Math.floor(h / 24)} Tage`;
   if (h >= 1) return `noch ${h} Std ${Math.floor(ms / MINUTE) % 60} Min`;
   if (ms >= MINUTE) return `noch ${Math.floor(ms / MINUTE)} Min`;

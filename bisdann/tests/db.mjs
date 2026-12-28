@@ -5,8 +5,12 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 
 export async function datenbank() {
   const db = await PGlite.create({ extensions: { pgcrypto } });
+  // net steht für pg_net: Statt den Dienst zu wecken, wird der Aufruf nur notiert
   await db.exec(`create role anon; create role authenticated; create role service_role;
     create schema extensions; create extension pgcrypto with schema extensions;
+    create schema net; create table net.anrufe (url text, kopf jsonb);
+    create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000) returns bigint
+      language sql as $$ insert into net.anrufe values (url, headers); select 1::bigint $$;
     grant usage on schema extensions, public to anon, authenticated, service_role;`);
   for (const f of ['1_tabellen', '2_funktionen']) await db.exec(readFileSync(new URL(`../supabase/${f}.sql`, import.meta.url), 'utf8'));
   // Aufruf wie über die Data API: als Rolle anon, mit den Kopfzeilen der Anfrage
@@ -19,5 +23,5 @@ export async function datenbank() {
       return r.rows[0].aus;
     });
   }
-  return { db, ruf };
+  return { db, ruf, dienst: (name, daten) => ruf(name, daten, { rolle: 'service_role' }) };
 }

@@ -13,7 +13,7 @@ test('Datum und Uhrzeit in Worten', () => {
 });
 test('Restzeit, kurz', () => {
   const p = { 'noch 5 Tage': in_(5, 22), 'noch 2 Tage': in_(2), 'noch 47 Std 59 Min': in_(1, 23, 59), 'noch 1 Std 0 Min': in_(0, 1), 'noch 59 Min': in_(0, 0, 59, 59),
-    'noch 1 Min': in_(0, 0, 1), 'noch 40 Sek': in_(0, 0, 0, 40), 'jetzt offen': in_(0), 'noch 364 Tage': in_(364, 1), 'noch 2 Jahre': new Date(2028, 11, 26, 1, 40), 'noch 730 Tage': new Date(2028, 11, 26, 1, 39) };
+    'noch 1 Min': in_(0, 0, 1), 'noch 40 Sek': in_(0, 0, 0, 40), 'jetzt offen': in_(0), 'noch 364 Tage': in_(364, 1), 'noch 2 Jahre': new Date(2028, 11, 26), 'noch 5 Jahre': new Date(2031, 11, 25), 'noch 50 Jahre': new Date(2076, 11, 25) };
   for (const [soll, bis] of Object.entries(p)) assert.equal(noch(bis, jetzt), soll);
 });
 test('Restzeit, genau', () => {

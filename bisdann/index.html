@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bis dann</title>
-<meta name="description" content="Schick Nachrichten in die Zukunft, an deine Liebsten oder an dich selbst. Du bestimmst den Tag, bis dann bleibt der Text verschlossen.">
+<meta name="description" content="Schreib eine Nachricht, die sich erst an dem Tag öffnet, den du aussuchst. An deine Liebsten oder an dich selbst, ohne Konto und ohne Passwort.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ikjcmqlafpynogzirndz.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#E9EDF6">
@@ -36,15 +36,14 @@
 <a class="sprung" href="#inhalt" id="sprung">Zum Inhalt springen</a>
 <header id="kopf">
   <a class="marke" href="#/">Bis dann</a>
-  <nav id="leiste" aria-label="Bereiche" hidden>
-    <a href="#/">Für dich</a>
-    <a href="#/schreiben" class="schreiben">Schreiben</a>
-    <a href="#/von-dir">Von dir</a>
+  <nav id="leiste" aria-label="Bereiche">
+    <a href="#/">Schreiben</a>
+    <a href="#/nachrichten">Nachrichten<span class="zahl"></span><span class="unsichtbar" hidden> zum Lesen</span></a>
   </nav>
-  <a id="rechts" href="#/anmelden">Anmelden</a>
 </header>
 <main id="inhalt" tabindex="-1"></main>
 <dialog id="frage" aria-labelledby="frage-titel"></dialog>
+<dialog id="ausweis" aria-labelledby="ausweis-titel"></dialog>
 <p id="meldung" role="status"></p>
 <noscript><p style="padding:24px">Bis dann braucht JavaScript. Bitte im Browser einschalten.</p></noscript>
 <script type="module" src="app.js"></script>

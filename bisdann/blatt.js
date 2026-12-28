@@ -8,21 +8,24 @@ const tag = z => html`<b>${datum(z).replace('. ', '.\u00a0')}</b>`;
 export const satz = {
   von: (name, zeit) => html`<b>${name}</b> hat dir für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
   selbst: zeit => html`Du hast dir für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
-  fuer: (name, zeit) => html`Du hast ${name ? html`<b>${name}</b>` : 'jemandem per Link'} für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
+  fuer: (wen, zeit) => html`Du hast ${wen ? html`<b>${wen}</b>` : 'jemandem per Link'} für\u00a0den ${tag(zeit)} eine Nachricht hinterlassen.`,
 };
 
-const vorne = ({ satz, zeit, jetzt, gross, gelesen, still }) => html`<span class="satz">${satz}</span>
+// genau: mit laufenden Sekunden, für die eine Nachricht, auf die jemand wartet
+const vorne = ({ satz, zeit, jetzt, gross, gelesen, genau: tickt }) => html`<span class="satz">${satz}</span>
   <span class="unten"><span>${gross && wochentag(zeit) + ', '}${uhr(zeit)}</span>${gelesen ? html`<span class="noch">gelesen</span>`
-    : !still && html`<span class="noch" data-bis="${+zeit}" ${gross && html`data-genau`}>${zeit <= jetzt ? 'jetzt offen' : (gross ? genau : noch)(zeit, jetzt)}</span>`}</span>`;
+    : html`<span class="noch" data-bis="${+zeit}" ${tickt && html`data-genau`}>${zeit <= jetzt ? 'jetzt offen' : (tickt ? genau : noch)(zeit, jetzt)}</span>`}</span>`;
 const huelle = d => `block ${himmel(d.zeit)}${d.zeit <= d.jetzt ? ' reif' : ''}${d.gross ? ' gross' : ''}`;
 const ruecken = html`<span class="streifen" aria-hidden="true"></span>`;
 
-// In der Liste, führt zur Nachricht
-export const blattKlein = d => html`<a class="${huelle(d)}" href="#/n/${d.id}" data-blatt="${d.id}"><span class="bogen" aria-hidden="true"></span><span class="blatt">${vorne(d)}</span>${ruecken}</a>`;
+// In der Liste, führt zur Nachricht. id ist hier der Code aus dem Link.
+export const blattKlein = d => html`<a class="${huelle(d)}" href="#/l/${d.id}" data-blatt="${d.id}"><span class="bogen" aria-hidden="true"></span><span class="blatt">${vorne(d)}</span>${ruecken}</a>`;
 // Groß, zum Ziehen. Dahinter liegt der Bogen mit dem Brief.
 export const blattGross = d => html`<div class="${huelle({ ...d, gross: true })}" data-id="${d.id}"><div class="bogen"></div><button type="button" class="blatt">${vorne({ ...d, gross: true })}<span class="unsichtbar">Aufreißen</span></button>${ruecken}</div>`;
 // Nur zum Ansehen: groß bei geschickten Nachrichten, klein als Vorschau beim Schreiben
 export const blattFest = d => html`<div class="${huelle(d)}" data-id="${d.id}"><span class="bogen" aria-hidden="true"></span><div class="blatt">${vorne(d)}</div>${ruecken}</div>`;
+// Zum Schreiben: derselbe Bogen, den die andere Person später freilegt
+export const papier = (zeit, feld) => html`<div class="block gross ab papier ${himmel(zeit)}"><div class="bogen">${feld}</div>${ruecken}</div>`;
 // Aufgerissen: Der Brief liegt frei
 export const briefOffen = ({ id, zeit }, brief) => html`<div class="block gross ab ${himmel(zeit)}" data-id="${id}"><div class="bogen">${brief}</div>${ruecken}</div>`;
 

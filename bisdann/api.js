@@ -13,7 +13,7 @@ export async function ruf(name, daten = {}) {
   } catch { throw new Fehler('Keine Verbindung. Schau, ob du Internet hast, und versuch es noch einmal.', 'netz'); }
   const d = await r.json().catch(() => null);
   if (!r.ok) {
-    if (d?.message === 'ABGEMELDET') throw new Fehler('Bitte melde dich noch einmal an.', 'abgemeldet');
+    if (d?.message === 'ABGEMELDET') throw new Fehler('Bitte bestätige deine E-Mail-Adresse noch einmal.', 'abgemeldet');
     throw new Fehler(d?.code === 'P0001' ? d.message : 'Das hat nicht geklappt. Versuch es gleich noch einmal.');
   }
   if (d?.fehler) throw new Fehler(d.fehler);
@@ -25,3 +25,6 @@ const lager = art => ({
   setz(k, w) { try { w == null ? art().removeItem('bisdann-' + k) : art().setItem('bisdann-' + k, JSON.stringify(w)); } catch { /* Speicher gesperrt oder voll */ } },
 });
 export const merk = lager(() => localStorage), kurz = lager(() => sessionStorage);
+
+// Damit weist sich dieses Gerät für eine Nachricht aus, die ohne E-Mail-Adresse geschrieben wurde
+export const geheimnis = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');

@@ -7,7 +7,7 @@ export const geht = () => 'serviceWorker' in navigator && 'PushManager' in windo
 
 const anmeldung = async () => geht() ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
 export const aktiv = async () => geht() && Notification.permission === 'granted' && !!await anmeldung().catch(() => null);
-export const adresse = async () => (await anmeldung().catch(() => null))?.endpoint ?? null;
+export const endpunkt = async () => (await anmeldung().catch(() => null))?.endpoint ?? null;
 
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 export async function einschalten(token) {
@@ -22,12 +22,12 @@ export async function einschalten(token) {
     catch { throw new Fehler('Dieser Browser lässt Benachrichtigungen gerade nicht zu.'); }
   }
   const { endpoint, keys } = abo.toJSON();
-  await ruf('push_an', { p_token: token, p_adresse: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth });
+  await ruf('push_an', { p_token: token, p_endpunkt: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth });
 }
 export async function ausschalten(token) {
   const abo = await anmeldung().catch(() => null);
   if (!abo) return;
-  await ruf('push_aus', { p_token: token, p_adresse: abo.endpoint });
+  await ruf('push_aus', { p_token: token, p_endpunkt: abo.endpoint });
   await abo.unsubscribe();
 }
 

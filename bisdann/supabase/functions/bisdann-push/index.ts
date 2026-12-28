@@ -21,17 +21,17 @@ async function paar(): Promise<string> {
   return paarMerk;
 }
 
-type Hinweis = { adresse: string; p256dh: string; auth: string; inhalt: { art: string; id: string } };
+type Hinweis = { endpunkt: string; p256dh: string; auth: string; inhalt: { art: string; id: string } };
 async function schicken(h: Hinweis): Promise<string> {
   try {
-    const r = await fetch(h.adresse, {
+    const r = await fetch(h.endpunkt, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { TTL: h.inhalt.art === "offen" ? "259200" : "86400", Urgency: "high", Topic: h.inhalt.id.replaceAll("-", ""),
-        "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await ausweis(await paar(), h.adresse) },
+        "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await ausweis(await paar(), h.endpunkt) },
       body: await verschluesseln(h.p256dh, h.auth, JSON.stringify(h.inhalt)),
     });
     const text = (await r.text()).slice(0, 200), e = ergebnis(r.status);
-    if (e === "nochmal" || e === "abgelehnt") console.error("Push-Dienst antwortet", r.status, new URL(h.adresse).hostname, text);
+    if (e === "nochmal" || e === "abgelehnt") console.error("Push-Dienst antwortet", r.status, new URL(h.endpunkt).hostname, text);
     return e;
   } catch (x) {
     console.error("Push fehlgeschlagen", (x as Error).name);
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
       await Promise.all(liste.slice(i, i + 20).map(async (h) => {
         let e = await schicken(h);
         if (e === "nochmal") { await new Promise((r) => setTimeout(r, 2000)); e = await schicken(h); }
-        if (e === "weg") await db("bd_push_weg", { p_adresse: h.adresse });
+        if (e === "weg") await db("bd_push_weg", { p_endpunkt: h.endpunkt });
         zahl[e]++;
       }));
     }
